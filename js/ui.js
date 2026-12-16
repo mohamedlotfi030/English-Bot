@@ -351,7 +351,42 @@ const UI = (() => {
 
     }
 
+    /** Before the level test there are no daily words: ask for the test. */
+    function dailyLockedHtml() {
+
+        return `
+
+            <section class="card daily-card daily-locked" id="dailyCard">
+
+                <div class="daily-head">
+
+                    <div>
+
+                        <h2><i class="fa-solid fa-calendar-day" aria-hidden="true"></i> ${escapeHtml(t("daily.title"))}</h2>
+
+                        <p class="hint">${escapeHtml(t("daily.locked.sub"))}</p>
+
+                    </div>
+
+                </div>
+
+                <p class="daily-locked-line">${escapeHtml(t("daily.locked.line"))}</p>
+
+                <button class="btn btn-primary" id="dailyGoTest" type="button">
+
+                    <i class="fa-solid fa-ranking-star" aria-hidden="true"></i> ${escapeHtml(t("daily.locked.button"))}
+
+                </button>
+
+            </section>
+
+        `;
+
+    }
+
     function dailyCardHtml() {
+
+        if (!Daily.levelKnown()) return dailyLockedHtml();
 
         const state = Daily.today();
 
@@ -419,6 +454,12 @@ const UI = (() => {
 
                 </p>
 
+                <p class="hint daily-level">${escapeHtml(t("daily.level_line", {
+
+                    levels: Daily.pickLevels().join(" · ")
+
+                }))}</p>
+
                 <p class="hint daily-tap">${escapeHtml(t("daily.tap"))}
 
                     ${streak.count ? escapeHtml(t("daily.streak_keep")) : escapeHtml(t("daily.streak_started"))}</p>
@@ -434,6 +475,16 @@ const UI = (() => {
         const card = el("dailyCard");
 
         if (!card) return;
+
+        const goTest = card.querySelector("#dailyGoTest");
+
+        if (goTest) {
+
+            goTest.addEventListener("click", () => loadPage("placement"));
+
+            return;
+
+        }
 
         card.querySelectorAll("[data-word]").forEach(button => {
 
@@ -1553,9 +1604,6 @@ const UI = (() => {
         bindNavigation();
 
         applyLanguage();
-
-        // One visit per day counts for the streak, whatever page opens.
-        if (typeof Daily !== "undefined") Daily.touchStreak();
 
         loadPage(settings.lastPage || "home", { scroll: false });
 

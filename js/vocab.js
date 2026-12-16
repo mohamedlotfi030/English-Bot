@@ -172,6 +172,18 @@ const VocabTab = (() => {
 
         if (!state.words.length) {
 
+            /* The list is 4,925 words; English is not. When nothing in
+               the list matches, look the word up in the dictionary and
+               show its card here, marked as coming from the dictionary
+               rather than from the list. */
+            if (state.query.trim()) {
+
+                renderDictionaryLookup(grid, count, more, state.query.trim());
+
+                return;
+
+            }
+
             grid.innerHTML = `
 
                 <div class="empty-state">
@@ -212,6 +224,30 @@ const VocabTab = (() => {
 
         }
 
+        const query = state.query.trim().toLowerCase();
+
+        if (query.length > 2 && !state.words.some(item => item.word.toLowerCase() === query)) {
+
+            grid.insertAdjacentHTML("beforeend",
+
+                '<button class="dict-lookup-link" id="vocabLookup" type="button">' +
+
+                WordView.escapeHtml(tr("vocab.dict_lookup", { word: state.query.trim() })) + "</button>");
+
+            const lookup = document.getElementById("vocabLookup");
+
+            if (lookup) {
+
+                lookup.addEventListener("click", () => {
+
+                    renderDictionaryLookup(grid, count, more, state.query.trim());
+
+                });
+
+            }
+
+        }
+
         grid.querySelectorAll(".word-tile").forEach(tile => {
 
             tile.addEventListener("click", () => {
@@ -221,6 +257,45 @@ const VocabTab = (() => {
             });
 
         });
+
+    }
+
+
+    /**
+     * Nothing in the list matched: show the dictionary entry for the
+     * word instead of an empty state.
+     */
+    function renderDictionaryLookup(grid, count, more, query) {
+
+        if (more) more.classList.add("hidden");
+
+        if (count) count.textContent = tr("nav.dictionary");
+
+        grid.innerHTML = `
+
+            <div class="dict-fallback">
+
+                <p class="dict-fallback-note">
+
+                    <i class="fa-solid fa-book" aria-hidden="true"></i>
+
+                    ${WordView.escapeHtml(tr("vocab.dict_hit", { word: query }))}
+
+                </p>
+
+                <div id="vocabDictCard"></div>
+
+            </div>
+
+        `;
+
+        const holder = document.getElementById("vocabDictCard");
+
+        if (holder) {
+
+            WordView.load(holder, query, "", "", { origin: "dictionary" });
+
+        }
 
     }
 

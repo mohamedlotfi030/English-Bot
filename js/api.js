@@ -27,7 +27,9 @@ const API_ENDPOINTS = Object.freeze({
 
     myMemory: "https://api.mymemory.translated.net/get",
 
-    googleTranslate: "https://translate.googleapis.com/translate_a/single"
+    googleTranslate: "https://translate.googleapis.com/translate_a/single",
+
+    googleDict: "https://clients5.google.com/translate_a/t"
 
 });
 
@@ -175,6 +177,367 @@ async function requestJson(url, options = {}, timeout = 12000) {
         clearTimeout(timer);
 
     }
+}
+
+
+/* ==========================================================
+   Relations and examples (free, keyless, CORS-open)
+
+   1. Datamuse  - synonyms and antonyms by relation, with a
+      frequency and a part-of-speech tag on every word, so the
+      card can offer the common word and not an archaic one.
+      Verified from a browser: Access-Control-Allow-Origin: *
+   2. Tatoeba   - a large corpus of ordinary sentences written
+      by people and translated by people. Used only for a
+      sentence that already exists; the card never writes one.
+      Verified from a browser: Access-Control-Allow-Origin: *
+
+   The rule for the card: never invent a synonym, an antonym
+   or an example. If these services return nothing usable, the
+   card says so plainly.
+========================================================== */
+
+const DATAMUSE = "https://api.datamuse.com/words";
+
+const TATOEBA = "https://api.tatoeba.org/v1/sentences";
+
+/** Tags Datamuse puts on a word that make it a poor card entry. */
+const WEAK_TAGS = ["archaic", "rare", "obsolete", "informal", "slang", "vulgar", "offensive", "derogatory", "dialect", "nonstandard", "dated", "literary"];
+
+/** Map a part of speech from the word list to Datamuse's tag. */
+function datamusePos(pos) {
+
+    const value = String(pos || "").toLowerCase();
+
+    if (value.indexOf("noun") === 0 || value === "n") return "n";
+
+    if (value.indexOf("verb") === 0 || value === "v") return "v";
+
+    if (value.indexOf("adj") === 0) return "adj";
+
+    if (value.indexOf("adv") === 0) return "adv";
+
+    return "";
+}
+
+/** Frequency per million from the "f:" tag, 0 when absent. */
+function frequencyOf(tags) {
+
+    const hit = (tags || []).find(tag => String(tag).indexOf("f:") === 0);
+
+    const value = hit ? Number(String(hit).slice(2)) : 0;
+
+    return Number.isFinite(value) ? value : 0;
+}
+
+/**
+ * Ask Datamuse for words in a relation (rel_syn or rel_ant).
+ * @param {string} word
+ * @param {"rel_syn"|"rel_ant"} relation
+ * @param {string} pos part of speech from the word list
+ * @param {number} count
+ */
+async function datamuseRelation(word, relation, pos, count) {
+
+    const clean = String(word || "").trim().toLowerCase();
+
+    if (!clean) return [];
+
+    const url = DATAMUSE + "?md=fp&max=40&" + relation + "=" + encodeURIComponent(clean);
+
+    const result = await requestJson(url, {}, 9000);
+
+    if (!result.ok || !Array.isArray(result.data)) return [];
+
+    const wanted = datamusePos(pos);
+
+    const rows = result.data
+
+        .filter(item => item && item.word)
+
+        .map(item => ({
+
+            word: String(item.word).trim(),
+
+            tags: (item.tags || []).map(tag => String(tag).toLowerCase()),
+
+            frequency: frequencyOf(item.tags)
+
+        }))
+
+        .filter(item => {
+
+            if (!item.word || item.word === clean) return false;
+
+            if (item.word.indexOf(" ") > -1) return false;
+
+            if (item.word.length < 2) return false;
+
+            if (item.tags.some(tag => WEAK_TAGS.indexOf(tag) > -1)) return false;
+
+            // The first tag is the word's main part of speech: a noun
+            // answer should not be followed by an adjective that
+            // happens to have a noun sense.
+            if (wanted && item.tags.length && item.tags[0] !== wanted) return false;
+
+            return true;
+
+        })
+
+        .sort((a, b) => b.frequency - a.frequency);
+
+    const out = [];
+
+    rows.forEach(item => {
+
+        if (out.length >= (count || 3)) return;
+
+        if (out.some(other => other.toLowerCase() === item.word.toLowerCase())) return;
+
+        out.push(item.word);
+
+    });
+
+    return out;
+}
+
+/**
+ * Synonyms and antonyms for the card. Both come from Datamuse,
+ * and either may be empty; the card says so instead of filling
+ * the gap.
+ * @param {string} word
+ * @param {string} pos
+ */
+async function lookupRelations(word, pos) {
+
+    const clean = String(word || "").trim().toLowerCase();
+
+    if (!clean) return { ok: false, synonyms: [], antonyms: [] };
+
+    const cached = readCache("rel_" + clean + "_" + (pos || ""));
+
+    if (cached) return { ok: true, synonyms: cached.synonyms || [], antonyms: cached.antonyms || [], cached: true };
+
+    const results = await Promise.all([
+
+        datamuseRelation(clean, "rel_syn", pos, 3),
+
+        datamuseRelation(clean, "rel_ant", pos, 2)
+
+    ]);
+
+    const value = { synonyms: results[0], antonyms: results[1] };
+
+    if (value.synonyms.length || value.antonyms.length) writeCache("rel_" + clean + "_" + (pos || ""), value);
+
+    return { ok: true, synonyms: value.synonyms, antonyms: value.antonyms };
+
+}
+
+/** A sentence is usable when it is ordinary prose that contains the word. */
+function usableExample(text, word) {
+
+    const value = String(text || "").trim();
+
+    const clean = String(word || "").trim().toLowerCase();
+
+    if (!value || !clean) return false;
+
+    if (value.length < 24 || value.length > 130) return false;
+
+    if (!/[.!?]$/.test(value)) return false;
+
+    // Old quotations and dated citations teach a learner nothing useful.
+    if (/^\s*\d{3,4}\s*[:.]/.test(value)) return false;
+
+    if (/\b(thy|thou|thee|hath|doth|shalt|whereof|thereof)\b/i.test(value)) return false;
+
+    const parts = value.toLowerCase().split(/[^a-z']+/);
+
+    if (parts.indexOf(clean) === -1) return false;
+
+    // A sentence that is only a dictionary label or a name is no use.
+    if (/^[A-Z][a-z]+[,.]?$/.test(value)) return false;
+
+    return true;
+
+}
+
+/**
+ * An example sentence for the word, from the Tatoeba corpus.
+ * Returns "" when nothing usable came back; the card then shows
+ * that there is no example rather than writing one.
+ * @param {string} word
+ */
+async function lookupExampleSentence(word) {
+
+    const clean = String(word || "").trim().toLowerCase();
+
+    if (!clean) return { ok: false, sentence: "" };
+
+    const cached = readCache("ex_" + clean);
+
+    if (cached) return { ok: true, sentence: cached.sentence || "", source: cached.source || "", cached: true };
+
+    const url = TATOEBA + "?lang=eng&q=" + encodeURIComponent(clean) +
+
+        "&sort=relevance&limit=20";
+
+    const result = await requestJson(url, {}, 9000);
+
+    if (!result.ok) return { ok: false, sentence: "" };
+
+    const rows = (result.data && Array.isArray(result.data.data)) ? result.data.data : [];
+
+    const found = rows
+
+        .map(row => String((row && row.text) || "").trim())
+
+        .filter(text => usableExample(text, clean))
+
+        .sort((a, b) => a.length - b.length)[0] || "";
+
+    const value = { sentence: found, source: found ? "Tatoeba" : "" };
+
+    if (found) writeCache("ex_" + clean, value);
+
+    return { ok: true, sentence: value.sentence, source: value.source };
+
+}
+
+
+/** Content words only: function words make useless related-word chips. */
+const FUNCTION_WORDS = ["a", "an", "the", "to", "of", "and", "or", "in", "on", "at", "for", "with", "by", "from", "as", "is", "are", "was", "were", "be", "been", "being", "am", "do", "does", "did", "have", "has", "had", "will", "would", "can", "could", "should", "may", "might", "must", "i", "you", "he", "she", "it", "we", "they", "me", "him", "her", "us", "them", "my", "your", "his", "its", "our", "their", "this", "that", "these", "those", "not", "no", "so", "but", "if", "then", "than", "too", "very", "just", "also", "up", "out", "off", "over", "all", "any", "some", "there", "here", "when", "what", "which", "who", "how", "why", "because", "while", "about", "into", "after", "before", "more", "most", "other", "such", "only", "own", "same", "s"];
+
+/**
+ * Words that are related to this one, for the slot where a word has
+ * no true synonym. Datamuse's triggers are real co-occurrence data,
+ * not invented synonyms.
+ * @param {string} word
+ */
+async function lookupRelatedWords(word) {
+
+    const clean = String(word || "").trim().toLowerCase();
+
+    if (!clean) return [];
+
+    const cached = readCache("relw_" + clean);
+
+    if (cached) return cached;
+
+    const result = await requestJson(DATAMUSE + "?md=fp&max=30&rel_trg=" + encodeURIComponent(clean), {}, 9000);
+
+    if (!result.ok || !Array.isArray(result.data)) return [];
+
+    const out = [];
+
+    result.data.forEach(item => {
+
+        if (out.length >= 3) return;
+
+        const value = String(item.word || "").trim();
+
+        if (!value || value.length < 3 || value.indexOf(" ") > -1) return;
+
+        if (FUNCTION_WORDS.indexOf(value.toLowerCase()) > -1) return;
+
+        // Skip a plural or a repeat of a word already chosen.
+        const lower = value.toLowerCase();
+
+        if (out.some(other => {
+
+            const kept = other.toLowerCase();
+
+            return kept === lower || kept.indexOf(lower) === 0 || lower.indexOf(kept) === 0;
+
+        })) return;
+
+        out.push(value);
+
+    });
+
+    if (out.length) writeCache("relw_" + clean, out);
+
+    return out;
+
+}
+
+/**
+ * How the word is actually used, mined from real sentences in the
+ * Tatoeba corpus: the words that most often sit next to it. Nothing
+ * is written here; the phrases come out of the sentences.
+ * @param {string} word
+ */
+async function lookupCollocations(word) {
+
+    const clean = String(word || "").trim().toLowerCase();
+
+    if (!clean) return [];
+
+    const cached = readCache("coll_" + clean);
+
+    if (cached) return cached;
+
+    const url = TATOEBA + "?lang=eng&q=" + encodeURIComponent(clean) + "&sort=relevance&limit=40";
+
+    const result = await requestJson(url, {}, 9000);
+
+    if (!result.ok) return [];
+
+    const rows = (result.data && Array.isArray(result.data.data)) ? result.data.data : [];
+
+    const counts = {};
+
+    const before = {};
+
+    rows.forEach(row => {
+
+        const text = String((row && row.text) || "").toLowerCase();
+
+        if (!text) return;
+
+        const tokens = text.split(/[^a-z']+/).filter(Boolean);
+
+        tokens.forEach((token, index) => {
+
+            if (token !== clean) return;
+
+            const prev = tokens[index - 1] || "";
+
+            const next = tokens[index + 1] || "";
+
+            if (prev && FUNCTION_WORDS.indexOf(prev) === -1 && prev.length > 2) {
+
+                const key = prev + " " + clean;
+
+                counts[key] = (counts[key] || 0) + 1;
+
+            }
+
+            if (next && FUNCTION_WORDS.indexOf(next) === -1 && next.length > 2) {
+
+                const key = clean + " " + next;
+
+                counts[key] = (counts[key] || 0) + 1;
+
+            }
+
+        });
+
+    });
+
+    const phrases = Object.keys(counts)
+
+        .filter(key => counts[key] >= 2)
+
+        .sort((a, b) => counts[b] - counts[a])
+
+        .slice(0, 3);
+
+    if (phrases.length) writeCache("coll_" + clean, phrases);
+
+    return phrases;
+
 }
 
 /* ==========================================================
@@ -403,6 +766,8 @@ function normalizeEntryV3(data, word) {
 
     const synonyms = [];
 
+    const antonyms = [];
+
     for (const entry of entries) {
 
         const groups = Array.isArray(entry.partsOfSpeech) ? entry.partsOfSpeech : [];
@@ -440,7 +805,14 @@ function normalizeEntryV3(data, word) {
 
                 const value = typeof item === "string" ? item : item && item.word;
 
-                if (value && synonyms.indexOf(value) === -1 && synonyms.length < 8) synonyms.push(value);
+                if (value && synonyms.indexOf(value) === -1 && synonyms.length < 12) synonyms.push(value);
+            });
+
+            (relations.antonyms || []).forEach(item => {
+
+                const value = typeof item === "string" ? item : item && item.word;
+
+                if (value && antonyms.indexOf(value) === -1 && antonyms.length < 12) antonyms.push(value);
             });
 
             if (definitions.length >= 4) break;
@@ -471,6 +843,8 @@ function normalizeEntryV3(data, word) {
 
         synonyms,
 
+        antonyms,
+
         source: "Open Dictionary API",
 
         audioSource: "Wikimedia Commons"
@@ -489,6 +863,8 @@ function normalizeDictionary(data, word) {
     const definitions = [];
 
     const synonyms = [];
+
+    const antonyms = [];
 
     (entry.meanings || []).forEach(meaning => {
 
@@ -509,6 +885,11 @@ function normalizeDictionary(data, word) {
         (meaning.synonyms || []).slice(0, 4).forEach(s => {
 
             if (synonyms.indexOf(s) === -1) synonyms.push(s);
+        });
+
+        (meaning.antonyms || []).slice(0, 4).forEach(a => {
+
+            if (antonyms.indexOf(a) === -1) antonyms.push(a);
         });
 
     });
@@ -559,6 +940,8 @@ function normalizeDictionary(data, word) {
         definitions: definitions.filter(d => d.text).slice(0, 4),
 
         synonyms: synonyms.slice(0, 8),
+
+        antonyms: antonyms.slice(0, 8),
 
         source: "Open Dictionary API",
 
@@ -1038,6 +1421,31 @@ async function translateWithGoogle(word) {
  * @returns {Promise<{ok:boolean, text?:string, provider?:string}>}
  */
 
+
+/**
+ * Google's second public endpoint. The first one rate limits often,
+ * this one answers with a plain array and is CORS-open. Verified from
+ * a browser: Access-Control-Allow-Origin: *.
+ * @param {string} word
+ */
+async function translateWithGoogleDict(word) {
+
+    const url = API_ENDPOINTS.googleDict +
+
+        "?client=dict-chrome-ex&sl=en&tl=ar&q=" + encodeURIComponent(word);
+
+    const result = await requestJson(url, {}, 9000);
+
+    if (!result.ok || !Array.isArray(result.data)) return "";
+
+    const first = result.data[0];
+
+    const text = Array.isArray(first) ? first[0] : first;
+
+    return String(text || "").trim();
+
+}
+
 async function translateToArabic(word) {
 
     const clean = String(word || "").trim().toLowerCase();
@@ -1052,15 +1460,32 @@ async function translateToArabic(word) {
 
     // Google's public endpoint returns one clean meaning, which suits a
     // word card better than MyMemory's comma separated list of synonyms.
+    // Three free sources, in order. The first Google endpoint rate
+    // limits often, so the card never depends on one of them.
     let text = await translateWithGoogle(clean);
 
     let provider = "Google Translate";
 
     if (!text) {
 
+        text = await translateWithGoogleDict(clean);
+
+        provider = "Google Translate";
+    }
+
+    if (!text) {
+
         text = await translateWithMyMemory(clean);
 
         provider = "MyMemory";
+    }
+
+    if (!text) {
+
+        // One retry of the most reliable of the three before giving up.
+        text = await translateWithGoogleDict(clean);
+
+        provider = "Google Translate";
     }
 
     if (!text) return { ok: false };

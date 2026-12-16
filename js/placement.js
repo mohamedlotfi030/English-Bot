@@ -1,27 +1,75 @@
 /* ==========================================================
    English-Bot
-   placement.js
-   An English level test: grammar, vocabulary and reading, timed,
-   scored, and mapped to a CEFR level from A1 to C1.
+   placement.js  (version 9)
 
-   It runs entirely on the device: the question bank ships with the
-   app (js/placement-data.js), nothing is fetched, nothing is sent.
-   A run draws four grammar items and four vocabulary items per
-   level, plus two reading passages, and shuffles both the questions
-   and the options, so a retake is not the same paper.
+   The level test, rebuilt to the shape of a real employer
+   assessment (a 55-item, four-part paper), and made stronger:
+
+     Section 1  Vocabulary  30 items   8 minutes
+     Section 2  Grammar     15 items   8 minutes (3 passages)
+     Section 3  Reading     10 items  16 minutes (3 passages)
+     Section 4  Listening    8 items   6 minutes (device voice)
+
+   Behaviour, the same in all four sections:
+     - one item on screen at a time, no back, no skip
+     - a section countdown that starts when the section starts
+     - the time remaining is visible, and can be hidden
+     - when a section's time runs out the paper says plainly that
+       the answers already given still count
+
+   A retake is a different paper: the bank holds far more items
+   than one paper, every item is tagged with a CEFR level, each
+   section draws a balanced set across levels, and items this
+   device has already seen are only reused when the pool for a
+   section is exhausted (least recently seen first).
+
+   Scoring: overall percentage, a CEFR level from A1 to C2, a
+   per-section breakdown, and what to work on next. No level is
+   claimed until A1 is passed.
 ========================================================== */
 
 "use strict";
 
 const Placement = (() => {
 
-    const LEVELS = ["A1", "A2", "B1", "B2", "C1"];
+    const LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"];
 
-    const PER_LEVEL = 4;
+    const SEEN_KEY = "englishbot_placement_seen_v2";
 
-    const PASSAGES = 2;
+    const SECTIONS = [
 
-    const MINUTES = 20;
+        { key: "vocabulary", minutes: 8, count: 30 },
+
+        { key: "grammar", minutes: 11, count: 4 },
+
+        { key: "reading", minutes: 19, count: 4 },
+
+        { key: "listening", minutes: 9, count: 12 }
+
+    ];
+
+    const MODES = {
+
+        full: ["vocabulary", "grammar", "reading", "listening"]
+
+    };
+
+    /* How many items each section draws from each level. Keeping
+       the mix fixed is what keeps the level mapping valid from one
+       attempt to the next. */
+    const MIX = {
+
+        vocabulary: { A1: 5, A2: 5, B1: 5, B2: 5, C1: 5, C2: 5 },
+
+        listening: { A2: 2, B1: 3, B2: 3, C1: 2, C2: 2 }
+
+    };
+
+    /* Grammar and reading draw one passage from each tier, so every
+       paper has an easier and a harder passage. */
+    const TIERS = [["A2"], ["B1"], ["B2"], ["C1"]];
+
+    const READING_QUESTIONS = [3, 3, 3, 3];
 
     let state = null;
 
@@ -65,117 +113,340 @@ const Placement = (() => {
         return copy;
     }
 
-    /** Shuffle the options and keep the correct one in step. */
-    function withOptions(item) {
+    /* ======================================================
+       What this device has already seen
+    ====================================================== */
 
-        const pairs = item.options.map((text, index) => ({ text, correct: index === item.answer }));
+    function readSeen() {
 
-        const mixed = shuffle(pairs);
+        try {
 
-        return {
+            const raw = localStorage.getItem(SEEN_KEY);
 
-            options: mixed.map(pair => pair.text),
+            const box = raw ? JSON.parse(raw) : null;
 
-            answer: mixed.findIndex(pair => pair.correct)
+            return box && typeof box === "object" ? box : {};
 
-        };
+        }
+
+        catch (error) {
+
+            return {};
+        }
+    }
+
+    function writeSeen(map) {
+
+        try {
+
+            localStorage.setItem(SEEN_KEY, JSON.stringify(map));
+
+        }
+
+        catch (error) {
+
+            /* storage full or blocked: the test still runs */
+        }
+    }
+
+    function seenAt(map, key, id) {
+
+        const bucket = map[key];
+
+        return bucket && bucket[id] ? bucket[id] : 0;
+
+    }
+
+    /** Mark a batch of ids as seen now. */
+    function markSeen(keys) {
+
+        const map = readSeen();
+
+        const now = Date.now();
+
+        Object.keys(keys).forEach(key => {
+
+            if (!map[key]) map[key] = {};
+
+            keys[key].forEach(id => { map[key][id] = now; });
+
+        });
+
+        writeSeen(map);
+    }
+
+    /**
+     * Pick `count` items from a pool, preferring items this device
+     * has never seen, then the least recently seen. Within the same
+     * "seen" age the order is random, so two fresh papers differ.
+     */
+    function pick(pool, count, key) {
+
+        if (!pool.length) return [];
+
+        const map = readSeen();
+
+        const scored = shuffle(pool).map(item => ({
+
+            item,
+
+            seen: seenAt(map, key, item.id)
+
+        }));
+
+        scored.sort((a, b) => a.seen - b.seen);
+
+        return scored.slice(0, count).map(entry => entry.item);
     }
 
     function bank() {
 
-        return window.PLACEMENT_BANK || { grammar: [], vocabulary: [], reading: [] };
+        const source = window.PLACEMENT_BANK || {};
+
+        const data = {
+
+            vocabulary: (source.vocabulary || []).slice(),
+
+            grammar: (source.grammar || []).slice(),
+
+            reading: (source.reading || []).slice(),
+
+            listening: (source.listening || []).slice()
+
+        };
+
+        // Stable ids from the file order, so "seen" survives a reload.
+        Object.keys(data).forEach(key => {
+
+            data[key].forEach((item, index) => {
+
+                if (!item.id) item.id = key.slice(0, 1) + index;
+
+            });
+
+        });
+
+        return data;
+
+    }
+
+    function byLevel(list, level) {
+
+        return list.filter(item => item.level === level);
+
     }
 
     /* ======================================================
        Building a paper
     ====================================================== */
 
+    function drawVocabulary(source) {
+
+        const items = [];
+
+        Object.keys(MIX.vocabulary).forEach(level => {
+
+            pick(byLevel(source.vocabulary, level), MIX.vocabulary[level], "vocabulary")
+
+                .forEach(item => {
+
+                    const pairs = item.options.map((text, index) => ({ text, correct: index === item.answer }));
+
+                    const mixed = shuffle(pairs);
+
+                    items.push({
+
+                        uid: "v:" + item.id,
+
+                        id: item.id,
+
+                        kind: "vocabulary",
+
+                        level: item.level,
+
+                        prompt: item.def,
+
+                        options: mixed.map(pair => pair.text),
+
+                        answer: mixed.findIndex(pair => pair.correct)
+
+                    });
+                });
+
+        });
+
+        return shuffle(items);
+
+    }
+
+    function drawGrammar(source) {
+
+        const passages = [];
+
+        TIERS.forEach(tier => {
+
+            const pool = source.grammar.filter(item => tier.indexOf(item.level) > -1);
+
+            pick(pool, 1, "grammar").forEach(passage => {
+
+                passages.push({
+
+                    uid: "g:" + passage.id,
+
+                    id: passage.id,
+
+                    kind: "grammar",
+
+                    level: passage.level,
+
+                    title: passage.title,
+
+                    text: passage.text,
+
+                    blanks: passage.blanks.map(blank => {
+
+                        const pairs = blank.options.map((text, index) => ({ text, correct: index === blank.answer }));
+
+                        const mixed = shuffle(pairs);
+
+                        return {
+
+                            options: mixed.map(pair => pair.text),
+
+                            answer: mixed.findIndex(pair => pair.correct)
+
+                        };
+
+                    }),
+
+                    chosen: passage.blanks.map(() => -1)
+
+                });
+
+            });
+
+        });
+
+        return passages;
+
+    }
+
+    function drawReading(source) {
+
+        const passages = [];
+
+        TIERS.forEach((tier, position) => {
+
+            const pool = source.reading.filter(item => tier.indexOf(item.level) > -1);
+
+            pick(pool, 1, "reading").forEach(passage => {
+
+                const wanted = READING_QUESTIONS[position] || 3;
+
+                shuffle(passage.questions).slice(0, wanted).forEach((question, index) => {
+
+                    const pairs = question.options.map((text, i) => ({ text, correct: i === question.answer }));
+
+                    const mixed = shuffle(pairs);
+
+                    passages.push({
+
+                        uid: "r:" + passage.id + ":" + index,
+
+                        id: passage.id + ":" + index,
+
+                        kind: "reading",
+
+                        level: passage.level,
+
+                        passage: { title: passage.title, text: passage.text },
+
+                        prompt: question.q,
+
+                        options: mixed.map(pair => pair.text),
+
+                        answer: mixed.findIndex(pair => pair.correct),
+
+                        part: position + 1
+
+                    });
+
+                });
+
+            });
+
+        });
+
+        return passages;
+
+    }
+
+    function drawListening(source) {
+
+        const items = [];
+
+        Object.keys(MIX.listening).forEach(level => {
+
+            pick(byLevel(source.listening, level), MIX.listening[level], "listening")
+
+                .forEach(item => {
+
+                    const pairs = item.options.map((text, index) => ({ text, correct: index === item.answer }));
+
+                    const mixed = shuffle(pairs);
+
+                    items.push({
+
+                        uid: "l:" + item.id,
+
+                        id: item.id,
+
+                        kind: "listening",
+
+                        level: item.level,
+
+                        say: item.say || "",
+
+                        lines: item.lines || [],
+
+                        plays: 2,
+
+                        prompt: item.q,
+
+                        options: mixed.map(pair => pair.text),
+
+                        answer: mixed.findIndex(pair => pair.correct)
+
+                    });
+
+                });
+
+        });
+
+        return shuffle(items);
+
+    }
+
     function buildPaper() {
 
         const source = bank();
 
-        const questions = [];
+        return {
 
-        LEVELS.forEach(level => {
+            vocabulary: drawVocabulary(source),
 
-            const grammar = shuffle(source.grammar.filter(item => item.level === level)).slice(0, PER_LEVEL);
+            grammar: drawGrammar(source),
 
-            grammar.forEach(item => {
+            reading: drawReading(source),
 
-                const mixed = withOptions(item);
+            listening: drawListening(source)
 
-                questions.push({
+        };
 
-                    kind: "grammar",
-
-                    level,
-
-                    prompt: item.q,
-
-                    topic: item.topic,
-
-                    options: mixed.options,
-
-                    answer: mixed.answer
-
-                });
-            });
-
-            const vocabulary = shuffle(source.vocabulary.filter(item => item.level === level)).slice(0, PER_LEVEL);
-
-            vocabulary.forEach(item => {
-
-                const mixed = withOptions(item);
-
-                questions.push({
-
-                    kind: "vocabulary",
-
-                    level,
-
-                    prompt: item.q,
-
-                    word: item.word,
-
-                    options: mixed.options,
-
-                    answer: mixed.answer
-
-                });
-            });
-        });
-
-        const passages = shuffle(source.reading).slice(0, PASSAGES);
-
-        passages.forEach(passage => {
-
-            shuffle(passage.questions).forEach(question => {
-
-                const mixed = withOptions(question);
-
-                questions.push({
-
-                    kind: "reading",
-
-                    level: passage.level,
-
-                    prompt: question.q,
-
-                    passage: { title: passage.title, text: passage.text },
-
-                    options: mixed.options,
-
-                    answer: mixed.answer
-
-                });
-            });
-        });
-
-        return questions;
     }
 
     /* ======================================================
-       Screen
+       State
     ====================================================== */
 
     function box() {
@@ -183,100 +454,59 @@ const Placement = (() => {
         return document.getElementById("placementArea");
     }
 
-    function clock() {
+    function currentSection() {
 
-        if (!state) return "0:00";
+        if (!state) return null;
 
-        const left = Math.max(0, Math.round((state.endsAt - Date.now()) / 1000));
-
-        const minutes = Math.floor(left / 60);
-
-        const seconds = left % 60;
-
-        return minutes + ":" + String(seconds).padStart(2, "0");
+        return state.sections[state.sectionIndex] || null;
     }
 
-    function renderIntro() {
+    function currentItem() {
 
-        const target = box();
+        const section = currentSection();
 
-        if (!target) return;
+        if (!section) return null;
 
-        const total = PER_LEVEL * LEVELS.length * 2 + PASSAGES * 5;
-
-        target.innerHTML = `
-
-            <div class="placement-intro">
-
-                <p class="placement-lead">${escapeHtml(t("placement.desc"))}</p>
-
-                <ul class="placement-facts">
-
-                    <li><i class="fa-solid fa-list-check" aria-hidden="true"></i>
-
-                        ${escapeHtml(t("placement.fact.count", { n: total }))}</li>
-
-                    <li><i class="fa-solid fa-clock" aria-hidden="true"></i>
-
-                        ${escapeHtml(t("placement.fact.time", { n: MINUTES }))}</li>
-
-                    <li><i class="fa-solid fa-wifi" aria-hidden="true"></i>
-
-                        ${escapeHtml(t("placement.fact.offline"))}</li>
-
-                </ul>
-
-                <p class="hint">${escapeHtml(t("placement.fact.levels"))}</p>
-
-                <button class="btn btn-primary" id="placementStart">
-
-                    <i class="fa-solid fa-play" aria-hidden="true"></i> ${escapeHtml(t("placement.start"))}
-
-                </button>
-
-            </div>
-
-        `;
-
-        const start = document.getElementById("placementStart");
-
-        if (start) start.addEventListener("click", begin);
+        return section.items[section.index] || null;
     }
 
-    function begin() {
+    function clockLeft() {
 
-        const questions = buildPaper();
+        const section = currentSection();
 
-        if (!questions.length) return;
+        if (!section || !section.endsAt) return 0;
 
-        state = {
+        return Math.max(0, section.endsAt - Date.now());
+    }
 
-            questions,
+    function clockText() {
 
-            index: 0,
+        const left = Math.ceil(clockLeft() / 1000);
 
-            answers: new Array(questions.length).fill(-1),
+        return Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0");
+    }
 
-            endsAt: Date.now() + MINUTES * 60 * 1000,
-
-            done: false
-
-        };
+    function startTimer() {
 
         if (timer) clearInterval(timer);
 
-        timer = setInterval(tick, 1000);
+        timer = setInterval(tick, 500);
 
-        renderQuestion();
+        tick();
+    }
+
+    function stopTimer() {
+
+        if (timer) clearInterval(timer);
+
+        timer = null;
     }
 
     function tick() {
 
-        if (!state || state.done) {
+        const section = currentSection();
 
-            if (timer) clearInterval(timer);
-
-            timer = null;
+        if (!state || !section || section.phase !== "items") {
 
             return;
         }
@@ -285,82 +515,214 @@ const Placement = (() => {
 
         if (label) {
 
-            label.textContent = clock();
+            label.textContent = section.hidden ? "•:••" : clockText();
 
-            label.classList.toggle("is-low", state.endsAt - Date.now() < 60000);
+            label.classList.toggle("is-low", !section.hidden && clockLeft() < 60000);
+
         }
 
-        if (Date.now() >= state.endsAt) finish(true);
+        if (clockLeft() <= 0) endSection(true);
+
     }
 
-    function sectionLabel(kind) {
+    /* ======================================================
+       Intro
+    ====================================================== */
 
-        return t("placement.section." + kind);
-    }
-
-    function renderQuestion() {
+    function renderIntro() {
 
         const target = box();
 
-        if (!target || !state) return;
+        if (!target) return;
 
-        const question = state.questions[state.index];
+        const source = bank();
 
-        const total = state.questions.length;
+        const counts = {
 
-        const chosen = state.answers[state.index];
+            vocabulary: Object.keys(MIX.vocabulary).reduce((sum, level) => sum + MIX.vocabulary[level], 0),
 
-        const progress = Math.round((state.index / total) * 100);
+            grammar: 4 * 5,
+
+            reading: READING_QUESTIONS.reduce((sum, n) => sum + n, 0),
+
+            listening: Object.keys(MIX.listening).reduce((sum, level) => sum + MIX.listening[level], 0)
+
+        };
+
+        const total = counts.vocabulary + counts.grammar + counts.reading + counts.listening;
+
+        const minutes = SECTIONS.reduce((sum, section) => sum + section.minutes, 0);
+
+        const voice = typeof Speech !== "undefined" && Speech.supportsSpeech();
 
         target.innerHTML = `
 
-            <div class="placement-bar">
+            <div class="placement-intro">
 
-                <span class="placement-section">${escapeHtml(sectionLabel(question.kind))}</span>
+                <p class="placement-lead">${escapeHtml(t("p2.intro.lead"))}</p>
 
-                <span class="placement-count">${escapeHtml(t("placement.question", { n: state.index + 1, total }))}</span>
+                <ul class="p2-plan">
 
-                <span class="placement-clock" id="placementTimer" aria-live="off">${clock()}</span>
+                    <li><span class="p2-plan-name">1. ${escapeHtml(t("p2.section.vocabulary"))}</span>
+
+                        <span class="p2-plan-detail">${escapeHtml(t("p2.plan.vocabulary", { n: counts.vocabulary, m: 8 }))}</span></li>
+
+                    <li><span class="p2-plan-name">2. ${escapeHtml(t("p2.section.grammar"))}</span>
+
+                        <span class="p2-plan-detail">${escapeHtml(t("p2.plan.grammar", { n: counts.grammar, p: 4, m: 11 }))}</span></li>
+
+                    <li><span class="p2-plan-name">3. ${escapeHtml(t("p2.section.reading"))}</span>
+
+                        <span class="p2-plan-detail">${escapeHtml(t("p2.plan.reading", { n: counts.reading, p: 4, m: 19 }))}</span></li>
+
+                    <li><span class="p2-plan-name">4. ${escapeHtml(t("p2.section.listening"))}</span>
+
+                        <span class="p2-plan-detail">${escapeHtml(t("p2.plan.listening", { n: counts.listening, m: 9 }))}</span></li>
+
+                </ul>
+
+                <ul class="placement-facts">
+
+                    <li><i class="fa-solid fa-list-check" aria-hidden="true"></i> ${escapeHtml(t("p2.intro.count", { n: total }))}</li>
+
+                    <li><i class="fa-solid fa-clock" aria-hidden="true"></i> ${escapeHtml(t("p2.intro.total", { n: minutes }))}</li>
+
+                    <li><i class="fa-solid fa-wifi" aria-hidden="true"></i> ${escapeHtml(t("placement.fact.offline"))}</li>
+
+                </ul>
+
+                <p class="hint">${escapeHtml(t("p2.intro.rules"))}</p>
+
+                ${voice ? "" : `<p class="p2-warn"><i class="fa-solid fa-volume-xmark" aria-hidden="true"></i> ${escapeHtml(t("p2.intro.novoice"))}</p>`}
+
+                <button class="btn btn-primary" id="placementStart">
+
+                    <i class="fa-solid fa-play" aria-hidden="true"></i> ${escapeHtml(t("placement.start"))}
+
+                </button>
+
+                <p class="hint p2-bank-note">${escapeHtml(t("p2.intro.bank", {
+
+                    v: source.vocabulary.length,
+
+                    g: source.grammar.length * 5,
+
+                    r: source.reading.reduce((sum, item) => sum + item.questions.length, 0),
+
+                    l: source.listening.length
+
+                }))}</p>
 
             </div>
 
-            <div class="progress placement-progress"><span class="progress-bar" style="width:${progress}%"></span></div>
+        `;
 
-            ${question.passage ? `
+        const start = document.getElementById("placementStart");
 
-            <div class="placement-passage">
+        if (start) start.addEventListener("click", () => begin("full"));
 
-                <strong>${escapeHtml(question.passage.title)}</strong>
+    }
 
-                <p>${escapeHtml(question.passage.text)}</p>
+    function begin(mode) {
 
-            </div>` : ""}
+        const paper = buildPaper();
 
-            <p class="placement-prompt">${escapeHtml(question.prompt)}</p>
+        const keys = MODES[mode] || MODES.core;
 
-            <div class="placement-options" role="group">
+        state = {
 
-                ${question.options.map((option, index) => `
+            mode: mode || "core",
 
-                    <button class="placement-option${chosen === index ? " is-chosen" : ""}"
+            sections: SECTIONS.filter(config => keys.indexOf(config.key) > -1).map(config => ({
 
-                            data-option="${index}" aria-pressed="${chosen === index}">
+                key: config.key,
 
-                        <span class="placement-letter">${String.fromCharCode(65 + index)}</span>
+                minutes: config.minutes,
 
-                        <span>${escapeHtml(option)}</span>
+                items: paper[config.key] || [],
 
-                    </button>
+                index: 0,
 
-                `).join("")}
+                endsAt: 0,
 
-            </div>
+                phase: "intro",
 
-            <div class="placement-actions">
+                timeUp: false,
 
-                <button class="btn btn-primary" id="placementNext"${chosen === -1 ? " disabled" : ""}>
+                hidden: false
 
-                    ${escapeHtml(state.index === total - 1 ? t("placement.finish") : t("placement.next"))}
+            })),
+
+            sectionIndex: 0,
+
+            answers: {},
+
+            done: false
+
+        };
+
+        renderSectionIntro();
+    }
+
+    /* ======================================================
+       Section intro and flow
+    ====================================================== */
+
+    function sectionItems(section) {
+
+        if (section.key === "grammar") return section.items.length * 5;
+
+        return section.items.length;
+
+    }
+
+    function renderSectionIntro() {
+
+        const target = box();
+
+        const section = currentSection();
+
+        if (!target || !section) return;
+
+        stopTimer();
+
+        section.phase = "intro";
+
+        target.innerHTML = `
+
+            <div class="placement-intro p2-section-intro">
+
+                <p class="p2-eyebrow">${escapeHtml(t("p2.section.of", {
+
+                    n: state.sectionIndex + 1,
+
+                    total: state.sections.length
+
+                }))}</p>
+
+                <h3 class="p2-section-title">${escapeHtml(t("p2.section." + section.key))}</h3>
+
+                <p class="placement-lead">${escapeHtml(t("p2.section.about." + section.key))}</p>
+
+                <ul class="placement-facts">
+
+                    <li><i class="fa-solid fa-list-check" aria-hidden="true"></i> ${escapeHtml(t("p2.section.items", { n: sectionItems(section) }))}</li>
+
+                    <li><i class="fa-solid fa-clock" aria-hidden="true"></i> ${escapeHtml(t("p2.section.minutes", { n: section.minutes }))}</li>
+
+                    <li><i class="fa-solid fa-stopwatch" aria-hidden="true"></i> ${escapeHtml(t("p2.section.starts"))}</li>
+
+                </ul>
+
+                ${section.key === "listening" && !(typeof Speech !== "undefined" && Speech.supportsSpeech())
+
+                    ? `<p class="p2-warn"><i class="fa-solid fa-volume-xmark" aria-hidden="true"></i> ${escapeHtml(t("p2.listening.novoice"))}</p>`
+
+                    : ""}
+
+                <button class="btn btn-primary" id="placementSectionStart">
+
+                    <i class="fa-solid fa-play" aria-hidden="true"></i> ${escapeHtml(t("p2.section.start"))}
 
                 </button>
 
@@ -368,150 +730,989 @@ const Placement = (() => {
 
         `;
 
+        const start = document.getElementById("placementSectionStart");
+
+        if (start) {
+
+            start.addEventListener("click", () => {
+
+                section.phase = "items";
+
+                section.endsAt = Date.now() + section.minutes * 60 * 1000;
+
+                startTimer();
+
+                renderItem();
+
+            });
+
+        }
+    }
+
+    function endSection(ranOut) {
+
+        const section = currentSection();
+
+        if (!state || !section || section.phase === "ended") return;
+
+        stopTimer();
+
+        section.phase = "ended";
+
+        section.timeUp = !!ranOut;
+
+        if (ranOut) {
+
+            section.endsAt = Date.now();
+
+        }
+
+        renderSectionEnd();
+    }
+
+    function renderSectionEnd() {
+
+        const target = box();
+
+        const section = currentSection();
+
+        if (!target || !section) return;
+
+        const last = state.sectionIndex >= state.sections.length - 1;
+
+        const given = section.key === "grammar"
+
+            ? section.items.reduce((sum, passage) => sum + passage.chosen.filter(value => value > -1).length, 0)
+
+            : section.items.filter(item => state.answers[item.uid] > -1).length;
+
+        target.innerHTML = `
+
+            <div class="placement-intro p2-section-end">
+
+                <h3 class="p2-section-title">${escapeHtml(t("p2.section." + section.key))}</h3>
+
+                ${section.timeUp
+
+                    ? `<p class="p2-timeup"><i class="fa-solid fa-hourglass-end" aria-hidden="true"></i> <strong>${escapeHtml(t("p2.timeup.title"))}</strong><br>${escapeHtml(t("p2.timeup.body"))}</p>`
+
+                    : `<p class="p2-done"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> ${escapeHtml(t("p2.section.finished"))}</p>`}
+
+                <p class="hint">${escapeHtml(t("p2.section.answered", { n: given, total: sectionItems(section) }))}</p>
+
+                <button class="btn btn-primary" id="placementSectionNext">
+
+                    ${escapeHtml(last ? t("p2.section.result") : t("p2.section.next"))}
+
+                </button>
+
+            </div>
+
+        `;
+
+        const next = document.getElementById("placementSectionNext");
+
+        if (next) {
+
+            next.addEventListener("click", () => {
+
+                if (last) finish();
+
+                else {
+
+                    state.sectionIndex += 1;
+
+                    renderSectionIntro();
+
+                }
+
+            });
+
+        }
+    }
+
+    function advance() {
+
+        const section = currentSection();
+
+        if (!state || !section) return;
+
+        section.index += 1;
+
+        if (section.index >= section.items.length) endSection(false);
+
+        else renderItem();
+
+    }
+
+    /* ======================================================
+       Shared screen furniture
+    ====================================================== */
+
+    function barHtml(section, item) {
+
+        const total = section.key === "grammar" ? section.items.length : section.items.length;
+
+        const number = Math.min(section.index + 1, total);
+
+        return `
+
+            <div class="placement-bar">
+
+                <span class="placement-section">${escapeHtml(t("p2.section." + section.key))}</span>
+
+                <span class="placement-count">${escapeHtml(t("p2.item.of", { n: number, total }))}</span>
+
+                <button class="p2-time${section.hidden ? " is-hidden" : ""}" id="placementTimeToggle"
+
+                        type="button" aria-pressed="${section.hidden}"
+
+                        title="${escapeHtml(section.hidden ? t("p2.time.show") : t("p2.time.hide"))}">
+
+                    <i class="fa-solid ${section.hidden ? "fa-eye-slash" : "fa-clock"}" aria-hidden="true"></i>
+
+                    <span class="p2-clock${clockLeft() < 60000 ? " is-low" : ""}" id="placementTimer" aria-live="off">${section.hidden ? "•:••" : clockText()}</span>
+
+                    <span class="p2-time-label">${escapeHtml(section.hidden ? t("p2.time.show") : t("p2.time.hide"))}</span>
+
+                </button>
+
+            </div>
+
+            <div class="progress placement-progress"><span class="progress-bar" style="width:${Math.round(((section.index) / Math.max(total, 1)) * 100)}%"></span></div>
+
+        `;
+
+    }
+
+    function bindBar(section) {
+
+        const toggle = document.getElementById("placementTimeToggle");
+
+        if (!toggle) return;
+
+        toggle.addEventListener("click", () => {
+
+            section.hidden = !section.hidden;
+
+            toggle.classList.toggle("is-hidden", section.hidden);
+
+            toggle.setAttribute("aria-pressed", String(section.hidden));
+
+            const clock = toggle.querySelector("#placementTimer");
+
+            if (clock) clock.textContent = section.hidden ? "•:••" : clockText();
+
+            const icon = toggle.querySelector("i");
+
+            if (icon) icon.className = "fa-solid " + (section.hidden ? "fa-eye-slash" : "fa-clock");
+
+            const label = toggle.querySelector(".p2-time-label");
+
+            if (label) label.textContent = section.hidden ? t("p2.time.show") : t("p2.time.hide");
+
+        });
+
+    }
+
+    function optionsHtml(options, chosen) {
+
+        return `<div class="placement-options p2-options" role="group">
+
+            ${options.map((option, index) => `
+
+                <button class="placement-option${chosen === index ? " is-chosen" : ""}"
+
+                        data-option="${index}" aria-pressed="${chosen === index}">
+
+                    <span>${escapeHtml(option)}</span>
+
+                </button>
+
+            `).join("")}
+
+        </div>`;
+
+    }
+
+    /* ======================================================
+       Item screens
+    ====================================================== */
+
+    function renderItem() {
+
+        const section = currentSection();
+
+        const item = currentItem();
+
+        if (!section || !item) return;
+
+        if (section.key === "vocabulary") renderVocabulary(section, item);
+
+        else if (section.key === "grammar") renderGrammar(section, item);
+
+        else if (section.key === "reading") renderReading(section, item);
+
+        else renderListening(section, item);
+
+    }
+
+    function renderVocabulary(section, item) {
+
+        const target = box();
+
+        if (!target) return;
+
+        const chosen = state.answers[item.uid];
+
+        const value = chosen === undefined ? -1 : chosen;
+
+        target.innerHTML = `
+
+            ${barHtml(section, item)}
+
+            <div class="p2-card">
+
+                <p class="p2-label">${escapeHtml(t("p2.vocab.label"))}</p>
+
+                <p class="p2-definition">${escapeHtml(item.prompt)}</p>
+
+                <p class="p2-label">${escapeHtml(t("p2.vocab.choose"))}</p>
+
+                ${optionsHtml(item.options, value)}
+
+            </div>
+
+            <div class="placement-actions">
+
+                <button class="btn btn-primary" id="placementNext"${value === -1 ? " disabled" : ""}>
+
+                    ${escapeHtml(t("p2.continue"))}
+
+                </button>
+
+            </div>
+
+        `;
+
+        bindBar(section);
+
         target.querySelectorAll("[data-option]").forEach(button => {
 
             button.addEventListener("click", () => {
 
-                state.answers[state.index] = Number(button.dataset.option);
+                state.answers[item.uid] = Number(button.dataset.option);
 
-                renderQuestion();
+                target.querySelectorAll("[data-option]").forEach(other => {
+
+                    const on = other === button;
+
+                    other.classList.toggle("is-chosen", on);
+
+                    other.setAttribute("aria-pressed", String(on));
+
+                });
+
+                const next = document.getElementById("placementNext");
+
+                if (next) next.disabled = false;
+
             });
 
         });
 
         const next = document.getElementById("placementNext");
 
-        if (next) {
+        if (next) next.addEventListener("click", () => {
 
-            next.addEventListener("click", () => {
+            if (state.answers[item.uid] === undefined) return;
 
-                if (state.answers[state.index] === -1) return;
+            advance();
 
-                if (state.index === total - 1) finish(false);
+        });
 
-                else {
+    }
 
-                    state.index += 1;
+    function renderGrammar(section, passage) {
 
-                    renderQuestion();
+        const target = box();
+
+        if (!target) return;
+
+        const parts = passage.text.split(/\{\{(\d)\}\}/g);
+
+        let blankIndex = 0;
+
+        const body = parts.map(part => {
+
+            if (!/^\d$/.test(part)) return escapeHtml(part);
+
+            const index = blankIndex;
+
+            blankIndex += 1;
+
+            const chosen = passage.chosen[index];
+
+            return `<button class="p2-blank${chosen > -1 ? " is-filled" : ""}" data-blank="${index}" type="button">` +
+
+                `${chosen > -1 ? escapeHtml(passage.blanks[index].options[chosen]) : String(index + 1)}</button>`;
+
+        }).join("");
+
+        const filled = passage.chosen.filter(value => value > -1).length;
+
+        target.innerHTML = `
+
+            ${barHtml(section, passage)}
+
+            <div class="p2-card">
+
+                <p class="p2-label">${escapeHtml(t("p2.grammar.label"))}</p>
+
+                <h3 class="p2-passage-title">${escapeHtml(passage.title)}</h3>
+
+                <p class="p2-cloze">${body}</p>
+
+                <div id="p2Choices" class="p2-choices hidden"></div>
+
+                <p class="p2-hint">${escapeHtml(t("p2.grammar.hint"))}</p>
+
+            </div>
+
+            <div class="placement-actions">
+
+                <button class="btn btn-primary" id="placementSubmit"${filled < passage.blanks.length ? " disabled" : ""}>
+
+                    ${escapeHtml(filled < passage.blanks.length ? t("p2.grammar.fill", { n: filled, total: passage.blanks.length }) : t("p2.grammar.submit"))}
+
+                </button>
+
+            </div>
+
+        `;
+
+        bindBar(section);
+
+        let open = -1;
+
+        const panel = document.getElementById("p2Choices");
+
+        const submit = document.getElementById("placementSubmit");
+
+        function paint() {
+
+            target.querySelectorAll("[data-blank]").forEach(button => {
+
+                const index = Number(button.dataset.blank);
+
+                const chosen = passage.chosen[index];
+
+                button.classList.toggle("is-filled", chosen > -1);
+
+                button.classList.toggle("is-open", index === open);
+
+                button.textContent = chosen > -1 ? passage.blanks[index].options[chosen] : String(index + 1);
+
+            });
+
+            const done = passage.chosen.filter(value => value > -1).length;
+
+            if (submit) {
+
+                submit.disabled = done < passage.blanks.length;
+
+                submit.textContent = done < passage.blanks.length
+
+                    ? t("p2.grammar.fill", { n: done, total: passage.blanks.length })
+
+                    : t("p2.grammar.submit");
+
+            }
+
+        }
+
+        function openBlank(index) {
+
+            open = index;
+
+            if (!panel) return;
+
+            const blank = passage.blanks[index];
+
+            panel.classList.remove("hidden");
+
+            panel.innerHTML = `
+
+                <p class="p2-label">${escapeHtml(t("p2.grammar.blank", { n: index + 1 }))}</p>
+
+                <div class="p2-choice-row">
+
+                    ${blank.options.map((option, choice) => `
+
+                        <button class="p2-choice${passage.chosen[index] === choice ? " is-chosen" : ""}"
+
+                                data-choice="${choice}" type="button">${escapeHtml(option)}</button>
+
+                    `).join("")}
+
+                </div>
+
+            `;
+
+            panel.querySelectorAll("[data-choice]").forEach(button => {
+
+                button.addEventListener("click", () => {
+
+                    passage.chosen[index] = Number(button.dataset.choice);
+
+                    open = -1;
+
+                    panel.classList.add("hidden");
+
+                    panel.innerHTML = "";
+
+                    paint();
+
+                });
+
+            });
+
+            paint();
+
+        }
+
+        target.querySelectorAll("[data-blank]").forEach(button => {
+
+            button.addEventListener("click", () => openBlank(Number(button.dataset.blank)));
+
+        });
+
+        if (submit) {
+
+            submit.addEventListener("click", () => {
+
+                if (passage.chosen.filter(value => value > -1).length < passage.blanks.length) return;
+
+                advance();
+
+            });
+
+        }
+
+    }
+
+    function renderReading(section, item) {
+
+        const target = box();
+
+        if (!target) return;
+
+        const chosen = state.answers[item.uid];
+
+        const value = chosen === undefined ? -1 : chosen;
+
+        target.innerHTML = `
+
+            ${barHtml(section, item)}
+
+            <div class="p2-passage">
+
+                <strong>${escapeHtml(item.passage.title)}</strong>
+
+                <p>${escapeHtml(item.passage.text)}</p>
+
+            </div>
+
+            <div class="p2-card">
+
+                <p class="p2-label">${escapeHtml(t("p2.reading.label"))}</p>
+
+                <p class="p2-question">${escapeHtml(item.prompt)}</p>
+
+                ${optionsHtml(item.options, value)}
+
+            </div>
+
+            <div class="placement-actions">
+
+                <button class="btn btn-primary" id="placementNext"${value === -1 ? " disabled" : ""}>
+
+                    ${escapeHtml(t("p2.continue"))}
+
+                </button>
+
+            </div>
+
+        `;
+
+        bindBar(section);
+
+        target.querySelectorAll("[data-option]").forEach(button => {
+
+            button.addEventListener("click", () => {
+
+                state.answers[item.uid] = Number(button.dataset.option);
+
+                target.querySelectorAll("[data-option]").forEach(other => {
+
+                    const on = other === button;
+
+                    other.classList.toggle("is-chosen", on);
+
+                    other.setAttribute("aria-pressed", String(on));
+
+                });
+
+                const next = document.getElementById("placementNext");
+
+                if (next) next.disabled = false;
+
+            });
+
+        });
+
+        const next = document.getElementById("placementNext");
+
+        if (next) next.addEventListener("click", () => {
+
+            if (state.answers[item.uid] === undefined) return;
+
+            advance();
+
+        });
+
+    }
+
+    function renderListening(section, item) {
+
+        const target = box();
+
+        if (!target) return;
+
+        const chosen = state.answers[item.uid];
+
+        const value = chosen === undefined ? -1 : chosen;
+
+        const canSpeak = typeof Speech !== "undefined" && Speech.supportsSpeech();
+
+        const script = item.lines && item.lines.length ? item.lines.join(" ") : item.say;
+
+        target.innerHTML = `
+
+            ${barHtml(section, item)}
+
+            <div class="p2-card">
+
+                <p class="p2-label">${escapeHtml(t("p2.listening.label"))}</p>
+
+                <div class="p2-player">
+
+                    <button class="btn btn-secondary p2-play" id="placementPlay"${canSpeak ? "" : " disabled"}>
+
+                        <i class="fa-solid fa-volume-high" aria-hidden="true"></i> ${escapeHtml(t("p2.listening.play"))}
+
+                    </button>
+
+                    <span class="p2-player-note" id="placementPlayerNote">${escapeHtml(canSpeak ? t("p2.listening.plays", { n: item.plays }) : t("p2.listening.novoice"))}</span>
+
+                </div>
+
+                ${canSpeak ? "" : `<p class="p2-transcript"><strong>${escapeHtml(t("p2.listening.transcript"))}</strong> ${escapeHtml(script)}</p>`}
+
+                <p class="p2-question">${escapeHtml(item.prompt)}</p>
+
+                ${optionsHtml(item.options, value)}
+
+            </div>
+
+            <div class="placement-actions">
+
+                <button class="btn btn-primary" id="placementNext"${value === -1 ? " disabled" : ""}>
+
+                    ${escapeHtml(t("p2.continue"))}
+
+                </button>
+
+            </div>
+
+        `;
+
+        bindBar(section);
+
+        const play = document.getElementById("placementPlay");
+
+        const note = document.getElementById("placementPlayerNote");
+
+        if (play && canSpeak) {
+
+            play.addEventListener("click", () => {
+
+                if (item.plays <= 0) return;
+
+                item.plays -= 1;
+
+                play.classList.add("playing");
+
+                if (note) note.textContent = t("p2.listening.plays", { n: item.plays });
+
+                if (item.plays <= 0) {
+
+                    play.disabled = true;
+
+                    play.classList.add("is-spent");
 
                 }
+
+                const options = { button: play };
+
+                const ok = item.lines && item.lines.length
+
+                    ? Speech.speakLines(item.lines, "en-US", options)
+
+                    : Speech.speakText(script, "en-US", options);
+
+                if (!ok) showToast(t("p2.listening.novoice"), "warning");
+
             });
+
         }
 
-        if (state.endsAt - Date.now() < 60000) {
+        target.querySelectorAll("[data-option]").forEach(button => {
 
-            const label = document.getElementById("placementTimer");
+            button.addEventListener("click", () => {
 
-            if (label) label.classList.add("is-low");
-        }
+                state.answers[item.uid] = Number(button.dataset.option);
+
+                target.querySelectorAll("[data-option]").forEach(other => {
+
+                    const on = other === button;
+
+                    other.classList.toggle("is-chosen", on);
+
+                    other.setAttribute("aria-pressed", String(on));
+
+                });
+
+                const next = document.getElementById("placementNext");
+
+                if (next) next.disabled = false;
+
+            });
+
+        });
+
+        const next = document.getElementById("placementNext");
+
+        if (next) next.addEventListener("click", () => {
+
+            if (state.answers[item.uid] === undefined) return;
+
+            advance();
+
+        });
+
     }
 
     /* ======================================================
        Scoring
     ====================================================== */
 
-    function scoreOf() {
+    function sectionOf(key) {
 
-        const byLevel = {};
+        if (!state) return { items: [], key, minutes: 0 };
 
-        LEVELS.forEach(level => { byLevel[level] = { right: 0, total: 0 }; });
-
-        const reading = { right: 0, total: 0 };
-
-        state.questions.forEach((question, index) => {
-
-            const correct = state.answers[index] === question.answer;
-
-            // The level comes from grammar and vocabulary, which are
-            // drawn evenly per level. Reading is reported on its own:
-            // ten questions from two passages would otherwise weigh a
-            // single level far too heavily.
-            if (question.kind === "reading") {
-
-                reading.total += 1;
-
-                if (correct) reading.right += 1;
-
-                return;
-            }
-
-            const bucket = byLevel[question.level];
-
-            if (!bucket) return;
-
-            bucket.total += 1;
-
-            if (correct) bucket.right += 1;
-        });
-
-        let right = 0;
-
-        let answered = 0;
-
-        state.questions.forEach((question, index) => {
-
-            if (state.answers[index] === question.answer) right += 1;
-
-            if (state.answers[index] > -1) answered += 1;
-        });
-
-        // The level is the highest band passed, and every band below it
-        // must be passed too: a placement, not a lucky guess. If the A1
-        // band itself is not passed, there is no level to claim: the
-        // result says "below A1" rather than handing out a label the
-        // score does not support.
-        let level = null;
-
-        for (const code of LEVELS) {
-
-            const bucket = byLevel[code];
-
-            if (!bucket.total) break;
-
-            if (bucket.right / bucket.total >= 0.5) level = code;
-
-            else break;
-        }
-
-        return { right, answered, total: state.questions.length, byLevel, reading, level };
+        return state.sections.find(section => section.key === key) || { items: [], key, minutes: 0 };
 
     }
 
-    function finish(ranOut) {
+    function scoreOf() {
+
+        const sections = {};
+
+        const bands = {};
+
+        LEVELS.forEach(level => { bands[level] = { right: 0, total: 0 }; });
+
+        function note(level, correct) {
+
+            if (!bands[level]) return;
+
+            bands[level].total += 1;
+
+            if (correct) bands[level].right += 1;
+
+        }
+
+        const vocab = { right: 0, total: 0, answered: 0 };
+
+        sectionOf("vocabulary").items.forEach(item => {
+
+            const chosen = state.answers[item.uid];
+
+            const correct = chosen === item.answer;
+
+            vocab.total += 1;
+
+            if (chosen !== undefined) vocab.answered += 1;
+
+            if (correct) vocab.right += 1;
+
+            note(item.level, correct);
+
+        });
+
+        const grammar = { right: 0, total: 0, answered: 0 };
+
+        sectionOf("grammar").items.forEach(passage => {
+
+            passage.blanks.forEach((blank, index) => {
+
+                const chosen = passage.chosen[index];
+
+                const correct = chosen === blank.answer;
+
+                grammar.total += 1;
+
+                if (chosen > -1) grammar.answered += 1;
+
+                if (correct) grammar.right += 1;
+
+                note(passage.level, correct);
+
+            });
+
+        });
+
+        const reading = { right: 0, total: 0, answered: 0 };
+
+        sectionOf("reading").items.forEach(item => {
+
+            const chosen = state.answers[item.uid];
+
+            const correct = chosen === item.answer;
+
+            reading.total += 1;
+
+            if (chosen !== undefined) reading.answered += 1;
+
+            if (correct) reading.right += 1;
+
+            note(item.level, correct);
+
+        });
+
+        const listening = { right: 0, total: 0, answered: 0 };
+
+        sectionOf("listening").items.forEach(item => {
+
+            const chosen = state.answers[item.uid];
+
+            const correct = chosen === item.answer;
+
+            listening.total += 1;
+
+            if (chosen !== undefined) listening.answered += 1;
+
+            if (correct) listening.right += 1;
+
+            note(item.level, correct);
+
+        });
+
+        sections.vocabulary = vocab;
+
+        sections.grammar = grammar;
+
+        sections.reading = reading;
+
+        sections.listening = listening;
+
+        const total = vocab.total + grammar.total + reading.total + listening.total;
+
+        const right = vocab.right + grammar.right + reading.right + listening.right;
+
+        const percent = total ? Math.round((right / total) * 100) : 0;
+
+        // The level the raw score points to.
+        let candidate = null;
+
+        if (percent >= 95) candidate = "C2";
+
+        else if (percent >= 85) candidate = "C1";
+
+        else if (percent >= 70) candidate = "B2";
+
+        else if (percent >= 55) candidate = "B1";
+
+        else if (percent >= 40) candidate = "A2";
+
+        else if (percent >= 25) candidate = "A1";
+
+        // Every band up to the claimed level has to be passed too: a
+        // placement, not a lucky guess. If A1 itself is not passed,
+        // there is no level to claim.
+        let cap = null;
+
+        for (const level of LEVELS) {
+
+            const band = bands[level];
+
+            if (band.total < 3) break;
+
+            if (band.right / band.total >= 0.5) cap = level;
+
+            else break;
+
+        }
+
+        const level = cap === null
+
+            ? null
+
+            : LEVELS[Math.min(candidate === null ? 0 : LEVELS.indexOf(candidate), LEVELS.indexOf(cap))];
+
+        return { sections, bands, total, right, percent, level, cap, candidate };
+
+    }
+
+    function finish() {
 
         if (!state || state.done) return;
 
         state.done = true;
 
-        if (timer) clearInterval(timer);
+        stopTimer();
 
-        timer = null;
+        markSeen({
+
+            vocabulary: sectionOf("vocabulary").items.map(item => item.id),
+
+            grammar: sectionOf("grammar").items.map(item => item.id),
+
+            reading: sectionOf("reading").items.map(item => item.id),
+
+            listening: sectionOf("listening").items.map(item => item.id)
+
+        });
 
         const score = scoreOf();
 
-        renderResult(score, ranOut);
+        // The level is saved for the rest of the app: the daily five
+        // words come from this level and the one above it.
+        if (typeof saveLevelResult === "function") saveLevelResult(score.level);
+
+        renderResult(score);
+
     }
 
-    function renderResult(score, ranOut) {
+    function focusFor(score) {
+
+        const list = [];
+
+        const order = state.sections.map(section => section.key);
+
+        const weak = order
+
+            .map(key => ({ key, part: score.sections[key] }))
+
+            .filter(entry => entry.part.total > 0)
+
+            .map(entry => ({ key: entry.key, ratio: entry.part.right / entry.part.total }))
+
+            .sort((a, b) => a.ratio - b.ratio);
+
+        weak.slice(0, 2).forEach(entry => {
+
+            if (entry.ratio < 0.75) list.push(t("p2.focus." + entry.key));
+
+        });
+
+        const ceiling = score.level ? LEVELS.indexOf(score.level) : -1;
+
+        const weakestBand = LEVELS
+
+            .filter(level => score.bands[level].total >= 3 && LEVELS.indexOf(level) <= ceiling)
+
+            .map(level => ({ level, ratio: score.bands[level].right / score.bands[level].total }))
+
+            .sort((a, b) => a.ratio - b.ratio)[0];
+
+        if (weakestBand && weakestBand.ratio < 0.7) {
+
+            list.push(t("p2.focus.band", { level: weakestBand.level }));
+
+        }
+
+        if (!list.length) list.push(t("p2.focus.keep"));
+
+        if (score.level) {
+
+            const steps = t("placement.focus." + score.level).split("|");
+
+            if (steps.length) list.push(steps[0]);
+
+        }
+
+        return list.slice(0, 4);
+    }
+
+    function renderResult(score) {
 
         const target = box();
 
         if (!target) return;
 
-        const percent = Math.round((score.right / score.total) * 100);
-
         const below = !score.level;
 
-        const levelIndex = below ? -1 : LEVELS.indexOf(score.level);
+        const rows = state.sections.map(section => section.key).map(key => {
+
+            const part = score.sections[key];
+
+            const value = part.total ? Math.round((part.right / part.total) * 100) : 0;
+
+            return `
+
+                <div class="placement-row p2-row">
+
+                    <span class="placement-row-code p2-row-name">${escapeHtml(t("p2.section." + key))}</span>
+
+                    <span class="placement-row-bar"><span style="width:${value}%"></span></span>
+
+                    <span class="placement-row-value">${part.right}/${part.total} · ${value}%</span>
+
+                </div>`;
+
+        }).join("");
+
+        const bandRows = LEVELS.map(level => {
+
+            const band = score.bands[level];
+
+            if (!band.total) return "";
+
+            const value = Math.round((band.right / band.total) * 100);
+
+            const current = score.level === level;
+
+            return `
+
+                <div class="placement-row p2-band${current ? " is-current" : ""}">
+
+                    <span class="placement-row-code">${escapeHtml(level)}</span>
+
+                    <span class="placement-row-bar"><span style="width:${value}%"></span></span>
+
+                    <span class="placement-row-value">${band.right}/${band.total}</span>
+
+                </div>`;
+
+        }).join("");
 
         target.innerHTML = `
 
-            <div class="placement-result">
+            <div class="placement-result p2-result">
 
-                ${ranOut ? `<p class="placement-timeout"><i class="fa-solid fa-hourglass-end" aria-hidden="true"></i>
-
-                    ${escapeHtml(t("placement.timeup"))}</p>` : ""}
+                <p class="p2-eyebrow">${escapeHtml(t("p2.result.title"))}</p>
 
                 ${below ? `
 
@@ -531,63 +1732,43 @@ const Placement = (() => {
 
                 </div>`}
 
-                <p class="placement-score">${escapeHtml(t("placement.score", {
+                <p class="p2-overall">
 
-                    right: score.right,
+                    <span class="p2-overall-number">${score.percent}%</span>
 
-                    total: score.total,
+                    <span class="p2-overall-detail">${escapeHtml(t("placement.score", {
 
-                    percent
+                        right: score.right,
 
-                }))}</p>
+                        total: score.total,
 
-                <div class="placement-breakdown">
+                        percent: score.percent
 
-                    ${LEVELS.map((code, index) => {
+                    }))}</span>
 
-                        const bucket = score.byLevel[code];
+                </p>
 
-                        const value = bucket.total ? Math.round((bucket.right / bucket.total) * 100) : 0;
+                <h3 class="p2-block-title">${escapeHtml(t("p2.result.bySection"))}</h3>
 
-                        return `
+                <div class="placement-breakdown">${rows}</div>
 
-                        <div class="placement-row${index === levelIndex ? " is-current" : ""}">
+                <h3 class="p2-block-title">${escapeHtml(t("p2.result.byBand"))}</h3>
 
-                            <span class="placement-row-code">${escapeHtml(code)}</span>
+                <div class="placement-breakdown p2-bands">${bandRows}</div>
 
-                            <span class="placement-row-bar"><span style="width:${value}%"></span></span>
+                <p class="hint">${escapeHtml(t("p2.result.floor"))}</p>
 
-                            <span class="placement-row-value">${bucket.right}/${bucket.total}</span>
+                ${score.level ? `<p class="hint p2-daily-note">${escapeHtml(t("p2.result.daily", {
 
-                        </div>`;
+                    levels: [score.level, LEVELS[LEVELS.indexOf(score.level) + 1]].filter(Boolean).join(" · ")
 
-                    }).join("")}
-
-                    <div class="placement-row placement-row-reading">
-
-                        <span class="placement-row-code">${escapeHtml(t("placement.section.reading"))}</span>
-
-                        <span class="placement-row-bar"><span style="width:${Math.round((score.reading.right / Math.max(score.reading.total, 1)) * 100)}%"></span></span>
-
-                        <span class="placement-row-value">${score.reading.right}/${score.reading.total}</span>
-
-                    </div>
-
-                </div>
+                }))}</p>` : ""}
 
                 <div class="placement-next-steps">
 
                     <strong>${escapeHtml(t("placement.focus.title"))}</strong>
 
-                    <ul>
-
-                        ${t("placement.focus." + (score.level || "below")).split("|").map(item =>
-
-                            "<li>" + escapeHtml(item) + "</li>"
-
-                        ).join("")}
-
-                    </ul>
+                    <ul>${focusFor(score).map(item => "<li>" + escapeHtml(item) + "</li>").join("")}</ul>
 
                 </div>
 
@@ -624,6 +1805,7 @@ const Placement = (() => {
             state = null;
 
             renderIntro();
+
         });
 
         const vocab = document.getElementById("placementVocab");
@@ -633,27 +1815,31 @@ const Placement = (() => {
         const grammar = document.getElementById("placementGrammar");
 
         if (grammar) grammar.addEventListener("click", () => UI.loadPage("checker"));
+
     }
 
-    /** Fill #placementArea (called by the Level test page). */
+    /* ======================================================
+       Public
+    ====================================================== */
+
     function mount() {
 
-        if (timer) clearInterval(timer);
-
-        timer = null;
+        stopTimer();
 
         state = null;
 
         renderIntro();
+
     }
 
     function stop() {
 
-        if (timer) clearInterval(timer);
+        stopTimer();
 
-        timer = null;
+        if (typeof Speech !== "undefined") Speech.stop();
 
         state = null;
+
     }
 
     return { mount, stop };

@@ -282,6 +282,78 @@ const Speech = (() => {
 
     }
 
+
+    /**
+     * Say several short lines one after another, as a short exchange.
+     * The pitch changes between lines so two speakers can be told
+     * apart without naming them.
+     * @param {string[]} lines
+     * @param {string} lang
+     * @param {Object} [options]
+     */
+    function speakLines(lines, lang, options) {
+
+        const list = (lines || []).map(line => String(line || "").trim()).filter(Boolean);
+
+        if (!list.length) return false;
+
+        if (!supportsSpeech()) {
+
+            if (typeof showToast === "function") showToast(tr("common.no_speech"), "warning");
+
+            return false;
+        }
+
+        stop();
+
+        setActive((options && options.button) || null);
+
+        const settings = (typeof loadSettings === "function") ? loadSettings() : {};
+
+        const rate = (options && options.rate) || settings.speechRate || 1;
+
+        const voice = voiceFor(lang);
+
+        list.forEach((line, index) => {
+
+            const utterance = new SpeechSynthesisUtterance(line);
+
+            utterance.lang = lang;
+
+            utterance.rate = rate;
+
+            utterance.pitch = index % 2 === 0 ? 0.95 : 1.25;
+
+            utterance.volume = 1;
+
+            if (voice) {
+
+                try {
+
+                    utterance.voice = voice;
+
+                }
+
+                catch (error) {
+
+                    /* the language still picks a usable voice */
+
+                }
+            }
+
+            if (index === list.length - 1) {
+
+                utterance.onend = () => setActive(null);
+
+                utterance.onerror = () => setActive(null);
+            }
+
+            window.speechSynthesis.speak(utterance);
+        });
+
+        return true;
+    }
+
     /* ======================================================
        Public API
     ====================================================== */
@@ -291,6 +363,8 @@ const Speech = (() => {
         say,
 
         speakText,
+
+        speakLines,
 
         stop,
 

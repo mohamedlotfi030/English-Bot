@@ -3,12 +3,20 @@
    daily.js
    "5 words today" and the day streak on the Home page.
 
-   The five words come from the CEFR list that already ships with
-   the app (A1 and A2, the beginner levels). They are picked from
-   the date itself, so the same five words come back after a
-   reload, and new words arrive tomorrow. Everything is kept in
-   localStorage: the five words, which ones are marked, and the
-   streak. No network, no account.
+   The five words come from the learner's own level and the level
+   above it, taken from the saved level test result. Until that
+   test has been taken there are no words: the card asks for the
+   test instead. They are picked from the date itself, so the
+   same five words come back after a reload, and new words arrive
+   tomorrow. A retake changes the level for the next day's five;
+   the words already marked today stay marked.
+
+   The streak counts days on which words were marked. It does not
+   start before the level test, because there are no words to
+   mark until then, and it does not break on those days either.
+
+   Everything is kept in localStorage: the five words, which ones
+   are marked, and the streak. No network, no account.
 ========================================================== */
 
 "use strict";
@@ -16,6 +24,8 @@
 const Daily = (() => {
 
     const COUNT = 5;
+
+    const LEVELS = ["A1", "A2", "B1", "B2", "C1"];
 
     /* Words that ship with an Arabic meaning (window.CORE_WORDS)
        are preferred, so the card still explains itself offline. */
@@ -53,14 +63,43 @@ const Daily = (() => {
         return posIndex[String(word || "").toLowerCase()] || "";
     }
 
-    /** A1 + A2 words, each as { word, level }. */
+    /** The saved level test result, or null when no test has been taken. */
+    function levelResult() {
+
+        if (typeof getLevelResult !== "function") return null;
+
+        return getLevelResult();
+    }
+
+    function levelKnown() {
+
+        return !!levelResult();
+    }
+
+    /** The learner's level, plus the level above it. */
+    function pickLevels() {
+
+        const result = levelResult();
+
+        if (!result) return [];
+
+        const index = LEVELS.indexOf(result.pick);
+
+        const list = [result.pick];
+
+        if (index > -1 && LEVELS[index + 1]) list.push(LEVELS[index + 1]);
+
+        return list;
+    }
+
+    /** Words from the learner's level and the level above it. */
     function pool() {
 
         const levels = data().levels || {};
 
         const list = [];
 
-        ["A1", "A2"].forEach(level => {
+        pickLevels().forEach(level => {
 
             (levels[level] || []).forEach(item => {
 
@@ -123,40 +162,60 @@ const Daily = (() => {
         return picked;
     }
 
-    /** The five words for a given day key. */
+    /** The five words for a given day key: 3 from the learner's level, 2 above. */
     function pickWords(dayKey) {
+
+        const levels = pickLevels();
+
+        if (!levels.length) return [];
 
         const random = generator(seedFrom("englishbot-" + dayKey));
 
-        const all = pool();
-
         const core = coreTable();
 
-        const withMeaning = all.filter(item => core[item.word]);
+        const split = levels.length > 1 ? [3, COUNT - 3] : [COUNT];
 
-        const others = all.filter(item => !core[item.word]);
+        const chosen = [];
 
-        const chosen = takeSome(withMeaning, Math.min(3, COUNT), random);
+        levels.forEach((level, index) => {
 
-        const used = {};
+            const list = ((data().levels || {})[level] || [])
 
-        chosen.forEach(item => { used[item.word] = true; });
+                .map(item => ({ word: item[0], level }))
 
-        const rest = others.filter(item => !used[item.word]);
+                .filter(item => !chosen.some(picked => picked.word === item.word));
 
-        takeSome(rest, COUNT - chosen.length, random).forEach(item => chosen.push(item));
+            const want = split[index] || 0;
 
-        // If the lists were short, top up from anything left.
+            // Words with a written Arabic meaning come first, so the
+            // card still explains itself offline.
+            const withMeaning = list.filter(item => core[item.word]);
+
+            const picked = takeSome(withMeaning, Math.min(want, withMeaning.length), random);
+
+            if (picked.length < want) {
+
+                const rest = list.filter(item => !core[item.word]);
+
+                takeSome(rest, want - picked.length, random).forEach(item => picked.push(item));
+
+            }
+
+            picked.forEach(item => chosen.push(item));
+
+        });
+
+        // If a level was short, top up from anything left in either level.
         if (chosen.length < COUNT) {
 
-            const spare = all.filter(item => !used[item.word] &&
-
-                !chosen.some(picked => picked.word === item.word));
+            const spare = pool().filter(item => !chosen.some(picked => picked.word === item.word));
 
             takeSome(spare, COUNT - chosen.length, random).forEach(item => chosen.push(item));
+
         }
 
         return chosen.map(item => ({ word: item.word, level: item.level, pos: posOf(item.word) }));
+
     }
 
     /**
@@ -166,6 +225,12 @@ const Daily = (() => {
     function today() {
 
         const day = localDayKey();
+
+        if (!levelKnown()) {
+
+            return { day, words: [], known: [], locked: true };
+
+        }
 
         let state = getDailyState();
 
@@ -194,6 +259,10 @@ const Daily = (() => {
      * reload on the same day does not add a second day.
      */
     function touchStreak() {
+
+        // No level test, no words, no streak: the streak counts days
+        // on which words were marked.
+        if (!levelKnown()) return currentStreak();
 
         const day = localDayKey();
 
@@ -252,6 +321,8 @@ const Daily = (() => {
 
         const state = today();
 
+        if (state.locked) return state;
+
         const index = state.known.indexOf(word);
 
         if (index > -1) state.known.splice(index, 1);
@@ -259,6 +330,9 @@ const Daily = (() => {
         else state.known.push(word);
 
         saveDailyState(state);
+
+        // Marking a word is what counts for the streak.
+        if (index === -1) touchStreak();
 
         return state;
     }
@@ -283,7 +357,29 @@ const Daily = (() => {
 
     }
 
-    return { today, touchStreak, currentStreak, isKnown, toggleKnown, reshuffle, streakLabel, COUNT };
+    return {
+
+        today,
+
+        touchStreak,
+
+        currentStreak,
+
+        isKnown,
+
+        toggleKnown,
+
+        reshuffle,
+
+        streakLabel,
+
+        levelKnown,
+
+        pickLevels,
+
+        COUNT
+
+    };
 
 })();
 

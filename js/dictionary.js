@@ -96,7 +96,9 @@ const WordView = (() => {
 
     }
 
-    function skeleton(word, level) {
+    function skeleton(word, level, origin) {
+
+        const fromDictionary = origin === "dictionary";
 
         return `
 
@@ -111,6 +113,14 @@ const WordView = (() => {
                         ${levelBadge(level)}
 
                         <span class="ipa" id="wordIpa"></span>
+
+                    </div>
+
+                    <div class="card-origin" id="wordOrigin">
+
+                        <i class="fa-solid ${fromDictionary ? "fa-book" : "fa-list-check"}" aria-hidden="true"></i>
+
+                        <span>${escapeHtml(t(fromDictionary ? "dict.from_dictionary" : "dict.from_list"))}</span>
 
                     </div>
 
@@ -158,6 +168,32 @@ const WordView = (() => {
 
             <div class="word-section">
 
+                <div class="block-label">${escapeHtml(t("dict.synonym"))} · ${escapeHtml(t("dict.antonym"))}</div>
+
+                <div class="word-pairs" id="wordPairs">
+
+                    <div class="word-pair">
+
+                        <span class="word-pair-label">${escapeHtml(t("dict.synonym"))}</span>
+
+                        <span class="spinner"></span>
+
+                    </div>
+
+                    <div class="word-pair">
+
+                        <span class="word-pair-label">${escapeHtml(t("dict.antonym"))}</span>
+
+                        <span class="spinner"></span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="word-section">
+
                 <div class="block-label">${escapeHtml(t("dict.explanation"))}</div>
 
                 <div id="wordDefinitions">
@@ -177,6 +213,48 @@ const WordView = (() => {
                     <span class="spinner"></span>
 
                 </p>
+
+            </div>
+
+            <div class="word-section">
+
+                <div class="block-label">${escapeHtml(t("dict.video.title"))}</div>
+
+                <div class="video-block">
+
+                    <div class="video-head">
+
+                        <p class="video-title">${escapeHtml(t("dict.video.title"))}</p>
+
+                        <a class="link-btn video-open" id="wordVideoOpen"
+
+                           href="https://youglish.com/pronounce/${encodeURIComponent(String(word || "").toLowerCase())}/english/us"
+
+                           target="_blank" rel="noopener noreferrer">
+
+                            <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+
+                            ${escapeHtml(t("dict.video.open"))}
+
+                        </a>
+
+                    </div>
+
+                    <div class="video-holder" id="wordVideoHolder">
+
+                        <button class="btn btn-secondary" id="wordVideoLoad" type="button">
+
+                            <i class="fa-solid fa-play" aria-hidden="true"></i> ${escapeHtml(t("dict.video.load"))}
+
+                        </button>
+
+                    </div>
+
+                    <p class="video-note">${escapeHtml(t("dict.video.note"))}</p>
+
+                    <p class="video-fallback hidden" id="wordVideoFallback">${escapeHtml(t("dict.video.blocked"))}</p>
+
+                </div>
 
             </div>
 
@@ -529,7 +607,15 @@ const WordView = (() => {
 
                 event.preventDefault();
 
-                loadDefinitions(container, state);
+                loadDefinitions(container, state).then(() => {
+
+            loadExample(container, state);
+
+            loadRelations(container, state);
+
+        });
+
+        bindVideo(container, state);
 
             }
 
@@ -569,6 +655,14 @@ const WordView = (() => {
 
             state.detail.definitions = result.entry.definitions;
 
+            state.detail.relations = {
+
+                synonyms: result.entry.synonyms || [],
+
+                antonyms: result.entry.antonyms || []
+
+            };
+
             state.phonetic = result.entry.phonetic;
 
             state.phoneticUS = result.entry.phoneticUS || result.entry.phonetic;
@@ -581,24 +675,6 @@ const WordView = (() => {
 
             renderDefinitions(container, result.entry.definitions);
 
-            if (state.coreExample) return;
-
-            const withExample = result.entry.definitions.find(item => item.example);
-
-            if (withExample && withExample.example) {
-
-                renderExample(container, withExample.example);
-
-            }
-
-            else {
-
-                const wiki = await lookupWiktionary(state.word, true, state.pos);
-
-                renderExample(container, wiki.ok ? wiki.example : "");
-
-            }
-
             return;
 
         }
@@ -609,8 +685,6 @@ const WordView = (() => {
 
             renderDefinitions(container, wiki.definitions);
 
-            if (!state.coreExample) renderExample(container, wiki.example || "");
-
             renderPronNote(container, state);
 
             return;
@@ -618,8 +692,6 @@ const WordView = (() => {
         }
 
         renderDefinitions(container, [], result.reason);
-
-        if (!state.coreExample) renderExample(container, "");
 
         renderPronNote(container, state);
 
@@ -629,7 +701,7 @@ const WordView = (() => {
        Public: fill a container with a word card
     ====================================================== */
 
-    function load(container, word, level, pos) {
+    function load(container, word, level, pos, options) {
 
         if (!container) return;
 
@@ -651,11 +723,17 @@ const WordView = (() => {
 
             phoneticUK: "",
 
-            detail: { audio: { us: "", uk: "" }, arabic: "", definitions: [] }
+            detail: { audio: { us: "", uk: "" }, arabic: "", definitions: [] },
+
+            relations: { synonyms: [], antonyms: [], related: [], collocations: [] },
+
+            exampleSource: "",
+
+            origin: (options && options.origin) || "list"
 
         };
 
-        container.innerHTML = skeleton(clean, level);
+        container.innerHTML = skeleton(clean, level, state.origin);
 
         bindControls(container, state);
 
@@ -683,7 +761,15 @@ const WordView = (() => {
 
         }
 
-        loadDefinitions(container, state);
+        loadDefinitions(container, state).then(() => {
+
+            loadExample(container, state);
+
+            loadRelations(container, state);
+
+        });
+
+        bindVideo(container, state);
 
         if (typeof saveRecentSearch === "function") {
 
@@ -700,6 +786,383 @@ const WordView = (() => {
             }
 
         }
+
+    }
+
+
+    /* ======================================================
+       Synonyms, opposites and a real example sentence
+    ====================================================== */
+
+    function renderRelations(container, state) {
+
+        const box = container.querySelector("#wordPairs");
+
+        if (!box) return;
+
+        const relations = state.relations || {};
+
+        const cell = (label, chips, arabicNote, englishFallback) => `
+
+            <div class="word-pair">
+
+                <span class="word-pair-label">${escapeHtml(label)}</span>
+
+                ${chips && chips.length
+
+                    ? `<ul class="word-pair-list">${chips.map(word => '<li class="word-pair-item">' + escapeHtml(word) + "</li>").join("")}</ul>`
+
+                    : `<span class="word-pair-empty">${escapeHtml(englishFallback)}</span>`}
+
+                ${arabicNote ? `<span class="word-pair-note" dir="rtl" lang="ar">${escapeHtml(arabicNote)}</span>` : ""}
+
+            </div>`;
+
+        // A word with no true synonym still gets a useful box: related
+        // words from real co-occurrence data, and a line in Arabic that
+        // says plainly there is no direct synonym.
+        const synonymBox = (relations.synonyms && relations.synonyms.length)
+
+            ? cell(t("dict.synonym"), relations.synonyms, "", "")
+
+            : cell(t("dict.related"), relations.related, t("dict.no_synonym_ar"), t("dict.no_related"));
+
+        const oppositeBox = (relations.antonyms && relations.antonyms.length)
+
+            ? cell(t("dict.antonym"), relations.antonyms, "", "")
+
+            : cell(t("dict.often_with"), relations.collocations, t("dict.no_antonym_ar"), t("dict.no_related"));
+
+        box.innerHTML = synonymBox + oppositeBox;
+
+    }
+
+    async function loadRelations(container, state) {
+
+        const result = await lookupRelations(state.word, state.pos);
+
+        const own = state.detail.relations || {};
+
+        const synonyms = (result && result.synonyms && result.synonyms.length)
+
+            ? result.synonyms
+
+            : tidy(own.synonyms);
+
+        const antonyms = (result && result.antonyms && result.antonyms.length)
+
+            ? result.antonyms
+
+            : tidy(own.antonyms);
+
+        // Only fetch the stand-ins when they are actually needed.
+        const related = synonyms.length ? [] : await lookupRelatedWords(state.word);
+
+        const collocations = antonyms.length ? [] : await lookupCollocations(state.word);
+
+        state.relations = { synonyms, antonyms, related, collocations };
+
+        renderRelations(container, state);
+
+    }
+
+    /** Keep only short, single, ordinary words from a fallback list. */
+    function tidy(list) {
+
+        const out = [];
+
+        (list || []).forEach(value => {
+
+            const word = String(value || "").trim();
+
+            if (!word || word.length < 2 || word.length > 20) return;
+
+            if (word.indexOf(" ") > -1 || word.indexOf("-") > -1) return;
+
+            if (out.length >= 3) return;
+
+            if (out.some(other => other.toLowerCase() === word.toLowerCase())) return;
+
+            out.push(word);
+
+        });
+
+        return out;
+
+    }
+
+
+
+    /**
+     * The example sentence, in order of trust: the app's own example,
+     * then the dictionary's own example, then Wiktionary's, then a
+     * sentence from the Tatoeba corpus. Nothing is ever written for
+     * the learner: if none of those has a sentence, the card says so.
+     */
+    async function loadExample(container, state) {
+
+        if (state.coreExample) return;
+
+        const boxEl = container.querySelector("#wordExample");
+
+        if (boxEl) boxEl.innerHTML = '<span class="spinner"></span>';
+
+        const own = (state.detail.definitions || []).find(item => item.example);
+
+        if (own && own.example) {
+
+            renderExample(container, own.example, "");
+
+            return;
+        }
+
+        const corpus = await lookupExampleSentence(state.word);
+
+        if (corpus && corpus.sentence) {
+
+            state.exampleSource = corpus.source || "";
+
+            renderExample(container, corpus.sentence,
+
+                t("dict.example_by") + " " + (corpus.source || "Tatoeba"));
+
+            return;
+        }
+
+        const wiki = await lookupWiktionary(state.word, true, state.pos);
+
+        if (wiki.ok && wiki.example && usableExample(wiki.example, state.word)) {
+
+            renderExample(container, wiki.example, "");
+
+            return;
+        }
+
+        renderExample(container, "");
+
+    }
+
+    /* ======================================================
+       Video: a real person saying the word
+
+       Verified from a browser on 16 Dec 2026:
+         - youglish.com/pronounce/...   X-Frame-Options: DENY
+         - forvo.com/word/...           X-Frame-Options: SAMEORIGIN
+         - playphrase.me                X-Frame-Options: SAMEORIGIN
+         - sayitvid.com/embed/...       frameable, small index
+         - youglish.com/public/emb/widget.js  renders in the page
+           itself, no key, free for non-commercial education, and
+           indexes tens of thousands of clips per common word
+
+       So the player is the YouGlish widget, loaded only when the
+       learner asks for it, with a plain link to YouGlish as the
+       fallback when the script cannot load (offline, blocked).
+    ====================================================== */
+
+    const Video = (() => {
+
+        let script = null;
+
+        let waiting = [];
+
+        let counter = 0;
+
+        function flush() {
+
+            const list = waiting.slice();
+
+            waiting = [];
+
+            list.forEach(entry => {
+
+                try {
+
+                    entry();
+
+                }
+
+                catch (error) {
+
+                    /* one widget failing must not stop the others */
+
+                }
+
+            });
+
+        }
+
+        function ensure(done) {
+
+            if (window.YG) {
+
+                done(true);
+
+                return;
+            }
+
+            waiting.push(() => done(!!window.YG));
+
+            if (script) return;
+
+            window.onYouglishAPIReady = flush;
+
+            script = document.createElement("script");
+
+            script.src = "https://youglish.com/public/emb/widget.js";
+
+            script.async = true;
+
+            script.charset = "utf-8";
+
+            script.onerror = () => {
+
+                script = null;
+
+                const list = waiting.slice();
+
+                waiting = [];
+
+                list.forEach(entry => {
+
+                    try {
+
+                        entry();
+
+                    }
+
+                    catch (error) {
+
+                        /* reported through the fallback line */
+
+                    }
+
+                });
+
+            };
+
+            document.head.appendChild(script);
+
+        }
+
+        function mount(holder, word, onFail) {
+
+            counter += 1;
+
+            const id = "yg-widget-" + counter;
+
+            const width = Math.max(280, Math.min(holder.clientWidth || 320, 640));
+
+            const anchor = document.createElement("a");
+
+            anchor.id = id;
+
+            anchor.className = "youglish-widget";
+
+            anchor.setAttribute("data-lang", "english");
+
+            anchor.setAttribute("data-accent", "us");
+
+            anchor.setAttribute("data-width", String(width));
+
+            anchor.setAttribute("data-height", "260");
+
+            anchor.setAttribute("data-components", "255");
+
+            anchor.setAttribute("data-auto-start", "1");
+
+            holder.innerHTML = "";
+
+            holder.appendChild(anchor);
+
+            ensure(ok => {
+
+                if (!ok || typeof window.YG === "undefined") {
+
+                    holder.innerHTML = "";
+
+                    onFail();
+
+                    return;
+
+                }
+
+                try {
+
+                    const widget = new window.YG.Widget(id, {
+
+                        width,
+
+                        height: 260,
+
+                        events: {
+
+                            onFetchDone(event) {
+
+                                if (event && event.totalResult === 0) {
+
+                                    holder.innerHTML = "";
+
+                                    onFail();
+
+                                }
+
+                            }
+
+                        }
+
+                    });
+
+                    widget.fetch(String(word || "").trim().toLowerCase());
+
+                }
+
+                catch (error) {
+
+                    holder.innerHTML = "";
+
+                    onFail();
+
+                }
+
+            });
+
+        }
+
+        return { mount };
+
+    })();
+
+    function bindVideo(container, state) {
+
+        const button = container.querySelector("#wordVideoLoad");
+
+        const holder = container.querySelector("#wordVideoHolder");
+
+        const fallback = container.querySelector("#wordVideoFallback");
+
+        if (!button || !holder) return;
+
+        button.addEventListener("click", () => {
+
+            if (typeof navigator !== "undefined" && navigator.onLine === false) {
+
+                if (fallback) fallback.classList.remove("hidden");
+
+                return;
+
+            }
+
+            button.disabled = true;
+
+            button.innerHTML = '<span class="spinner"></span>';
+
+            Video.mount(holder, state.word, () => {
+
+                if (fallback) fallback.classList.remove("hidden");
+
+            });
+
+        });
 
     }
 

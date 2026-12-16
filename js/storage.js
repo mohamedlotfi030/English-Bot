@@ -28,7 +28,9 @@ const STORAGE_KEYS = Object.freeze({
 
     STREAK: "englishbot_streak",
 
-    QUIZ_BEST: "englishbot_quiz_best"
+    QUIZ_BEST: "englishbot_quiz_best",
+
+    LEVEL: "englishbot_level"
 
 });
 
@@ -647,6 +649,63 @@ function clearPhrases(){
 ========================================================== */
 
 /** Local calendar day as YYYY-MM-DD (not UTC: a streak follows the device). */
+
+/* ==========================================================
+   Level test result
+   The level is saved so the rest of the app can use it: the
+   daily five words come from this level and the one above it.
+   "level" is what the result screen claimed, and may be empty
+   (below A1). "pick" is the level the words are drawn from,
+   which is never higher than A1 until a test is passed.
+========================================================== */
+
+/**
+ * @returns {{level:string, pick:string, at:number}|null}
+ */
+function getLevelResult(){
+
+    const value = loadData(STORAGE_KEYS.LEVEL, null);
+
+    if (!value || typeof value !== "object") return null;
+
+    if (!value.pick) return null;
+
+    return value;
+
+}
+
+/**
+ * Save the level from a finished test.
+ * @param {string|null} level  "A1".."C2", or null/"" for below A1
+ * @returns {{level:string, pick:string, at:number}}
+ */
+function saveLevelResult(level){
+
+    const clean = String(level || "").toUpperCase();
+
+    const value = {
+
+        level: clean,
+
+        // Below A1 still has to start somewhere: A1 words.
+        pick: clean || "A1",
+
+        at: Date.now()
+
+    };
+
+    saveData(STORAGE_KEYS.LEVEL, value);
+
+    return value;
+
+}
+
+function clearLevelResult(){
+
+    removeData(STORAGE_KEYS.LEVEL);
+
+}
+
 function localDayKey(date){
 
     const value = date instanceof Date ? date : new Date();
