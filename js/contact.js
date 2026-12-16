@@ -29,19 +29,32 @@ const ContactTab = (() => {
 
     const LAST_SEND_KEY = "englishbot_contact_last";
 
-    const ERROR_TEXT = {
+    const ERROR_KEYS = {
 
-        busy: "The form is busy right now. Please try again later.",
+        busy: "contact.err_busy",
 
-        slow: "A message was already sent from here a moment ago. Please wait a minute.",
+        slow: "contact.err_slow",
 
-        email: "That email address does not look right. Leave it empty if you do not want an answer.",
+        email: "contact.err_email",
 
-        empty: "Write what went wrong first.",
+        empty: "contact.err_empty",
 
-        server: "Your report did not reach us. Please try again in a minute."
+        server: "contact.err_server"
 
     };
+
+    function tr(key) {
+
+        return (typeof I18N !== "undefined") ? I18N.t(key) : key;
+
+    }
+
+    /** The message for a failure reason, in the current language. */
+    function errorText(reason) {
+
+        return tr(ERROR_KEYS[reason] || ERROR_KEYS.server);
+
+    }
 
     let sending = false;
 
@@ -111,7 +124,7 @@ const ContactTab = (() => {
 
         }
 
-        setStatus("warning", "The contact form is not connected yet, so a message cannot be sent from here right now. The owner still has to finish setting it up.");
+        setStatus("warning", tr("contact.not_connected"));
 
     }
 
@@ -141,7 +154,7 @@ const ContactTab = (() => {
 
         if (!message) {
 
-            setStatus("error", "Write what went wrong first.");
+            setStatus("error", tr("contact.empty"));
 
             messageBox.focus();
 
@@ -151,7 +164,7 @@ const ContactTab = (() => {
 
         if (message.length < 5) {
 
-            setStatus("error", "Please write a little more, so the problem is clear.");
+            setStatus("error", tr("contact.short"));
 
             messageBox.focus();
 
@@ -161,7 +174,7 @@ const ContactTab = (() => {
 
         if (email && !validEmail(email)) {
 
-            setStatus("error", ERROR_TEXT.email);
+            setStatus("error", errorText("email"));
 
             emailBox.focus();
 
@@ -175,7 +188,7 @@ const ContactTab = (() => {
 
         if (wait > 0) {
 
-            setStatus("warning", "A message was already sent from this device. Please wait " + Math.ceil(wait / 1000) + " seconds.");
+            setStatus("warning", tr("contact.wait").replace("{seconds}", Math.ceil(wait / 1000)));
 
             return;
 
@@ -184,7 +197,7 @@ const ContactTab = (() => {
         // honeypot: a person never fills this field, a bot usually does
         if (trap && trap.value.trim()) {
 
-            setStatus("ok", "Thank you. Your report was sent.");
+            setStatus("ok", tr("contact.sent"));
 
             return;
 
@@ -194,7 +207,7 @@ const ContactTab = (() => {
 
         setBusy(true);
 
-        setStatus("warning", "Sending your report...");
+        setStatus("warning", tr("contact.sending"));
 
         const controller = new AbortController();
 
@@ -242,7 +255,7 @@ const ContactTab = (() => {
 
                 const reason = (data && data.error) || "";
 
-                const failure = new Error(ERROR_TEXT[reason] || ERROR_TEXT.server);
+                const failure = new Error(errorText(reason));
 
                 failure.own = true;
 
@@ -258,7 +271,7 @@ const ContactTab = (() => {
 
             updateCount();
 
-            setStatus("ok", "Thank you. Your report was sent, and it will be read.");
+            setStatus("ok", tr("contact.sent_read"));
 
         }
 
@@ -268,7 +281,7 @@ const ContactTab = (() => {
 
             if (error && error.name === "AbortError") {
 
-                text = "The message took too long to send. Check your connection and try again.";
+                text = tr("contact.timeout");
 
             }
 
@@ -281,7 +294,7 @@ const ContactTab = (() => {
             else {
 
                 // a network failure: the browser's own wording is no use to a visitor
-                text = ERROR_TEXT.server;
+                text = errorText("server");
 
             }
 

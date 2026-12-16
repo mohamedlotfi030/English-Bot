@@ -1,38 +1,98 @@
 /* ==========================================================
    English-Bot
    ui.js
-   Pages, navigation, theme and the mobile sidebar.
+   Pages, navigation, theme, language and the mobile sidebar.
+
+   Every visible string comes from I18N.t(), so the whole
+   interface can be English or Arabic. The learner's own content
+   (English words, sentences, definitions) is never translated.
 ========================================================== */
 
 "use strict";
 
 const UI = (() => {
 
-    const TITLES = {
+    const PAGES = [
 
-        home: { title: "Home", subtitle: "Improve your English every day." },
-        checker: { title: "Grammar", subtitle: "Find the mistake, read the correction, hear it." },
-        vocabulary: { title: "Vocabulary", subtitle: "Words by CEFR level, A1 to C1." },
-        dictionary: { title: "Dictionary", subtitle: "Meaning, pronunciation and examples." },
-        favorites: { title: "Favorites", subtitle: "The words you saved." },
-        history: { title: "History", subtitle: "Sentences you checked." },
+        "home", "checker", "vocabulary", "dictionary",
 
-        contact: { title: "تواصل معنا", subtitle: "Found a mistake or something broken? Tell us." },
-        settings: { title: "Settings", subtitle: "Theme, voice and saved data." }
+        "favorites", "history", "quiz", "phrases",
 
-    };
+        "placement", "contact", "settings"
+
+    ];
 
     let currentPage = "home";
 
-    function escapeHtml(value) {
-
-        return WordView ? WordView.escapeHtml(value) : String(value || "");
-
-    }
+    let typedSentence = "";
 
     function el(id) {
 
         return document.getElementById(id);
+
+    }
+
+    function escapeHtml(value) {
+
+        return (typeof WordView !== "undefined" && WordView) ? WordView.escapeHtml(value) : String(value || "");
+
+    }
+
+    function t(key, vars) {
+
+        return I18N.t(key, vars);
+
+    }
+
+    /* ======================================================
+       Language
+    ====================================================== */
+
+    function applyLanguage() {
+
+        I18N.apply();
+
+        document.querySelectorAll(".nav-item").forEach(item => {
+
+            const label = item.querySelector("span");
+
+            if (label) label.textContent = t("nav." + item.dataset.page);
+        });
+
+        const footerRights = document.querySelector(".footer [data-footer='rights']");
+
+        if (footerRights) {
+
+            footerRights.textContent = t("footer.rights");
+
+            // The copyright line is Arabic in the original markup; in the
+            // English interface it must read left to right.
+            if (I18N.isRtl()) {
+
+                footerRights.setAttribute("dir", "rtl");
+
+                footerRights.setAttribute("lang", "ar");
+            }
+
+            else {
+
+                footerRights.removeAttribute("dir");
+
+                footerRights.removeAttribute("lang");
+            }
+        }
+
+        const footerContact = document.querySelector(".footer [data-page='contact']");
+
+        if (footerContact) footerContact.textContent = t("footer.contact");
+
+        const title = el("pageTitle");
+
+        const subtitle = el("pageSubtitle");
+
+        if (title) title.textContent = t("page." + currentPage + ".title");
+
+        if (subtitle) subtitle.textContent = t("page." + currentPage + ".sub");
 
     }
 
@@ -110,6 +170,19 @@ const UI = (() => {
 
         if (themeBtn) themeBtn.addEventListener("click", toggleTheme);
 
+        const langBtn = el("langBtn");
+
+        if (langBtn) {
+
+            langBtn.addEventListener("click", () => {
+
+                WordSheet.close();
+
+                I18N.toggle();
+
+            });
+        }
+
     }
 
     function closeSidebar() {
@@ -162,9 +235,20 @@ const UI = (() => {
        Router
     ====================================================== */
 
-    function loadPage(page) {
+    function loadPage(page, options) {
 
-        if (!TITLES[page]) page = "home";
+        if (PAGES.indexOf(page) === -1) page = "home";
+
+        const input = el("userInput");
+
+        if (input && input.value.trim()) typedSentence = input.value;
+
+        if (currentPage === "placement" && page !== "placement" &&
+
+            typeof Placement !== "undefined") {
+
+            Placement.stop();
+        }
 
         currentPage = page;
 
@@ -178,9 +262,9 @@ const UI = (() => {
 
         const subtitle = el("pageSubtitle");
 
-        if (title) title.textContent = TITLES[page].title;
+        if (title) title.textContent = t("page." + page + ".title");
 
-        if (subtitle) subtitle.textContent = TITLES[page].subtitle;
+        if (subtitle) subtitle.textContent = t("page." + page + ".sub");
 
         const settings = loadSettings();
 
@@ -192,7 +276,16 @@ const UI = (() => {
 
         render(page);
 
-        window.scrollTo({ top: 0 });
+        if (!options || options.scroll !== false) scrollPageTop("instant");
+
+    }
+
+    /** Redraw the current page (used when the language changes). */
+    function refresh() {
+
+        applyLanguage();
+
+        render(currentPage);
 
     }
 
@@ -218,6 +311,12 @@ const UI = (() => {
 
             case "history": renderHistory(content); break;
 
+            case "quiz": renderQuiz(content); break;
+
+            case "phrases": renderPhrases(content); break;
+
+            case "placement": renderPlacement(content); break;
+
             case "contact": renderContact(content); break;
 
             case "settings": renderSettings(content); break;
@@ -225,6 +324,148 @@ const UI = (() => {
             default: renderHome(content);
 
         }
+
+    }
+
+    /* ======================================================
+       Home
+    ====================================================== */
+
+    function streakBlockHtml(streak) {
+
+        const active = streak.count > 0;
+
+        return `
+
+            <div class="streak-box${active ? " is-active" : ""}" title="${escapeHtml(Daily.streakLabel(streak))}">
+
+                <span class="streak-flame" aria-hidden="true"><i class="fa-solid ${active ? "fa-fire" : "fa-seedling"}"></i></span>
+
+                <span class="streak-count">${active ? streak.count : 0}</span>
+
+                <span class="streak-label">${escapeHtml(Daily.streakLabel(streak))}</span>
+
+            </div>
+
+        `;
+
+    }
+
+    function dailyCardHtml() {
+
+        const state = Daily.today();
+
+        const streak = Daily.currentStreak();
+
+        const done = state.words.filter(item => state.known.indexOf(item.word) > -1).length;
+
+        const complete = done >= state.words.length;
+
+        return `
+
+            <section class="card daily-card" id="dailyCard">
+
+                <div class="daily-head">
+
+                    <div>
+
+                        <h2><i class="fa-solid fa-calendar-day" aria-hidden="true"></i> ${escapeHtml(t("daily.title"))}</h2>
+
+                        <p class="hint">${escapeHtml(t("daily.sub"))}</p>
+
+                    </div>
+
+                    ${streakBlockHtml(streak)}
+
+                </div>
+
+                <ul class="daily-list">
+
+                    ${state.words.map(item => {
+
+                        const known = state.known.indexOf(item.word) > -1;
+
+                        return `
+
+                        <li class="daily-item${known ? " is-known" : ""}">
+
+                            <button class="daily-word" data-word="${escapeHtml(item.word)}" data-level="${escapeHtml(item.level)}" data-pos="${escapeHtml(item.pos || "")}">
+
+                                <span class="daily-word-text">${escapeHtml(item.word)}</span>
+
+                                <span class="level-badge level-${item.level.toLowerCase()}">${escapeHtml(item.level)}</span>
+
+                            </button>
+
+                            <button class="daily-known" data-known="${escapeHtml(item.word)}"
+
+                                    aria-pressed="${known ? "true" : "false"}">
+
+                                <i class="fa-solid ${known ? "fa-circle-check" : "fa-circle"}" aria-hidden="true"></i>
+
+                                <span>${escapeHtml(known ? t("daily.marked") : t("daily.mark"))}</span>
+
+                            </button>
+
+                        </li>`;
+
+                    }).join("")}
+
+                </ul>
+
+                <p class="daily-foot hint" id="dailyFoot">
+
+                    ${escapeHtml(complete ? t("daily.done") : t("daily.progress", { done, total: state.words.length }))}
+
+                </p>
+
+                <p class="hint daily-tap">${escapeHtml(t("daily.tap"))}
+
+                    ${streak.count ? escapeHtml(t("daily.streak_keep")) : escapeHtml(t("daily.streak_started"))}</p>
+
+            </section>
+
+        `;
+
+    }
+
+    function bindDaily() {
+
+        const card = el("dailyCard");
+
+        if (!card) return;
+
+        card.querySelectorAll("[data-word]").forEach(button => {
+
+            button.addEventListener("click", () => {
+
+                WordSheet.open(button.dataset.word, button.dataset.level, button.dataset.pos);
+
+            });
+
+        });
+
+        card.querySelectorAll("[data-known]").forEach(button => {
+
+            button.addEventListener("click", () => {
+
+                Daily.toggleKnown(button.dataset.known);
+
+                const holder = el("dailyCard");
+
+                if (!holder) return;
+
+                const wrapper = document.createElement("div");
+
+                wrapper.innerHTML = dailyCardHtml();
+
+                holder.replaceWith(wrapper.firstElementChild);
+
+                bindDaily();
+
+            });
+
+        });
 
     }
 
@@ -238,39 +479,55 @@ const UI = (() => {
 
         const history = (typeof getHistory === "function" ? getHistory() : []) || [];
 
+        const totalLabel = totalWords.toLocaleString("en-US");
+
         content.innerHTML = `
 
             <section class="card hero">
 
-                <h2>Welcome to <span lang="ar" dir="rtl">إنجليزي صح</span> 👋</h2>
+                <h2>${escapeHtml(t("home.hero.title"))} <span lang="ar" dir="rtl">إنجليزي صح</span> <i class="fa-solid fa-hand" aria-hidden="true"></i></h2>
 
-                <p>Check your grammar, hear the correction, and learn words level by level.</p>
+                <p>${escapeHtml(t("home.hero.text"))}</p>
 
             </section>
+
+            ${dailyCardHtml()}
 
             <section class="dashboard">
 
                 <div class="card action-card" data-page="checker">
 
-                    <i class="fa-solid fa-spell-check"></i>
+                    <i class="fa-solid fa-spell-check" aria-hidden="true"></i>
 
-                    <h3>Grammar Checker</h3>
+                    <h3>${escapeHtml(t("home.grammar.title"))}</h3>
 
-                    <p>Type a sentence, see the mistake and the corrected sentence, then listen to it.</p>
+                    <p>${escapeHtml(t("home.grammar.text"))}</p>
 
-                    <span class="action-link">Open <i class="fa-solid fa-arrow-right"></i></span>
+                    <span class="action-link">${escapeHtml(t("home.open"))} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
 
                 </div>
 
                 <div class="card action-card" data-page="vocabulary">
 
-                    <i class="fa-solid fa-graduation-cap"></i>
+                    <i class="fa-solid fa-graduation-cap" aria-hidden="true"></i>
 
-                    <h3>Vocabulary</h3>
+                    <h3>${escapeHtml(t("home.vocab.title"))}</h3>
 
-                    <p>${totalWords} words from A1 to C1, with Arabic meaning and pronunciation.</p>
+                    <p>${escapeHtml(t("home.vocab.text", { total: totalLabel }))}</p>
 
-                    <span class="action-link">Open <i class="fa-solid fa-arrow-right"></i></span>
+                    <span class="action-link">${escapeHtml(t("home.open"))} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+
+                </div>
+
+                <div class="card action-card" data-page="placement">
+
+                    <i class="fa-solid fa-ranking-star" aria-hidden="true"></i>
+
+                    <h3>${escapeHtml(t("nav.placement"))}</h3>
+
+                    <p>${escapeHtml(t("home.placement.text"))}</p>
+
+                    <span class="action-link">${escapeHtml(t("home.open"))} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
 
                 </div>
 
@@ -280,33 +537,51 @@ const UI = (() => {
 
                 <div class="stat-card">
 
-                    <i class="fa-solid fa-book-open"></i>
+                    <i class="fa-solid fa-book-open" aria-hidden="true"></i>
 
-                    <h3>${totalWords}</h3>
+                    <p class="stat-number">${totalLabel}</p>
 
-                    <p>words in the list</p>
-
-                </div>
-
-                <div class="stat-card">
-
-                    <i class="fa-solid fa-heart"></i>
-
-                    <h3>${favorites.length}</h3>
-
-                    <p>saved words</p>
+                    <p>${escapeHtml(t("home.stat.words"))}</p>
 
                 </div>
 
                 <div class="stat-card">
 
-                    <i class="fa-solid fa-clock-rotate-left"></i>
+                    <i class="fa-solid fa-heart" aria-hidden="true"></i>
 
-                    <h3>${history.length}</h3>
+                    <p class="stat-number">${favorites.length}</p>
 
-                    <p>checked sentences</p>
+                    <p>${escapeHtml(t("home.stat.saved"))}</p>
 
                 </div>
+
+                <div class="stat-card">
+
+                    <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i>
+
+                    <p class="stat-number">${history.length}</p>
+
+                    <p>${escapeHtml(t("home.stat.checked"))}</p>
+
+                </div>
+
+            </section>
+
+            <section class="card">
+
+                <h2>${escapeHtml(t("home.how.title"))} <span lang="ar" dir="rtl">إنجليزي صح</span></h2>
+
+                <ol class="howto-list">
+
+                    <li><strong>${escapeHtml(t("home.how.1.title"))}</strong> ${escapeHtml(t("home.how.1.text"))}</li>
+
+                    <li><strong>${escapeHtml(t("home.how.2.title"))}</strong> ${escapeHtml(t("home.how.2.text", { total: totalLabel }))}</li>
+
+                    <li><strong>${escapeHtml(t("home.how.3.title"))}</strong> ${escapeHtml(t("home.how.3.text"))}</li>
+
+                </ol>
+
+                <p class="hint">${escapeHtml(t("home.hint"))}</p>
 
             </section>
 
@@ -318,7 +593,13 @@ const UI = (() => {
 
         });
 
+        bindDaily();
+
     }
+
+    /* ======================================================
+       Grammar
+    ====================================================== */
 
     function renderChecker(content) {
 
@@ -330,9 +611,9 @@ const UI = (() => {
 
                     <div>
 
-                        <h2>Grammar Checker</h2>
+                        <h2>${escapeHtml(t("home.grammar.title"))}</h2>
 
-                        <p class="hint">اكتب جملتك الإنجليزية، ثم اضغط Check grammar</p>
+                        <p class="hint">${escapeHtml(t("checker.hint"))}</p>
 
                     </div>
 
@@ -346,13 +627,13 @@ const UI = (() => {
 
                           spellcheck="false"
 
-                          placeholder="Type an English sentence, for example: he are going to school"></textarea>
+                          placeholder="${escapeHtml(t("checker.placeholder"))}"></textarea>
 
                 <div class="input-meta">
 
                     <span id="charCount">0 / 1000</span>
 
-                    <span class="hint">Ctrl + Enter to check</span>
+                    <span class="hint">${escapeHtml(t("checker.ctrl"))}</span>
 
                 </div>
 
@@ -360,17 +641,17 @@ const UI = (() => {
 
                     <button class="btn btn-primary" id="checkBtn">
 
-                        <i class="fa-solid fa-wand-magic-sparkles"></i> Check grammar
+                        <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> ${escapeHtml(t("checker.check"))}
 
                     </button>
 
-                    <button class="btn btn-secondary" id="clearBtn">Clear</button>
+                    <button class="btn btn-secondary" id="clearBtn">${escapeHtml(t("checker.clear"))}</button>
 
                 </div>
 
                 <div class="examples">
 
-                    <span class="examples-label">Try:</span>
+                    <span class="examples-label">${escapeHtml(t("checker.try"))}</span>
 
                     ${GrammarTab.examples.map(text =>
 
@@ -390,7 +671,27 @@ const UI = (() => {
 
         GrammarTab.mount();
 
+        if (typedSentence) {
+
+            const input = el("userInput");
+
+            if (input) {
+
+                input.value = typedSentence;
+
+                const counter = el("charCount");
+
+                if (counter) counter.textContent = typedSentence.length + " / 1000";
+
+            }
+
+        }
+
     }
+
+    /* ======================================================
+       Vocabulary
+    ====================================================== */
 
     function renderVocabulary(content) {
 
@@ -402,9 +703,9 @@ const UI = (() => {
 
                     <div>
 
-                        <h2>Vocabulary</h2>
+                        <h2>${escapeHtml(t("nav.vocabulary"))}</h2>
 
-                        <p class="hint">اضغط على أي كلمة لترى معناها بالعربية، نطقها، وشرحها بالإنجليزية</p>
+                        <p class="hint">${escapeHtml(t("vocab.hint"))}</p>
 
                     </div>
 
@@ -412,7 +713,7 @@ const UI = (() => {
 
                 <div class="search-box">
 
-                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
 
                     <input id="vocabSearch"
 
@@ -420,7 +721,7 @@ const UI = (() => {
 
                            autocomplete="off"
 
-                           placeholder="Search a word...">
+                           placeholder="${escapeHtml(t("vocab.search"))}">
 
                 </div>
 
@@ -444,7 +745,7 @@ const UI = (() => {
 
                 <div class="word-grid" id="vocabGrid"></div>
 
-                <button class="btn btn-secondary hidden" id="vocabMore">Show more words</button>
+                <button class="btn btn-secondary hidden" id="vocabMore">${escapeHtml(t("vocab.more"))}</button>
 
             </section>
 
@@ -453,6 +754,10 @@ const UI = (() => {
         VocabTab.mount();
 
     }
+
+    /* ======================================================
+       Dictionary
+    ====================================================== */
 
     function renderDictionary(content) {
 
@@ -466,9 +771,9 @@ const UI = (() => {
 
                     <div>
 
-                        <h2>Dictionary</h2>
+                        <h2>${escapeHtml(t("dict.title"))}</h2>
 
-                        <p class="hint">ابحث عن أي كلمة إنجليزية</p>
+                        <p class="hint">${escapeHtml(t("dict.hint"))}</p>
 
                     </div>
 
@@ -478,7 +783,7 @@ const UI = (() => {
 
                     <div class="search-box">
 
-                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
 
                         <input id="dictionaryInput"
 
@@ -488,11 +793,11 @@ const UI = (() => {
 
                                autocapitalize="none"
 
-                               placeholder="Enter an English word">
+                               placeholder="${escapeHtml(t("dict.placeholder"))}">
 
                     </div>
 
-                    <button class="btn btn-primary" id="dictionarySearchBtn">Search</button>
+                    <button class="btn btn-primary" id="dictionarySearchBtn">${escapeHtml(t("dict.search"))}</button>
 
                 </div>
 
@@ -500,7 +805,7 @@ const UI = (() => {
 
                 <div class="examples">
 
-                    <span class="examples-label">Recent:</span>
+                    <span class="examples-label">${escapeHtml(t("dict.recent"))}</span>
 
                     ${recent.slice(0, 6).map(word =>
 
@@ -522,6 +827,10 @@ const UI = (() => {
 
     }
 
+    /* ======================================================
+       Favorites
+    ====================================================== */
+
     function renderFavorites(content) {
 
         const favorites = (typeof getFavorites === "function" ? getFavorites() : []) || [];
@@ -532,17 +841,17 @@ const UI = (() => {
 
                 <section class="card">
 
-                    <h2>Favorites</h2>
+                    <h2>${escapeHtml(t("nav.favorites"))}</h2>
 
                     <div class="empty-state">
 
-                        <i class="fa-regular fa-heart"></i>
+                        <i class="fa-regular fa-heart" aria-hidden="true"></i>
 
-                        <p>No saved words yet.</p>
+                        <p>${escapeHtml(t("fav.empty.title"))}</p>
 
-                        <p class="hint">Open Vocabulary and tap the heart on any word.</p>
+                        <p class="hint">${escapeHtml(t("fav.empty.text"))}</p>
 
-                        <button class="btn btn-primary" id="goVocabulary">Open Vocabulary</button>
+                        <button class="btn btn-primary" id="goVocabulary">${escapeHtml(t("fav.empty.button"))}</button>
 
                     </div>
 
@@ -562,7 +871,17 @@ const UI = (() => {
 
             <section class="card">
 
-                <h2>Favorites</h2>
+                <div class="card-head">
+
+                    <div>
+
+                        <h2>${escapeHtml(t("nav.favorites"))}</h2>
+
+                        <p class="hint">${escapeHtml(t("fav.empty.text"))}</p>
+
+                    </div>
+
+                </div>
 
                 <div class="word-grid" id="favoritesGrid">
 
@@ -575,6 +894,16 @@ const UI = (() => {
                         '</button>'
 
                     ).join("")}
+
+                </div>
+
+                <div class="action-row">
+
+                    <button class="btn btn-primary" id="quizFavorites">
+
+                        <i class="fa-solid fa-circle-question" aria-hidden="true"></i> ${escapeHtml(t("fav.quiz"))}
+
+                    </button>
 
                 </div>
 
@@ -592,7 +921,15 @@ const UI = (() => {
 
         });
 
+        const quiz = el("quizFavorites");
+
+        if (quiz) quiz.addEventListener("click", () => loadPage("quiz"));
+
     }
+
+    /* ======================================================
+       History
+    ====================================================== */
 
     function renderHistory(content) {
 
@@ -604,15 +941,15 @@ const UI = (() => {
 
                 <section class="card">
 
-                    <h2>History</h2>
+                    <h2>${escapeHtml(t("nav.history"))}</h2>
 
                     <div class="empty-state">
 
-                        <i class="fa-solid fa-clock-rotate-left"></i>
+                        <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i>
 
-                        <p>No checked sentences yet.</p>
+                        <p>${escapeHtml(t("hist.empty.title"))}</p>
 
-                        <button class="btn btn-primary" id="goChecker">Check a sentence</button>
+                        <button class="btn btn-primary" id="goChecker">${escapeHtml(t("hist.empty.button"))}</button>
 
                     </div>
 
@@ -632,17 +969,17 @@ const UI = (() => {
 
             <section class="card">
 
-                <h2>History</h2>
+                <h2>${escapeHtml(t("nav.history"))}</h2>
 
                 <ul class="history-list">
 
                     ${history.map(item => `
 
-                        <li class="history-item" data-text="${escapeHtml(item.text)}">
+                        <li class="history-item" data-text="${escapeHtml(item.text)}" role="button" tabindex="0">
 
                             <p>${escapeHtml(item.text)}</p>
 
-                            <small>${formatDate(item.createdAt)}</small>
+                            <small>${formatDate(item.createdAt, I18N.locale())}</small>
 
                         </li>
 
@@ -650,7 +987,7 @@ const UI = (() => {
 
                 </ul>
 
-                <button class="btn btn-danger" id="clearHistoryBtn">Clear history</button>
+                <button class="btn btn-danger" id="clearHistoryBtn">${escapeHtml(t("hist.clear"))}</button>
 
             </section>
 
@@ -658,11 +995,25 @@ const UI = (() => {
 
         content.querySelectorAll(".history-item").forEach(item => {
 
-            item.addEventListener("click", () => {
+            const recheck = () => {
 
                 sessionStorage.setItem("englishbot_recheck", item.dataset.text);
 
                 loadPage("checker");
+
+            };
+
+            item.addEventListener("click", recheck);
+
+            item.addEventListener("keydown", event => {
+
+                if (event.key === "Enter" || event.key === " ") {
+
+                    event.preventDefault();
+
+                    recheck();
+
+                }
 
             });
 
@@ -676,7 +1027,7 @@ const UI = (() => {
 
                 clearHistory();
 
-                showToast("History cleared.");
+                showToast(t("hist.cleared"));
 
                 loadPage("history");
 
@@ -685,6 +1036,222 @@ const UI = (() => {
         }
 
     }
+
+    /* ======================================================
+       Quiz
+    ====================================================== */
+
+    function renderQuiz(content) {
+
+        content.innerHTML = `
+
+            <section class="card">
+
+                <div class="card-head">
+
+                    <div>
+
+                        <h2>${escapeHtml(t("quiz.title"))}</h2>
+
+                        <p class="hint">${escapeHtml(t("quiz.sub"))}</p>
+
+                    </div>
+
+                </div>
+
+                <div id="quizArea"></div>
+
+            </section>
+
+        `;
+
+        Quiz.mount();
+
+    }
+
+    /* ======================================================
+       My phrases
+    ====================================================== */
+
+    function renderPhrases(content) {
+
+        const phrases = (typeof getPhrases === "function" ? getPhrases() : []) || [];
+
+        if (!phrases.length) {
+
+            content.innerHTML = `
+
+                <section class="card">
+
+                    <h2>${escapeHtml(t("phrases.title"))}</h2>
+
+                    <div class="empty-state">
+
+                        <i class="fa-solid fa-bookmark" aria-hidden="true"></i>
+
+                        <p>${escapeHtml(t("phrases.empty.title"))}</p>
+
+                        <p class="hint">${escapeHtml(t("phrases.empty.text"))}</p>
+
+                        <button class="btn btn-primary" id="goGrammar">${escapeHtml(t("phrases.empty.button"))}</button>
+
+                    </div>
+
+                </section>
+
+            `;
+
+            const go = el("goGrammar");
+
+            if (go) go.addEventListener("click", () => loadPage("checker"));
+
+            return;
+
+        }
+
+        content.innerHTML = `
+
+            <section class="card">
+
+                <div class="card-head">
+
+                    <div>
+
+                        <h2>${escapeHtml(t("phrases.title"))}</h2>
+
+                        <p class="hint">${escapeHtml(t("phrases.sub"))}</p>
+
+                    </div>
+
+                    <span class="phrase-count">${escapeHtml(t("phrases.count", { count: phrases.length }))}</span>
+
+                </div>
+
+                <ul class="phrase-list">
+
+                    ${phrases.map(item => `
+
+                        <li class="phrase-item" data-id="${escapeHtml(item.id)}">
+
+                            <p class="phrase-text">${escapeHtml(item.text)}</p>
+
+                            ${item.original ? `<p class="phrase-original"><span>${escapeHtml(t("phrases.original"))}:</span> ${escapeHtml(item.original)}</p>` : ""}
+
+                            <div class="phrase-row">
+
+                                <div class="audio-group">
+
+                                    <button class="audio-btn" data-phrase-speak="us" data-text="${escapeHtml(item.text)}">
+
+                                        <i class="fa-solid fa-volume-high" aria-hidden="true"></i> ${escapeHtml(t("common.us"))}
+
+                                    </button>
+
+                                    <button class="audio-btn" data-phrase-speak="uk" data-text="${escapeHtml(item.text)}">
+
+                                        <i class="fa-solid fa-volume-high" aria-hidden="true"></i> ${escapeHtml(t("common.uk"))}
+
+                                    </button>
+
+                                    <button class="audio-btn" data-phrase-copy="${escapeHtml(item.text)}">
+
+                                        <i class="fa-solid fa-copy" aria-hidden="true"></i> ${escapeHtml(t("checker.copy"))}
+
+                                    </button>
+
+                                </div>
+
+                                <button class="link-btn phrase-remove" data-phrase-remove="${escapeHtml(item.id)}">
+
+                                    <i class="fa-solid fa-trash-can" aria-hidden="true"></i> ${escapeHtml(t("phrases.remove"))}
+
+                                </button>
+
+                            </div>
+
+                            <small class="phrase-date">${formatDate(item.createdAt, I18N.locale())}</small>
+
+                        </li>
+
+                    `).join("")}
+
+                </ul>
+
+            </section>
+
+        `;
+
+        content.querySelectorAll("[data-phrase-speak]").forEach(button => {
+
+            button.addEventListener("click", () => {
+
+                Speech.say(button.dataset.text, button.dataset.phraseSpeak, button);
+
+            });
+
+        });
+
+        content.querySelectorAll("[data-phrase-copy]").forEach(button => {
+
+            button.addEventListener("click", () => {
+
+                if (typeof copyToClipboard === "function") copyToClipboard(button.dataset.phraseCopy);
+
+            });
+
+        });
+
+        content.querySelectorAll("[data-phrase-remove]").forEach(button => {
+
+            button.addEventListener("click", () => {
+
+                removePhrase(button.dataset.phraseRemove);
+
+                showToast(t("phrases.removed"));
+
+                loadPage("phrases");
+
+            });
+
+        });
+
+    }
+
+    /* ======================================================
+       English level test
+    ====================================================== */
+
+    function renderPlacement(content) {
+
+        content.innerHTML = `
+
+            <section class="card">
+
+                <div class="card-head">
+
+                    <div>
+
+                        <h2>${escapeHtml(t("page.placement.title"))}</h2>
+
+                        <p class="hint">${escapeHtml(t("page.placement.sub"))}</p>
+
+                    </div>
+
+                </div>
+
+                <div id="placementArea"></div>
+
+            </section>
+
+        `;
+
+        Placement.mount();
+
+    }
+
+    /* ======================================================
+       Contact
+    ====================================================== */
 
     function renderContact(content) {
 
@@ -696,9 +1263,9 @@ const UI = (() => {
 
                     <div>
 
-                        <h2>تواصل معنا</h2>
+                        <h2>${escapeHtml(t("nav.contact"))}</h2>
 
-                        <p class="hint">وجدت خطأ في التصحيح أو شيئاً لا يعمل؟ اكتبه هنا، وسيصل إلى صاحب التطبيق على بريده.</p>
+                        <p class="hint">${escapeHtml(t("contact.hint"))}</p>
 
                     </div>
 
@@ -708,7 +1275,7 @@ const UI = (() => {
 
                     <label class="field" for="contactMessage">
 
-                        <span class="field-label">What went wrong? <em>ماذا حدث؟</em></span>
+                        <span class="field-label">${escapeHtml(t("contact.label"))}</span>
 
                         <textarea id="contactMessage"
 
@@ -722,7 +1289,7 @@ const UI = (() => {
 
                     <label class="field" for="contactEmail">
 
-                        <span class="field-label">Your email, if you want an answer <em>بريدك (اختياري)</em></span>
+                        <span class="field-label">${escapeHtml(t("contact.email_label"))}</span>
 
                         <input id="contactEmail"
 
@@ -748,7 +1315,7 @@ const UI = (() => {
 
                         <button class="btn btn-primary" id="contactSend" type="submit">
 
-                            <i class="fa-solid fa-paper-plane"></i> Send report
+                            <i class="fa-solid fa-paper-plane" aria-hidden="true"></i> ${escapeHtml(t("contact.send"))}
 
                         </button>
 
@@ -760,7 +1327,7 @@ const UI = (() => {
 
                 </form>
 
-                <p class="hint contact-note">Your message goes straight to the owner of this app by email. Nothing else is collected.</p>
+                <p class="hint contact-note">${escapeHtml(t("contact.note"))}</p>
 
             </section>
 
@@ -770,29 +1337,55 @@ const UI = (() => {
 
     }
 
+    /* ======================================================
+       Settings
+    ====================================================== */
+
     function renderSettings(content) {
 
         const settings = loadSettings();
+
+        const version = "8.1";
 
         content.innerHTML = `
 
             <section class="card">
 
-                <h2>Settings</h2>
+                <h2>${escapeHtml(t("nav.settings"))}</h2>
 
                 <div class="settings-row">
 
                     <div>
 
-                        <strong>Theme</strong>
+                        <strong>${escapeHtml(t("settings.lang"))}</strong>
 
-                        <p class="hint">Dark or light.</p>
+                        <p class="hint">${escapeHtml(t("settings.lang_hint"))}</p>
+
+                    </div>
+
+                    <div class="segmented" role="group" aria-label="${escapeHtml(t("settings.lang"))}">
+
+                        <button class="segment${I18N.get() === "en" ? " active" : ""}" data-lang="en">English</button>
+
+                        <button class="segment${I18N.get() === "ar" ? " active" : ""}" data-lang="ar">العربية</button>
+
+                    </div>
+
+                </div>
+
+                <div class="settings-row">
+
+                    <div>
+
+                        <strong>${escapeHtml(t("settings.theme"))}</strong>
+
+                        <p class="hint">${escapeHtml(t("settings.theme_hint"))}</p>
 
                     </div>
 
                     <button class="btn btn-secondary" id="themeToggleBtn">
 
-                        ${settings.theme === "light" ? "Switch to dark" : "Switch to light"}
+                        ${escapeHtml(settings.theme === "light" ? t("settings.theme_dark") : t("settings.theme_light"))}
 
                     </button>
 
@@ -802,9 +1395,9 @@ const UI = (() => {
 
                     <div>
 
-                        <strong>Speech speed</strong>
+                        <strong>${escapeHtml(t("settings.speech"))}</strong>
 
-                        <p class="hint">How fast the pronunciation buttons speak.</p>
+                        <p class="hint">${escapeHtml(t("settings.speech_hint"))}</p>
 
                     </div>
 
@@ -820,17 +1413,17 @@ const UI = (() => {
 
                     <div>
 
-                        <strong>Voice test</strong>
+                        <strong>${escapeHtml(t("settings.voice"))}</strong>
 
-                        <p class="hint">Hear the same word in both accents.</p>
+                        <p class="hint">${escapeHtml(t("settings.voice_hint"))}</p>
 
                     </div>
 
                     <div class="audio-group">
 
-                        <button class="audio-btn" data-test="us">US</button>
+                        <button class="audio-btn" data-test="us">${escapeHtml(t("common.us"))}</button>
 
-                        <button class="audio-btn" data-test="uk">UK</button>
+                        <button class="audio-btn" data-test="uk">${escapeHtml(t("common.uk"))}</button>
 
                     </div>
 
@@ -840,29 +1433,39 @@ const UI = (() => {
 
                     <div>
 
-                        <strong>Saved data</strong>
+                        <strong>${escapeHtml(t("settings.data"))}</strong>
 
-                        <p class="hint">History, favorites and cached definitions.</p>
+                        <p class="hint">${escapeHtml(t("settings.data_hint"))}</p>
 
                     </div>
 
-                    <button class="btn btn-danger" id="clearAllBtn">Clear everything</button>
+                    <button class="btn btn-danger" id="clearAllBtn">${escapeHtml(t("settings.clear"))}</button>
 
                 </div>
 
                 <div class="about-box">
 
-                    <strong>About</strong>
+                    <strong>${escapeHtml(t("settings.about"))}</strong>
 
-                    <p class="hint">Grammar: AI check (Cloudflare Workers AI) with LanguageTool as the fallback · Dictionary: dictionaryapi.dev · Arabic: MyMemory · Pronunciation: your device voices.</p>
+                    <p class="hint">${escapeHtml(t("settings.about_text"))}</p>
 
-                    <p class="hint">Version 8.0</p>
+                    <p class="hint">${escapeHtml(t("settings.version", { version }))}</p>
 
                 </div>
 
             </section>
 
         `;
+
+        content.querySelectorAll("[data-lang]").forEach(button => {
+
+            button.addEventListener("click", () => {
+
+                if (button.dataset.lang !== I18N.get()) I18N.set(button.dataset.lang);
+
+            });
+
+        });
 
         const themeToggle = el("themeToggleBtn");
 
@@ -922,10 +1525,10 @@ const UI = (() => {
 
                 clearApiCache();
 
-                // the saved theme is gone too, so go back to the default one
+                // the saved theme and language are gone too, so go back to the defaults
                 applyTheme(loadSettings().theme);
 
-                showToast("All saved data cleared.");
+                showToast(t("settings.cleared"));
 
                 loadPage("settings");
 
@@ -941,13 +1544,23 @@ const UI = (() => {
 
     function init() {
 
+        I18N.load();
+
         const settings = loadSettings();
 
         applyTheme(settings.theme);
 
         bindNavigation();
 
-        loadPage(settings.lastPage || "home");
+        applyLanguage();
+
+        // One visit per day counts for the streak, whatever page opens.
+        if (typeof Daily !== "undefined") Daily.touchStreak();
+
+        loadPage(settings.lastPage || "home", { scroll: false });
+
+        // The first page is drawn: the boot guard can stand down.
+        if (typeof window.__appReady === "function") window.__appReady();
 
     }
 
@@ -957,7 +1570,11 @@ const UI = (() => {
 
         loadPage,
 
+        refresh,
+
         applyTheme,
+
+        applyLanguage,
 
         getCurrentPage() {
 

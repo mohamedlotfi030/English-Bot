@@ -20,7 +20,15 @@ const STORAGE_KEYS = Object.freeze({
 
     VOCABULARY: "englishbot_vocabulary",
 
-    RECENT_SEARCHES: "englishbot_recent_searches"
+    RECENT_SEARCHES: "englishbot_recent_searches",
+
+    PHRASES: "englishbot_phrases",
+
+    DAILY: "englishbot_daily",
+
+    STREAK: "englishbot_streak",
+
+    QUIZ_BEST: "englishbot_quiz_best"
 
 });
 
@@ -129,11 +137,17 @@ function clearAllData(){
 
     try{
 
-        Object.values(STORAGE_KEYS).forEach(key=>{
+        // every key this app writes starts with englishbot_ : history,
 
-            localStorage.removeItem(key);
+        // favorites, settings, the vocabulary level, the contact cooldown,
 
-        });
+        // the AI answers cache and the dictionary cache
+
+        Object.keys(localStorage)
+
+            .filter(key => key.indexOf("englishbot_") === 0)
+
+            .forEach(key => localStorage.removeItem(key));
 
         return true;
 
@@ -540,6 +554,200 @@ function clearRecentSearches(){
     );
 
 }
+
+/* ==========================================================
+   My phrases  (corrected sentences the learner keeps)
+========================================================== */
+
+const MAX_PHRASES = 200;
+
+/**
+ * Get saved phrases, newest first.
+ * @returns {Array<{id:number,text:string,original:string,createdAt:string}>}
+ */
+
+function getPhrases(){
+
+    const list = loadData(STORAGE_KEYS.PHRASES, []);
+
+    return Array.isArray(list) ? list : [];
+
+}
+
+/**
+ * Save a corrected sentence.
+ * @param {string} text  the corrected sentence
+ * @param {string} [original] what the learner first typed
+ * @returns {{ok:boolean, duplicate?:boolean}}
+ */
+
+function savePhrase(text, original){
+
+    if(typeof text !== "string" || !text.trim()){
+
+        return { ok:false };
+
+    }
+
+    const clean = text.trim();
+
+    const typed = typeof original === "string" ? original.trim() : "";
+
+    let phrases = getPhrases();
+
+    if(phrases.some(item => String(item.text).toLowerCase() === clean.toLowerCase())){
+
+        return { ok:true, duplicate:true };
+
+    }
+
+    phrases.unshift({
+
+        id: Date.now(),
+
+        text: clean,
+
+        original: typed && typed.toLowerCase() !== clean.toLowerCase() ? typed : "",
+
+        createdAt: new Date().toISOString()
+
+    });
+
+    if(phrases.length > MAX_PHRASES){
+
+        phrases = phrases.slice(0, MAX_PHRASES);
+
+    }
+
+    return { ok: saveData(STORAGE_KEYS.PHRASES, phrases) };
+
+}
+
+/**
+ * Remove one phrase by id.
+ * @param {number} id
+ */
+
+function removePhrase(id){
+
+    const phrases = getPhrases().filter(item => Number(item.id) !== Number(id));
+
+    return saveData(STORAGE_KEYS.PHRASES, phrases);
+
+}
+
+function clearPhrases(){
+
+    return removeData(STORAGE_KEYS.PHRASES);
+
+}
+
+/* ==========================================================
+   5 words a day + the day streak
+========================================================== */
+
+/** Local calendar day as YYYY-MM-DD (not UTC: a streak follows the device). */
+function localDayKey(date){
+
+    const value = date instanceof Date ? date : new Date();
+
+    const year = value.getFullYear();
+
+    const month = String(value.getMonth() + 1).padStart(2, "0");
+
+    const day = String(value.getDate()).padStart(2, "0");
+
+    return year + "-" + month + "-" + day;
+
+}
+
+/** Yesterday's key, so a streak can be compared with today. */
+function previousDayKey(date){
+
+    const value = date instanceof Date ? new Date(date.getTime()) : new Date();
+
+    value.setDate(value.getDate() - 1);
+
+    return localDayKey(value);
+
+}
+
+function getDailyState(){
+
+    const state = loadData(STORAGE_KEYS.DAILY, null);
+
+    if(!state || typeof state !== "object" || !Array.isArray(state.words)){
+
+        return null;
+
+    }
+
+    return state;
+
+}
+
+function saveDailyState(state){
+
+    return saveData(STORAGE_KEYS.DAILY, state);
+
+}
+
+function getStreak(){
+
+    const state = loadData(STORAGE_KEYS.STREAK, null);
+
+    if(!state || typeof state !== "object"){
+
+        return { count:0, best:0, lastDay:"" };
+
+    }
+
+    return {
+
+        count: Number(state.count) || 0,
+
+        best: Number(state.best) || 0,
+
+        lastDay: typeof state.lastDay === "string" ? state.lastDay : ""
+
+    };
+
+}
+
+function saveStreak(state){
+
+    return saveData(STORAGE_KEYS.STREAK, state);
+
+}
+
+function getQuizBest(){
+
+    const state = loadData(STORAGE_KEYS.QUIZ_BEST, null);
+
+    if(!state || typeof state !== "object"){
+
+        return { score:0, total:0 };
+
+    }
+
+    return { score: Number(state.score) || 0, total: Number(state.total) || 0 };
+
+}
+
+function saveQuizBest(score, total){
+
+    const best = getQuizBest();
+
+    if(!best.total || score / Math.max(total, 1) > best.score / Math.max(best.total, 1) || score > best.score){
+
+        return saveData(STORAGE_KEYS.QUIZ_BEST, { score, total });
+
+    }
+
+    return false;
+
+}
+
 /* ==========================================================
    Export / Import
 ========================================================== */
@@ -559,7 +767,13 @@ function exportData(){
 
         settings: loadSettings(),
 
-        recentSearches: getRecentSearches()
+        recentSearches: getRecentSearches(),
+
+        phrases: getPhrases(),
+
+        daily: getDailyState(),
+
+        streak: getStreak()
 
     };
 

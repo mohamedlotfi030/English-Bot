@@ -3,7 +3,7 @@
    api.js
    Free services used by the app (no API keys needed):
      - LanguageTool   : grammar checking + corrections
-     - dictionaryapi.dev : IPA, audio (US/UK), English definitions
+     - opendictionary.dev : IPA, recorded audio (US/UK), definitions
      - Wiktionary REST   : extra definitions and example sentences
      - MyMemory / Google : English -> Arabic meaning
    Every call is wrapped with a timeout and returns a plain
@@ -17,7 +17,11 @@ const API_ENDPOINTS = Object.freeze({
 
     grammar: "https://api.languagetool.org/v2/check",
 
-    dictionary: "https://api.dictionaryapi.dev/api/v2/entries/en/",
+    dictionary: "https://api.opendictionary.dev/api/v3/entries/en/",
+
+    dictionaryV2: "https://api.opendictionary.dev/api/v2/entries/en/",
+
+    wiktionarySource: "https://en.wiktionary.org/w/api.php",
 
     wiktionary: "https://en.wiktionary.org/api/rest_v1/page/definition/",
 
@@ -249,50 +253,233 @@ async function checkGrammar(text) {
 }
 
 /* ==========================================================
-   Dictionary (dictionaryapi.dev)
+   Dictionary  (Open Dictionary API + Wiktionary)
+
+   Why this is not dictionaryapi.dev any more:
+   dictionaryapi.dev now answers browsers with a Cloudflare
+   challenge, so IPA came back empty and the audio buttons fell
+   back to the device voice. Its media URLs are also dead (404).
+
+   The order of sources, all free, keyless and CORS-open:
+     1. api.opendictionary.dev v3  - IPA by accent, recorded audio
+        from Wikimedia Commons, definitions, examples, synonyms.
+        Verified from a real browser: Access-Control-Allow-Origin: *
+     2. api.opendictionary.dev v2  - same data, dictionaryapi.dev
+        shape, in case the v3 route ever changes
+     3. en.wiktionary.org          - IPA + audio file names from the
+        page source, plus the REST definition endpoint. Slow and
+        big, so it is only used when both routes above fail.
 ========================================================== */
 
-function pickAudio(entry) {
+/** Turn one pronunciation/audio item into "us", "uk" or "". */
+function accentOfItem(item) {
 
-    const audios = { us: "", uk: "" };
+    const accents = (item && item.accents || []).map(value => String(value).toUpperCase());
 
-    const list = Array.isArray(entry.phonetics) ? entry.phonetics : [];
+    const tags = (item && item.tags || []).map(value => String(value).toUpperCase());
+
+    if (accents.indexOf("US") > -1 || tags.indexOf("GENERAL-AMERICAN") > -1) return "us";
+
+    if (accents.indexOf("UK") > -1 ||
+
+        tags.indexOf("RECEIVED-PRONUNCIATION") > -1 ||
+
+        tags.indexOf("BRITISH") > -1) return "uk";
+
+    return "";
+}
+
+/** Keep only the readable form of an IPA string. */
+function cleanIpa(value) {
+
+    let text = String(value || "").trim();
+
+    if (!text) return "";
+
+    text = text.replace(/\s+/g, " ");
+
+    // "/.../" is phonemic and is what a learner wants; "[...]" is
+    // phonetic detail. Anything else (dashes, notes) is dropped.
+    if (text.charAt(0) === "/" && text.charAt(text.length - 1) === "/") return text;
+
+    if (text.charAt(0) === "[" && text.charAt(text.length - 1) === "]") return text;
+
+    if (text.indexOf("/") > -1) {
+
+        const match = text.match(/\/[^/]+\//);
+
+        if (match) return match[0];
+    }
+
+    return "";
+}
+
+/**
+ * Pick the IPA for each accent from an Open Dictionary v3 entry.
+ * @param {Object} entry
+ */
+function pickIpa(entry) {
+
+    const list = Array.isArray(entry.pronunciations) ? entry.pronunciations : [];
+
+    const result = { us: "", uk: "", any: "" };
 
     for (const item of list) {
 
-        const audio = String(item.audio || "");
+        const ipa = cleanIpa(item.ipa);
 
-        if (!audio) continue;
+        if (!ipa) continue;
 
-        const lower = audio.toLowerCase();
+        const accent = accentOfItem(item);
 
-        if (!audios.uk && (lower.indexOf("-uk") > -1 || lower.indexOf("_uk") > -1)) {
+        if (accent === "us" && !result.us) result.us = ipa;
 
-            audios.uk = audio;
+        else if (accent === "uk" && !result.uk) result.uk = ipa;
+
+        if (!result.any && ipa.charAt(0) === "/") result.any = ipa;
+    }
+
+    if (!result.any) {
+
+        const slashed = list.map(item => cleanIpa(item.ipa)).find(value => value.charAt(0) === "/");
+
+        result.any = slashed || "";
+
+        if (!result.any) {
+
+            const bracketed = list.map(item => cleanIpa(item.ipa)).find(Boolean);
+
+            result.any = bracketed || "";
         }
-
-        else if (!audios.us && (lower.indexOf("-us") > -1 || lower.indexOf("_us") > -1)) {
-
-            audios.us = audio;
-        }
-
     }
 
-    if (!audios.us) {
+    if (!result.us) result.us = result.any;
 
-        const any = list.find(item => item.audio);
+    if (!result.uk) result.uk = result.any;
 
-        if (any) audios.us = any.audio;
-    }
-
-    if (!audios.uk) {
-
-        audios.uk = audios.us;
-    }
-
-    return audios;
+    return result;
 }
 
+/** Pick one recorded clip per accent from an Open Dictionary v3 entry. */
+function pickAudioV3(entry) {
+
+    const list = Array.isArray(entry.audio) ? entry.audio : [];
+
+    const audio = { us: "", uk: "" };
+
+    const credit = { us: "", uk: "" };
+
+    for (const item of list) {
+
+        const url = String(item.mp3Url || item.oggUrl || "");
+
+        if (!url) continue;
+
+        const accent = accentOfItem(item) ||
+
+            (/en[-_]us/i.test(String(item.file || "")) ? "us" :
+
+                /en[-_]uk/i.test(String(item.file || "")) ? "uk" : "");
+
+        if (!accent || audio[accent]) continue;
+
+        audio[accent] = url;
+
+        credit[accent] = String(item.author || "");
+
+    }
+
+    return { audio, credit };
+}
+
+/** Open Dictionary v3 -> the shape the word card uses. */
+function normalizeEntryV3(data, word) {
+
+    const entries = Array.isArray(data && data.entries) ? data.entries : [];
+
+    if (!entries.length) return null;
+
+    const definitions = [];
+
+    const synonyms = [];
+
+    for (const entry of entries) {
+
+        const groups = Array.isArray(entry.partsOfSpeech) ? entry.partsOfSpeech : [];
+
+        for (const group of groups) {
+
+            const senses = Array.isArray(group.senses) ? group.senses : [];
+
+            for (const sense of senses) {
+
+                const text = String(sense.definition || "").trim();
+
+                if (!text) continue;
+
+                const examples = Array.isArray(sense.examples) ? sense.examples : [];
+
+                const first = examples.find(item => item && item.text && item.type !== "quotation");
+
+                definitions.push({
+
+                    pos: group.partOfSpeech || "",
+
+                    text,
+
+                    example: first ? String(first.text).trim() : ""
+
+                });
+
+                if (definitions.length >= 4) break;
+            }
+
+            const relations = group.relations || {};
+
+            (relations.synonyms || []).forEach(item => {
+
+                const value = typeof item === "string" ? item : item && item.word;
+
+                if (value && synonyms.indexOf(value) === -1 && synonyms.length < 8) synonyms.push(value);
+            });
+
+            if (definitions.length >= 4) break;
+        }
+
+        if (definitions.length >= 4) break;
+    }
+
+    const ipa = pickIpa(entries[0]);
+
+    const recorded = pickAudioV3(entries[0]);
+
+    return {
+
+        word: data.word || word,
+
+        phonetic: ipa.us || ipa.any,
+
+        phoneticUS: ipa.us,
+
+        phoneticUK: ipa.uk,
+
+        audio: recorded.audio,
+
+        audioCredit: recorded.credit,
+
+        definitions,
+
+        synonyms,
+
+        source: "Open Dictionary API",
+
+        audioSource: "Wikimedia Commons"
+
+    };
+
+}
+
+/** dictionaryapi.dev shape (Open Dictionary v2) -> the word card shape. */
 function normalizeDictionary(data, word) {
 
     if (!Array.isArray(data) || !data.length) return null;
@@ -326,30 +513,159 @@ function normalizeDictionary(data, word) {
 
     });
 
-    const phonetic = entry.phonetic ||
+    const ipa = { us: "", uk: "", any: cleanIpa(entry.phonetic) };
 
-        (entry.phonetics || []).map(p => p.text).find(Boolean) || "";
+    const audio = { us: "", uk: "" };
+
+    const list = Array.isArray(entry.phonetics) ? entry.phonetics : [];
+
+    for (const item of list) {
+
+        const text = cleanIpa(item.text);
+
+        const url = String(item.audio || "");
+
+        if (text && !ipa.any) ipa.any = text;
+
+        if (!url) continue;
+
+        const accent = /en[-_]us/i.test(url) || /-us\./i.test(url) ? "us"
+
+            : /en[-_]uk/i.test(url) || /-uk\./i.test(url) ? "uk" : "";
+
+        if (accent && !audio[accent]) audio[accent] = url;
+
+        if (accent && text && !ipa[accent]) ipa[accent] = text;
+    }
+
+    if (!ipa.us) ipa.us = ipa.any;
+
+    if (!ipa.uk) ipa.uk = ipa.any;
 
     return {
 
         word: entry.word || word,
 
-        phonetic,
+        phonetic: ipa.us || ipa.any,
 
-        audio: pickAudio(entry),
+        phoneticUS: ipa.us,
 
-        definitions: definitions.filter(d => d.text),
+        phoneticUK: ipa.uk,
+
+        audio,
+
+        audioCredit: { us: "", uk: "" },
+
+        definitions: definitions.filter(d => d.text).slice(0, 4),
 
         synonyms: synonyms.slice(0, 8),
 
-        source: "dictionaryapi.dev"
+        source: "Open Dictionary API",
+
+        audioSource: "Wikimedia Commons"
 
     };
 
 }
 
 /**
- * Look a word up.
+ * Last resort: IPA and recorded audio straight from the Wiktionary
+ * page source. Only used when both Open Dictionary routes fail.
+ * @param {string} word
+ */
+async function lookupWiktionaryPronunciation(word) {
+
+    const clean = String(word || "").trim().toLowerCase();
+
+    if (!clean) return { ok: false };
+
+    const cacheKey = "wkpron_" + clean;
+
+    const cached = readCache(cacheKey);
+
+    if (cached) return { ok: true, ipa: cached.ipa, audio: cached.audio, credit: cached.credit };
+
+    const url = API_ENDPOINTS.wiktionarySource +
+
+        "?action=query&prop=revisions&rvprop=content&rvslots=main&format=json&formatversion=2" +
+
+        "&redirects=1&origin=*&titles=" + encodeURIComponent(clean);
+
+    const result = await requestJson(url, {}, 12000);
+
+    if (!result.ok) return { ok: false, reason: result.error };
+
+    const pages = (result.data && result.data.query && result.data.query.pages) || [];
+
+    const revision = pages[0] && pages[0].revisions && pages[0].revisions[0];
+
+    const text = revision && revision.slots && revision.slots.main && revision.slots.main.content;
+
+    if (!text) return { ok: false, reason: "notfound" };
+
+    // Only the English section matters: it is the first ==English== block.
+    const englishStart = text.indexOf("==English==");
+
+    const body = englishStart > -1 ? text.slice(englishStart, englishStart + 40000) : text;
+
+    const ipaList = [];
+
+    const ipaPattern = /\{\{IPA\|en\|([^}|]+)/g;
+
+    let match = ipaPattern.exec(body);
+
+    while (match) {
+
+        const value = cleanIpa(match[1]);
+
+        if (value) ipaList.push(value);
+
+        match = ipaPattern.exec(body);
+    }
+
+    const audio = { us: "", uk: "" };
+
+    const audioPattern = /\{\{(?:audio|audio-IPA)\|en\|([^}|]+)/g;
+
+    match = audioPattern.exec(body);
+
+    while (match) {
+
+        const file = String(match[1]).trim();
+
+        const lower = file.toLowerCase();
+
+        const accent = /^en[-_]us[-_.]/i.test(file) ? "us" : /^en[-_]uk[-_.]/i.test(file) ? "uk" : "";
+
+        if (!accent || audio[accent]) { match = audioPattern.exec(body); continue; }
+
+        audio[accent] = "https://commons.wikimedia.org/wiki/Special:FilePath/" + encodeURIComponent(file.replace(/ /g, "_"));
+
+        match = audioPattern.exec(body);
+    }
+
+    const value = {
+
+        ipa: ipaList[0] || "",
+
+        ipaAll: ipaList.slice(0, 6),
+
+        audio,
+
+        credit: { us: "", uk: "" }
+
+    };
+
+    if (!value.ipa && !audio.us && !audio.uk) return { ok: false, reason: "notfound" };
+
+    writeCache(cacheKey, value);
+
+    return { ok: true, ipa: value.ipa, ipaAll: value.ipaAll, audio, credit: value.credit };
+
+}
+
+/**
+ * Look a word up: IPA, recorded audio, definitions and examples.
  * @param {string} word
  * @returns {Promise<{ok:boolean, entry?:Object, reason?:string}>}
  */
@@ -360,56 +676,90 @@ async function lookupWord(word) {
 
     if (!clean) return { ok: false, reason: "empty" };
 
-    const cached = readCache("dict_" + clean);
+    const cached = readCache("dict2_" + clean);
 
     if (cached) return { ok: true, entry: cached, cached: true };
 
-    let result = await requestJson(
+    const encoded = encodeURIComponent(clean);
 
-        API_ENDPOINTS.dictionary + encodeURIComponent(clean),
-
-        {},
-
-        12000
-
-    );
+    let result = await requestJson(API_ENDPOINTS.dictionary + encoded, {}, 12000);
 
     if (!result.ok && result.status !== 404) {
 
-        // the free dictionary hiccups now and then: one quick retry
-        await new Promise(resolve => setTimeout(resolve, 700));
+        // one quick retry: a free service hiccups now and then
+        await new Promise(resolve => setTimeout(resolve, 600));
 
-        result = await requestJson(
-
-            API_ENDPOINTS.dictionary + encodeURIComponent(clean),
-
-            {},
-
-            12000
-
-        );
-
+        result = await requestJson(API_ENDPOINTS.dictionary + encoded, {}, 12000);
     }
 
-    if (!result.ok) {
+    if (result.ok) {
 
-        if (result.status === 404) {
+        const entry = normalizeEntryV3(result.data, clean);
 
-            return { ok: false, reason: "notfound" };
+        if (entry && (entry.definitions.length || entry.phonetic || entry.audio.us || entry.audio.uk)) {
 
+            writeCache("dict2_" + clean, entry);
+
+            return { ok: true, entry };
         }
-
-        return { ok: false, reason: result.error || "error" };
-
     }
 
-    const entry = normalizeDictionary(result.data, clean);
+    // Route 2: the v2 shape, in case the v3 route changes.
+    let fallback = await requestJson(API_ENDPOINTS.dictionaryV2 + encoded, {}, 10000);
 
-    if (!entry) return { ok: false, reason: "notfound" };
+    if (fallback.ok) {
 
-    writeCache("dict_" + clean, entry);
+        const entry = normalizeDictionary(fallback.data, clean);
 
-    return { ok: true, entry };
+        if (entry && entry.definitions.length) {
+
+            writeCache("dict2_" + clean, entry);
+
+            return { ok: true, entry };
+        }
+    }
+
+    if (result.status === 404 || fallback.status === 404) {
+
+        return { ok: false, reason: "notfound" };
+    }
+
+    // Route 3: Wiktionary itself, so a dictionary outage never
+    // leaves the word card empty while the network is up.
+    const wiktionary = await lookupWiktionaryPronunciation(clean);
+
+    if (wiktionary.ok) {
+
+        const entry = {
+
+            word: clean,
+
+            phonetic: wiktionary.ipa || "",
+
+            phoneticUS: wiktionary.ipa || "",
+
+            phoneticUK: wiktionary.ipa || "",
+
+            audio: wiktionary.audio,
+
+            audioCredit: wiktionary.credit,
+
+            definitions: [],
+
+            synonyms: [],
+
+            source: "Wiktionary",
+
+            audioSource: "Wikimedia Commons"
+
+        };
+
+        writeCache("dict2_" + clean, entry);
+
+        return { ok: true, entry };
+    }
+
+    return { ok: false, reason: result.error || fallback.error || "network" };
 
 }
 
@@ -749,7 +1099,17 @@ async function getWordDetails(word, pos) {
 
         phonetic: "",
 
+        phoneticUS: "",
+
+        phoneticUK: "",
+
         audio: { us: "", uk: "" },
+
+        audioCredit: { us: "", uk: "" },
+
+        dictionarySource: "",
+
+        audioSource: "",
 
         definitions: [],
 
@@ -773,7 +1133,17 @@ async function getWordDetails(word, pos) {
 
         detail.phonetic = entry.phonetic;
 
-        detail.audio = entry.audio;
+        detail.phoneticUS = entry.phoneticUS || entry.phonetic;
+
+        detail.phoneticUK = entry.phoneticUK || entry.phonetic;
+
+        detail.audio = entry.audio || detail.audio;
+
+        detail.audioCredit = entry.audioCredit || detail.audioCredit;
+
+        detail.dictionarySource = entry.source || "";
+
+        detail.audioSource = entry.audioSource || "";
 
         detail.definitions = entry.definitions;
 

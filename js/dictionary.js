@@ -8,28 +8,21 @@
 
    The card shows:
      - the word with its CEFR level and part of speech
-     - pronunciation buttons for American and British English
+     - its IPA, and pronunciation buttons for American and British
      - the Arabic meaning
      - an explanation in English
      - an example sentence
-   Definitions come from dictionaryapi.dev, with Wiktionary as a
-   backup; the Arabic meaning comes from MyMemory, with a second
-   free translator as a backup. Everything is cached locally.
+
+   Pronunciation: the IPA and the recorded clips come from the Open
+   Dictionary API (Wiktionary data, audio from Wikimedia Commons).
+   Each button says which way it will speak: a recorded clip, or the
+   device voice. The device voice is a labelled fallback, never a
+   silent one.
 ========================================================== */
 
 "use strict";
 
 const WordView = (() => {
-
-    const LEVEL_LABELS = {
-
-        A1: "A1 beginner",
-        A2: "A2 elementary",
-        B1: "B1 intermediate",
-        B2: "B2 upper",
-        C1: "C1 advanced"
-
-    };
 
     function escapeHtml(value) {
 
@@ -45,6 +38,11 @@ const WordView = (() => {
 
             .replace(/'/g, "&#039;");
 
+    }
+
+    function t(key, vars) {
+
+        return I18N.t(key, vars);
     }
 
     let posIndex = null;
@@ -66,7 +64,6 @@ const WordView = (() => {
                 });
 
             });
-
         }
 
         return posIndex[String(word || "").toLowerCase()] || "";
@@ -119,7 +116,7 @@ const WordView = (() => {
 
                 </div>
 
-                <button class="fav-btn" data-fav="${escapeHtml(word)}" aria-label="Save word">
+                <button class="fav-btn" data-fav="${escapeHtml(word)}" aria-label="${escapeHtml(t("dict.save_word"))}">
 
                     <i class="fa-regular fa-heart"></i>
 
@@ -131,21 +128,23 @@ const WordView = (() => {
 
                 <button class="audio-btn" data-pron="us">
 
-                    <i class="fa-solid fa-volume-high"></i> American
+                    <i class="fa-solid fa-volume-high"></i> <span>${escapeHtml(t("dict.us"))}</span>
 
                 </button>
 
                 <button class="audio-btn" data-pron="uk">
 
-                    <i class="fa-solid fa-volume-high"></i> British
+                    <i class="fa-solid fa-volume-high"></i> <span>${escapeHtml(t("dict.uk"))}</span>
 
                 </button>
 
             </div>
 
+            <p class="pron-note" id="wordPronNote"></p>
+
             <div class="word-section arabic-block">
 
-                <div class="block-label">المعنى بالعربية</div>
+                <div class="block-label">${escapeHtml(t("dict.meaning_ar"))}</div>
 
                 <p class="arabic" id="wordArabic" dir="rtl" lang="ar">
 
@@ -159,7 +158,7 @@ const WordView = (() => {
 
             <div class="word-section">
 
-                <div class="block-label">Explanation in English</div>
+                <div class="block-label">${escapeHtml(t("dict.explanation"))}</div>
 
                 <div id="wordDefinitions">
 
@@ -171,7 +170,7 @@ const WordView = (() => {
 
             <div class="word-section">
 
-                <div class="block-label">Example sentence</div>
+                <div class="block-label">${escapeHtml(t("dict.example"))}</div>
 
                 <p class="example-text" id="wordExample">
 
@@ -211,9 +210,9 @@ const WordView = (() => {
 
         else {
 
-            box.innerHTML = '<span class="soft-error">الترجمة غير متاحة الآن</span>' +
+            box.innerHTML = '<span class="soft-error">' + escapeHtml(t("dict.no_ar")) + '</span>' +
 
-                ' <button class="link-btn" data-retry-arabic="1">حاول مرة أخرى</button>';
+                ' <button class="link-btn" data-retry-arabic="1">' + escapeHtml(t("dict.retry_ar")) + '</button>';
 
         }
 
@@ -229,12 +228,9 @@ const WordView = (() => {
 
             box.innerHTML = '<p class="soft-error">' +
 
-                (reason === "network"
+                escapeHtml(reason === "network" ? t("dict.unreachable") : t("dict.no_def")) +
 
-                    ? "The dictionary is unreachable right now."
-                    : "No definition found for this word.") +
-
-                '</p><button class="link-btn" data-retry-definition="1">Try again</button>';
+                '</p><button class="link-btn" data-retry-definition="1">' + escapeHtml(t("dict.retry_def")) + '</button>';
 
             return;
 
@@ -274,17 +270,122 @@ const WordView = (() => {
 
         else {
 
-            box.innerHTML = '<span class="soft-error">No example sentence available for this word.</span>';
+            box.innerHTML = '<span class="soft-error">' + escapeHtml(t("dict.no_example")) + '</span>';
 
         }
 
     }
 
-    function renderPhonetic(container, phonetic) {
+    /**
+     * Show the IPA. When American and British differ, both are shown
+     * and labelled, which is what a learner actually needs.
+     */
+    function renderPhonetic(container, state) {
 
         const box = container.querySelector("#wordIpa");
 
-        if (box) box.textContent = phonetic || "";
+        if (!box) return;
+
+        const us = state.phoneticUS || "";
+
+        const uk = state.phoneticUK || "";
+
+        const any = state.phonetic || us || uk;
+
+        if (!any) {
+
+            box.innerHTML = '<span class="ipa-missing">' + escapeHtml(t("dict.ipa_missing")) + '</span>';
+
+            return;
+        }
+
+        if (us && uk && us !== uk) {
+
+            box.innerHTML = '<span class="ipa-pair"><b>' + escapeHtml(t("common.us")) + '</b> ' + escapeHtml(us) +
+
+                '</span><span class="ipa-pair"><b>' + escapeHtml(t("common.uk")) + '</b> ' + escapeHtml(uk) + '</span>';
+
+            return;
+        }
+
+        box.textContent = any;
+
+    }
+
+    /**
+     * Tell the learner how each button will speak, before they press it.
+     * This is the label that makes the device voice a deliberate choice.
+     */
+    function renderPronNote(container, state) {
+
+        const note = container.querySelector("#wordPronNote");
+
+        if (!note) return;
+
+        const audio = (state.detail && state.detail.audio) || {};
+
+        const hasUs = !!audio.us;
+
+        const hasUk = !!audio.uk;
+
+        const offline = typeof navigator !== "undefined" && navigator.onLine === false;
+
+        container.querySelectorAll("[data-pron]").forEach(button => {
+
+            const accent = button.dataset.pron;
+
+            const recorded = accent === "us" ? hasUs : hasUk;
+
+            const tag = button.querySelector(".pron-tag");
+
+            if (tag) tag.remove();
+
+            button.classList.toggle("is-device", !recorded);
+
+            button.title = recorded ? t("dict.audio_recorded") : t("dict.audio_device");
+
+            const label = document.createElement("span");
+
+            label.className = "pron-tag";
+
+            label.textContent = recorded ? t("dict.audio_recorded") : t("dict.audio_device");
+
+            button.appendChild(label);
+
+        });
+
+        if (offline) {
+
+            note.textContent = t("dict.audio_offline_note");
+
+            note.dataset.mode = "device";
+
+            return;
+        }
+
+        if (hasUs && hasUk) {
+
+            note.textContent = t("dict.audio_recorded_note");
+
+            note.dataset.mode = "recorded";
+
+            return;
+        }
+
+        if (hasUs || hasUk) {
+
+            note.textContent = (hasUs ? t("dict.us") : t("dict.uk")) + ": " + t("dict.audio_recorded") +
+
+                " · " + (hasUs ? t("dict.uk") : t("dict.us")) + ": " + t("dict.audio_device_note");
+
+            note.dataset.mode = "mixed";
+
+            return;
+        }
+
+        note.textContent = t("dict.audio_device_note");
+
+        note.dataset.mode = "device";
 
     }
 
@@ -355,7 +456,28 @@ const WordView = (() => {
 
                 const audio = state.detail && state.detail.audio ? state.detail.audio[accent] : "";
 
-                Speech.playOrSay(audio, state.word, accent, button);
+                if (audio) {
+
+                    Speech.playOrSay(audio, state.word, accent, button, {
+
+                        onFallback() {
+
+                            showToast(t("dict.audio_failed"), "warning");
+
+                            renderPronNote(container, state);
+
+                        }
+
+                    });
+
+                    return;
+                }
+
+                // No recording for this accent: say so, then use the
+                // device voice. A labelled fallback, not a silent one.
+                showToast(t("dict.audio_device_note"), "info");
+
+                Speech.say(state.word, accent, button);
 
             });
 
@@ -373,7 +495,11 @@ const WordView = (() => {
 
                 const saved = typeof isFavorite === "function" && isFavorite(word);
 
-                showToast(saved ? "\"" + word + "\" added to favorites." : "\"" + word + "\" removed.");
+                showToast(saved
+
+                    ? t("common.fav_added", { word })
+
+                    : t("common.fav_removed", { word }));
 
                 syncFavorite(container, word);
 
@@ -439,11 +565,19 @@ const WordView = (() => {
 
         if (result.ok) {
 
-            state.detail.audio = result.entry.audio;
+            state.detail.audio = result.entry.audio || { us: "", uk: "" };
 
             state.detail.definitions = result.entry.definitions;
 
-            renderPhonetic(container, result.entry.phonetic);
+            state.phonetic = result.entry.phonetic;
+
+            state.phoneticUS = result.entry.phoneticUS || result.entry.phonetic;
+
+            state.phoneticUK = result.entry.phoneticUK || result.entry.phonetic;
+
+            renderPhonetic(container, state);
+
+            renderPronNote(container, state);
 
             renderDefinitions(container, result.entry.definitions);
 
@@ -477,6 +611,8 @@ const WordView = (() => {
 
             if (!state.coreExample) renderExample(container, wiki.example || "");
 
+            renderPronNote(container, state);
+
             return;
 
         }
@@ -484,6 +620,8 @@ const WordView = (() => {
         renderDefinitions(container, [], result.reason);
 
         if (!state.coreExample) renderExample(container, "");
+
+        renderPronNote(container, state);
 
     }
 
@@ -507,6 +645,12 @@ const WordView = (() => {
 
             pos: pos || posOf(clean),
 
+            phonetic: "",
+
+            phoneticUS: "",
+
+            phoneticUK: "",
+
             detail: { audio: { us: "", uk: "" }, arabic: "", definitions: [] }
 
         };
@@ -516,6 +660,8 @@ const WordView = (() => {
         bindControls(container, state);
 
         syncFavorite(container, clean);
+
+        renderPronNote(container, state);
 
         if (core && core.arabic) {
 
@@ -613,7 +759,7 @@ const WordSheet = (() => {
 
             <div class="sheet" role="dialog" aria-modal="true">
 
-                <button class="sheet-close" id="sheetClose" aria-label="Close">
+                <button class="sheet-close" id="sheetClose" aria-label="${WordView.escapeHtml(I18N.t("common.close"))}">
 
                     <i class="fa-solid fa-xmark"></i>
 
@@ -677,7 +823,7 @@ const DictionaryTab = (() => {
 
             if (!word) {
 
-                showToast("Type a word first.", "error");
+                showToast(I18N.t("dict.need_word"), "error");
 
                 input.focus();
 

@@ -14,6 +14,12 @@
 
 const Speech = (() => {
 
+    function tr(key) {
+
+        return (typeof I18N !== "undefined") ? I18N.t(key) : key;
+
+    }
+
     const VOICES = {
 
         us: "en-US",
@@ -126,7 +132,7 @@ const Speech = (() => {
 
             if (typeof showToast === "function") {
 
-                showToast("This browser cannot read text aloud.", "warning");
+                showToast(tr("common.no_speech"), "warning");
 
             }
 
@@ -158,7 +164,23 @@ const Speech = (() => {
 
             utterance.volume = 1;
 
-            if (voice) utterance.voice = voice;
+            if (voice) {
+
+                try {
+
+                    utterance.voice = voice;
+
+                }
+
+                catch (error) {
+
+                    /* a device can expose a voice the speech engine refuses;
+
+                       the language below still picks a usable one */
+
+                }
+
+            }
 
             if (index === chunks.length - 1) {
 
@@ -195,10 +217,7 @@ const Speech = (() => {
 
             showToast(
 
-                accent === "uk"
-
-                    ? "No British voice on this device, using the default voice."
-                    : "No American voice on this device, using the default voice.",
+                accent === "uk" ? tr("common.no_voice_uk") : tr("common.no_voice_us"),
 
                 "warning"
 
@@ -217,7 +236,7 @@ const Speech = (() => {
      * @param {HTMLElement} [button]
      */
 
-    function playOrSay(url, fallbackText, accent, button) {
+    function playOrSay(url, fallbackText, accent, button, options) {
 
         if (!url) return say(fallbackText, accent, button);
 
@@ -229,13 +248,23 @@ const Speech = (() => {
 
         const player = audioPlayer;
 
-        player.onerror = () => {
+        // One fallback only: a failed clip must not fire twice.
+        let handled = false;
+
+        const fallback = () => {
+
+            if (handled) return;
+
+            handled = true;
 
             setActive(null);
 
             say(fallbackText, accent, button);
 
+            if (options && typeof options.onFallback === "function") options.onFallback();
         };
+
+        player.onerror = fallback;
 
         player.onended = () => setActive(null);
 
@@ -245,13 +274,7 @@ const Speech = (() => {
 
         if (promise && typeof promise.catch === "function") {
 
-            promise.catch(() => {
-
-                setActive(null);
-
-                say(fallbackText, accent, button);
-
-            });
+            promise.catch(fallback);
 
         }
 

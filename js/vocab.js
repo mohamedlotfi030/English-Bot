@@ -27,6 +27,12 @@ const VocabTab = (() => {
 
     };
 
+    function tr(key, vars) {
+
+        return I18N.t(key, vars);
+
+    }
+
     const PAGE_SIZE = 120;
 
     const LEVEL_KEY = "englishbot_vocab_level";
@@ -172,13 +178,13 @@ const VocabTab = (() => {
 
                     <i class="fa-solid fa-magnifying-glass"></i>
 
-                    <p>No word starts with "${WordView.escapeHtml(state.query)}" in this list.</p>
+                    <p>${tr("vocab.empty")} "${WordView.escapeHtml(state.query)}"</p>
 
                 </div>
 
             `;
 
-            if (count) count.textContent = "0 words";
+            if (count) count.textContent = "0 " + tr("vocab.words");
 
             if (more) more.classList.add("hidden");
 
@@ -194,9 +200,9 @@ const VocabTab = (() => {
 
             count.textContent = state.query
 
-                ? slice.length + " of " + state.words.length + " matches"
+                ? slice.length + " / " + state.words.length
 
-                : slice.length + " of " + state.words.length + " words";
+                : slice.length + " / " + state.words.length + " " + tr("vocab.words");
 
         }
 
@@ -224,13 +230,11 @@ const VocabTab = (() => {
 
         if (!label) return;
 
-        const info = LEVEL_INFO[state.level] || { label: "", arabic: "" };
-
         label.innerHTML = '<strong>' + state.level + '</strong> · ' +
 
-            WordView.escapeHtml(info.label) +
+            WordView.escapeHtml(tr("level." + state.level)) +
 
-            ' <span class="arabic-inline" dir="rtl" lang="ar">' + info.arabic + '</span>';
+            ' · ' + totalFor(state.level) + ' ' + WordView.escapeHtml(tr("vocab.words"));
 
     }
 
@@ -290,7 +294,7 @@ const VocabTab = (() => {
 
                 renderGrid();
 
-                window.scrollTo({ top: 0, behavior: "smooth" });
+                scrollPageTop("smooth");
 
             });
 

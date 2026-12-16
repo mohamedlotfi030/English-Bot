@@ -52,6 +52,33 @@ const GrammarTab = (() => {
 
     }
 
+    function tr(key, vars) {
+
+        return (typeof I18N !== "undefined") ? I18N.t(key, vars) : key;
+
+    }
+
+    /** Wire the "Add to my phrases" button of a result card. */
+    function bindSavePhrase(corrected, original) {
+
+        const button = document.getElementById("savePhraseBtn");
+
+        if (!button) return;
+
+        button.addEventListener("click", () => {
+
+            const result = savePhrase(corrected, original);
+
+            if (result.ok && result.duplicate) showToast(tr("phrases.duplicate"), "info");
+
+            else if (result.ok) showToast(tr("phrases.added"));
+
+            else showToast(tr("phrases.add_failed"), "error");
+
+        });
+
+    }
+
     function cleanMatches(text, matches) {
 
         const list = Array.isArray(matches) ? matches.slice() : [];
@@ -208,7 +235,7 @@ const GrammarTab = (() => {
 
                     <span class="spinner"></span>
 
-                    <span>Checking your sentence...</span>
+                    <span>${tr("checker.checking")}</span>
 
                 </div>
 
@@ -228,11 +255,11 @@ const GrammarTab = (() => {
 
             <section class="card result-card">
 
-                <h3 class="result-title"><i class="fa-solid fa-triangle-exclamation"></i> Could not check</h3>
+                <h3 class="result-title"><i class="fa-solid fa-triangle-exclamation"></i> ${tr("checker.could_not")}</h3>
 
                 <p class="result-note">${escapeHtml(message)}</p>
 
-                ${retryable ? '<button class="btn btn-primary" id="grammarRetry">Try again</button>' : ""}
+                ${retryable ? '<button class="btn btn-primary" id="grammarRetry">' + tr("checker.retry") + '</button>' : ""}
 
             </section>
 
@@ -260,9 +287,9 @@ const GrammarTab = (() => {
 
         const sourceLine = isBasic
 
-            ? '<span class="source-badge local"><i class="fa-solid fa-plug-circle-xmark"></i> Rules check (no AI, LanguageTool unavailable)</span>'
+            ? '<span class="source-badge local"><i class="fa-solid fa-plug-circle-xmark"></i> ' + escapeHtml(tr("checker.source_local")) + '</span>'
 
-            : '<span class="source-badge online"><i class="fa-solid fa-circle-check"></i> Checked by LanguageTool</span>';
+            : '<span class="source-badge online"><i class="fa-solid fa-circle-check"></i> ' + escapeHtml(tr("checker.source_online")) + '</span>';
 
         let statusBlock;
 
@@ -270,15 +297,15 @@ const GrammarTab = (() => {
 
             statusBlock = `<div class="status-warn"><i class="fa-solid fa-triangle-exclamation"></i>
 
-                 <div><strong>Not right yet</strong>
+                 <div><strong>${escapeHtml(tr("checker.status.warn_title"))}</strong>
 
-                 <span>${count
+                 <span>${escapeHtml(count
 
-                    ? count + (count === 1 ? " problem was" : " problems were") + " fixed, but the sentence above is still not correct."
+                    ? tr("checker.status.warn_fixed", { n: count })
 
-                    : "The sentence above is still not correct."}
+                    : tr("checker.status.warn_none"))}
 
-                 Read the note below.</span></div></div>`;
+                 ${escapeHtml(tr("checker.status.warn_read"))}</span></div></div>`;
 
         }
 
@@ -286,9 +313,9 @@ const GrammarTab = (() => {
 
             statusBlock = `<div class="status-ok"><i class="fa-solid fa-circle-check"></i>
 
-                 <div><strong>No mistakes found.</strong>
+                 <div><strong>${escapeHtml(tr("checker.status.ok_title"))}</strong>
 
-                 <span>Your sentence looks correct.</span></div></div>`;
+                 <span>${escapeHtml(tr("checker.status.ok_text"))}</span></div></div>`;
 
         }
 
@@ -296,9 +323,9 @@ const GrammarTab = (() => {
 
             statusBlock = `<div class="status-bad"><i class="fa-solid fa-circle-exclamation"></i>
 
-                 <div><strong>Basic rules fixed ${extraList.length} small thing${extraList.length === 1 ? "" : "s"}.</strong>
+                 <div><strong>${escapeHtml(tr("checker.status.basic_title", { n: extraList.length }))}</strong>
 
-                 <span>LanguageTool found no grammar mistake. Check the notes below.</span></div></div>`;
+                 <span>${escapeHtml(tr("checker.status.basic_text"))}</span></div></div>`;
 
         }
 
@@ -306,9 +333,9 @@ const GrammarTab = (() => {
 
             statusBlock = `<div class="status-bad"><i class="fa-solid fa-circle-exclamation"></i>
 
-                 <div><strong>${count} ${count === 1 ? "mistake" : "mistakes"} found</strong>
+                 <div><strong>${escapeHtml(tr("checker.status.count", { n: count }))}</strong>
 
-                 <span>Read the notes below, then use the corrected sentence.</span></div></div>`;
+                 <span>${escapeHtml(tr("checker.status.read"))}</span></div></div>`;
 
         }
 
@@ -340,7 +367,7 @@ const GrammarTab = (() => {
 
                 <div class="result-top">
 
-                    <h3 class="result-title"><i class="fa-solid fa-spell-check"></i> Result</h3>
+                    <h3 class="result-title"><i class="fa-solid fa-spell-check"></i> ${tr("checker.result")}</h3>
 
                     ${sourceLine}
 
@@ -352,7 +379,7 @@ const GrammarTab = (() => {
 
                 <div class="corrected-block">
 
-                    <div class="block-label">${warnList.length ? "Partly corrected sentence" : (isBasic ? "Corrected by the built-in rules" : "Corrected sentence")}</div>
+                    <div class="block-label">${escapeHtml(warnList.length ? tr("checker.partly") : (isBasic ? tr("checker.basic") : tr("checker.corrected")))}</div>
 
                     <p class="corrected-text" id="correctedText">${escapeHtml(corrected)}</p>
 
@@ -360,19 +387,25 @@ const GrammarTab = (() => {
 
                         <button class="audio-btn" data-speak="us" data-text="corrected">
 
-                            <i class="fa-solid fa-volume-high"></i> US
+                            <i class="fa-solid fa-volume-high"></i> ${escapeHtml(tr("common.us"))}
 
                         </button>
 
                         <button class="audio-btn" data-speak="uk" data-text="corrected">
 
-                            <i class="fa-solid fa-volume-high"></i> UK
+                            <i class="fa-solid fa-volume-high"></i> ${escapeHtml(tr("common.uk"))}
 
                         </button>
 
                         <button class="audio-btn" id="copyCorrected">
 
-                            <i class="fa-solid fa-copy"></i> Copy
+                            <i class="fa-solid fa-copy"></i> ${escapeHtml(tr("checker.copy"))}
+
+                        </button>
+
+                        <button class="audio-btn phrase-btn" id="savePhraseBtn">
+
+                            <i class="fa-solid fa-bookmark"></i> ${escapeHtml(tr("phrases.add"))}
 
                         </button>
 
@@ -384,7 +417,7 @@ const GrammarTab = (() => {
 
                 <div class="original-block">
 
-                    <div class="block-label">Your sentence</div>
+                    <div class="block-label">${escapeHtml(tr("checker.your_sentence"))}</div>
 
                     <p class="original-text">${highlight(original, matches)}</p>
 
@@ -392,7 +425,7 @@ const GrammarTab = (() => {
 
                 <div class="issues-block">
 
-                    <div class="block-label">What to fix</div>
+                    <div class="block-label">${escapeHtml(tr("checker.fix"))}</div>
 
                     <ul class="issue-list">${issues}</ul>
 
@@ -404,7 +437,7 @@ const GrammarTab = (() => {
 
                 <div class="issues-block">
 
-                    <div class="block-label">Still not right</div>
+                    <div class="block-label">${escapeHtml(tr("checker.still"))}</div>
 
                     <ul class="issue-list">
 
@@ -428,7 +461,7 @@ const GrammarTab = (() => {
 
                 <div class="issues-block">
 
-                    <div class="block-label">Also fixed by the basic rules</div>
+                    <div class="block-label">${escapeHtml(tr("checker.also"))}</div>
 
                     <ul class="issue-list">
 
@@ -508,6 +541,8 @@ const GrammarTab = (() => {
 
         }
 
+        bindSavePhrase(corrected, original);
+
     }
 
     /* ======================================================
@@ -526,7 +561,7 @@ const GrammarTab = (() => {
 
                 <div class="result-top">
 
-                    <h3 class="result-title"><i class="fa-solid fa-language"></i> Result</h3>
+                    <h3 class="result-title"><i class="fa-solid fa-language"></i> ${tr("checker.result")}</h3>
 
                     <span class="source-badge local"><i class="fa-solid fa-circle-info"></i> English only</span>
 
@@ -534,7 +569,7 @@ const GrammarTab = (() => {
 
                 <div class="original-block">
 
-                    <div class="block-label">What you typed</div>
+                    <div class="block-label">${escapeHtml(tr("checker.your_sentence"))}</div>
 
                     <p class="original-text">${escapeHtml(text)}</p>
 
@@ -676,7 +711,7 @@ const GrammarTab = (() => {
 
                 <div class="corrected-block">
 
-                    <div class="block-label">${isCorrect ? "Your sentence (correct)" : (notEnglish || ai.unsure ? "Your sentence (not changed)" : "Corrected sentence")}</div>
+                    <div class="block-label">${escapeHtml(isCorrect ? tr("checker.unchanged") : (notEnglish || ai.unsure ? tr("checker.unchanged_ai") : tr("checker.corrected")))}</div>
 
                     <p class="corrected-text" id="correctedText">${escapeHtml(ai.corrected)}</p>
 
@@ -684,19 +719,25 @@ const GrammarTab = (() => {
 
                         <button class="audio-btn" data-speak="us" data-text="corrected">
 
-                            <i class="fa-solid fa-volume-high"></i> US
+                            <i class="fa-solid fa-volume-high"></i> ${escapeHtml(tr("common.us"))}
 
                         </button>
 
                         <button class="audio-btn" data-speak="uk" data-text="corrected">
 
-                            <i class="fa-solid fa-volume-high"></i> UK
+                            <i class="fa-solid fa-volume-high"></i> ${escapeHtml(tr("common.uk"))}
 
                         </button>
 
                         <button class="audio-btn" id="copyCorrected">
 
-                            <i class="fa-solid fa-copy"></i> Copy
+                            <i class="fa-solid fa-copy"></i> ${escapeHtml(tr("checker.copy"))}
+
+                        </button>
+
+                        <button class="audio-btn phrase-btn" id="savePhraseBtn">
+
+                            <i class="fa-solid fa-bookmark"></i> ${escapeHtml(tr("phrases.add"))}
 
                         </button>
 
@@ -708,7 +749,7 @@ const GrammarTab = (() => {
 
                 <div class="original-block">
 
-                    <div class="block-label">Your sentence</div>
+                    <div class="block-label">${escapeHtml(tr("checker.your_sentence"))}</div>
 
                     <p class="original-text">${highlightMarks(original, marks)}</p>
 
@@ -716,7 +757,7 @@ const GrammarTab = (() => {
 
                 <div class="issues-block">
 
-                    <div class="block-label">${count === 1 ? "The mistake" : "The mistakes"}</div>
+                    <div class="block-label">${escapeHtml(count === 1 ? tr("checker.mistake") : tr("checker.mistakes"))}</div>
 
                     <ul class="issue-list">${issues}</ul>
 
@@ -728,7 +769,7 @@ const GrammarTab = (() => {
 
                 <div class="issues-block">
 
-                    <div class="block-label">Still not right</div>
+                    <div class="block-label">${escapeHtml(tr("checker.still"))}</div>
 
                     <ul class="issue-list">
 
@@ -809,6 +850,8 @@ const GrammarTab = (() => {
             });
 
         }
+
+        bindSavePhrase(ai.corrected, original);
 
     }
 

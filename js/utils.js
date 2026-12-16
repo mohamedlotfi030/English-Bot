@@ -363,15 +363,42 @@ function hideLoader(){
    Scroll
 ========================================================== */
 
+/**
+ * Scroll the page back to the top.
+ * The content column (#content) is the scrolling box in this app,
+ * so it is scrolled too, for the case where the page itself scrolls.
+ * @param {"instant"|"smooth"} [behavior]
+ */
+
+function scrollPageTop(behavior){
+
+    const content = document.getElementById("content");
+
+    const mode = behavior || "instant";
+
+    if(content && typeof content.scrollTo === "function"){
+
+        content.scrollTo({ top:0, behavior:mode });
+
+    }
+
+    else if(content){
+
+        content.scrollTop = 0;
+
+    }
+
+    if(typeof window.scrollTo === "function"){
+
+        window.scrollTo({ top:0, behavior:mode });
+
+    }
+
+}
+
 function scrollToTop(){
 
-    window.scrollTo({
-
-        top:0,
-
-        behavior:"smooth"
-
-    });
+    scrollPageTop("smooth");
 
 }
 
