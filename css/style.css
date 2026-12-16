@@ -4968,3 +4968,482 @@ body.lang-ar .daily-head h2{
     max-width:56ch;
 
 }
+
+/* ----------------------------------------------------------
+   Level test, version 9: two papers, four section types
+---------------------------------------------------------- */
+
+.p2-modes{
+    display:grid;
+    gap:12px;
+    margin:18px 0 12px;
+    grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+}
+
+.p2-mode{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+    text-align:start;
+    padding:16px;
+    border-radius:14px;
+    border:1px solid var(--border);
+    background:var(--surface-2);
+    color:var(--text);
+    font-family:inherit;
+    cursor:pointer;
+    transition:var(--transition);
+}
+
+.p2-mode:hover{ border-color:var(--primary); }
+
+.p2-mode.is-chosen{
+    border-color:var(--primary);
+    background:color-mix(in srgb, var(--primary) 12%, var(--surface-2));
+    box-shadow:inset 0 0 0 1px var(--primary);
+}
+
+.p2-mode-title{ font-size:16px; font-weight:700; }
+
+.p2-mode-sub{ font-size:13px; color:var(--primary); font-weight:600; }
+
+.p2-mode-list{ font-size:13px; line-height:1.6; color:var(--text-muted); }
+
+.p2-eyebrow{
+    font-size:12px;
+    font-weight:700;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    color:var(--text-muted);
+    margin:0 0 6px;
+}
+
+.p2-section-title{ font-size:22px; margin:0 0 10px; }
+
+.p2-section-end .p2-section-title{ margin-bottom:14px; }
+
+.p2-card{
+    border:1px solid var(--border);
+    border-radius:16px;
+    background:var(--surface-2);
+    padding:18px;
+    margin-top:14px;
+}
+
+.p2-label{
+    font-size:12px;
+    font-weight:700;
+    letter-spacing:.04em;
+    text-transform:uppercase;
+    color:var(--text-muted);
+    margin:0 0 8px;
+}
+
+.p2-definition{
+    font-size:24px;
+    line-height:1.45;
+    font-weight:600;
+    margin:0 0 20px;
+    direction:ltr;
+    text-align:left;
+}
+
+.p2-options .placement-option{ font-size:16px; }
+
+.p2-time{
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    padding:5px 10px;
+    border-radius:999px;
+    border:1px solid var(--border);
+    background:var(--surface-2);
+    color:var(--text);
+    font-family:inherit;
+    font-size:13px;
+    cursor:pointer;
+    margin-inline-start:auto;
+}
+
+.p2-time:hover{ border-color:var(--primary); }
+
+.p2-time .p2-clock{
+    font-variant-numeric:tabular-nums;
+    font-weight:700;
+    font-size:14px;
+}
+
+.p2-clock.is-low{ color:var(--warning); }
+
+.p2-time.is-hidden{ color:var(--text-muted); }
+
+.p2-time-label{ font-size:11px; color:var(--text-muted); }
+
+.p2-passage{
+    border:1px solid var(--border);
+    border-radius:14px;
+    background:var(--surface-2);
+    padding:14px 16px;
+    margin-top:14px;
+}
+
+.p2-passage strong{ display:block; margin-bottom:6px; }
+
+.p2-passage p{
+    margin:0;
+    font-size:15px;
+    line-height:1.8;
+    direction:ltr;
+    text-align:left;
+}
+
+.p2-passage-title{ font-size:18px; margin:0 0 10px; }
+
+.p2-cloze{
+    font-size:16px;
+    line-height:2.1;
+    direction:ltr;
+    text-align:left;
+    margin:0 0 14px;
+}
+
+.p2-blank{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-width:74px;
+    padding:2px 10px;
+    margin:0 3px;
+    border-radius:8px;
+    border:1px dashed var(--primary);
+    background:transparent;
+    color:var(--primary);
+    font-family:inherit;
+    font-size:15px;
+    font-weight:700;
+    cursor:pointer;
+    transition:var(--transition);
+}
+
+.p2-blank:hover{ background:color-mix(in srgb, var(--primary) 12%, transparent); }
+
+.p2-blank.is-filled{
+    border-style:solid;
+    background:color-mix(in srgb, var(--primary) 16%, var(--surface-2));
+    color:var(--text);
+}
+
+.p2-blank.is-open{ outline:2px solid var(--primary); outline-offset:2px; }
+
+.p2-choices{
+    border-top:1px solid var(--border);
+    padding-top:12px;
+    margin-bottom:12px;
+}
+
+.p2-choice-row{ display:flex; flex-wrap:wrap; gap:8px; }
+
+.p2-choice{
+    padding:8px 14px;
+    border-radius:999px;
+    border:1px solid var(--border);
+    background:var(--surface-3);
+    color:var(--text);
+    font-family:inherit;
+    font-size:15px;
+    cursor:pointer;
+    transition:var(--transition);
+}
+
+.p2-choice:hover{ border-color:var(--primary); }
+
+.p2-choice.is-chosen{
+    border-color:var(--primary);
+    background:color-mix(in srgb, var(--primary) 18%, var(--surface-2));
+    font-weight:700;
+}
+
+.p2-question{
+    font-size:17px;
+    line-height:1.6;
+    font-weight:600;
+    margin:0 0 14px;
+    direction:ltr;
+    text-align:left;
+}
+
+.p2-hint{ font-size:13px; color:var(--text-muted); margin:12px 0 0; }
+
+.p2-player{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:12px;
+    margin-bottom:16px;
+}
+
+.p2-play.playing{ border-color:var(--primary); }
+
+.p2-player-note{ font-size:13px; color:var(--text-muted); }
+
+.p2-transcript{
+    font-size:14px;
+    line-height:1.7;
+    color:var(--text-muted);
+    border-inline-start:3px solid var(--border);
+    padding-inline-start:12px;
+    margin:0 0 16px;
+    direction:ltr;
+    text-align:left;
+}
+
+.p2-warn{
+    display:flex;
+    gap:8px;
+    align-items:flex-start;
+    font-size:13px;
+    line-height:1.6;
+    color:var(--warning);
+    margin:12px 0;
+}
+
+.p2-bank-note{ margin-top:14px; }
+
+.p2-timeup{
+    font-size:15px;
+    line-height:1.7;
+    color:var(--text);
+    background:color-mix(in srgb, var(--warning) 12%, var(--surface-2));
+    border:1px solid color-mix(in srgb, var(--warning) 40%, var(--border));
+    border-radius:12px;
+    padding:14px 16px;
+    margin:0 0 12px;
+}
+
+.p2-timeup i{ color:var(--warning); margin-inline-end:6px; }
+
+.p2-done{ font-size:15px; color:var(--text); margin:0 0 10px; }
+
+.p2-done i{ color:var(--primary); margin-inline-end:6px; }
+
+.p2-paper{ font-size:13px; color:var(--text-muted); margin:-4px 0 12px; }
+
+.p2-overall{
+    display:flex;
+    align-items:baseline;
+    gap:12px;
+    flex-wrap:wrap;
+    margin:14px 0 6px;
+}
+
+.p2-overall-number{ font-size:38px; font-weight:800; line-height:1; }
+
+.p2-overall-detail{ font-size:14px; color:var(--text-muted); }
+
+.p2-block-title{ font-size:15px; margin:20px 0 8px; }
+
+.p2-row-name{ min-width:96px; }
+
+.p2-bands .placement-row-code{ min-width:32px; }
+
+.p2-bands .placement-row.is-current{ font-weight:700; }
+
+/* ----------------------------------------------------------
+   Word card: synonyms, opposites, example source, video
+---------------------------------------------------------- */
+
+.word-pairs{
+    display:grid;
+    gap:12px;
+    grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+}
+
+.word-pair{
+    border:1px solid var(--border);
+    border-radius:12px;
+    background:var(--surface-2);
+    padding:12px 14px;
+}
+
+.word-pair-label{
+    display:block;
+    font-size:11px;
+    font-weight:700;
+    letter-spacing:.05em;
+    text-transform:uppercase;
+    color:var(--text-muted);
+    margin-bottom:6px;
+}
+
+.word-pair-list{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    margin:0;
+    padding:0;
+    list-style:none;
+}
+
+.word-pair-item{
+    font-size:14px;
+    padding:3px 9px;
+    border-radius:999px;
+    background:var(--surface-3);
+    direction:ltr;
+}
+
+.word-pair-empty{ font-size:13px; color:var(--text-muted); }
+
+.card-origin{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    font-size:12px;
+    font-weight:600;
+    color:var(--text-muted);
+    border:1px solid var(--border);
+    border-radius:999px;
+    padding:3px 10px;
+    margin-top:6px;
+}
+
+.video-block{
+    border:1px solid var(--border);
+    border-radius:14px;
+    background:var(--surface-2);
+    padding:14px;
+    margin-top:6px;
+}
+
+.video-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-bottom:10px;
+}
+
+.video-title{ font-size:14px; font-weight:700; margin:0; }
+
+.video-note{ font-size:12px; line-height:1.6; color:var(--text-muted); margin:8px 0 0; }
+
+.video-holder{ min-height:0; }
+
+.video-holder iframe{ width:100%; border:0; border-radius:10px; }
+
+.video-frame{ min-height:220px; }
+
+.video-open{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    font-size:14px;
+    font-weight:600;
+}
+
+.video-fallback{ font-size:13px; color:var(--text-muted); margin:8px 0 0; }
+
+@media (max-width:480px){
+    .p2-definition{ font-size:20px; }
+    .p2-card{ padding:14px; }
+    .p2-cloze{ font-size:15px; line-height:2.2; }
+    .p2-blank{ min-width:60px; padding:2px 7px; }
+    .p2-overall-number{ font-size:32px; }
+    .p2-time-label{ display:none; }
+    .p2-row-name{ min-width:70px; font-size:12px; }
+    .p2-mode{ padding:14px; }
+    .p2-passage p{ font-size:14px; }
+}
+
+.dict-fallback{ grid-column:1 / -1; }
+
+.dict-fallback-note{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-size:13px;
+    color:var(--text-muted);
+    margin:0 0 14px;
+}
+
+.dict-fallback-note i{ color:var(--primary); }
+
+.dict-lookup-link{
+    grid-column:1 / -1;
+    margin-top:8px;
+    padding:10px 14px;
+    border-radius:12px;
+    border:1px dashed var(--border);
+    background:transparent;
+    color:var(--primary);
+    font-family:inherit;
+    font-size:13px;
+    cursor:pointer;
+}
+
+.dict-lookup-link:hover{ border-color:var(--primary); }
+
+.p2-row{ grid-template-columns:104px 1fr 96px; }
+
+.p2-row .placement-row-value,
+.p2-band .placement-row-value{
+    white-space:nowrap;
+    text-align:end;
+}
+
+.p2-band{ grid-template-columns:36px 1fr 64px; }
+
+@media (max-width:480px){
+    .p2-row{ grid-template-columns:78px 1fr 78px; }
+    .p2-row .placement-row-value{ font-size:11px; }
+}
+
+.p2-plan{
+    list-style:none;
+    margin:16px 0 14px;
+    padding:0;
+    display:grid;
+    gap:8px;
+}
+
+.p2-plan li{
+    display:flex;
+    flex-wrap:wrap;
+    gap:4px 10px;
+    align-items:baseline;
+    padding:10px 12px;
+    border:1px solid var(--border);
+    border-radius:12px;
+    background:var(--surface-2);
+}
+
+.p2-plan-name{ font-weight:700; font-size:14px; }
+
+.p2-plan-detail{ font-size:13px; color:var(--text-muted); }
+
+.p2-play.is-spent{ opacity:.55; cursor:not-allowed; }
+
+/* Daily card before the level test */
+
+.daily-locked-line{
+    font-size:14px;
+    line-height:1.7;
+    color:var(--text);
+    margin:12px 0 16px;
+    max-width:58ch;
+}
+
+.daily-locked .btn{ margin-top:2px; }
+
+.daily-level{ margin-top:10px; }
+
+.p2-daily-note{ margin-top:14px; }
+
+.word-pair-note{
+    display:block;
+    margin-top:8px;
+    font-size:12px;
+    line-height:1.6;
+    color:var(--text-muted);
+}
