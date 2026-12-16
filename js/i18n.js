@@ -6,7 +6,7 @@
    Only the interface is translated. English content stays
    English: the words being learned, their definitions and
    example sentences, the IPA, and the sentences the learner
-   types. The app name "إنجليزي صح" and "Powered by A.S.I"
+   types. The brand "Consistency English" and "Powered by A.S.I"
    never change.
 
    Usage:
@@ -307,6 +307,8 @@ const I18N = (() => {
             "dict.no_synonym_ar": "لا يوجد مرادف مباشر لهذه الكلمة.",
             "dict.no_antonym_ar": "لا يوجد عكس مباشر لهذه الكلمة.",
             "dict.no_related": "Nothing found here for this word.",
+            "dict.role": "Grammatical role",
+            "dict.meaning_en": "Definition in English: this word has no single Arabic equivalent.",
             "dict.synonym": "Synonym",
             "dict.antonym": "Opposite",
             "dict.no_synonym": "No synonym found for this word.",
@@ -715,6 +717,8 @@ const I18N = (() => {
             "dict.no_synonym_ar": "لا يوجد مرادف مباشر لهذه الكلمة.",
             "dict.no_antonym_ar": "لا يوجد عكس مباشر لهذه الكلمة.",
             "dict.no_related": "لا يوجد شيء مسجّل لهذه الكلمة هنا.",
+            "dict.role": "الدور النحوي",
+            "dict.meaning_en": "التعريف بالإنجليزية: لا مقابل عربي مفرد لهذه الكلمة.",
 "dict.synonym": "مرادف",
             "dict.antonym": "عكس الكلمة",
             "dict.no_synonym": "لا يوجد مرادف معروف لهذه الكلمة.",

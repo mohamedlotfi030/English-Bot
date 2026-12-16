@@ -15,7 +15,7 @@ const App = (() => {
 
         if (typeof fetch === "undefined") {
 
-            showToast("This browser is too old for \u2068إنجليزي صح\u2069.", "error");
+            showToast("This browser is too old for \u2068Consistency English\u2069.", "error");
 
             return false;
 

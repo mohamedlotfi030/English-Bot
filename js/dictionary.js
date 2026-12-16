@@ -45,6 +45,112 @@ const WordView = (() => {
         return I18N.t(key, vars);
     }
 
+    /* ======================================================
+       Function words and single letters
+
+       "a", "the", "of", "is" have no synonyms and no opposites: a
+       thesaurus asked about them returns junk (unit symbols for the
+       letter A, articles for "a"). They get a grammatical role and a
+       real Arabic meaning instead, and the thesaurus is not called.
+    ====================================================== */
+
+    const GRAMMAR_ROLES = {
+
+        a: { en: "indefinite article", ar: "أداة تنكير" },
+        an: { en: "indefinite article", ar: "أداة تنكير" },
+        the: { en: "definite article", ar: "أداة تعريف" },
+        of: { en: "preposition", ar: "حرف جر" },
+        to: { en: "preposition / infinitive marker", ar: "حرف جر / أداة مصدر" },
+        in: { en: "preposition", ar: "حرف جر" },
+        on: { en: "preposition", ar: "حرف جر" },
+        at: { en: "preposition", ar: "حرف جر" },
+        by: { en: "preposition", ar: "حرف جر" },
+        for: { en: "preposition", ar: "حرف جر" },
+        with: { en: "preposition", ar: "حرف جر" },
+        from: { en: "preposition", ar: "حرف جر" },
+        about: { en: "preposition", ar: "حرف جر" },
+        as: { en: "conjunction / preposition", ar: "حرف" },
+        and: { en: "conjunction", ar: "حرف عطف" },
+        or: { en: "conjunction", ar: "حرف عطف" },
+        but: { en: "conjunction", ar: "حرف عطف" },
+        because: { en: "conjunction", ar: "حرف سبب" },
+        if: { en: "conjunction", ar: "أداة شرط" },
+        i: { en: "pronoun", ar: "ضمير المتكلم" },
+        you: { en: "pronoun", ar: "ضمير المخاطب" },
+        he: { en: "pronoun", ar: "ضمير الغائب" },
+        she: { en: "pronoun", ar: "ضمير الغائب" },
+        it: { en: "pronoun", ar: "ضمير" },
+        we: { en: "pronoun", ar: "ضمير المتكلمين" },
+        they: { en: "pronoun", ar: "ضمير الغائبين" },
+        me: { en: "pronoun", ar: "ضمير" },
+        him: { en: "pronoun", ar: "ضمير" },
+        her: { en: "pronoun", ar: "ضمير" },
+        us: { en: "pronoun", ar: "ضمير" },
+        them: { en: "pronoun", ar: "ضمير" },
+        my: { en: "possessive determiner", ar: "ضمير ملكية" },
+        your: { en: "possessive determiner", ar: "ضمير ملكية" },
+        his: { en: "possessive determiner", ar: "ضمير ملكية" },
+        its: { en: "possessive determiner", ar: "ضمير ملكية" },
+        our: { en: "possessive determiner", ar: "ضمير ملكية" },
+        their: { en: "possessive determiner", ar: "ضمير ملكية" },
+        this: { en: "determiner / pronoun", ar: "اسم إشارة" },
+        that: { en: "determiner / pronoun", ar: "اسم إشارة" },
+        these: { en: "determiner / pronoun", ar: "اسم إشارة" },
+        those: { en: "determiner / pronoun", ar: "اسم إشارة" },
+        some: { en: "determiner", ar: "أداة كمية" },
+        any: { en: "determiner", ar: "أداة كمية" },
+        no: { en: "determiner", ar: "أداة نفي" },
+        not: { en: "adverb", ar: "أداة نفي" },
+        am: { en: "verb be", ar: "فعل الكينونة" },
+        is: { en: "verb be", ar: "فعل الكينونة" },
+        are: { en: "verb be", ar: "فعل الكينونة" },
+        was: { en: "verb be", ar: "فعل الكينونة" },
+        were: { en: "verb be", ar: "فعل الكينونة" },
+        be: { en: "verb be", ar: "فعل الكينونة" },
+        been: { en: "verb be", ar: "فعل الكينونة" },
+        do: { en: "auxiliary verb", ar: "فعل مساعد" },
+        does: { en: "auxiliary verb", ar: "فعل مساعد" },
+        did: { en: "auxiliary verb", ar: "فعل مساعد" },
+        have: { en: "auxiliary / main verb", ar: "فعل مساعد" },
+        has: { en: "auxiliary / main verb", ar: "فعل مساعد" },
+        had: { en: "auxiliary / main verb", ar: "فعل مساعد" },
+        will: { en: "modal verb", ar: "فعل مساعد" },
+        would: { en: "modal verb", ar: "فعل مساعد" },
+        can: { en: "modal verb", ar: "فعل مساعد" },
+        could: { en: "modal verb", ar: "فعل مساعد" },
+        should: { en: "modal verb", ar: "فعل مساعد" },
+        may: { en: "modal verb", ar: "فعل مساعد" },
+        might: { en: "modal verb", ar: "فعل مساعد" },
+        must: { en: "modal verb", ar: "فعل مساعد" }
+
+    };
+
+    function roleOf(word) {
+
+        return GRAMMAR_ROLES[String(word || "").trim().toLowerCase()] || null;
+    }
+
+    /** A single letter, a function word, or an article: no thesaurus. */
+    function isFunctionWord(word) {
+
+        const clean = String(word || "").trim().toLowerCase();
+
+        return /^[a-z]$/.test(clean) || !!roleOf(clean);
+    }
+
+    /** A usable Arabic meaning: not empty, not one letter, real letters. */
+    function usableArabic(text) {
+
+        const value = String(text || "").trim();
+
+        if (value.length < 2) return false;
+
+        if (!/[\u0600-\u06FF]/.test(value)) return false;
+
+        // A single Arabic letter with a diacritic is still one letter.
+        return value.replace(/[\u064B-\u0652\s]/g, "").length >= 2;
+    }
+
     let posIndex = null;
 
     function posOf(word) {
@@ -100,6 +206,8 @@ const WordView = (() => {
 
         const fromDictionary = origin === "dictionary";
 
+        const role = roleOf(word);
+
         return `
 
             <div class="word-head">
@@ -115,6 +223,8 @@ const WordView = (() => {
                         <span class="ipa" id="wordIpa"></span>
 
                     </div>
+
+                    ${role ? `<p class="word-role"><span class="word-role-label">${escapeHtml(t("dict.role"))}</span> <strong dir="ltr">${escapeHtml(role.en)}</strong> <span dir="rtl" lang="ar">${escapeHtml(role.ar)}</span></p>` : ""}
 
                     <div class="card-origin" id="wordOrigin">
 
@@ -166,7 +276,7 @@ const WordView = (() => {
 
             </div>
 
-            <div class="word-section">
+            <div class="word-section" id="wordRelations">
 
                 <div class="block-label">${escapeHtml(t("dict.synonym"))} · ${escapeHtml(t("dict.antonym"))}</div>
 
@@ -629,7 +739,19 @@ const WordView = (() => {
 
             loadExample(container, state);
 
-            loadRelations(container, state);
+            if (state.isFunction) {
+
+                const block = container.querySelector("#wordRelations");
+
+                if (block) block.classList.add("hidden");
+
+            }
+
+            else {
+
+                loadRelations(container, state);
+
+            }
 
         });
 
@@ -653,9 +775,59 @@ const WordView = (() => {
 
         const result = await translateToArabic(state.word);
 
-        state.detail.arabic = result.ok ? result.text : "";
+        let text = result.ok ? String(result.text || "").trim() : "";
 
-        renderArabic(container, state.detail.arabic, result.provider);
+        let provider = result.provider;
+
+        // A translation of one letter ("ا" for "a") is not a meaning.
+        if (!usableArabic(text)) text = "";
+
+        // A function word's meaning is its grammatical role: "the" comes
+        // back as the bare prefix "ال", which is not a meaning either.
+        if (state.role && state.role.ar) {
+
+            text = state.role.ar;
+
+            provider = t("dict.role");
+        }
+
+        if (text) {
+
+            state.detail.arabic = text;
+
+            renderArabic(container, text, provider);
+
+            return;
+        }
+
+        // Nothing usable: show the dictionary's own definition rather
+        // than a broken Arabic line.
+        const definition = (state.detail.definitions || []).find(item => item.text);
+
+        if (definition) {
+
+            renderArabicDefinition(container, definition.text);
+
+            return;
+        }
+
+        state.detail.arabic = "";
+
+        renderArabic(container, "", "");
+    }
+
+    /** The English definition in place of a missing Arabic meaning. */
+    function renderArabicDefinition(container, text) {
+
+        const box = container.querySelector("#wordArabic");
+
+        if (!box) return;
+
+        box.innerHTML = '<span class="arabic-fallback" dir="ltr" lang="en">' + escapeHtml(text) + "</span>";
+
+        const label = container.querySelector("#wordArabicSource");
+
+        if (label) label.textContent = t("dict.meaning_en");
 
     }
 
@@ -745,6 +917,10 @@ const WordView = (() => {
 
             relations: { synonyms: [], antonyms: [], related: [], collocations: [] },
 
+            role: roleOf(clean),
+
+            isFunction: isFunctionWord(clean),
+
             exampleSource: "",
 
             origin: (options && options.origin) || "list"
@@ -759,11 +935,11 @@ const WordView = (() => {
 
         renderPronNote(container, state);
 
-        if (core && core.arabic) {
+        if (core && core.arabic && usableArabic(core.arabic)) {
 
             state.detail.arabic = core.arabic;
 
-            renderArabic(container, core.arabic, "\u2068إنجليزي صح\u2069");
+            renderArabic(container, core.arabic, "\u2068Consistency English\u2069");
 
         }
 
@@ -775,7 +951,7 @@ const WordView = (() => {
 
         if (core && core.example) {
 
-            renderExample(container, core.example, "example by \u2068إنجليزي صح\u2069");
+            renderExample(container, core.example, "example by \u2068Consistency English\u2069");
 
         }
 
@@ -783,7 +959,19 @@ const WordView = (() => {
 
             loadExample(container, state);
 
-            loadRelations(container, state);
+            if (state.isFunction) {
+
+                const block = container.querySelector("#wordRelations");
+
+                if (block) block.classList.add("hidden");
+
+            }
+
+            else {
+
+                loadRelations(container, state);
+
+            }
 
         });
 
@@ -865,13 +1053,13 @@ const WordView = (() => {
 
             ? result.synonyms
 
-            : tidy(own.synonyms);
+            : tidy(own.synonyms, state.word);
 
         const antonyms = (result && result.antonyms && result.antonyms.length)
 
             ? result.antonyms
 
-            : tidy(own.antonyms);
+            : tidy(own.antonyms, state.word);
 
         // Only fetch the stand-ins when they are actually needed.
         const related = synonyms.length ? [] : await lookupRelatedWords(state.word);
@@ -885,15 +1073,19 @@ const WordView = (() => {
     }
 
     /** Keep only short, single, ordinary words from a fallback list. */
-    function tidy(list) {
+    function tidy(list, headword) {
 
         const out = [];
+
+        const head = String(headword || "").trim().toLowerCase();
 
         (list || []).forEach(value => {
 
             const word = String(value || "").trim();
 
             if (!word || word.length < 2 || word.length > 20) return;
+
+            if (word.toLowerCase() === head) return;
 
             if (word.indexOf(" ") > -1 || word.indexOf("-") > -1) return;
 
@@ -1108,9 +1300,67 @@ const WordView = (() => {
 
             };
 
+            // Never leave an empty box: if no player appears, say so.
+            const watchdog = setTimeout(() => {
+
+                if (!holder.querySelector("iframe")) fail();
+
+            }, 6000);
+
+            // The widget injects an iframe larger than the box we asked
+            // for: size the holder to a 16:9 frame and let the player fit
+            // it, so the caption stays above and the buttons below stay
+            // reachable.
+            const fit = (frame) => {
+
+                try {
+
+                    // The player comes back taller than we asked (its own
+                    // search row and accents sit above the video), so the
+                    // box takes its real height, capped to the screen.
+                    const natural = Math.max(240, Math.round(frame.offsetHeight || 460));
+
+                    const cap = Math.round(window.innerHeight * 0.56);
+
+                    holder.style.height = Math.min(natural, cap) + "px";
+
+                    holder.style.overflow = "hidden";
+
+                    frame.style.width = "100%";
+
+                    frame.style.height = natural + "px";
+
+                }
+
+                catch (error) {
+
+                    /* the default size still shows a player */
+
+                }
+
+            };
+
+            const rescan = () => {
+
+                try {
+
+                    if (window.YG && typeof window.YG.parsePage === "function") window.YG.parsePage();
+
+                }
+
+                catch (error) {
+
+                    /* the watchdog reports the failure */
+
+                }
+
+            };
+
             ensure(ok => {
 
                 if (!ok || typeof window.YG === "undefined") {
+
+                    clearTimeout(watchdog);
 
                     fail();
 
@@ -1119,66 +1369,108 @@ const WordView = (() => {
 
                 let widget = null;
 
-                try {
+                // The widget exposes a constructor; when it does not, the
+                // DOM scan (parsePage) still mounts the player.
+                if (typeof window.YG.Widget === "function") {
 
-                    widget = new window.YG.Widget(id, {
+                    try {
 
-                        width,
+                        widget = new window.YG.Widget(id, {
 
-                        height: 220,
+                            width,
 
-                        events: {
+                            height: 220,
 
-                            onFetchDone(event) {
+                            events: {
 
-                                if (event && event.totalResult === 0) fail();
+                                onFetchDone(event) {
 
-                            },
+                                    if (event && event.totalResult === 0) {
 
-                            onCaptionChange(event) {
+                                        clearTimeout(watchdog);
 
-                                const text = cleanCaption(event && (event.caption || event.text));
+                                        fail();
+                                    }
 
-                                if (text && hooks && hooks.onCaption) hooks.onCaption(text);
+                                },
 
-                            },
+                                onCaptionChange(event) {
 
-                            onVideoChange() {
+                                    const text = cleanCaption(event && (event.caption || event.text));
 
-                                if (hooks && hooks.onCaption) hooks.onCaption("");
+                                    if (text && hooks && hooks.onCaption) hooks.onCaption(text);
 
-                            },
+                                },
 
-                            onCaptionConsumed() {
+                                onVideoChange() {
 
-                                try { widget.pause(); } catch (error) { /* ignore */ }
+                                    if (hooks && hooks.onCaption) hooks.onCaption("");
 
-                                if (hooks && hooks.onPlaying) hooks.onPlaying(false);
+                                },
 
-                            },
+                                onCaptionConsumed() {
 
-                            onPlayerStateChange(event) {
+                                    try { widget.pause(); } catch (error) { /* ignore */ }
 
-                                if (hooks && hooks.onPlaying) hooks.onPlaying(!!(event && event.state === 1));
+                                    if (hooks && hooks.onPlaying) hooks.onPlaying(false);
+
+                                },
+
+                                onPlayerStateChange(event) {
+
+                                    if (hooks && hooks.onPlaying) hooks.onPlaying(!!(event && event.state === 1));
+
+                                }
 
                             }
 
+                        });
+
+                        widget.fetch(String(word || "").trim().toLowerCase());
+
+                    }
+
+                    catch (error) {
+
+                        widget = null;
+                    }
+                }
+
+                // If the constructor did not put a player on the page, ask
+                // the widget to scan the DOM and mount from the anchor.
+                setTimeout(() => {
+
+                    const frame = holder.querySelector("iframe");
+
+                    if (frame) {
+
+                        clearTimeout(watchdog);
+
+                        fit(frame);
+
+                        return;
+                    }
+
+                    // Only scan the DOM when the constructor path gave us
+                    // nothing: two mounts would mean two players.
+                    if (!widget) rescan();
+
+                    setTimeout(() => {
+
+                        const later = holder.querySelector("iframe");
+
+                        if (later) {
+
+                            clearTimeout(watchdog);
+
+                            fit(later);
                         }
 
-                    });
+                    }, 2500);
 
-                    widget.fetch(String(word || "").trim().toLowerCase());
+                }, 900);
 
-                }
-
-                catch (error) {
-
-                    fail();
-
-                    return;
-                }
-
-                if (hooks && hooks.onReady) hooks.onReady(widget);
+                if (hooks && hooks.onReady) hooks.onReady(widget, rescan);
 
             });
 
@@ -1265,6 +1557,10 @@ const WordView = (() => {
                     widget = instance;
 
                     if (controls) controls.classList.remove("hidden");
+
+                    // Without the constructor there are no clip controls:
+                    // the plain link stays the way through.
+                    if (!widget && nextButton) nextButton.classList.add("hidden");
 
                     setPlaying(false);
 
@@ -1393,6 +1689,19 @@ const WordSheet = (() => {
 
         `;
 
+        // Land the card just below the sticky header, never under it.
+        const header = document.querySelector(".header");
+
+        // Use the header's bottom edge, not its height: on a phone the
+        // header block is taller than the bar that carries the buttons.
+        const rect = header ? header.getBoundingClientRect() : null;
+
+        const edge = rect ? Math.max(rect.bottom, rect.height) : 64;
+
+        const top = Math.max(8, Math.min(Math.round(edge) + 10, Math.round(window.innerHeight * 0.45)));
+
+        document.documentElement.style.setProperty("--sheet-top", top + "px");
+
         container.classList.add("active");
 
         document.body.classList.add("sheet-open");
@@ -1410,6 +1719,10 @@ const WordSheet = (() => {
             if (event.target === container) close();
 
         });
+
+        const sheet = container.querySelector(".sheet");
+
+        if (sheet) sheet.scrollTop = 0;
 
         WordView.load(document.getElementById("sheetBody"), word, level, pos, options);
 

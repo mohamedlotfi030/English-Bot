@@ -1,5 +1,5 @@
 /* ==========================================================
-   إنجليزي صح
+   Consistency English
    contact.js
    The «تواصل معنا» page: a visitor reports a mistake or
    something broken, and the message is delivered by email.

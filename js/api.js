@@ -280,6 +280,15 @@ async function datamuseRelation(word, relation, pos, count) {
             // happens to have a noun sense.
             if (wanted && item.tags.length && item.tags[0] !== wanted) return false;
 
+            // Only a real English word can be a synonym or an opposite:
+            // no single letters, unit symbols, abbreviations, numbers or
+            // function words, and never the headword itself.
+            if (!/^[a-z][a-z']{1,19}$/i.test(item.word)) return false;
+
+            if (FUNCTION_WORDS.indexOf(item.word.toLowerCase()) > -1) return false;
+
+            if (item.word.toLowerCase() === clean) return false;
+
             return true;
 
         })

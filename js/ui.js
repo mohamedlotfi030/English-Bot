@@ -59,6 +59,26 @@ const UI = (() => {
             if (label) label.textContent = t("nav." + item.dataset.page);
         });
 
+        // The wordmark stays Latin in both languages; only the tagline
+        // under it follows the interface language.
+        const homeLogoLabel = document.getElementById("homeLogo");
+
+        if (homeLogoLabel) {
+
+            homeLogoLabel.setAttribute("aria-label",
+
+                "Consistency English — " + t(I18N.isRtl() ? "nav.home" : "nav.home"));
+        }
+
+        const logoSmall = document.querySelector(".logo small");
+
+        if (logoSmall) {
+
+            logoSmall.textContent = I18N.isRtl() ? "تعلّم اللغة الإنجليزية" : "Learn English";
+
+            logoSmall.setAttribute("lang", I18N.isRtl() ? "ar" : "en");
+        }
+
         const footerRights = document.querySelector(".footer [data-footer='rights']");
 
         if (footerRights) {
@@ -169,6 +189,19 @@ const UI = (() => {
         const themeBtn = el("themeBtn");
 
         if (themeBtn) themeBtn.addEventListener("click", toggleTheme);
+
+        // The wordmark is the way home, in both languages.
+        const homeLogo = el("homeLogo");
+
+        if (homeLogo) {
+
+            homeLogo.addEventListener("click", event => {
+
+                event.preventDefault();
+
+                loadPage("home");
+            });
+        }
 
         const langBtn = el("langBtn");
 
@@ -571,7 +604,7 @@ const UI = (() => {
 
             <section class="card hero">
 
-                <h2>${escapeHtml(t("home.hero.title"))} <span lang="ar" dir="rtl">إنجليزي صح</span> <i class="fa-solid fa-hand" aria-hidden="true"></i></h2>
+                <h2>${escapeHtml(t("home.hero.title"))} <span lang="en">Consistency English</span> <i class="fa-solid fa-hand" aria-hidden="true"></i></h2>
 
                 <p>${escapeHtml(t("home.hero.text"))}</p>
 
@@ -655,7 +688,7 @@ const UI = (() => {
 
             <section class="card">
 
-                <h2>${escapeHtml(t("home.how.title"))} <span lang="ar" dir="rtl">إنجليزي صح</span></h2>
+                <h2>${escapeHtml(t("home.how.title"))} <span lang="en">Consistency English</span></h2>
 
                 <ol class="howto-list">
 
