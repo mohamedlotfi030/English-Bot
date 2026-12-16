@@ -5364,7 +5364,7 @@ body.lang-ar .daily-head h2{
 
 .video-note{ font-size:12px; line-height:1.6; color:var(--text-muted); margin:8px 0 0; }
 
-.video-holder{ min-height:0; }
+.video-holder{ min-height:0; width:100%; }
 
 .video-holder iframe{ width:100%; border:0; border-radius:10px; }
 
@@ -5511,7 +5511,9 @@ body.sheet-open .header{
 
 .video-holder{ position:relative; overflow:hidden; border-radius:10px; }
 
-.video-holder > *{ pointer-events:none; }
+.video-holder > iframe,
+.video-holder > .ygFrame{ pointer-events:auto; }
+.video-holder > #wordVideoLoad{ pointer-events:auto; }
 
 .video-controls{
     display:flex;
