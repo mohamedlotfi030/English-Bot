@@ -288,6 +288,45 @@ const WordView = (() => {
 
     }
 
+    /* The word grid on the Vocabulary tab shows a small heart on saved
+       words: keep it in step when the heart is used inside a card. */
+
+    function syncTileHeart(word) {
+
+        if (typeof isFavorite !== "function") return;
+
+        const saved = isFavorite(word);
+
+        document.querySelectorAll("#vocabGrid .word-tile").forEach(tile => {
+
+            if (tile.dataset.word !== word) return;
+
+            const meta = tile.querySelector(".word-tile-meta");
+
+            if (!meta) return;
+
+            const heart = meta.querySelector(".word-tile-fav");
+
+            if (saved && !heart) {
+
+                const icon = document.createElement("i");
+
+                icon.className = "fa-solid fa-heart word-tile-fav";
+
+                meta.appendChild(icon);
+
+            }
+
+            else if (!saved && heart) {
+
+                heart.remove();
+
+            }
+
+        });
+
+    }
+
     function syncFavorite(container, word) {
 
         const button = container.querySelector("[data-fav]");
@@ -337,6 +376,8 @@ const WordView = (() => {
                 showToast(saved ? "\"" + word + "\" added to favorites." : "\"" + word + "\" removed.");
 
                 syncFavorite(container, word);
+
+                syncTileHeart(word);
 
             });
 
@@ -480,7 +521,7 @@ const WordView = (() => {
 
             state.detail.arabic = core.arabic;
 
-            renderArabic(container, core.arabic, "English-Bot");
+            renderArabic(container, core.arabic, "\u2068إنجليزي صح\u2069");
 
         }
 
@@ -492,7 +533,7 @@ const WordView = (() => {
 
         if (core && core.example) {
 
-            renderExample(container, core.example, "example by English-Bot");
+            renderExample(container, core.example, "example by \u2068إنجليزي صح\u2069");
 
         }
 
@@ -532,15 +573,33 @@ const WordSheet = (() => {
 
         const container = document.getElementById("modalContainer");
 
-        if (!container) return;
+        const wasOpen = opened;
 
-        container.classList.remove("active");
+        if (container) {
 
-        container.innerHTML = "";
+            container.classList.remove("active");
+
+            container.innerHTML = "";
+
+        }
 
         opened = false;
 
         document.body.classList.remove("sheet-open");
+
+        // A word saved or removed inside the card changes the Favorites
+        // page underneath it, so redraw that page when the card closes.
+        if (wasOpen &&
+
+            typeof UI !== "undefined" &&
+
+            UI.getCurrentPage &&
+
+            UI.getCurrentPage() === "favorites") {
+
+            UI.loadPage("favorites");
+
+        }
 
     }
 

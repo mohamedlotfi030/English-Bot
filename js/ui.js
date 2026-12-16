@@ -16,6 +16,8 @@ const UI = (() => {
         dictionary: { title: "Dictionary", subtitle: "Meaning, pronunciation and examples." },
         favorites: { title: "Favorites", subtitle: "The words you saved." },
         history: { title: "History", subtitle: "Sentences you checked." },
+
+        contact: { title: "تواصل معنا", subtitle: "Found a mistake or something broken? Tell us." },
         settings: { title: "Settings", subtitle: "Theme, voice and saved data." }
 
     };
@@ -63,6 +65,18 @@ const UI = (() => {
             });
 
         }
+
+        document.querySelectorAll(".footer [data-page]").forEach(link => {
+
+            link.addEventListener("click", event => {
+
+                event.preventDefault();
+
+                loadPage(link.dataset.page);
+
+            });
+
+        });
 
         if (overlay) {
 
@@ -204,6 +218,8 @@ const UI = (() => {
 
             case "history": renderHistory(content); break;
 
+            case "contact": renderContact(content); break;
+
             case "settings": renderSettings(content); break;
 
             default: renderHome(content);
@@ -226,7 +242,7 @@ const UI = (() => {
 
             <section class="card hero">
 
-                <h2>Welcome to English-Bot 👋</h2>
+                <h2>Welcome to <span lang="ar" dir="rtl">إنجليزي صح</span> 👋</h2>
 
                 <p>Check your grammar, hear the correction, and learn words level by level.</p>
 
@@ -670,6 +686,90 @@ const UI = (() => {
 
     }
 
+    function renderContact(content) {
+
+        content.innerHTML = `
+
+            <section class="card">
+
+                <div class="card-head">
+
+                    <div>
+
+                        <h2>تواصل معنا</h2>
+
+                        <p class="hint">وجدت خطأ في التصحيح أو شيئاً لا يعمل؟ اكتبه هنا، وسيصل إلى صاحب التطبيق على بريده.</p>
+
+                    </div>
+
+                </div>
+
+                <form id="contactForm" class="contact-form" novalidate>
+
+                    <label class="field" for="contactMessage">
+
+                        <span class="field-label">What went wrong? <em>ماذا حدث؟</em></span>
+
+                        <textarea id="contactMessage"
+
+                                  rows="5"
+
+                                  maxlength="2000"
+
+                                  placeholder="For example: I typed &quot;He go to school&quot; and the app said the sentence was correct."></textarea>
+
+                    </label>
+
+                    <label class="field" for="contactEmail">
+
+                        <span class="field-label">Your email, if you want an answer <em>بريدك (اختياري)</em></span>
+
+                        <input id="contactEmail"
+
+                               type="email"
+
+                               autocomplete="email"
+
+                               maxlength="120"
+
+                               placeholder="name@example.com">
+
+                    </label>
+
+                    <div class="hp-field" aria-hidden="true">
+
+                        <label for="contactWebsite">Website</label>
+
+                        <input id="contactWebsite" type="text" tabindex="-1" autocomplete="off">
+
+                    </div>
+
+                    <div class="action-row">
+
+                        <button class="btn btn-primary" id="contactSend" type="submit">
+
+                            <i class="fa-solid fa-paper-plane"></i> Send report
+
+                        </button>
+
+                        <span class="hint" id="contactCount">0 / 2000</span>
+
+                    </div>
+
+                    <div id="contactStatus" class="form-status hidden" role="status" aria-live="polite"></div>
+
+                </form>
+
+                <p class="hint contact-note">Your message goes straight to the owner of this app by email. Nothing else is collected.</p>
+
+            </section>
+
+        `;
+
+        ContactTab.mount();
+
+    }
+
     function renderSettings(content) {
 
         const settings = loadSettings();
@@ -754,7 +854,7 @@ const UI = (() => {
 
                     <strong>About</strong>
 
-                    <p class="hint">Grammar: LanguageTool · Dictionary: dictionaryapi.dev · Arabic: MyMemory · Pronunciation: your device voices.</p>
+                    <p class="hint">Grammar: AI check (Cloudflare Workers AI) with LanguageTool as the fallback · Dictionary: dictionaryapi.dev · Arabic: MyMemory · Pronunciation: your device voices.</p>
 
                     <p class="hint">Version 8.0</p>
 
@@ -804,7 +904,7 @@ const UI = (() => {
 
             button.addEventListener("click", () => {
 
-                Speech.say("English-Bot helps you speak with confidence.", button.dataset.test, button);
+                Speech.say("This app helps you speak with confidence.", button.dataset.test, button);
 
             });
 
@@ -821,6 +921,9 @@ const UI = (() => {
                 clearAllData();
 
                 clearApiCache();
+
+                // the saved theme is gone too, so go back to the default one
+                applyTheme(loadSettings().theme);
 
                 showToast("All saved data cleared.");
 
@@ -853,6 +956,8 @@ const UI = (() => {
         init,
 
         loadPage,
+
+        applyTheme,
 
         getCurrentPage() {
 

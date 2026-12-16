@@ -34,6 +34,78 @@ const LocalGrammar = (() => {
         "definetly": "definitely",
         "alot": "a lot",
         "becuase": "because",
+        "becouse": "because",
+        "becasue": "because",
+        "beacouse": "because",
+        "yesteday": "yesterday",
+        "yesterdy": "yesterday",
+        "allways": "always",
+        "allredy": "already",
+        "betwen": "between",
+        "befor": "before",
+        "diffrent": "different",
+        "diferent": "different",
+        "finaly": "finally",
+        "realy": "really",
+        "usualy": "usually",
+        "carefuly": "carefully",
+        "truely": "truly",
+        "arguement": "argument",
+        "comittee": "committee",
+        "existance": "existence",
+        "independant": "independent",
+        "maintainance": "maintenance",
+        "priviledge": "privilege",
+        "questionaire": "questionnaire",
+        "rythm": "rhythm",
+        "suprise": "surprise",
+        "tommorrow": "tomorrow",
+        "untill": "until",
+        "wether": "whether",
+        "wich": "which",
+        "writting": "writing",
+        "accomodation": "accommodation",
+        "acheive": "achieve",
+        "agressive": "aggressive",
+        "apparant": "apparent",
+        "basicly": "basically",
+        "begginer": "beginner",
+        "beleif": "belief",
+        "buisness": "business",
+        "collegue": "colleague",
+        "comming": "coming",
+        "concious": "conscious",
+        "curiousity": "curiosity",
+        "dissapoint": "disappoint",
+        "embarass": "embarrass",
+        "familar": "familiar",
+        "foriegn": "foreign",
+        "freindly": "friendly",
+        "garantee": "guarantee",
+        "happend": "happened",
+        "humourous": "humorous",
+        "knowledgable": "knowledgeable",
+        "langauge": "language",
+        "libary": "library",
+        "necesary": "necessary",
+        "occassion": "occasion",
+        "persue": "pursue",
+        "prefered": "preferred",
+        "refered": "referred",
+        "relevent": "relevant",
+        "remeber": "remember",
+        "responsability": "responsibility",
+        "similiar": "similar",
+        "speach": "speech",
+        "strenght": "strength",
+        "succesfully": "successfully",
+        "thourough": "thorough",
+        "tommorow": "tomorrow",
+        "transfered": "transferred",
+        "usefull": "useful",
+        "usualy": "usually",
+        "wheather": "weather",
+        "writen": "written",
         "beacuse": "because",
         "wich": "which",
         "wierd": "weird",
@@ -73,13 +145,25 @@ const LocalGrammar = (() => {
         "werent": "weren't",
         "havent": "haven't",
         "hasnt": "hasn't",
+        "wont": "won't",
+        "mustnt": "mustn't",
+        "neednt": "needn't",
+        "youre": "you're",
+        "theyre": "they're",
+        "hes": "he's",
+        "shes": "she's",
+        "whos": "who's",
+        "youve": "you've",
+        "weve": "we've",
+        "theyve": "they've",
+        "couldve": "could've",
+        "shouldve": "should've",
+        "wouldve": "would've",
+        "iam": "I'm",
         "im": "I'm",
         "ive": "I've",
-        "id": "I'd",
-        "ill": "I'll",
         "thats": "that's",
-        "whats": "what's",
-        "lets": "let's"
+        "whats": "what's"
 
     };
 
@@ -113,6 +197,229 @@ const LocalGrammar = (() => {
 
     ];
 
+    /* Words that really do appear twice in a row in correct English:
+       "he had had enough", "I know that that is true", "knock knock". */
+
+    const REPEAT_ALLOWED = [
+
+        "had", "that", "do", "very", "no", "so", "bye", "knock", "tut", "fifty"
+
+    ];
+
+    /* A full stop after one of these does not start a new sentence,
+       so the next word is not required to have a capital letter. */
+
+    const ABBREVIATIONS = [
+
+        "mr", "mrs", "ms", "dr", "prof", "st", "jr", "sr", "vs", "etc",
+
+        "eg", "ie", "approx", "fig", "no", "inc", "ltd", "co", "dept",
+
+        "est", "al", "cf", "vol", "ed", "jan", "feb", "mar", "apr",
+
+        "jun", "jul", "aug", "sep", "sept", "oct", "nov", "dec",
+
+        "mon", "tue", "tues", "wed", "thu", "thur", "thurs", "fri",
+
+        "sat", "sun", "am", "pm", "ad", "bc", "usa", "uk", "us"
+
+    ];
+
+    /* An auxiliary or "to" before the verb means the base form is right:
+       "Did he have time?" is correct, "he have" on its own is not. */
+
+    const AUX_BEFORE = /\b(do|does|did|to|will|would|can|could|shall|should|may|might|must|let)\s+$/i;
+
+    /* "If I were you" is correct English, not an agreement mistake. */
+
+    const SUBJUNCTIVE_BEFORE = /\b(if|wish|as\s+if|as\s+though|suppose|supposing|unless|what\s+if)\s+$/i;
+
+    /* Common English verbs. Two jobs: knowing which verbs a sentence
+       already has (so a good sentence is never called incomplete), and
+       knowing which word after "I" cannot be a name ("I guess" is not
+       "I'm guess"). */
+
+    const COMMON_VERBS = (
+
+        "accept add admire agree allow answer appear apply argue arrive ask avoid " +
+
+        "bake be beat become begin believe belong borrow break bring build buy " +
+
+        "call can care carry catch change check choose clean climb close come " +
+
+        "compare complain complete consider continue cook copy cost count cover " +
+        "depend discuss explain marry listen arrive agree prepare prefer remember understand " +
+
+        "create cross cry cut dance decide deliver describe design die discover " +
+
+        "discuss do draw dream drink drive drop eat enjoy enter expect explain " +
+
+        "fail fall feel fight fill find finish fit fix fly follow forget forgive " +
+
+        "get give go grow guess happen hate have hear help hide hit hold hope " +
+
+        "hurt improve include increase invite join jump keep kick kill know laugh " +
+
+        "lead learn leave lend let lie like listen live look lose love make manage " +
+
+        "marry mean meet move need notice offer open order own pass pay perform " +
+
+        "pick place plan play prefer prepare present press produce promise protect " +
+
+        "prove provide pull push put rain reach read realize receive recognize " +
+
+        "reduce refuse relax remain remember remind rent repair repeat replace " +
+
+        "reply report rest return ride ring rise run save say see seem sell send " +
+
+        "serve set shake share shine shoot show shut sing sit sleep smile smoke " +
+
+        "solve speak spend stand start stay steal stop study succeed suggest " +
+
+        "supply suppose swim take talk taste teach tell thank think throw touch " +
+
+        "travel try turn understand use visit wait wake walk want wash watch wear " +
+
+        "win wish wonder work worry write"
+
+    ).split(/\s+/);
+
+    const IRREGULAR_FORMS = (
+
+        "am is are was were been being have has had did done does " +
+
+        "went gone came come saw seen took taken gave given made said got gotten " +
+
+        "found thought knew known told became become left felt kept held wrote " +
+
+        "written stood heard meant met ran paid sat spoke spoken led read grew " +
+
+        "grown lost fell fallen sent built understood drew drawn broke broken " +
+
+        "spent cut rose risen drove driven bought wore worn chose chosen ate eaten " +
+
+        "flew flown sold sang sung swam swum threw thrown caught taught fought " +
+
+        "sought brought slept woke woken wore won begun drank drunk rode ridden " +
+
+        "fled forgot forgotten hung hid hidden lay lain lit shook shaken shot shut " +
+
+        "spread stole stolen stuck struck swept swung tore torn woke wove"
+
+    ).split(/\s+/);
+
+    const VERB_FORMS = (() => {
+
+        const set = new Set();
+
+        COMMON_VERBS.forEach(base => {
+
+            set.add(base);
+
+            set.add(base + "s");
+
+            set.add(base + "es");
+
+            set.add(base + "ed");
+
+            set.add(base + "ing");
+
+            if (/e$/.test(base)) {
+
+                set.add(base + "d");
+
+                set.add(base.slice(0, -1) + "ing");
+
+            }
+
+            if (/y$/.test(base)) {
+
+                set.add(base.slice(0, -1) + "ies");
+
+                set.add(base.slice(0, -1) + "ied");
+
+            }
+
+        });
+
+        IRREGULAR_FORMS.forEach(form => set.add(form));
+
+        return set;
+
+    })();
+
+    const BE_AND_AUX = new Set((
+
+        "am is are was were be been being have has had do does did will would " +
+
+        "shall should can could may might must ought"
+
+    ).split(/\s+/));
+
+    /* Words that cannot be the name in "Hello, I ___". */
+
+    const NOT_A_NAME = (() => {
+
+        const set = new Set();
+
+        [
+
+            "i me my mine myself you your yours yourself yourselves he him his " +
+
+            "himself she her hers herself it its itself we us our ours ourselves " +
+
+            "they them their theirs themselves this that these those who whom " +
+
+            "whose which what where when why how a an the some any no every each " +
+
+            "all both few many much more most other another such",
+
+            "and or but nor so yet for because although though while if unless " +
+
+            "until since as than whether",
+
+            "in on at by with about against between into through during before " +
+
+            "after above below to from up down out off over under",
+
+            "not only own same too very just still never always ever also really " +
+
+            "quite rather already almost even again further then once here there " +
+
+            "probably actually finally honestly seriously definitely certainly " +
+
+            "absolutely normally generally especially simply truly lately maybe " +
+
+            "perhaps however therefore anyway together enough",
+
+            "sorry fine good ok okay sure glad happy sad tired hungry thirsty busy " +
+
+            "late ready done home back well better best bad worse wrong right"
+
+        ].forEach(group => group.split(/\s+/).forEach(word => set.add(word)));
+
+        VERB_FORMS.forEach(form => set.add(form));
+
+        return set;
+
+    })();
+
+    const BARE_GREETING = /^(hello|hi|hey|hiya|howdy|greetings|good\s+(morning|afternoon|evening))\b[,\s]*[A-Za-z][A-Za-z'-]*\s*[.!?]?$/i;
+
+    const ACKNOWLEDGMENT = /^(thanks|thank\s+you|thank|sorry|please|yes|no|ok|okay|sure|welcome|congrats|congratulations|bye|goodbye|cheers)\b/i;
+
+    function afterAux(text, index) {
+
+        return AUX_BEFORE.test(text.slice(0, index));
+
+    }
+
+    function afterSubjunctive(text, index) {
+
+        return SUBJUNCTIVE_BEFORE.test(text.slice(0, index));
+
+    }
+
     /* ======================================================
        Helpers
     ====================================================== */
@@ -120,6 +427,12 @@ const LocalGrammar = (() => {
     function escapeRegex(value) {
 
         return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+    }
+
+    function atSentenceStart(text, index) {
+
+        return index === 0 || /[.!?]\s+$/.test(text.slice(0, index));
 
     }
 
@@ -167,13 +480,22 @@ const LocalGrammar = (() => {
 
     function needsAn(word) {
 
-        const lower = String(word || "").toLowerCase();
+        const raw = String(word || "");
+
+        const lower = raw.toLowerCase();
 
         if (!lower) return false;
 
         if (AN_WORDS.indexOf(lower) > -1) return true;
 
         if (A_WORDS.indexOf(lower) > -1) return false;
+
+        // a hyphenated word takes the article of its first part:
+        // "a one-time fee", "a user-friendly app"
+        if (lower.indexOf("-") > -1) return needsAn(lower.split("-")[0]);
+
+        // acronyms are read letter by letter: "an MBA", "an FBI agent", "a UFO"
+        if (/^[A-Z]{2,}$/.test(raw)) return /^[FHLMNRSX]/.test(raw);
 
         return /^[aeiou]/.test(lower);
 
@@ -182,6 +504,133 @@ const LocalGrammar = (() => {
     /* ======================================================
        Rules
     ====================================================== */
+
+    /* "Hello i sam" -> "Hello, I'm Sam."  A greeting, then "I" and a name,
+       is missing both its comma and the verb "am". */
+
+    function ruleGreetingVocative(text, edits) {
+
+        const regex = /(^|[.!?]\s+)(hello|hi|hey|hiya|howdy|greetings)\b([,\s]*)(i)\b(\s+)([A-Za-z][A-Za-z'-]*)(?=\s*(?:[.!?,;:]|$))/gi;
+
+        let match;
+
+        while ((match = regex.exec(text)) !== null) {
+
+            const greeting = match[2];
+
+            const gap = match[3];
+
+            const pronoun = match[4];
+
+            const name = match[6];
+
+            if (NOT_A_NAME.has(name.toLowerCase())) continue;
+
+            const greetingEnd = match.index + match[1].length + greeting.length;
+
+            const pronounStart = greetingEnd + gap.length;
+
+            const nameStart = pronounStart + pronoun.length + match[5].length;
+
+            if (gap.indexOf(",") === -1) {
+
+                pushEdit(
+
+                    edits,
+
+                    greetingEnd,
+
+                    greetingEnd,
+
+                    ",",
+
+                    "Put a comma after \"" + greeting + "\".",
+
+                    "Punctuation",
+
+                    "LOCAL_GREETING_COMMA"
+
+                );
+
+            }
+
+            pushEdit(
+
+                edits,
+
+                pronounStart,
+
+                pronounStart + pronoun.length,
+
+                "I'm",
+
+                "\"" + greeting + " " + pronoun + " " + name + "\" has no verb. Say \"" + greeting + ", I'm " + name + "\".",
+
+                "Grammar",
+
+                "LOCAL_GREETING_VERB"
+
+            );
+
+            if (name.charAt(0) === name.charAt(0).toLowerCase()) {
+
+                pushEdit(
+
+                    edits,
+
+                    nameStart,
+
+                    nameStart + 1,
+
+                    name.charAt(0).toUpperCase(),
+
+                    "A name starts with a capital letter.",
+
+                    "Capitalization",
+
+                    "LOCAL_NAME_CAPITAL"
+
+                );
+
+            }
+
+        }
+
+    }
+
+    /* "I m", "I ll", "I ve": a contraction typed as two words. */
+
+    function ruleSplitContraction(text, edits) {
+
+        const regex = /\bi\s+(m|ll|ve|d)\b/gi;
+
+        let match;
+
+        while ((match = regex.exec(text)) !== null) {
+
+            const fixed = "I'" + match[1].toLowerCase();
+
+            pushEdit(
+
+                edits,
+
+                match.index,
+
+                match.index + match[0].length,
+
+                fixed,
+
+                "Write \"" + fixed + "\" as one word.",
+
+                "Punctuation",
+
+                "LOCAL_CONTRACTION"
+
+            );
+
+        }
+
+    }
 
     function ruleRepeatedWords(text, edits) {
 
@@ -194,6 +643,9 @@ const LocalGrammar = (() => {
             const first = match[1];
 
             const second = match[1];
+
+            // "he had had enough" and "that that" are correct English
+            if (REPEAT_ALLOWED.indexOf(first.toLowerCase()) > -1) continue;
 
             // "the the cat" -> keep the first word, drop " the"
             pushEdit(
@@ -228,7 +680,13 @@ const LocalGrammar = (() => {
 
             while ((match = regex.exec(text)) !== null) {
 
-                const fixed = matchCase(match[0], MISSPELLINGS[bad]);
+                let fixed = matchCase(match[0], MISSPELLINGS[bad]);
+
+                if (atSentenceStart(text, match.index)) {
+
+                    fixed = fixed.charAt(0).toUpperCase() + fixed.slice(1);
+
+                }
 
                 pushEdit(
 
@@ -316,6 +774,8 @@ const LocalGrammar = (() => {
 
                 fix: () => "was",
 
+                guard: afterSubjunctive,
+
                 message: "Use \"was\" with he, she, it, this or that."
 
             },
@@ -376,6 +836,8 @@ const LocalGrammar = (() => {
 
                 fix: () => "has",
 
+                guard: afterAux,
+
                 message: "Use \"has\" with he, she or it."
 
             },
@@ -385,6 +847,8 @@ const LocalGrammar = (() => {
                 regex: /\b(i|we|you|they)\s+(has)\b/gi,
 
                 fix: () => "have",
+
+                guard: afterAux,
 
                 message: "Use \"have\" with I, we, you or they."
 
@@ -411,6 +875,8 @@ const LocalGrammar = (() => {
             rule.regex.lastIndex = 0;
 
             while ((match = rule.regex.exec(text)) !== null) {
+
+                if (rule.guard && rule.guard(text, match.index)) continue;
 
                 if (rule.whole) {
 
@@ -519,6 +985,24 @@ const LocalGrammar = (() => {
 
     }
 
+    function endsWithAbbreviation(text) {
+
+        const found = /([A-Za-z][A-Za-z.]*)\.\s+$/.exec(text);
+
+        if (!found) return false;
+
+        const token = found[1];
+
+        // "U.S.", "e.g.", "a.m." : the token itself holds a full stop
+        if (token.indexOf(".") > -1) return true;
+
+        // an initial: "J. K. Rowling"
+        if (token.length === 1) return true;
+
+        return ABBREVIATIONS.indexOf(token.toLowerCase()) > -1;
+
+    }
+
     function ruleCapitalization(text, edits) {
 
         const regex = /(^|[.!?]\s+)([a-z])/g;
@@ -528,6 +1012,10 @@ const LocalGrammar = (() => {
         while ((match = regex.exec(text)) !== null) {
 
             const position = match.index + match[1].length;
+
+            // "the U.S. and Canada", "Mr. smith": the full stop is part of
+            // an abbreviation, so this is not the start of a sentence
+            if (endsWithAbbreviation(text.slice(0, position))) continue;
 
             pushEdit(
 
@@ -555,6 +1043,9 @@ const LocalGrammar = (() => {
 
             const position = match.index + match[1].length;
 
+            // another rule already rewrote this "i" (for example "I'm")
+            if (edits.some(edit => edit.start <= position && position < edit.end)) continue;
+
             pushEdit(
 
                 edits,
@@ -574,6 +1065,34 @@ const LocalGrammar = (() => {
             );
 
         }
+
+    }
+
+    const PROPER_NOUNS = ["cairo", "egypt", "alexandria", "giza", "london", "paris", "new york", "dubai", "riyadh", "jeddah", "istanbul", "turkey", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday", "january", "february", "march", "april", "june", "july", "august", "september", "october", "november", "december", "english", "arabic", "ramadan", "nile"];
+
+    function ruleProperNouns(text, edits) {
+
+        PROPER_NOUNS.forEach(name => {
+
+            const re = new RegExp("\\b" + name + "\\b", "gi");
+
+            let m;
+
+            while ((m = re.exec(text)) !== null) {
+
+                const right = name.split(" ").map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+
+                if (m[0] === right) continue;
+
+                pushEdit(edits, m.index, m.index + m[0].length, right,
+
+                    "Names of places, days and languages take a capital letter: " + right + ".",
+
+                    "Capitalization", "proper-noun");
+
+            }
+
+        });
 
     }
 
@@ -631,6 +1150,8 @@ const LocalGrammar = (() => {
 
     }
 
+    const QUESTION_START = /^(what|where|when|who|whom|whose|why|how|which)\s+(is|are|was|were|am|do|does|did|can|could|will|would|shall|should|may|might|have|has|had)\b/i;
+
     function ruleFinalPunctuation(text, edits) {
 
         const trimmed = text.trimEnd();
@@ -638,6 +1159,16 @@ const LocalGrammar = (() => {
         if (!trimmed) return;
 
         if (/[.!?]$/.test(trimmed)) return;
+
+        const isQuestion = QUESTION_START.test(trimmed) ||
+
+            /^(what|where|when|who|whom|whose|why|how|which)\s+(you|he|she|they|we|i)\s+(are|is|was|were|am|do|does|did|can|could|will|would|have|has)\b/i.test(trimmed) ||
+
+            /^(how|what)\s+(old|much|many|long|far|often|big|tall|late|early)\s+(are|is|was|were|do|does|did|can|could|will|would)\b/i.test(trimmed);
+
+        // a sentence that stops after a comma or a dash is left alone:
+        // adding a full stop there would read worse, not better
+        if (!/[A-Za-z0-9"'\u201D\u2019)\]]$/.test(trimmed)) return;
 
         pushEdit(
 
@@ -647,9 +1178,13 @@ const LocalGrammar = (() => {
 
             trimmed.length,
 
-            ".",
+            isQuestion ? "?" : ".",
 
-            "A sentence usually ends with a full stop.",
+            isQuestion
+
+                ? "A question ends with a question mark."
+
+                : "A sentence usually ends with a full stop.",
 
             "Punctuation",
 
@@ -662,6 +1197,1280 @@ const LocalGrammar = (() => {
     /* ======================================================
        Apply edits without overlaps
     ====================================================== */
+
+    /* ======================================================
+       Agreement, collocations and the errors Arabic speakers
+       actually make. Every rule here is deterministic and quiet
+       when it is not sure: a correct sentence must never move.
+    ====================================================== */
+
+    const BE_FOR = {
+
+        i: "am", he: "is", she: "is", it: "is",
+
+        you: "are", we: "are", they: "are"
+
+    };
+
+    const THIRD_PERSON_VERBS = new Set((
+
+        "go come eat see like want need know think work play live study watch read write " +
+
+        "make take give get have do say tell speak talk help look feel try start finish " +
+
+        "open close buy sell drink sleep run walk sit stand love hate teach learn mean seem belong"
+
+    ).split(/\s+/));
+
+    function ruleAgreement(text, edits) {
+
+        // he are, she am, they is, I are ...
+        const beWrong = /\b(i|he|she|it|you|we|they)\s+(am|is|are)\b/gi;
+
+        let m;
+
+        while ((m = beWrong.exec(text)) !== null) {
+
+            const subject = m[1].toLowerCase();
+
+            const verb = m[2].toLowerCase();
+
+            const right = BE_FOR[subject];
+
+            if (!right || right === verb) continue;
+
+            if (afterSubjunctive(text, m.index)) continue;
+
+            pushEdit(edits, m.index + m[1].length + 1, m.index + m[1].length + 1 + m[2].length,
+
+                matchCase(m[2], right),
+
+                "With " + m[1] + " we say " + right + ", not " + verb + ".",
+
+                "agreement", "agreement-be");
+
+        }
+
+        // he don't, she don't, it don't
+        const dontWrong = /\b(he|she|it)\s+(don't|do not|dont|doesnt)\b/gi;
+
+        while ((m = dontWrong.exec(text)) !== null) {
+
+            const verb = m[2];
+
+            const right = /not/i.test(verb) ? "does not" : "doesn't";
+
+            pushEdit(edits, m.index + m[1].length + 1, m.index + m[1].length + 1 + verb.length,
+
+                matchCase(verb, right),
+
+                "With he, she and it we use does, not do.",
+
+                "agreement", "agreement-do");
+
+        }
+
+        // he have, she have, it have
+        const haveWrong = /\b(he|she|it)\s+have\b/gi;
+
+        while ((m = haveWrong.exec(text)) !== null) {
+
+            pushEdit(edits, m.index + m[1].length + 1, m.index + m[1].length + 5,
+
+                matchCase("have", "has"),
+
+                "With he, she and it we use has.",
+
+                "agreement", "agreement-have");
+
+        }
+
+        // my sister have, the man have
+        const nounHave = /\b(my|his|her|the|this|that|a)\s+([a-z]+)\s+have\b/gi;
+
+        while ((m = nounHave.exec(text)) !== null) {
+
+            if (/s$/i.test(m[2])) continue;
+
+            pushEdit(edits, m.index + m[0].length - 4, m.index + m[0].length,
+
+                matchCase("have", "has"),
+
+                "A singular subject takes has, not have.",
+
+                "agreement", "agreement-noun-have");
+
+        }
+
+        // he go, she like, it work (third person -s)
+        const third = /\b(he|she|it)\s+([a-z]+)\b/gi;
+
+        while ((m = third.exec(text)) !== null) {
+
+            const verb = m[2].toLowerCase();
+
+            if (!THIRD_PERSON_VERBS.has(verb)) continue;
+
+            if (/\b(yesterday|last\s+(night|week|month|year)|ago)\b/i.test(text)) continue;
+
+            if (afterAux(text, m.index + m[1].length + 1)) continue;
+
+            if (afterSubjunctive(text, m.index)) continue;
+
+            const right = /(s|sh|ch|x|o)$/.test(verb) ? verb + "es"
+
+                : /[^aeiou]y$/.test(verb) ? verb.slice(0, -1) + "ies"
+
+                : verb + "s";
+
+            pushEdit(edits, m.index + m[1].length + 1, m.index + m[1].length + 1 + verb.length,
+
+                matchCase(m[2], right),
+
+                "With he, she and it the verb takes -s: " + right + ".",
+
+                "agreement", "agreement-third");
+
+        }
+
+        // there is many people / there was many cars
+        const thereIs = /\bthere\s+(is|was)\s+(many|a lot of|several|two|three|four|five|some)\b/gi;
+
+        while ((m = thereIs.exec(text)) !== null) {
+
+            const right = m[1].toLowerCase() === "is" ? "are" : "were";
+
+            pushEdit(edits, m.index + 6, m.index + 6 + m[1].length,
+
+                matchCase(m[1], right),
+
+                "A plural subject after there takes " + right + ".",
+
+                "agreement", "agreement-there");
+
+        }
+
+    }
+
+    function ruleAuxAgree(text, edits) {
+
+        const wrong = /\b(i\s+am|i'm)\s+(agree|disagree)\b/gi;
+
+        let m;
+
+        while ((m = wrong.exec(text)) !== null) {
+
+            pushEdit(edits, m.index, m.index + m[1].length + 1 + m[2].length,
+
+                (m[1].toLowerCase().indexOf("'") > -1 ? "I'm " : "I am ") === "" ? "" : m[2] === m[2].toUpperCase() ? m[2] : (m[2].charAt(0).toUpperCase() === m[2].charAt(0) ? "I " + m[2] : "I " + m[2]),
+
+                "Agree is a verb, so it does not take am: I agree.",
+
+                "verb-form", "aux-agree");
+
+        }
+
+    }
+
+    function ruleCollocations(text, edits) {
+
+        const pairs = [
+
+            [/\b(discuss|discussed|discusses|discussing)\s+about\b/gi, m => m.replace(/\s+about$/i, ""), "Discuss does not take about: discuss the problem.", "preposition", "colloc-discuss"],
+
+
+
+            [/\b(depends?|depended|depending)\s+of\b/gi, m => m.replace(/\s+of$/i, " on"), "Depend takes on, not of.", "preposition", "colloc-depend"],
+
+            [/\bmarried\s+with\b/gi, m => "married to", "Married takes to, not with.", "preposition", "colloc-married"],
+
+            [/\blisten\s+(music|the music)\b/gi, m => "listen to " + m.split(/\s+/).slice(1).join(" "), "Listen takes to: listen to music.", "preposition", "colloc-listen"],
+
+            [/\bin\s+(monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/gi, m => "on " + m.split(/\s+/)[1], "Days take on, not in.", "preposition", "colloc-days"]
+
+        ];
+
+        pairs.forEach(([re, fix, message, category, id]) => {
+
+            let m;
+
+            const rx = new RegExp(re.source, re.flags);
+
+            while ((m = rx.exec(text)) !== null) {
+
+                const replacement = fix(m[0]);
+
+                pushEdit(edits, m.index, m.index + m[0].length, replacement, message, category, id);
+
+            }
+
+        });
+
+    }
+
+    function ruleExplainOrder(text, edits) {
+
+        const re = /\bexplain\s+(me|us|him|her|them)\s+([^,.!?]+?)\s*([.!?]?)$/i;
+
+        const m = re.exec(text);
+
+        if (!m) return;
+
+        pushEdit(edits, m.index, m.index + m[0].length,
+
+            "explain " + m[2] + " to " + m[1] + m[3],
+
+            "Explain takes the thing first and the person after to: explain the lesson to me.",
+
+            "word-order", "explain-order");
+
+    }
+
+    function ruleAge(text, edits) {
+
+        const wrong = /\b(i|he|she|we|they|you)\s+have\s+(\d{1,2})\s+years(\s+old)?\b/gi;
+
+        let m;
+
+        while ((m = wrong.exec(text)) !== null) {
+
+            const subject = m[1];
+
+            const be = BE_FOR[subject.toLowerCase()] || "am";
+
+            pushEdit(edits, m.index, m.index + m[0].length,
+
+                subject + " " + be + " " + m[2] + " years old",
+
+                "Age uses be, not have: I am 20 years old.",
+
+                "verb-form", "age-have");
+
+        }
+
+    }
+
+    function ruleSinceTense(text, edits) {
+
+        // I am living here since 2019 -> I have been living here since 2019
+        const progressive = /\b(i|we|they|he|she|you)\s+(am|is|are)\s+([a-z]+ing)\b([^.!?]*?\bsince\b)/gi;
+
+        let m;
+
+        while ((m = progressive.exec(text)) !== null) {
+
+            const subject = m[1];
+
+            const have = /^(i|we|they|you)$/i.test(subject) ? "have" : "has";
+
+            pushEdit(edits, m.index, m.index + m[0].length,
+
+                subject + " " + have + " been " + m[3] + m[4],
+
+                "With since we use the present perfect continuous: have been living.",
+
+                "tense", "since-progressive");
+
+        }
+
+        // I live here since 2019 -> I have lived here since 2019
+        const simple = /\b(i|we|they|he|she|you)\s+([a-z]+)\b([^.!?]*?\bsince\s+\d{4})/gi;
+
+        while ((m = simple.exec(text)) !== null) {
+
+            const verb = m[2].toLowerCase();
+
+            if (/^(am|is|are|was|were|have|has|had|do|does|did|will|would|can|could|should|been|being)$/.test(verb)) continue;
+
+            if (/ing$/.test(verb)) continue;
+
+            const have = /^(i|we|they|you)$/i.test(m[1]) ? "have" : "has";
+
+            const participle = /e$/.test(verb) ? verb + "d" : verb + "ed";
+
+            pushEdit(edits, m.index, m.index + m[0].length,
+
+                m[1] + " " + have + " " + participle + m[3],
+
+                "With since we use the present perfect: have lived.",
+
+                "tense", "since-simple");
+
+        }
+
+    }
+
+    function ruleBeSinceDuration(text, edits) {
+
+        const re = /\b(i|we|they|you|he|she)\s+(am|is|are)\s+(here|there|in\s+[a-z]+|at\s+[a-z]+|a\s+[a-z]+)\s+since\s+(\d+|one|two|three|four|five|six|seven|eight|nine|ten|many|a\s+few)\s+(years?|months?|weeks?|days?|hours?|minutes?)\b/gi;
+
+        let m;
+
+        while ((m = re.exec(text)) !== null) {
+
+            const have = /^(i|we|they|you)$/i.test(m[1]) ? "have" : "has";
+
+            pushEdit(edits, m.index, m.index + m[0].length,
+
+                m[1] + " " + have + " been " + m[3] + " for " + m[4] + " " + m[5],
+
+                "With since and a length of time we use the present perfect: have been.",
+
+                "tense", "be-since-duration");
+
+        }
+
+    }
+
+    function ruleCountability(text, edits) {
+
+        const plurals = {
+
+            informations: "information", advices: "advice", equipments: "equipment",
+
+            furnitures: "furniture", homeworks: "homework", softwares: "software",
+
+            datas: "data", luggages: "luggage", moneys: "money", knowledges: "knowledge",
+
+            researches: "research", feedbacks: "feedback", newses: "news"
+
+        };
+
+        Object.keys(plurals).forEach(bad => {
+
+            const re = new RegExp("\\b" + bad + "\\b", "gi");
+
+            let m;
+
+            while ((m = re.exec(text)) !== null) {
+
+                pushEdit(edits, m.index, m.index + m[0].length, matchCase(m[0], plurals[bad]),
+
+                    "This word is uncountable, so it has no plural: " + plurals[bad] + ".",
+
+                    "countability", "countable-" + bad);
+
+            }
+
+        });
+
+        // many information -> much information, much people -> many people
+        const manyPluralUncountable = /\bmany\s+(informations|advices|equipments|furnitures|homeworks|moneys|knowledges|researches|feedbacks)\b/gi;
+
+        let mp;
+
+        while ((mp = manyPluralUncountable.exec(text)) !== null) {
+
+            pushEdit(edits, mp.index, mp.index + mp[0].length,
+
+                "much " + plurals[mp[1].toLowerCase()],
+
+                "This noun is uncountable: say much " + plurals[mp[1].toLowerCase()] + ".",
+
+                "countability", "countable-many-plural");
+
+        }
+
+        const manyUncountable = /\bmany\s+(information|advice|money|water|food|time|homework|furniture|equipment|news|traffic|work)\b/gi;
+
+        let m;
+
+        while ((m = manyUncountable.exec(text)) !== null) {
+
+            pushEdit(edits, m.index, m.index + 4, matchCase(m[0], "much"),
+
+                "Uncountable nouns take much, not many.",
+
+                "countability", "countable-many");
+
+        }
+
+        const muchPlural = /\bmuch\s+(people|books|cars|friends|things|words|students|questions)\b/gi;
+
+        while ((m = muchPlural.exec(text)) !== null) {
+
+            pushEdit(edits, m.index, m.index + 4, matchCase(m[0], "many"),
+
+                "Countable plural nouns take many, not much.",
+
+                "countability", "countable-much");
+
+        }
+
+    }
+
+    function ruleUncountableBe(text, edits) {
+
+        const re = /\b(the|this|that|my|his|her)\s+(informations|information|advices|advice|moneys|money|furnitures|furniture|equipments|equipment|homeworks|homework|news|traffic|researches|research|knowledges|knowledge)\s+(are|were)\b/gi;
+
+        let m;
+
+        while ((m = re.exec(text)) !== null) {
+
+            const right = m[3].toLowerCase() === "are" ? "is" : "was";
+
+            const start = m.index + m[0].length - m[3].length;
+
+            pushEdit(edits, start, m.index + m[0].length, matchCase(m[3], right),
+
+                "This noun is uncountable and singular, so it takes " + right + ".",
+
+                "countability", "uncountable-be");
+
+        }
+
+    }
+
+    function ruleDoubleNegative(text, edits) {
+
+        const re = /\b(don'?t|doesn'?t|didn'?t|can'?t|couldn'?t|won'?t|wouldn'?t|isn'?t|aren'?t|wasn'?t|weren'?t|haven'?t|hasn'?t|hadn'?t|never)\s+([a-z']+)\s+(no|nothing|nobody|nowhere|none)\b/gi;
+
+        let m;
+
+        while ((m = re.exec(text)) !== null) {
+
+            const map = { no: "any", nothing: "anything", nobody: "anybody", nowhere: "anywhere", none: "any" };
+
+            const right = map[m[3].toLowerCase()];
+
+            pushEdit(edits, m.index + m[1].length + 1 + m[2].length + 1,
+
+                m.index + m[1].length + 1 + m[2].length + 1 + m[3].length,
+
+                matchCase(m[3], right),
+
+                "One negative is enough: say " + right + ", not " + m[3] + ".",
+
+                "negative", "double-negative");
+
+        }
+
+    }
+
+    function rulePronounCase(text, edits) {
+
+        // Me and my brother go -> My brother and I go
+        const meFirst = /^(\s*)me\s+and\s+([a-z]+(?:\s+[a-z]+)?)(\s+[a-z]+)/i;
+
+        const m = meFirst.exec(text);
+
+        if (m) {
+
+            const other = m[2];
+
+            const capitalised = other.charAt(0).toUpperCase() + other.slice(1);
+
+            pushEdit(edits, m[1].length, m[1].length + m[0].length - m[3].length,
+
+                capitalised + " and I",
+
+                "Put the other person first and use I as the subject: my brother and I.",
+
+                "pronoun", "pronoun-me-first");
+
+        }
+
+        // between you and I -> between you and me
+        const betweenI = /\bbetween\s+you\s+and\s+I\b/gi;
+
+        let b;
+
+        while ((b = betweenI.exec(text)) !== null) {
+
+            pushEdit(edits, b.index + b[0].length - 1, b.index + b[0].length, "me",
+
+                "After between we use me, not I.",
+
+                "pronoun", "pronoun-between");
+
+        }
+
+    }
+
+    function ruleRelativeVerb(text, edits) {
+
+        const re = /\b(what|who|that|which)\s+(she|he|it|everyone|everybody|nobody|someone|somebody)\s+([a-z]+)\b/gi;
+
+        let m;
+
+        while ((m = re.exec(text)) !== null) {
+
+            const verb = m[3].toLowerCase();
+
+            if (!THIRD_PERSON_VERBS.has(verb)) continue;
+
+            if (afterAux(text, m.index + m[1].length + 1 + m[2].length + 1)) continue;
+
+            const right = /(s|sh|ch|x|o)$/.test(verb) ? verb + "es" : /[^aeiou]y$/.test(verb) ? verb.slice(0, -1) + "ies" : verb + "s";
+
+            const start = m.index + m[0].length - m[3].length;
+
+            pushEdit(edits, start, m.index + m[0].length, matchCase(m[3], right),
+
+                "The subject is he, she or it, so the verb takes -s: " + right + ".",
+
+                "agreement", "relative-verb");
+
+        }
+
+    }
+
+    function ruleQuestionOrder(text, edits) {
+
+        // He asked me where was I going -> ... where I was going
+        const reported = /\b(asked|wondered|wanted to know)\b[^.!?]*?\b(where|what|when|why|how|who)\s+(was|were|is|are|did|does|do|can|could|will|would)\s+(i|he|she|they|we|you)\b/gi;
+
+        let m;
+
+        while ((m = reported.exec(text)) !== null) {
+
+            const start = m.index + m[0].length - (m[3].length + 1 + m[4].length);
+
+            pushEdit(edits, start, m.index + m[0].length,
+
+                m[4] + " " + m[3],
+
+                "In a reported question the subject comes before the verb: where I was going.",
+
+                "word-order", "reported-question");
+
+        }
+
+        // How you are? -> How are you?
+        const direct = /^(how|what|where|when|why|who)\s+(you|he|she|they|we)\s+(are|is|was|were|do|does|did|can|will|would)\b/i;
+
+        const d = direct.exec(text);
+
+        if (d) {
+
+            pushEdit(edits, d[1].length + 1, d[0].length, d[3] + " " + d[2],
+
+                "In a question the verb comes before the subject: " + d[3] + " " + d[2] + ".",
+
+                "word-order", "direct-question");
+
+        }
+
+    }
+
+    function ruleIrregularPlural(text, edits) {
+
+        const pairs = {
+
+            childs: "children", persons: "people", mouses: "mice", feets: "feet",
+
+            tooths: "teeth", mans: "men", womans: "women", sheeps: "sheep",
+
+            fishes: "fish", deers: "deer", oxes: "oxen"
+
+        };
+
+        Object.keys(pairs).forEach(bad => {
+
+            const re = new RegExp("\\b" + bad + "\\b", "gi");
+
+            let m;
+
+            while ((m = re.exec(text)) !== null) {
+
+                const after = new RegExp("\\b" + bad + "\\s+(is|was|has|does)\\b", "i").exec(text);
+
+                const fixVerb = after ? { is: "are", was: "were", has: "have", does: "do" }[after[1].toLowerCase()] : "";
+
+                pushEdit(edits, m.index, m.index + m[0].length, matchCase(m[0], pairs[bad]),
+
+                    "The plural of " + bad.slice(0, -1) + " is " + pairs[bad] + ".",
+
+                    "plural", "plural-" + bad);
+
+                if (after) {
+
+                    const vStart = m.index + m[0].length + 1;
+
+                    pushEdit(edits, vStart, vStart + after[1].length, matchCase(after[1], fixVerb),
+
+                        "The plural subject takes " + fixVerb + ", not " + after[1] + ".",
+
+                        "agreement", "plural-verb");
+
+                }
+
+            }
+
+        });
+
+    }
+
+    function ruleConfusables(text, edits) {
+
+        const pairs = [
+
+            [/\btheir\s+(going|coming|doing|trying|working|studying|playing|eating|looking)\b/gi, m => "They're " + m.split(/\s+/)[1], "Their means belonging; they're means they are.", "confusable", "conf-their"],
+
+            [/\byour\s+(going|coming|doing|trying|working|studying|playing|eating|looking)\b/gi, m => "You're " + m.split(/\s+/)[1], "Your means belonging; you're means you are.", "confusable", "conf-your"],
+
+            [/\bits\s+(a|an|the|very|not|raining|snowing|hot|cold|late|early|good|bad|my|your)\b/gi, m => "it's " + m.split(/\s+/).slice(1).join(" "), "Its means belonging; it's means it is.", "confusable", "conf-its"],
+
+            [/\bthe\s+(man|woman|person|people|boy|girl|teacher|student)\s+which\b/gi, m => m.replace(/which$/i, "who"), "Use who for people, not which.", "relative", "rel-which"],
+
+            [/\b(the|a|an)\s+([a-z]+)\s+what\b/gi, m => m, "", "noop", "noop"]
+
+        ];
+
+        pairs.forEach(([re, fix, message, category, id]) => {
+
+            if (id === "noop") return;
+
+            let m;
+
+            const rx = new RegExp(re.source, re.flags);
+
+            while ((m = rx.exec(text)) !== null) {
+
+                pushEdit(edits, m.index, m.index + m[0].length, fix(m[0]), message, category, id);
+
+            }
+
+        });
+
+    }
+
+    function ruleConditionalWill(text, edits) {
+
+        const re = /\bif\s+(i|we|you|he|she|they|it)\s+will\s+(see|go|come|do|be|have|get|make|take|give|tell|visit|finish|study|pass|arrive|leave|win|try|find|buy|meet)\b/gi;
+
+        let m;
+
+        while ((m = re.exec(text)) !== null) {
+
+            const start = m.index + 3 + m[1].length + 1;
+
+            const verb = m[2].toLowerCase();
+
+            const third = /^(he|she|it)$/i.test(m[1]);
+
+            const right = third ? (/(s|sh|ch|x|o)$/.test(verb) ? verb + "es" : /[^aeiou]y$/.test(verb) ? verb.slice(0, -1) + "ies" : verb + "s") : verb;
+
+            pushEdit(edits, start, start + 5 + verb.length, third ? matchCase(verb, right) : verb,
+
+                "After if we use the present simple, not will" + (third ? ", and the verb takes -s: " + right : "") + ".",
+
+                "tense", "cond-will");
+
+        }
+
+    }
+
+    function ruleReportedWill(text, edits) {
+
+        const re = /\b(told|said)\b([^.!?]*?)\b(will|won't)\b/gi;
+
+        let m;
+
+        while ((m = re.exec(text)) !== null) {
+
+            const right = m[3].toLowerCase() === "won't" ? "wouldn't" : "would";
+
+            pushEdit(edits, m.index + m[0].length - m[3].length, m.index + m[0].length,
+
+                matchCase(m[3], right),
+
+                "After a past reporting verb we use would, not will.",
+
+                "tense", "reported-will");
+
+        }
+
+    }
+
+    function rulePastTense(text, edits) {
+
+        if (!/\b(yesterday|last\s+(night|week|month|year)|ago)\b/i.test(text)) return;
+
+        const irregular = {
+
+            go: "went", come: "came", eat: "ate", see: "saw", buy: "bought", take: "took",
+
+            make: "made", get: "got", have: "had", do: "did", say: "said", tell: "told",
+
+            give: "gave", meet: "met", find: "found", think: "thought", know: "knew",
+
+            write: "wrote", run: "ran", drink: "drank", sleep: "slept", leave: "left",
+
+            win: "won", lose: "lost", pay: "paid", send: "sent", speak: "spoke",
+
+            sit: "sat", stand: "stood", fall: "fell", feel: "felt", bring: "brought",
+
+            teach: "taught", catch: "caught", build: "built", begin: "began", drive: "drove"
+
+        };
+
+        // am/is/are + base verb with a past time marker
+        const beGo = /\b(am|is|are|i'm)\s+(go|come|eat|see|buy|take|make|get|have|do|say|tell|give|meet|find|think|write|run|drink|sleep|leave|win|lose|pay|send|speak|sit|stand|fall|feel|bring|teach|catch|build|begin|drive)\b/gi;
+
+        let m;
+
+        while ((m = beGo.exec(text)) !== null) {
+
+            const base = m[2].toLowerCase();
+
+            pushEdit(edits, m.index, m.index + m[0].length, matchCase(m[2], irregular[base] || base + "ed"),
+
+                "With a finished past time we use the past simple: " + (irregular[base] || base + "ed") + ".",
+
+                "tense", "past-be");
+
+        }
+
+        const havePast = /\b(have|has|had)\s+(went|come|came|ate|saw|bought|took|made|got|did|said|told|gave|met|found|thought|knew|wrote|ran|drank|slept|left|won|lost|paid|sent|spoke|sat|stood|fell|felt|brought|taught|caught|built|began|drove)\b/gi;
+
+        let hp;
+
+        while ((hp = havePast.exec(text)) !== null) {
+
+            const aux = hp[1].toLowerCase();
+
+            if (aux !== "have" && aux !== "has" && aux !== "had") continue;
+
+            if (aux === "had" && /\bhad\s+had\b/i.test(hp[0])) continue;
+
+            pushEdit(edits, hp.index, hp.index + hp[0].length, matchCase(hp[1], hp[2]),
+
+                "With a finished past time we use the past simple, not have + past: " + hp[2] + ".",
+
+                "tense", "have-past");
+
+        }
+
+        const base = /\b(go|come|eat|see|buy|take|make|get|have|do|say|tell|give|meet|find|think|write|run|drink|sleep|leave|win|lose|pay|send|speak|sit|stand|fall|feel|bring|teach|catch|build|begin|drive)\b/gi;
+
+        while ((m = base.exec(text)) !== null) {
+
+            const word = m[1].toLowerCase();
+
+            if (afterAux(text, m.index)) continue;
+
+            if (/\b(to|will|would|can|could|should|may|might|must|let|don't|doesn't|didn't|do|does|did)\s+$/i.test(text.slice(Math.max(0, m.index - 12), m.index))) continue;
+
+            if (/ing$/i.test(word)) continue;
+
+            if (/\b(have|has|had)\s+$/i.test(text.slice(Math.max(0, m.index - 8), m.index))) continue;
+
+            pushEdit(edits, m.index, m.index + m[0].length, matchCase(m[0], irregular[word]),
+
+                "With yesterday or last week we use the past simple: " + irregular[word] + ".",
+
+                "tense", "past-base");
+
+        }
+
+    }
+
+    /* ======================================================
+       Round two: gerunds, plurals after numbers, object
+       pronouns, modal perfects, since/for, inversion.
+    ====================================================== */
+
+    const PREPS_BEFORE_GERUND = /\b(without|before|after|for)\s+([a-z]+)\b/gi;
+
+    const NOUN_AFTER_FOR = new Set(("work fun home school lunch breakfast dinner money time help now example you me him her us them this that it").split(" "));
+
+    const BASE_VERBS = new Set((
+
+        "go come eat see like want need know think work play live study watch read write " +
+
+        "make take give get have do say tell speak talk help look feel try start finish " +
+
+        "open close buy sell drink sleep run walk sit stand love hate teach learn meet " +
+
+        "find think buy bring send pay wait ask answer"
+
+    ).split(/\s+/));
+
+    function gerund(word) {
+
+        if (/e$/.test(word) && !/ee$/.test(word)) return word.slice(0, -1) + "ing";
+
+        if (/[^aeiou][aeiou][bdgklmnprt]$/.test(word)) return word + word.slice(-1) + "ing";
+
+        return word + "ing";
+
+    }
+
+    function ruleMissingArticle(text, edits) {
+
+        const nouns = "apple|elephant|engineer|umbrella|orange|egg|hour|idea|answer|example|university|car|book|dog|cat|friend|teacher|student|doctor|house|table|chair|phone|computer|problem|question|job|city|country|man|woman|boy|girl|pencil|bottle|window|door|garden|hotel|museum|hospital|market|bank|shop";
+
+        const re = new RegExp("\\b(have|has|had|saw|see|sees|want|wants|need|needs|buy|bought|eat|ate|like|likes|is|was|am|are|were|became|found)\\s+(" + nouns + ")\\b", "gi");
+
+        let m;
+
+        while ((m = re.exec(text)) !== null) {
+
+            const before = text.slice(Math.max(0, m.index - 6), m.index).toLowerCase();
+
+            if (/\b(a|an|the|my|his|her|their|our|your|this|that|these|those|some|any|every|no|one|two|three|each)\s*$/.test(before)) continue;
+
+            const noun = m[2].toLowerCase();
+
+            const article = /^[aeiou]/.test(noun) ? "an" : "a";
+
+            const start = m.index + m[0].length - m[2].length;
+
+            pushEdit(edits, start, start, article + " ",
+
+                "A singular countable noun needs a or an: " + article + " " + noun + ".",
+
+                "article", "article-missing");
+
+        }
+
+    }
+
+    function ruleGreetingName(text, edits) {
+
+        const re = /^(hello|hi|hey)[,\s]+i\s+([a-z][a-z'-]*)\b/gi;
+
+        let m;
+
+        while ((m = re.exec(text)) !== null) {
+
+            const name = m[2].charAt(0).toUpperCase() + m[2].slice(1);
+
+            pushEdit(edits, 0, m[0].length, m[1].charAt(0).toUpperCase() + m[1].slice(1) + ", I'm " + name,
+
+                "When you introduce yourself say I'm plus your name: I'm " + name + ".",
+
+                "greeting", "greeting-name");
+
+        }
+
+    }
+
+    function ruleGerund(text, edits) {
+
+        // look forward to meet -> look forward to meeting
+        const forward = /\b(look|looks|looking|looked)\s+forward\s+to\s+([a-z]+)\b/gi;
+
+        let m;
+
+        while ((m = forward.exec(text)) !== null) {
+
+            const verb = m[2].toLowerCase();
+
+            if (!BASE_VERBS.has(verb)) continue;
+
+            const start = m.index + m[0].length - m[2].length;
+
+            pushEdit(edits, start, m.index + m[0].length, matchCase(m[2], gerund(verb)),
+
+                "After to in look forward to we use the -ing form: " + gerund(verb) + ".",
+
+                "gerund", "gerund-forward");
+
+        }
+
+        // after/of/without/about + base verb -> -ing
+        const prep = new RegExp(PREPS_BEFORE_GERUND.source, "gi");
+
+        while ((m = prep.exec(text)) !== null) {
+
+            const verb = m[2].toLowerCase();
+
+            if (!BASE_VERBS.has(verb)) continue;
+
+            if ((m[1].toLowerCase() === "for" || m[1].toLowerCase() === "after") && NOUN_AFTER_FOR.has(verb)) continue;
+
+            if (afterAux(text, m.index + m[1].length + 1)) continue;
+
+            const start = m.index + m[0].length - m[2].length;
+
+            pushEdit(edits, start, m.index + m[0].length, matchCase(m[2], gerund(verb)),
+
+                "After " + m[1] + " we use the -ing form: " + gerund(verb) + ".",
+
+                "gerund", "gerund-prep");
+
+        }
+
+    }
+
+    function ruleNumberPlural(text, edits) {
+
+        const irregular = { child: "children", person: "people", man: "men", woman: "women", foot: "feet", tooth: "teeth", mouse: "mice" };
+
+        const re = /\b(two|three|four|five|six|seven|eight|nine|ten|many|several|both|few)\s+(child|person|man|woman|foot|tooth|mouse|cat|dog|book|car|friend|apple|table|chair|house|city|country|year|day|week|month|hour|minute|word|question|student|teacher|brother|sister|son|daughter|thing|place|idea)\b/gi;
+
+        let m;
+
+        while ((m = re.exec(text)) !== null) {
+
+            const noun = m[2].toLowerCase();
+
+            const right = irregular[noun] || (/[^aeiou]y$/.test(noun) ? noun.slice(0, -1) + "ies" : noun + "s");
+
+            const start = m.index + m[0].length - m[2].length;
+
+            pushEdit(edits, start, m.index + m[0].length, matchCase(m[2], right),
+
+                "After " + m[1] + " the noun is plural: " + right + ".",
+
+                "plural", "number-plural");
+
+        }
+
+    }
+
+    function ruleSingularSubjectVerb(text, edits) {
+
+        const nouns = "father|mother|sister|brother|friend|teacher|student|son|daughter|wife|husband|boss|manager|car|dog|cat|book|child|baby|man|woman|boy|girl|city|country|name";
+
+        const re = new RegExp("\\b(my|his|her|the|this|that|a|an)\\s+(" + nouns + ")\\s+([a-z]+)\\b", "gi");
+
+        let m;
+
+        while ((m = re.exec(text)) !== null) {
+
+            const verb = m[3].toLowerCase();
+
+            if (!THIRD_PERSON_VERBS.has(verb)) continue;
+
+            if (/\band\s+$/i.test(text.slice(Math.max(0, m.index - 6), m.index))) continue;
+
+            if (/\b(my|his|her|the)\s+[a-z]+\s+and\s+(i|he|she|they|we)\s*$/i.test(text.slice(Math.max(0, m.index - 20), m.index + m[0].length - m[3].length))) continue;
+
+            if (afterAux(text, m.index + m[1].length + 1 + m[2].length + 1)) continue;
+
+            const right = /(s|sh|ch|x|o)$/.test(verb) ? verb + "es"
+
+                : /[^aeiou]y$/.test(verb) ? verb.slice(0, -1) + "ies"
+
+                : verb + "s";
+
+            const start = m.index + m[0].length - m[3].length;
+
+            pushEdit(edits, start, m.index + m[0].length, matchCase(m[3], right),
+
+                "A singular subject takes a verb with -s: " + right + ".",
+
+                "agreement", "agreement-noun-verb");
+
+        }
+
+    }
+
+    function ruleAfterDo(text, edits) {
+
+        const re = /\b(do|does|did|don't|doesn't|didn't|dont|doesnt|didnt)\s+([a-z]+)\b/gi;
+
+        let m;
+
+        while ((m = re.exec(text)) !== null) {
+
+            const verb = m[2].toLowerCase();
+
+            if (verb === "has") {
+
+                const start2 = m.index + m[0].length - m[2].length;
+
+                pushEdit(edits, start2, m.index + m[0].length, matchCase(m[2], "have"),
+
+                    "After does or did we use have, not has.",
+
+                    "agreement", "after-do-have");
+
+                continue;
+
+            }
+
+            if (verb === "is" || verb === "was") {
+
+                const start2 = m.index + m[0].length - verb.length;
+
+                pushEdit(edits, start2, m.index + m[0].length, matchCase(m[2], "be"),
+
+                    "After do we use the base form be.",
+
+                    "agreement", "after-do-be");
+
+                continue;
+
+            }
+
+            if (verb.length < 3) continue;
+
+            let base = "";
+
+            if (/ies$/.test(verb)) base = verb.slice(0, -3) + "y";
+
+            else if (/es$/.test(verb) && /(s|sh|ch|x|o)es$/.test(verb)) base = verb.slice(0, -2);
+
+            else if (/s$/.test(verb) && !/ss$/.test(verb)) base = verb.slice(0, -1);
+
+            if (!base) continue;
+
+            if (!THIRD_PERSON_VERBS.has(base) && !COMMON_VERBS.indexOf(base) > -1) continue;
+
+            const start = m.index + m[0].length - m[2].length;
+
+            pushEdit(edits, start, m.index + m[0].length, matchCase(m[2], base),
+
+                "After do, does or did the verb has no -s: " + base + ".",
+
+                "agreement", "after-do");
+
+        }
+
+    }
+
+    function ruleMissingDo(text, edits) {
+
+        const re = /\b(i|you|we|they|he|she|it)\s+not\s+([a-z]+)\b/gi;
+
+        let m;
+
+        while ((m = re.exec(text)) !== null) {
+
+            const verb = m[2].toLowerCase();
+
+            if (!THIRD_PERSON_VERBS.has(verb)) continue;
+
+            if (afterSubjunctive(text, m.index)) continue;
+
+            const aux = /^(he|she|it)$/i.test(m[1]) ? "does not" : "do not";
+
+            pushEdit(edits, m.index + m[1].length + 1, m.index + m[1].length + 1 + 3, aux,
+
+                "A negative sentence needs do or does: " + m[1] + " " + aux + " " + verb + ".",
+
+                "auxiliary", "missing-do");
+
+        }
+
+    }
+
+    function ruleObjectPronoun(text, edits) {
+
+        const map = { i: "me", he: "him", she: "her", they: "them", we: "us", you: "you" };
+
+        const re = /\b(like|likes|liked|love|loves|help|helps|helped|tell|tells|told|ask|asks|asked|call|calls|called|see|sees|saw|know|knows|knew|meet|meets|met|with|for|to|from|about|of|at)\s+(they|he|she|we|i)\b/gi;
+
+        let m;
+
+        while ((m = re.exec(text)) !== null) {
+
+            const pronoun = m[2].toLowerCase();
+
+            if (pronoun === "you") continue;
+
+            const start = m.index + m[0].length - m[2].length;
+
+            pushEdit(edits, start, m.index + m[0].length, matchCase(m[2], map[pronoun]),
+
+                "After a verb or preposition we use the object form: " + map[pronoun] + ".",
+
+                "pronoun", "object-pronoun");
+
+        }
+
+    }
+
+    function ruleModalPerfect(text, edits) {
+
+        const participles = "passed|went|came|ate|saw|bought|took|made|got|had|did|said|told|gave|met|found|thought|knew|wrote|ran|drank|slept|left|won|lost|paid|sent|spoke|sat|stood|fell|felt|brought|taught|caught|built|began|driven";
+
+        const re = new RegExp("\\b(would|could|should|might|must)\\s+(" + participles + ")\\b", "gi");
+
+        let m;
+
+        while ((m = re.exec(text)) !== null) {
+
+            const start = m.index + m[1].length + 1;
+
+            pushEdit(edits, start, m.index + m[0].length, "have " + m[2],
+
+                "After " + m[1] + " we use have + past participle: " + m[1] + " have " + m[2] + ".",
+
+                "tense", "modal-perfect");
+
+        }
+
+    }
+
+    function ruleDoubleComparative(text, edits) {
+
+        const re = /\bmore\s+([a-z]+(er|ier))\b/gi;
+
+        let m;
+
+        while ((m = re.exec(text)) !== null) {
+
+            pushEdit(edits, m.index, m.index + m[0].length, m[1],
+
+                "A short adjective takes -er on its own: " + m[1] + ", not more " + m[1] + ".",
+
+                "Adjectives", "double-comparative");
+
+        }
+
+    }
+
+    function ruleSinceFor(text, edits) {
+
+        const re = /\bsince\s+(\d+|one|two|three|four|five|six|seven|eight|nine|ten|many|a few)\s+(years?|months?|weeks?|days?|hours?|minutes?)\b/gi;
+
+        let m;
+
+        while ((m = re.exec(text)) !== null) {
+
+            pushEdit(edits, m.index, m.index + 5, matchCase("since", "for"),
+
+                "A length of time takes for: for three years.",
+
+                "preposition", "since-for");
+
+        }
+
+    }
+
+    function ruleConditionalPerfect(text, edits) {
+
+        const re = /\bif\s+(i|he|she|they|we|you|it)\s+would\s+have\s+([a-z]+)\b/gi;
+
+        let m;
+
+        while ((m = re.exec(text)) !== null) {
+
+            const start = m.index + 3 + m[1].length + 1;
+
+            pushEdit(edits, start, m.index + m[0].length, "had " + m[2],
+
+                "In the third conditional we use if + had + past participle, not would have.",
+
+                "tense", "cond-perfect");
+
+        }
+
+    }
+
+    function ruleInversion(text, edits) {
+
+        const re = /\bnot only\s+(i|he|she|they|we|you)\s+(was|were|is|are|did|do|does|can|could|will|would|had|have|has)\b/gi;
+
+        let m;
+
+        while ((m = re.exec(text)) !== null) {
+
+            const start = m.index + 9;
+
+            pushEdit(edits, start, m.index + m[0].length, m[2] + " " + m[1],
+
+                "After not only the verb comes before the subject: not only was he late.",
+
+                "word-order", "inversion-not-only");
+
+        }
+
+    }
+
+    function ruleContractions(text, edits) {
+
+        const map = {
+
+            dont: "don't", cant: "can't", wont: "won't", isnt: "isn't", arent: "aren't",
+
+            wasnt: "wasn't", werent: "weren't", didnt: "didn't", doesnt: "doesn't",
+
+            havent: "haven't", hasnt: "hasn't", hadnt: "hadn't", couldnt: "couldn't",
+
+            wouldnt: "wouldn't", shouldnt: "shouldn't", im: "I'm", ive: "I've",
+
+            youre: "you're", theyre: "they're", hes: "he's", shes: "she's",
+
+            whos: "who's", weve: "we've", theyve: "they've", thats: "that's", whats: "what's"
+
+        };
+
+        Object.keys(map).forEach(bad => {
+
+            const re = new RegExp("\\b" + bad + "\\b", "gi");
+
+            let m;
+
+            while ((m = re.exec(text)) !== null) {
+
+                pushEdit(edits, m.index, m.index + m[0].length, matchCase(m[0], map[bad]),
+
+                    "This contraction needs an apostrophe: " + map[bad] + ".",
+
+                    "contraction", "contraction-" + bad);
+
+            }
+
+        });
+
+    }
+
+    /* ======================================================
+       The same explanation in simple Egyptian Arabic, so the
+       rules mode teaches exactly like the AI mode does.
+    ====================================================== */
+
+    const ARABIC_BY_CATEGORY = {
+
+        greeting: "لما تحيّي حد وتعرّف نفسك، قول التحية وبعدها فاصلة وبعدها I'm واسمك.",
+
+        Punctuation: "الجملة لازم تقف في الآخر بعلامة: نقطة أو علامة استفهام أو تعجب.",
+
+        Capitalization: "أول حرف في الجملة كبير، وضمير I دايمًا كبير.",
+
+        agreement: "الفعل لازم يطابق الفاعل: he goes، they go، I am، they are.",
+
+        Agreement: "الفعل لازم يطابق الفاعل: he goes، they go، I am، they are.",
+
+        Articles: "الاسم المفرد المعدود لازم قبله a أو an، و an قبل الحروف المتحركة.",
+
+        article: "الاسم المفرد المعدود لازم قبله a أو an، و an قبل الحروف المتحركة.",
+
+        plural: "في الجمع الشكل بيتغيّر: child بتصير children، person بتصير people، وبعد الرقم الاسم بيبقى جمع.",
+
+        tense: "الزمن لازم يبان في الفعل: مع yesterday و last week بنستخدم الماضي، ومع since بنستخدم المضارع التام.",
+
+        gerund: "بعد حرف الجر أو بعد to في look forward to بنستخدم الفعل + ing.",
+
+        Spelling: "الكلمة مكتوبة غلط، والتصحيح فوق هو الكتابة الصح.",
+
+        pronoun: "ضمير الفاعل غير ضمير المفعول: I تصير me، he تصير him، they تصير them.",
+
+        negative: "نفي واحد يكفي في الجملة الإنجليزية.",
+
+        preposition: "كل فعل أو صفة ليها حرف الجر الخاص بيها: depend on، married to، discuss (بدون about).",
+
+        relative: "للأشخاص بنستخدم who، وللأشياء which.",
+
+        "word-order": "ترتيب الكلمات مهم: في السؤال الفعل بييجي قبل الفاعل، وفي الكلام غير المباشر الفاعل بييجي قبل الفعل.",
+
+        countability: "بعض الأسماء غير معدودة، فمالهاش جمع وبتاخد much مش many.",
+
+        Adjectives: "الصفة ليها شكل واحد للمقارنة: taller، مش more taller.",
+
+        confusable: "في كلمات بتتشابه في النطق وبتختلف في المعنى: their / they're، its / it's.",
+
+        "verb-form": "شكل الفعل مش مظبوط في الجملة دي.",
+
+        auxiliary: "الجملة المنفية محتاجة do أو does قبل الفعل.",
+
+        grammar: "القاعدة هنا إن الجملة تتكتب بالشكل الصحيح اللي فوق."
+
+    };
+
+    function arabicFor(category, ruleId) {
+
+        return ARABIC_BY_CATEGORY[category] || ARABIC_BY_CATEGORY[String(ruleId || "").split("-")[0]] ||
+
+            "التصحيح اللي فوق هو الشكل الصح للجملة.";
+
+    }
 
     function resolveEdits(text, edits) {
 
@@ -700,6 +2509,88 @@ const LocalGrammar = (() => {
     }
 
     /* ======================================================
+       Is the sentence still not a sentence?
+    ====================================================== */
+
+    function hasFiniteVerb(text) {
+
+        const words = String(text || "")
+
+            .replace(/[\u2018\u2019]/g, "'")
+
+            .toLowerCase()
+
+            .match(/[a-z][a-z']*/g) || [];
+
+        for (const word of words) {
+
+            if (word.indexOf("'") > -1) {
+
+                // I'm, he's, they're, we've, I'd, I'll, don't, can't, won't
+                if (/'(m|re|s|ve|d|ll)$/.test(word)) return true;
+
+                if (/n't$/.test(word)) return true;
+
+            }
+
+            if (BE_AND_AUX.has(word)) return true;
+
+            if (VERB_FORMS.has(word)) return true;
+
+            if (word.length > 3 && /ed$/.test(word)) return true;
+
+            // works, depends, watches: a third person -s form of a known verb
+            if (/s$/.test(word) && word.length > 2 && COMMON_VERBS.indexOf(word.replace(/es$/, "").replace(/s$/, "")) > -1) return true;
+
+        }
+
+        return false;
+
+    }
+
+    /**
+     * What is still wrong with a sentence after the rules have run.
+     * Used by the Grammar tab so it never calls a broken sentence fixed.
+     * @param {string} text
+     * @returns {string[]}
+     */
+
+    function warnings(text) {
+
+        const list = [];
+
+        const value = String(text || "").trim();
+
+        if (!value) return list;
+
+        if (!/[A-Za-z]/.test(value)) return list;
+
+        // a sentence with accents is not English: leave it to the caller
+        if (/[\u00C0-\u024F]/.test(value)) return list;
+
+        const words = value.split(/\s+/).filter(Boolean);
+
+        // "Thanks", "Hello Sam", "Good morning everyone" are fine as they are
+        if (words.length < 3) return list;
+
+        if (BARE_GREETING.test(value)) return list;
+
+        if (ACKNOWLEDGMENT.test(value) && words.length <= 5) return list;
+
+        // "What a day!" has no verb and is still good English
+        if (/^(what|how)\s+(a|an)\b/i.test(value)) return list;
+
+        if (!hasFiniteVerb(value)) {
+
+            list.push("There is no verb here, so this is not a complete sentence yet.");
+
+        }
+
+        return list;
+
+    }
+
+    /* ======================================================
        Public API
     ====================================================== */
 
@@ -715,7 +2606,13 @@ const LocalGrammar = (() => {
 
         const edits = [];
 
+        ruleAgreement(input, edits);
+
+        ruleGreetingVocative(input, edits);
+
         ruleRepeatedWords(input, edits);
+
+        ruleSplitContraction(input, edits);
 
         ruleMisspellings(input, edits);
 
@@ -725,13 +2622,103 @@ const LocalGrammar = (() => {
 
         ruleComparatives(input, edits);
 
+        ruleAuxAgree(input, edits);
+
+        ruleCollocations(input, edits);
+
+        ruleExplainOrder(input, edits);
+
+        ruleAge(input, edits);
+
+        ruleSinceTense(input, edits);
+
+        ruleCountability(input, edits);
+
+        ruleDoubleNegative(input, edits);
+
+        ruleUncountableBe(input, edits);
+
+        rulePronounCase(input, edits);
+
+        ruleQuestionOrder(input, edits);
+
+        ruleRelativeVerb(input, edits);
+
+        ruleIrregularPlural(input, edits);
+
+        ruleConfusables(input, edits);
+
+        ruleConditionalWill(input, edits);
+
+        rulePastTense(input, edits);
+
+        ruleGerund(input, edits);
+
+        ruleMissingArticle(input, edits);
+
+        ruleGreetingName(input, edits);
+
+        ruleNumberPlural(input, edits);
+
+        ruleSingularSubjectVerb(input, edits);
+
+        ruleObjectPronoun(input, edits);
+
+        ruleMissingDo(input, edits);
+
+        ruleAfterDo(input, edits);
+
+        ruleModalPerfect(input, edits);
+
+        ruleSinceFor(input, edits);
+
+        ruleDoubleComparative(input, edits);
+
+        ruleBeSinceDuration(input, edits);
+
+        ruleInversion(input, edits);
+
+        ruleConditionalPerfect(input, edits);
+
+        ruleContractions(input, edits);
+
+        ruleProperNouns(input, edits);
+
         ruleSpacing(input, edits);
 
         ruleCapitalization(input, edits);
 
-        ruleFinalPunctuation(input, edits);
-
         const resolved = resolveEdits(input, edits);
+
+        // The other rules may rewrite the first word, so the capital letter is
+        // fixed on the final text, not on the input.
+        let finalText = resolved.text;
+
+        const firstLetter = /^([\s"'([{]*)([a-z])/.exec(finalText);
+
+        if (firstLetter) {
+
+            const at = firstLetter[1].length;
+
+            finalText = finalText.slice(0, at) + firstLetter[2].toUpperCase() + finalText.slice(at + 1);
+
+        }
+
+        // final punctuation runs on the finished text, so a sentence whose
+        // word order was just fixed still ends with the right mark
+        const tailEdits = [];
+
+        ruleFinalPunctuation(finalText, tailEdits);
+
+        if (tailEdits.length) {
+
+            const tailResolved = resolveEdits(finalText, tailEdits);
+
+            finalText = tailResolved.text;
+
+            resolved.kept = resolved.kept.concat(tailResolved.kept);
+
+        }
 
         const matches = resolved.kept.map(edit => ({
 
@@ -740,6 +2727,8 @@ const LocalGrammar = (() => {
             length: edit.end - edit.start,
 
             message: edit.message,
+
+            arabic: arabicFor(edit.category, edit.ruleId),
 
             shortMessage: edit.category,
 
@@ -761,11 +2750,11 @@ const LocalGrammar = (() => {
 
         }));
 
-        return { text: resolved.text, matches };
+        return { text: finalText, matches };
 
     }
 
-    return { check };
+    return { check, warnings, hasFiniteVerb };
 
 })();
 

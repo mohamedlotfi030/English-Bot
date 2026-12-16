@@ -244,7 +244,7 @@ const GrammarTab = (() => {
 
     }
 
-    function renderResult(original, corrected, matches, source, extras) {
+    function renderResult(original, corrected, matches, source, extras, warnings, aiNote) {
 
         const box = document.getElementById("grammarResult");
 
@@ -252,19 +252,37 @@ const GrammarTab = (() => {
 
         const extraList = Array.isArray(extras) ? extras : [];
 
+        const warnList = Array.isArray(warnings) ? warnings : [];
+
         const count = matches.length;
 
         const isBasic = source === "local";
 
         const sourceLine = isBasic
 
-            ? '<span class="source-badge local"><i class="fa-solid fa-plug-circle-xmark"></i> Basic check (LanguageTool unavailable)</span>'
+            ? '<span class="source-badge local"><i class="fa-solid fa-plug-circle-xmark"></i> Rules check (no AI, LanguageTool unavailable)</span>'
 
             : '<span class="source-badge online"><i class="fa-solid fa-circle-check"></i> Checked by LanguageTool</span>';
 
         let statusBlock;
 
-        if (count === 0 && extraList.length === 0) {
+        if (warnList.length) {
+
+            statusBlock = `<div class="status-warn"><i class="fa-solid fa-triangle-exclamation"></i>
+
+                 <div><strong>Not right yet</strong>
+
+                 <span>${count
+
+                    ? count + (count === 1 ? " problem was" : " problems were") + " fixed, but the sentence above is still not correct."
+
+                    : "The sentence above is still not correct."}
+
+                 Read the note below.</span></div></div>`;
+
+        }
+
+        else if (count === 0 && extraList.length === 0) {
 
             statusBlock = `<div class="status-ok"><i class="fa-solid fa-circle-check"></i>
 
@@ -308,6 +326,8 @@ const GrammarTab = (() => {
 
                 <p class="issue-message">${escapeHtml(match.message || "")}</p>
 
+                ${match.arabic ? '<p class="issue-rule-ar" dir="rtl" lang="ar">' + escapeHtml(match.arabic) + '</p>' : ""}
+
                 ${suggestionList(match)}
 
             </li>
@@ -328,9 +348,11 @@ const GrammarTab = (() => {
 
                 ${statusBlock}
 
+                ${aiNote ? '<p class="ai-note"><i class="fa-solid fa-circle-info"></i> ' + escapeHtml(aiNote) + '</p>' : ""}
+
                 <div class="corrected-block">
 
-                    <div class="block-label">Corrected sentence</div>
+                    <div class="block-label">${warnList.length ? "Partly corrected sentence" : (isBasic ? "Corrected by the built-in rules" : "Corrected sentence")}</div>
 
                     <p class="corrected-text" id="correctedText">${escapeHtml(corrected)}</p>
 
@@ -378,6 +400,30 @@ const GrammarTab = (() => {
 
                 ` : ""}
 
+                ${warnList.length ? `
+
+                <div class="issues-block">
+
+                    <div class="block-label">Still not right</div>
+
+                    <ul class="issue-list">
+
+                        ${warnList.map(item => `
+
+                            <li class="issue issue-warn">
+
+                                <p class="issue-message">${escapeHtml(item)}</p>
+
+                            </li>
+
+                        `).join("")}
+
+                    </ul>
+
+                </div>
+
+                ` : ""}
+
                 ${extraList.length ? `
 
                 <div class="issues-block">
@@ -401,6 +447,8 @@ const GrammarTab = (() => {
                                 </p>
 
                                 <p class="issue-note">${escapeHtml(item.message || "")}</p>
+
+                                ${item.arabic ? '<p class="issue-rule-ar" dir="rtl" lang="ar">' + escapeHtml(item.arabic) + '</p>' : ""}
 
                             </li>
 
@@ -463,6 +511,308 @@ const GrammarTab = (() => {
     }
 
     /* ======================================================
+       AI result (ai-grammar.js)
+    ====================================================== */
+
+    function renderNotEnglish(text) {
+
+        const box = document.getElementById("grammarResult");
+
+        if (!box) return;
+
+        box.innerHTML = `
+
+            <section class="card result-card">
+
+                <div class="result-top">
+
+                    <h3 class="result-title"><i class="fa-solid fa-language"></i> Result</h3>
+
+                    <span class="source-badge local"><i class="fa-solid fa-circle-info"></i> English only</span>
+
+                </div>
+
+                <div class="original-block">
+
+                    <div class="block-label">What you typed</div>
+
+                    <p class="original-text">${escapeHtml(text)}</p>
+
+                </div>
+
+                <div class="verdict-block status-warn">
+
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+
+                    <div>
+
+                        <strong>This is not an English sentence.</strong>
+
+                        <span dir="rtl" lang="ar">دي مش جملة إنجليزي. اكتب الجملة بالإنجليزي عشان أقدر أصححها وأشرح لك الغلط.</span>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+        `;
+
+    }
+
+    function highlightMarks(text, marks) {
+
+        if (!marks || !marks.length) return escapeHtml(text);
+
+        let output = "";
+
+        let cursor = 0;
+
+        marks.forEach(mark => {
+
+            if (mark.offset < cursor) return;
+
+            output += escapeHtml(text.slice(cursor, mark.offset));
+
+            output += '<mark class="error-mark" data-index="' + mark.index + '">' +
+
+                escapeHtml(text.substr(mark.offset, mark.length)) +
+
+                '</mark>';
+
+            cursor = mark.offset + mark.length;
+
+        });
+
+        return output + escapeHtml(text.slice(cursor));
+
+    }
+
+    function renderAiResult(original, ai, warnings) {
+
+        const box = document.getElementById("grammarResult");
+
+        if (!box) return;
+
+        const mistakes = Array.isArray(ai.mistakes) ? ai.mistakes : [];
+
+        const marks = Array.isArray(ai.marks) ? ai.marks : [];
+
+        const warnList = Array.isArray(warnings) ? warnings : [];
+
+        const isCorrect = ai.verdict === "correct";
+
+        const notEnglish = ai.verdict === "not_english";
+
+        const count = mistakes.length;
+
+        const sourceLabel = ai.source === "workers-ai"
+
+            ? "AI check (Cloudflare Workers AI)"
+
+            : (ai.source === "local" ? "English only" : "AI check");
+
+        const issues = mistakes.map((mistake, index) => `
+
+            <li class="issue" id="issue-${index}">
+
+                <div class="issue-head">
+
+                    <span class="issue-index">${index + 1}</span>
+
+                    <span class="badge badge-primary">Grammar</span>
+
+                </div>
+
+                <p class="issue-fix">
+
+                    <span class="fixed-from">${escapeHtml(mistake.wrong)}</span>
+
+                    <span class="fix-arrow">→</span>
+
+                    <span class="fixed-to">${escapeHtml(mistake.fix)}</span>
+
+                </p>
+
+                <p class="issue-rule-en">${escapeHtml(mistake.ruleEn)}</p>
+
+                <p class="issue-rule-ar" dir="rtl" lang="ar">${escapeHtml(mistake.ruleAr)}</p>
+
+            </li>
+
+        `).join("");
+
+        let verdictClass = "status-bad";
+
+        let verdictIcon = "fa-circle-exclamation";
+
+        if (isCorrect) {
+
+            verdictClass = "status-ok";
+
+            verdictIcon = "fa-circle-check";
+
+        }
+
+        else if (notEnglish || ai.unsure) {
+
+            verdictClass = "status-warn";
+
+            verdictIcon = "fa-triangle-exclamation";
+
+        }
+
+        box.innerHTML = `
+
+            <section class="card result-card">
+
+                <div class="result-top">
+
+                    <h3 class="result-title"><i class="fa-solid fa-wand-magic-sparkles"></i> Result</h3>
+
+                    <span class="source-badge ai"><i class="fa-solid fa-robot"></i> ${escapeHtml(sourceLabel)}</span>
+
+                </div>
+
+                <div class="corrected-block">
+
+                    <div class="block-label">${isCorrect ? "Your sentence (correct)" : (notEnglish || ai.unsure ? "Your sentence (not changed)" : "Corrected sentence")}</div>
+
+                    <p class="corrected-text" id="correctedText">${escapeHtml(ai.corrected)}</p>
+
+                    <div class="audio-group">
+
+                        <button class="audio-btn" data-speak="us" data-text="corrected">
+
+                            <i class="fa-solid fa-volume-high"></i> US
+
+                        </button>
+
+                        <button class="audio-btn" data-speak="uk" data-text="corrected">
+
+                            <i class="fa-solid fa-volume-high"></i> UK
+
+                        </button>
+
+                        <button class="audio-btn" id="copyCorrected">
+
+                            <i class="fa-solid fa-copy"></i> Copy
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+                ${count ? `
+
+                <div class="original-block">
+
+                    <div class="block-label">Your sentence</div>
+
+                    <p class="original-text">${highlightMarks(original, marks)}</p>
+
+                </div>
+
+                <div class="issues-block">
+
+                    <div class="block-label">${count === 1 ? "The mistake" : "The mistakes"}</div>
+
+                    <ul class="issue-list">${issues}</ul>
+
+                </div>
+
+                ` : ""}
+
+                ${warnList.length ? `
+
+                <div class="issues-block">
+
+                    <div class="block-label">Still not right</div>
+
+                    <ul class="issue-list">
+
+                        ${warnList.map(item => `
+
+                            <li class="issue issue-warn">
+
+                                <p class="issue-message">${escapeHtml(item)}</p>
+
+                            </li>
+
+                        `).join("")}
+
+                    </ul>
+
+                </div>
+
+                ` : ""}
+
+                <div class="verdict-block ${verdictClass}">
+
+                    <i class="fa-solid ${verdictIcon}"></i>
+
+                    <div>
+
+                        <strong>${escapeHtml(ai.summaryEn)}</strong>
+
+                        <span dir="rtl" lang="ar">${escapeHtml(ai.summaryAr)}</span>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+        `;
+
+        box.querySelectorAll("[data-speak]").forEach(button => {
+
+            button.addEventListener("click", () => {
+
+                Speech.say(ai.corrected, button.dataset.speak, button);
+
+            });
+
+        });
+
+        box.querySelectorAll(".error-mark").forEach(mark => {
+
+            mark.addEventListener("click", () => {
+
+                const issue = document.getElementById("issue-" + mark.dataset.index);
+
+                if (!issue) return;
+
+                issue.classList.add("flash");
+
+                issue.scrollIntoView({ behavior: "smooth", block: "center" });
+
+                setTimeout(() => issue.classList.remove("flash"), 1200);
+
+            });
+
+        });
+
+        const copyButton = document.getElementById("copyCorrected");
+
+        if (copyButton) {
+
+            copyButton.addEventListener("click", () => {
+
+                if (typeof copyToClipboard === "function") {
+
+                    copyToClipboard(ai.corrected);
+
+                }
+
+            });
+
+        }
+
+    }
+
+    /* ======================================================
        Run the check
     ====================================================== */
 
@@ -494,6 +844,17 @@ const GrammarTab = (() => {
 
         }
 
+        // "...", "!!!", "12345", or Arabic: there is no English sentence here
+        if (!/[A-Za-z]/.test(text)) {
+
+            renderNotEnglish(text);
+
+            input.focus();
+
+            return;
+
+        }
+
         busy = true;
 
         const button = document.getElementById("checkBtn");
@@ -509,6 +870,74 @@ const GrammarTab = (() => {
         if (counter) counter.textContent = input.value.length + " / " + MAX_LENGTH;
 
         renderLoading();
+
+        // 1) AI first. It understands the whole sentence, so it does not
+        //    produce the "Possible Typo" noise the rule checkers did.
+        let ai = null;
+
+        try {
+
+            if (typeof AIGrammar !== "undefined" && AIGrammar.config.enabled) {
+
+                ai = await AIGrammar.check(text);
+
+            }
+
+        }
+
+        catch (error) {
+
+            ai = null;
+
+        }
+
+        if (ai && ai.ok) {
+
+            busy = false;
+
+            if (button) {
+
+                button.disabled = false;
+
+                button.classList.remove("loading");
+
+            }
+
+            // The AI answer is trusted for a correct sentence: the local
+            // rules produced false alarms before and must not overrule it.
+            // When it corrected something, the local rules get one last
+            // look at the result and the card says so if it is still wrong.
+            const warnings = (ai.verdict === "wrong" && typeof LocalGrammar.warnings === "function")
+
+                ? LocalGrammar.warnings(ai.corrected)
+
+                : [];
+
+            lastResult = { original: text, corrected: ai.corrected, matches: [], source: "ai", extras: [], warnings, ai };
+
+            renderAiResult(text, ai, warnings);
+
+            try {
+
+                saveHistory(text);
+
+            }
+
+            catch (error) {
+
+                /* history is optional */
+
+            }
+
+            return;
+
+        }
+
+        const aiNote = (ai && !ai.ok && (ai.reason === "quota" || ai.reason === "rate"))
+
+            ? "The AI is resting until its daily allowance comes back. The rules are checking your sentence for now, so nothing is blocked."
+
+            : "";
 
         let matches = [];
 
@@ -546,7 +975,9 @@ const GrammarTab = (() => {
 
                             : "",
 
-                        message: match.message
+                        message: match.message,
+
+                        arabic: match.arabic
 
                     }));
 
@@ -608,9 +1039,37 @@ const GrammarTab = (() => {
 
         }
 
-        lastResult = { original: text, corrected, matches, source, extras };
+        // What the rules can still see wrong with the result. The tab never
+        // says "correct" while this list has something in it.
+        const warnings = (typeof LocalGrammar.warnings === "function")
 
-        renderResult(text, corrected, matches, source, extras);
+            ? LocalGrammar.warnings(corrected)
+
+            : [];
+
+        if (source === "languagetool") {
+
+            const unfixable = ["GRAMMAR", "TYPOS", "MISSPELLING", "PUNCTUATION", "CASING"];
+
+            matches.forEach(match => {
+
+                if (match.replacements && match.replacements.length) return;
+
+                const category = String((match.rule && match.rule.category && match.rule.category.id) || "").toUpperCase();
+
+                if (unfixable.indexOf(category) === -1) return;
+
+                if (warnings.length >= 3) return;
+
+                warnings.push("Flagged but not fixed automatically: " + (match.message || "problem"));
+
+            });
+
+        }
+
+        lastResult = { original: text, corrected, matches, source, extras, warnings };
+
+        renderResult(text, corrected, matches, source, extras, warnings, aiNote);
 
         try {
 
