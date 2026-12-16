@@ -1,5 +1,5 @@
 /**
- * Contact form backend for the «إنجليزي صح» app.
+ * Contact form backend for the Consistency English app.
  *
  * It receives the message from the app, adds a row to a Google
  * Sheet, and emails the same message to the owner.
@@ -86,7 +86,7 @@ function doPost(e) {
 
     MailApp.sendEmail({
       to: OWNER_EMAIL,
-      subject: "رسالة جديدة من «إنجليزي صح»",
+      subject: "رسالة جديدة من Consistency English",
       body: message + (email ? "\n\n---\nReply to: " + email : "\n\n---\nNo email address was given.")
     });
 
