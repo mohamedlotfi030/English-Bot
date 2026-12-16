@@ -1,409 +1,869 @@
 /* ==========================================================
    English-Bot
    ui.js
-   Version 2.1 (Final Fixed Build)
+   Pages, navigation, theme and the mobile sidebar.
 ========================================================== */
 
 "use strict";
 
-/* ==========================================================
-   UI Module
-========================================================== */
-
 const UI = (() => {
 
-    let currentPage = "home";
+    const TITLES = {
 
-    const elements = {
-
-        content: document.getElementById("content"),
-        pageTitle: document.getElementById("pageTitle"),
-
-        navItems: document.querySelectorAll(".nav-item"),
-
-        themeBtn: document.getElementById("themeBtn"),
-        searchBtn: document.getElementById("searchBtn"),
-
-        sidebar: document.querySelector(".sidebar"),
-
-        // Mobile elements
-        menuBtn: document.getElementById("menuBtn"),
-        overlay: document.getElementById("overlay")
+        home: { title: "Home", subtitle: "Improve your English every day." },
+        checker: { title: "Grammar", subtitle: "Find the mistake, read the correction, hear it." },
+        vocabulary: { title: "Vocabulary", subtitle: "Words by CEFR level, A1 to C1." },
+        dictionary: { title: "Dictionary", subtitle: "Meaning, pronunciation and examples." },
+        favorites: { title: "Favorites", subtitle: "The words you saved." },
+        history: { title: "History", subtitle: "Sentences you checked." },
+        settings: { title: "Settings", subtitle: "Theme, voice and saved data." }
 
     };
 
-    /* ======================================================
-       INIT
-    ====================================================== */
+    let currentPage = "home";
 
-    function init() {
-        bindEvents();
-        loadTheme();
+    function escapeHtml(value) {
 
-        const settings = loadSettings();
-        loadPage(settings.lastPage || "home");
+        return WordView ? WordView.escapeHtml(value) : String(value || "");
+
+    }
+
+    function el(id) {
+
+        return document.getElementById(id);
+
     }
 
     /* ======================================================
-       EVENTS
+       Navigation
     ====================================================== */
 
-    function bindEvents() {
+    function bindNavigation() {
 
-        // Navigation
-        elements.navItems.forEach(item => {
-            item.addEventListener("click", () => {
-                loadPage(item.dataset.page);
+        document.querySelectorAll(".nav-item").forEach(item => {
+
+            item.addEventListener("click", () => loadPage(item.dataset.page));
+
+        });
+
+        const menuBtn = el("menuBtn");
+
+        const overlay = el("overlay");
+
+        const sidebar = el("sidebar");
+
+        if (menuBtn && sidebar) {
+
+            menuBtn.addEventListener("click", () => {
+
+                sidebar.classList.toggle("active");
+
+                if (overlay) overlay.classList.toggle("active");
+
             });
+
+        }
+
+        if (overlay) {
+
+            overlay.addEventListener("click", () => {
+
+                if (sidebar) sidebar.classList.remove("active");
+
+                overlay.classList.remove("active");
+
+                WordSheet.close();
+
+            });
+
+        }
+
+        document.addEventListener("keydown", event => {
+
+            if (event.key === "Escape") {
+
+                if (WordSheet.isOpen()) WordSheet.close();
+
+                if (sidebar) sidebar.classList.remove("active");
+
+                if (overlay) overlay.classList.remove("active");
+
+            }
+
         });
 
-        // Theme
-        elements.themeBtn?.addEventListener("click", toggleTheme);
+        const themeBtn = el("themeBtn");
 
-        // Search
-        elements.searchBtn?.addEventListener("click", () => {
-            showToast("Global search will be added soon.");
-        });
+        if (themeBtn) themeBtn.addEventListener("click", toggleTheme);
 
-        // Mobile sidebar toggle
-        elements.menuBtn?.addEventListener("click", toggleSidebar);
-        elements.overlay?.addEventListener("click", closeSidebar);
-    }
-
-    /* ======================================================
-       SIDEBAR (MOBILE FIX)
-    ====================================================== */
-
-    function toggleSidebar() {
-        elements.sidebar?.classList.toggle("active");
-        elements.overlay?.classList.toggle("active");
     }
 
     function closeSidebar() {
-        elements.sidebar?.classList.remove("active");
-        elements.overlay?.classList.remove("active");
+
+        const sidebar = el("sidebar");
+
+        const overlay = el("overlay");
+
+        if (sidebar) sidebar.classList.remove("active");
+
+        if (overlay) overlay.classList.remove("active");
+
     }
 
     /* ======================================================
-       THEME
+       Theme
     ====================================================== */
+
+    function applyTheme(theme) {
+
+        document.body.classList.toggle("light", theme === "light");
+
+        const icon = el("themeBtn") && el("themeBtn").querySelector("i");
+
+        if (icon) {
+
+            icon.className = theme === "light"
+
+                ? "fa-solid fa-sun"
+
+                : "fa-solid fa-moon";
+
+        }
+
+    }
 
     function toggleTheme() {
 
-        document.body.classList.toggle("light");
-
         const settings = loadSettings();
 
-        settings.theme = document.body.classList.contains("light")
-            ? "light"
-            : "dark";
+        settings.theme = settings.theme === "light" ? "dark" : "light";
 
         saveSettings(settings);
-    }
 
-    function loadTheme() {
+        applyTheme(settings.theme);
 
-        const settings = loadSettings();
-
-        if (settings.theme === "light") {
-            document.body.classList.add("light");
-        }
     }
 
     /* ======================================================
-       ROUTER
+       Router
     ====================================================== */
 
     function loadPage(page) {
 
+        if (!TITLES[page]) page = "home";
+
         currentPage = page;
 
-        updateNavigation(page);
-        updateTitle(page);
+        document.querySelectorAll(".nav-item").forEach(item => {
 
-        saveCurrentPage(page);
-        renderPage(page);
+            item.classList.toggle("active", item.dataset.page === page);
 
-        // close sidebar on navigation (mobile UX fix)
-        closeSidebar();
-    }
-
-    /* ======================================================
-       NAVIGATION
-    ====================================================== */
-
-    function updateNavigation(activePage) {
-
-        elements.navItems.forEach(item => {
-            item.classList.toggle(
-                "active",
-                item.dataset.page === activePage
-            );
         });
 
-    }
+        const title = el("pageTitle");
 
-    /* ======================================================
-       TITLE
-    ====================================================== */
+        const subtitle = el("pageSubtitle");
 
-    function updateTitle(page) {
+        if (title) title.textContent = TITLES[page].title;
 
-        if (!elements.pageTitle) return;
+        if (subtitle) subtitle.textContent = TITLES[page].subtitle;
 
-        const titles = {
-            home: "Home",
-            checker: "Grammar Checker",
-            dictionary: "Dictionary",
-            vocabulary: "Vocabulary",
-            favorites: "Favorites",
-            history: "History",
-            settings: "Settings"
-        };
-
-        elements.pageTitle.textContent =
-            titles[page] || capitalize(page);
-    }
-
-    /* ======================================================
-       SAVE STATE
-    ====================================================== */
-
-    function saveCurrentPage(page) {
         const settings = loadSettings();
+
         settings.lastPage = page;
+
         saveSettings(settings);
+
+        closeSidebar();
+
+        render(page);
+
+        window.scrollTo({ top: 0 });
+
     }
 
     /* ======================================================
-       RENDER CONTROLLER
+       Pages
     ====================================================== */
 
-    function renderPage(page) {
+    function render(page) {
+
+        const content = el("content");
+
+        if (!content) return;
 
         switch (page) {
 
-            case "home": renderHomePage(); break;
-            case "checker": renderCheckerPage(); break;
-            case "dictionary": renderDictionaryPage(); break;
-            case "vocabulary": renderVocabularyPage(); break;
-            case "favorites": renderFavoritesPage(); break;
-            case "history": renderHistoryPage(); break;
-            case "settings": renderSettingsPage(); break;
+            case "checker": renderChecker(content); break;
 
-            default: renderNotFoundPage();
+            case "vocabulary": renderVocabulary(content); break;
+
+            case "dictionary": renderDictionary(content); break;
+
+            case "favorites": renderFavorites(content); break;
+
+            case "history": renderHistory(content); break;
+
+            case "settings": renderSettings(content); break;
+
+            default: renderHome(content);
+
         }
+
     }
-    /* ======================================================
-       HOME PAGE (FIXED INTERACTIVE CARDS)
-====================================================== */
 
-    function renderHomePage() {
+    function renderHome(content) {
 
-        elements.content.innerHTML = `
+        const totalWords = Object.keys((window.VOCAB_DATA && window.VOCAB_DATA.levels) || {})
+
+            .reduce((sum, key) => sum + window.VOCAB_DATA.levels[key].length, 0);
+
+        const favorites = (typeof getFavorites === "function" ? getFavorites() : []) || [];
+
+        const history = (typeof getHistory === "function" ? getHistory() : []) || [];
+
+        content.innerHTML = `
+
             <section class="card hero">
+
                 <h2>Welcome to English-Bot 👋</h2>
-                <p>Your complete AI-powered English learning assistant.</p>
+
+                <p>Check your grammar, hear the correction, and learn words level by level.</p>
+
             </section>
 
             <section class="dashboard">
 
-                <div class="card" data-page="checker">
+                <div class="card action-card" data-page="checker">
+
                     <i class="fa-solid fa-spell-check"></i>
+
                     <h3>Grammar Checker</h3>
+
+                    <p>Type a sentence, see the mistake and the corrected sentence, then listen to it.</p>
+
+                    <span class="action-link">Open <i class="fa-solid fa-arrow-right"></i></span>
+
                 </div>
 
-                <div class="card" data-page="dictionary">
-                    <i class="fa-solid fa-book"></i>
-                    <h3>Dictionary</h3>
-                </div>
+                <div class="card action-card" data-page="vocabulary">
 
-                <div class="card" data-page="vocabulary">
                     <i class="fa-solid fa-graduation-cap"></i>
-                    <h3>Vocabulary</h3>
-                </div>
 
-                <div class="card" data-page="history">
-                    <i class="fa-solid fa-chart-line"></i>
-                    <h3>Progress</h3>
+                    <h3>Vocabulary</h3>
+
+                    <p>${totalWords} words from A1 to C1, with Arabic meaning and pronunciation.</p>
+
+                    <span class="action-link">Open <i class="fa-solid fa-arrow-right"></i></span>
+
                 </div>
 
             </section>
+
+            <section class="stats-grid">
+
+                <div class="stat-card">
+
+                    <i class="fa-solid fa-book-open"></i>
+
+                    <h3>${totalWords}</h3>
+
+                    <p>words in the list</p>
+
+                </div>
+
+                <div class="stat-card">
+
+                    <i class="fa-solid fa-heart"></i>
+
+                    <h3>${favorites.length}</h3>
+
+                    <p>saved words</p>
+
+                </div>
+
+                <div class="stat-card">
+
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+
+                    <h3>${history.length}</h3>
+
+                    <p>checked sentences</p>
+
+                </div>
+
+            </section>
+
         `;
 
-        setupHomeCards();
+        content.querySelectorAll("[data-page]").forEach(card => {
+
+            card.addEventListener("click", () => loadPage(card.dataset.page));
+
+        });
+
     }
 
-    /* ======================================================
-       HOME CARDS SYSTEM
-    ====================================================== */
+    function renderChecker(content) {
 
-    function setupHomeCards() {
+        content.innerHTML = `
 
-        const cards = elements.content.querySelectorAll(".card[data-page]");
+            <section class="card">
 
-        cards.forEach(card => {
+                <div class="card-head">
 
-            card.addEventListener("click", () => {
+                    <div>
 
-                const page = card.dataset.page;
+                        <h2>Grammar Checker</h2>
 
-                if (page) {
-                    loadPage(page);
-                }
+                        <p class="hint">اكتب جملتك الإنجليزية، ثم اضغط Check grammar</p>
+
+                    </div>
+
+                </div>
+
+                <textarea id="userInput"
+
+                          rows="5"
+
+                          maxlength="1000"
+
+                          spellcheck="false"
+
+                          placeholder="Type an English sentence, for example: he are going to school"></textarea>
+
+                <div class="input-meta">
+
+                    <span id="charCount">0 / 1000</span>
+
+                    <span class="hint">Ctrl + Enter to check</span>
+
+                </div>
+
+                <div class="action-row">
+
+                    <button class="btn btn-primary" id="checkBtn">
+
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> Check grammar
+
+                    </button>
+
+                    <button class="btn btn-secondary" id="clearBtn">Clear</button>
+
+                </div>
+
+                <div class="examples">
+
+                    <span class="examples-label">Try:</span>
+
+                    ${GrammarTab.examples.map(text =>
+
+                        '<button class="chip-example" data-example="' + escapeHtml(text) + '">' +
+
+                        escapeHtml(text) + '</button>'
+
+                    ).join("")}
+
+                </div>
+
+            </section>
+
+            <div id="grammarResult"></div>
+
+        `;
+
+        GrammarTab.mount();
+
+    }
+
+    function renderVocabulary(content) {
+
+        content.innerHTML = `
+
+            <section class="card">
+
+                <div class="card-head">
+
+                    <div>
+
+                        <h2>Vocabulary</h2>
+
+                        <p class="hint">اضغط على أي كلمة لترى معناها بالعربية، نطقها، وشرحها بالإنجليزية</p>
+
+                    </div>
+
+                </div>
+
+                <div class="search-box">
+
+                    <i class="fa-solid fa-magnifying-glass"></i>
+
+                    <input id="vocabSearch"
+
+                           type="search"
+
+                           autocomplete="off"
+
+                           placeholder="Search a word...">
+
+                </div>
+
+                <div class="level-tabs" id="levelTabs">
+
+                    ${VocabTab.levelTabsHtml()}
+
+                </div>
+
+                <p class="vocab-level-label" id="vocabLevelLabel"></p>
+
+            </section>
+
+            <section class="card vocab-list-card">
+
+                <div class="vocab-grid-head">
+
+                    <span id="vocabCount"></span>
+
+                </div>
+
+                <div class="word-grid" id="vocabGrid"></div>
+
+                <button class="btn btn-secondary hidden" id="vocabMore">Show more words</button>
+
+            </section>
+
+        `;
+
+        VocabTab.mount();
+
+    }
+
+    function renderDictionary(content) {
+
+        const recent = (typeof getRecentSearches === "function" ? getRecentSearches() : []) || [];
+
+        content.innerHTML = `
+
+            <section class="card">
+
+                <div class="card-head">
+
+                    <div>
+
+                        <h2>Dictionary</h2>
+
+                        <p class="hint">ابحث عن أي كلمة إنجليزية</p>
+
+                    </div>
+
+                </div>
+
+                <div class="search-row">
+
+                    <div class="search-box">
+
+                        <i class="fa-solid fa-magnifying-glass"></i>
+
+                        <input id="dictionaryInput"
+
+                               type="text"
+
+                               autocomplete="off"
+
+                               autocapitalize="none"
+
+                               placeholder="Enter an English word">
+
+                    </div>
+
+                    <button class="btn btn-primary" id="dictionarySearchBtn">Search</button>
+
+                </div>
+
+                ${recent.length ? `
+
+                <div class="examples">
+
+                    <span class="examples-label">Recent:</span>
+
+                    ${recent.slice(0, 6).map(word =>
+
+                        '<button class="chip-example" data-recent="' + escapeHtml(word) + '">' +
+
+                        escapeHtml(word) + '</button>'
+
+                    ).join("")}
+
+                </div>` : ""}
+
+                <div id="dictionaryResult" class="hidden"></div>
+
+            </section>
+
+        `;
+
+        DictionaryTab.mount();
+
+    }
+
+    function renderFavorites(content) {
+
+        const favorites = (typeof getFavorites === "function" ? getFavorites() : []) || [];
+
+        if (!favorites.length) {
+
+            content.innerHTML = `
+
+                <section class="card">
+
+                    <h2>Favorites</h2>
+
+                    <div class="empty-state">
+
+                        <i class="fa-regular fa-heart"></i>
+
+                        <p>No saved words yet.</p>
+
+                        <p class="hint">Open Vocabulary and tap the heart on any word.</p>
+
+                        <button class="btn btn-primary" id="goVocabulary">Open Vocabulary</button>
+
+                    </div>
+
+                </section>
+
+            `;
+
+            const go = el("goVocabulary");
+
+            if (go) go.addEventListener("click", () => loadPage("vocabulary"));
+
+            return;
+
+        }
+
+        content.innerHTML = `
+
+            <section class="card">
+
+                <h2>Favorites</h2>
+
+                <div class="word-grid" id="favoritesGrid">
+
+                    ${favorites.map(word =>
+
+                        '<button class="word-tile" data-word="' + escapeHtml(word) + '">' +
+
+                        '<span class="word-tile-text">' + escapeHtml(word) + '</span>' +
+
+                        '</button>'
+
+                    ).join("")}
+
+                </div>
+
+            </section>
+
+        `;
+
+        content.querySelectorAll(".word-tile").forEach(tile => {
+
+            tile.addEventListener("click", () => {
+
+                WordSheet.open(tile.dataset.word, "");
 
             });
 
         });
+
     }
 
-    /* ======================================================
-       OTHER PAGES
-    ====================================================== */
+    function renderHistory(content) {
 
-    function renderCheckerPage() {
-
-        elements.content.innerHTML = `
-            <section class="card">
-                <h2>Grammar Checker</h2>
-
-                <textarea id="userInput" rows="8"
-                    placeholder="Write your English sentence here..."></textarea>
-
-                <br><br>
-
-                <button class="btn" id="checkGrammarBtn">
-                    Check Grammar
-                </button>
-
-                <div id="checkerResult" class="hidden"></div>
-            </section>
-        `;
-
-        document.getElementById("checkGrammarBtn")
-            ?.addEventListener("click", processText);
-    }
-
-    function renderDictionaryPage() {
-
-        elements.content.innerHTML = `
-            <section class="card">
-                <h2>Dictionary</h2>
-
-                <input id="dictionaryInput" type="text"
-                    placeholder="Enter an English word">
-
-                <br><br>
-
-                <button class="btn" id="dictionarySearchBtn">
-                    Search
-                </button>
-
-                <div id="dictionaryResult" class="hidden"></div>
-            </section>
-        `;
-
-        document.getElementById("dictionarySearchBtn")
-            ?.addEventListener("click", searchWord);
-
-        initializeDictionary();
-    }
-
-    function renderVocabularyPage() {
-        elements.content.innerHTML = `
-            <section class="card">
-                <h2>Vocabulary</h2>
-                <p>Coming Soon 🚧</p>
-            </section>
-        `;
-    }
-
-    function renderFavoritesPage() {
-
-        const favorites = getFavorites();
-
-        let html = `<section class="card"><h2>Favorites ❤️</h2>`;
-
-        if (!favorites.length) {
-            html += `<p>No favorites yet.</p>`;
-        } else {
-            html += `<div class="word-list">`;
-            favorites.forEach(w => {
-                html += `<div class="word-chip">${escapeHtml(w)}</div>`;
-            });
-            html += `</div>`;
-        }
-
-        html += `</section>`;
-        elements.content.innerHTML = html;
-    }
-
-    function renderHistoryPage() {
-
-        const history = getHistory();
-
-        let html = `<section class="card"><h2>History</h2>`;
+        const history = (typeof getHistory === "function" ? getHistory() : []) || [];
 
         if (!history.length) {
-            html += `<p>No history available.</p>`;
-        } else {
-            history.forEach(item => {
-                html += `
-                    <div class="history-item">
-                        <p>${escapeHtml(item.text)}</p>
-                        <small>${formatDate(item.createdAt)}</small>
+
+            content.innerHTML = `
+
+                <section class="card">
+
+                    <h2>History</h2>
+
+                    <div class="empty-state">
+
+                        <i class="fa-solid fa-clock-rotate-left"></i>
+
+                        <p>No checked sentences yet.</p>
+
+                        <button class="btn btn-primary" id="goChecker">Check a sentence</button>
+
                     </div>
-                    <hr>
-                `;
-            });
+
+                </section>
+
+            `;
+
+            const go = el("goChecker");
+
+            if (go) go.addEventListener("click", () => loadPage("checker"));
+
+            return;
+
         }
 
-        html += `</section>`;
-        elements.content.innerHTML = html;
+        content.innerHTML = `
+
+            <section class="card">
+
+                <h2>History</h2>
+
+                <ul class="history-list">
+
+                    ${history.map(item => `
+
+                        <li class="history-item" data-text="${escapeHtml(item.text)}">
+
+                            <p>${escapeHtml(item.text)}</p>
+
+                            <small>${formatDate(item.createdAt)}</small>
+
+                        </li>
+
+                    `).join("")}
+
+                </ul>
+
+                <button class="btn btn-danger" id="clearHistoryBtn">Clear history</button>
+
+            </section>
+
+        `;
+
+        content.querySelectorAll(".history-item").forEach(item => {
+
+            item.addEventListener("click", () => {
+
+                sessionStorage.setItem("englishbot_recheck", item.dataset.text);
+
+                loadPage("checker");
+
+            });
+
+        });
+
+        const clear = el("clearHistoryBtn");
+
+        if (clear) {
+
+            clear.addEventListener("click", () => {
+
+                clearHistory();
+
+                showToast("History cleared.");
+
+                loadPage("history");
+
+            });
+
+        }
+
     }
 
-    function renderSettingsPage() {
+    function renderSettings(content) {
 
         const settings = loadSettings();
 
-        elements.content.innerHTML = `
+        content.innerHTML = `
+
             <section class="card">
+
                 <h2>Settings</h2>
 
-                <p>Theme: <strong>${capitalize(settings.theme)}</strong></p>
-                <p>Pronunciation: <strong>${settings.pronunciation}</strong></p>
-                <p>Speech Rate: <strong>${settings.speechRate}</strong></p>
-            </section>
-        `;
-    }
+                <div class="settings-row">
 
-    function renderNotFoundPage() {
-        elements.content.innerHTML = `
-            <section class="card">
-                <h2>404</h2>
-                <p>Page not found.</p>
+                    <div>
+
+                        <strong>Theme</strong>
+
+                        <p class="hint">Dark or light.</p>
+
+                    </div>
+
+                    <button class="btn btn-secondary" id="themeToggleBtn">
+
+                        ${settings.theme === "light" ? "Switch to dark" : "Switch to light"}
+
+                    </button>
+
+                </div>
+
+                <div class="settings-row column">
+
+                    <div>
+
+                        <strong>Speech speed</strong>
+
+                        <p class="hint">How fast the pronunciation buttons speak.</p>
+
+                    </div>
+
+                    <input type="range" id="rateSlider" min="0.6" max="1.3" step="0.1"
+
+                           value="${settings.speechRate}">
+
+                    <span id="rateValue">${settings.speechRate}x</span>
+
+                </div>
+
+                <div class="settings-row">
+
+                    <div>
+
+                        <strong>Voice test</strong>
+
+                        <p class="hint">Hear the same word in both accents.</p>
+
+                    </div>
+
+                    <div class="audio-group">
+
+                        <button class="audio-btn" data-test="us">US</button>
+
+                        <button class="audio-btn" data-test="uk">UK</button>
+
+                    </div>
+
+                </div>
+
+                <div class="settings-row">
+
+                    <div>
+
+                        <strong>Saved data</strong>
+
+                        <p class="hint">History, favorites and cached definitions.</p>
+
+                    </div>
+
+                    <button class="btn btn-danger" id="clearAllBtn">Clear everything</button>
+
+                </div>
+
+                <div class="about-box">
+
+                    <strong>About</strong>
+
+                    <p class="hint">Grammar: LanguageTool · Dictionary: dictionaryapi.dev · Arabic: MyMemory · Pronunciation: your device voices.</p>
+
+                    <p class="hint">Version 8.0</p>
+
+                </div>
+
             </section>
+
         `;
+
+        const themeToggle = el("themeToggleBtn");
+
+        if (themeToggle) {
+
+            themeToggle.addEventListener("click", () => {
+
+                toggleTheme();
+
+                loadPage("settings");
+
+            });
+
+        }
+
+        const slider = el("rateSlider");
+
+        const rateValue = el("rateValue");
+
+        if (slider) {
+
+            slider.addEventListener("input", () => {
+
+                const value = Number(slider.value);
+
+                if (rateValue) rateValue.textContent = value + "x";
+
+                const current = loadSettings();
+
+                current.speechRate = value;
+
+                saveSettings(current);
+
+            });
+
+        }
+
+        content.querySelectorAll("[data-test]").forEach(button => {
+
+            button.addEventListener("click", () => {
+
+                Speech.say("English-Bot helps you speak with confidence.", button.dataset.test, button);
+
+            });
+
+        });
+
+        const clearAll = el("clearAllBtn");
+
+        if (clearAll) {
+
+            clearAll.addEventListener("click", () => {
+
+                clearHistory();
+
+                clearAllData();
+
+                clearApiCache();
+
+                showToast("All saved data cleared.");
+
+                loadPage("settings");
+
+            });
+
+        }
+
     }
 
     /* ======================================================
-       EXPORT
+       Init
     ====================================================== */
 
+    function init() {
+
+        const settings = loadSettings();
+
+        applyTheme(settings.theme);
+
+        bindNavigation();
+
+        loadPage(settings.lastPage || "home");
+
+    }
+
     return {
+
         init,
+
         loadPage,
+
         getCurrentPage() {
+
             return currentPage;
+
         }
+
     };
 
 })();
 
 /* ==========================================================
-   BOOTSTRAP
+   End of ui.js
 ========================================================== */
-
-document.addEventListener("DOMContentLoaded", () => {
-    UI.init();
-});

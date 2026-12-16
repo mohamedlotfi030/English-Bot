@@ -1,270 +1,105 @@
 /* ==========================================================
    English-Bot
    app.js
-   Version 2.0
+   Starts the application. One start point only: the page boots
+   once, after the HTML is ready.
 ========================================================== */
 
 "use strict";
 
-/* ==========================================================
-   Application
-========================================================== */
-
 const App = (() => {
 
-    let initialized = false;
+    let started = false;
 
-    /* ======================================================
-       Initialize
-    ====================================================== */
+    function checkBrowser() {
 
-    function init(){
+        if (typeof fetch === "undefined") {
 
-        if(initialized){
+            showToast("This browser is too old for English-Bot.", "error");
 
-            return;
+            return false;
 
         }
 
-        initialized = true;
+        if (!("localStorage" in window)) {
 
-        console.log(
-
-            "Starting English-Bot..."
-
-        );
-
-        checkBrowserSupport();
-
-        registerGlobalEvents();
-
-        loadApplicationSettings();
-
-        initializeModules();
-
-        console.log(
-
-            "English-Bot initialized successfully."
-
-        );
-
-    }
-
-    /* ======================================================
-       Browser Support
-    ====================================================== */
-
-    function checkBrowserSupport(){
-
-        if(typeof Storage === "undefined"){
-
-            showToast(
-
-                "Local Storage is not supported.",
-
-                "error"
-
-            );
+            showToast("Private mode: favorites and history cannot be saved.", "warning");
 
         }
 
-        if(typeof fetch === "undefined"){
+        if (!Speech.supportsSpeech()) {
 
-            showToast(
-
-                "Fetch API is not supported.",
-
-                "error"
-
-            );
+            showToast("This browser cannot read text aloud.", "warning");
 
         }
 
-        if(!("speechSynthesis" in window)){
-
-            showToast(
-
-                "Speech synthesis is not supported.",
-
-                "warning"
-
-            );
-
-        }
-
-    }
-        /* ======================================================
-       Global Events
-    ====================================================== */
-
-    function registerGlobalEvents(){
-
-        window.addEventListener(
-
-            "online",
-
-            function(){
-
-                showToast(
-
-                    "Internet connection restored."
-
-                );
-
-            }
-
-        );
-
-        window.addEventListener(
-
-            "offline",
-
-            function(){
-
-                showToast(
-
-                    "You are offline.",
-
-                    "warning"
-
-                );
-
-            }
-
-        );
-
-        window.addEventListener(
-
-            "error",
-
-            function(event){
-
-                console.error(
-
-                    "Application Error:",
-
-                    event.error ||
-
-                    event.message
-
-                );
-
-            }
-
-        );
-
-        window.addEventListener(
-
-            "unhandledrejection",
-
-            function(event){
-
-                console.error(
-
-                    "Unhandled Promise:",
-
-                    event.reason
-
-                );
-
-            }
-
-        );
+        return true;
 
     }
 
-    /* ======================================================
-       Settings
-    ====================================================== */
+    function watchNetwork() {
 
-    function loadApplicationSettings(){
+        window.addEventListener("online", () => {
 
-        const settings = loadSettings();
+            showToast("You are back online.");
 
-        console.log(
+        });
 
-            "Settings loaded:",
+        window.addEventListener("offline", () => {
 
-            settings
+            showToast("You are offline: basic checks only.", "warning");
 
-        );
+        });
 
     }
 
-    /* ======================================================
-       Initialize Modules
-    ====================================================== */
+    function start() {
 
-    function initializeModules(){
+        if (started) return;
 
-        if(
+        started = true;
 
-            typeof UI !== "undefined" &&
+        if (!checkBrowser()) return;
 
-            typeof UI.init === "function"
+        watchNetwork();
 
-        ){
+        try {
 
             UI.init();
 
         }
 
+        catch (error) {
+
+            console.error("Start error:", error);
+
+            const content = document.getElementById("content");
+
+            if (content) {
+
+                content.innerHTML = `
+
+                    <section class="card">
+
+                        <h2>The app could not start</h2>
+
+                        <p>Reload the page. If it keeps happening, check that all files were uploaded.</p>
+
+                    </section>
+
+                `;
+
+            }
+
+        }
+
     }
-        /* ======================================================
-       Restart Application
-    ====================================================== */
 
-    function restart(){
-
-        initialized = false;
-
-        console.clear();
-
-        init();
-
-    }
-
-    /* ======================================================
-       Application Info
-    ====================================================== */
-
-    function getVersion(){
-
-        return "2.0";
-
-    }
-
-    /* ======================================================
-       Public API
-    ====================================================== */
-
-    return {
-
-        init,
-
-        restart,
-
-        getVersion
-
-    };
+    return { start };
 
 })();
 
-/* ==========================================================
-   Start Application
-========================================================== */
-
-document.addEventListener(
-
-    "DOMContentLoaded",
-
-    function(){
-
-        App.init();
-
-    }
-
-);
+document.addEventListener("DOMContentLoaded", () => App.start());
 
 /* ==========================================================
    End of app.js

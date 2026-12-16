@@ -1,234 +1,671 @@
 /* ==========================================================
    English-Bot
    dictionary.js
-   FINAL VERSION (FULL FEATURES + PRONUNCIATION FIX)
+   One word card, used by three places:
+     - Dictionary tab  (search a word)
+     - Vocabulary tab  (tap a word in the CEFR list)
+     - Favorites tab   (tap a saved word)
+
+   The card shows:
+     - the word with its CEFR level and part of speech
+     - pronunciation buttons for American and British English
+     - the Arabic meaning
+     - an explanation in English
+     - an example sentence
+   Definitions come from dictionaryapi.dev, with Wiktionary as a
+   backup; the Arabic meaning comes from MyMemory, with a second
+   free translator as a backup. Everything is cached locally.
 ========================================================== */
 
 "use strict";
 
-/* ==========================================================
-   SEARCH DICTIONARY API
-========================================================== */
+const WordView = (() => {
 
-async function searchDictionary(word) {
+    const LEVEL_LABELS = {
 
-    try {
+        A1: "A1 beginner",
+        A2: "A2 elementary",
+        B1: "B1 intermediate",
+        B2: "B2 upper",
+        C1: "C1 advanced"
 
-        const res = await fetch(
-            `https://api.dictionaryapi.dev/api/v2/entries/en/${word}`
-        );
-
-        const data = await res.json();
-
-        if (!Array.isArray(data)) {
-            return { success: false };
-        }
-
-        const entry = data[0];
-
-        const meaning = entry?.meanings?.[0];
-
-        const definition =
-            meaning?.definitions?.[0]?.definition || "";
-
-        const synonyms =
-            meaning?.synonyms || [];
-
-        /* ======================================================
-           FIX: PHONETIC PRONUNCIATION (IMPORTANT)
-        ====================================================== */
-
-        const phonetic =
-            entry?.phonetic ||
-            entry?.phonetics?.find(p => p.text)?.text ||
-            "";
-
-        /* ======================================================
-           ARABIC TRANSLATION (AUTO API)
-        ====================================================== */
-
-        const arabic = await translateToArabic(word);
-
-        return {
-            success: true,
-            data: {
-                word: entry.word,
-                phonetic: phonetic,
-                definition: definition,
-                synonyms: synonyms,
-                arabic: arabic
-            }
-        };
-
-    } catch (error) {
-
-        console.error("Dictionary API Error:", error);
-
-        return { success: false };
-    }
-}
-
-/* ==========================================================
-   ARABIC TRANSLATION API
-========================================================== */
-
-async function translateToArabic(word) {
-
-    try {
-
-        const res = await fetch(
-            `https://api.mymemory.translated.net/get?q=${word}&langpair=en|ar`
-        );
-
-        const data = await res.json();
-
-        return data?.responseData?.translatedText || "لا توجد ترجمة";
-
-    } catch (error) {
-
-        return "لا توجد ترجمة";
-    }
-}
-
-/* ==========================================================
-   NORMALIZER
-========================================================== */
-
-function normalizeDictionaryResponse(data) {
-
-    if (!data) return null;
-
-    return {
-        success: true,
-        word: data.word,
-        phonetic: data.phonetic,
-        definition: data.definition,
-        synonyms: data.synonyms,
-        arabic: data.arabic
     };
-}
 
-/* ==========================================================
-   SEARCH FUNCTION (MAIN ENTRY)
-========================================================== */
+    function escapeHtml(value) {
 
-async function searchWord() {
+        return String(value === null || value === undefined ? "" : value)
 
-    const input = document.getElementById("dictionaryInput");
-    const resultBox = document.getElementById("dictionaryResult");
+            .replace(/&/g, "&amp;")
 
-    if (!input || !resultBox) return;
+            .replace(/</g, "&lt;")
 
-    const word = input.value.trim();
+            .replace(/>/g, "&gt;")
 
-    if (!word) {
-        showToast("Please enter a word", "error");
-        return;
+            .replace(/"/g, "&quot;")
+
+            .replace(/'/g, "&#039;");
+
     }
 
-    try {
+    let posIndex = null;
 
-        resultBox.classList.remove("hidden");
-        resultBox.innerHTML = `<p>Searching...</p>`;
+    function posOf(word) {
 
-        showLoader();
+        if (!posIndex) {
 
-        const response = await searchDictionary(word);
+            posIndex = {};
 
-        console.log("Dictionary Response:", response);
+            const levels = (window.VOCAB_DATA && window.VOCAB_DATA.levels) || {};
 
-        if (!response || !response.success) {
-            resultBox.innerHTML = `<p>No definition found</p>`;
-            return;
+            Object.keys(levels).forEach(level => {
+
+                levels[level].forEach(item => {
+
+                    if (!posIndex[item[0]]) posIndex[item[0]] = item[1];
+
+                });
+
+            });
+
         }
 
-        const data = normalizeDictionaryResponse(response.data);
-
-        if (!data) {
-            resultBox.innerHTML = `<p>Error processing data</p>`;
-            return;
-        }
-
-        renderDictionaryResult(data);
+        return posIndex[String(word || "").toLowerCase()] || "";
 
     }
 
-    catch (error) {
+    function coreWord(word) {
 
-        console.error(error);
+        const table = window.CORE_WORDS || {};
 
-        resultBox.innerHTML = `
-            <p style="color:red;">
-                Dictionary error occurred
-            </p>
-        `;
+        const item = table[String(word || "").toLowerCase()];
+
+        if (!item) return null;
+
+        return Array.isArray(item)
+
+            ? { arabic: item[0], example: item[1] }
+
+            : { arabic: item.ar, example: item.ex };
+
     }
 
-    finally {
-        hideLoader();
+    function levelBadge(level) {
+
+        if (!level) return "";
+
+        return '<span class="level-badge level-' + level.toLowerCase() + '">' +
+
+            escapeHtml(level) + '</span>';
+
     }
-}
 
-/* ==========================================================
-   RENDER RESULT (WITH PRONUNCIATION)
-========================================================== */
+    function skeleton(word, level) {
 
-function renderDictionaryResult(data) {
+        return `
 
-    const box = document.getElementById("dictionaryResult");
+            <div class="word-head">
 
-    if (!box) return;
+                <div>
 
-    box.innerHTML = `
-        <div class="dictionary-card">
+                    <h2 class="word-title">${escapeHtml(word)}</h2>
 
-            <h2>${data.word}</h2>
+                    <div class="word-meta">
 
-            <p class="arabic">
-                🇸🇦 ${data.arabic}
-            </p>
+                        ${levelBadge(level)}
 
-            <p class="phonetic">
-                🔊 ${data.phonetic || "Not available"}
-            </p>
+                        <span class="ipa" id="wordIpa"></span>
 
-            <button class="audio-btn"
-                onclick='speak(${JSON.stringify(data.word)}, "en-US")'>
-                ▶ Play Pronunciation
-            </button>
+                    </div>
 
-            <p class="definition">
-                📘 ${data.definition || ""}
-            </p>
+                </div>
 
-            <div class="synonyms">
-                🔁 ${
-                    data.synonyms && data.synonyms.length
-                        ? data.synonyms.join(", ")
-                        : "None"
-                }
+                <button class="fav-btn" data-fav="${escapeHtml(word)}" aria-label="Save word">
+
+                    <i class="fa-regular fa-heart"></i>
+
+                </button>
+
             </div>
 
-        </div>
-    `;
-}
+            <div class="pron-row">
 
-/* ==========================================================
-   ENTER KEY SUPPORT
-========================================================== */
+                <button class="audio-btn" data-pron="us">
 
-document.addEventListener("DOMContentLoaded", () => {
+                    <i class="fa-solid fa-volume-high"></i> American
 
-    const input = document.getElementById("dictionaryInput");
+                </button>
 
-    if (!input) return;
+                <button class="audio-btn" data-pron="uk">
 
-    input.addEventListener("keydown", (e) => {
+                    <i class="fa-solid fa-volume-high"></i> British
 
-        if (e.key === "Enter") {
-            e.preventDefault();
-            searchWord();
+                </button>
+
+            </div>
+
+            <div class="word-section arabic-block">
+
+                <div class="block-label">المعنى بالعربية</div>
+
+                <p class="arabic" id="wordArabic" dir="rtl" lang="ar">
+
+                    <span class="spinner"></span>
+
+                </p>
+
+                <span class="word-source" id="wordArabicSource"></span>
+
+            </div>
+
+            <div class="word-section">
+
+                <div class="block-label">Explanation in English</div>
+
+                <div id="wordDefinitions">
+
+                    <span class="spinner"></span>
+
+                </div>
+
+            </div>
+
+            <div class="word-section">
+
+                <div class="block-label">Example sentence</div>
+
+                <p class="example-text" id="wordExample">
+
+                    <span class="spinner"></span>
+
+                </p>
+
+            </div>
+
+        `;
+
+    }
+
+    /* ======================================================
+       Parts
+    ====================================================== */
+
+    function renderArabic(container, arabic, provider) {
+
+        const box = container.querySelector("#wordArabic");
+
+        if (!box) return;
+
+        if (arabic) {
+
+            box.innerHTML = escapeHtml(arabic);
+
+            const label = container.querySelector("#wordArabicSource");
+
+            if (label && provider) {
+
+                label.textContent = "via " + provider;
+
+            }
+
         }
 
-    });
-});
+        else {
+
+            box.innerHTML = '<span class="soft-error">الترجمة غير متاحة الآن</span>' +
+
+                ' <button class="link-btn" data-retry-arabic="1">حاول مرة أخرى</button>';
+
+        }
+
+    }
+
+    function renderDefinitions(container, definitions, reason) {
+
+        const box = container.querySelector("#wordDefinitions");
+
+        if (!box) return;
+
+        if (!definitions || !definitions.length) {
+
+            box.innerHTML = '<p class="soft-error">' +
+
+                (reason === "network"
+
+                    ? "The dictionary is unreachable right now."
+                    : "No definition found for this word.") +
+
+                '</p><button class="link-btn" data-retry-definition="1">Try again</button>';
+
+            return;
+
+        }
+
+        box.innerHTML = '<ol class="definition-list">' +
+
+            definitions.slice(0, 3).map(item =>
+
+                '<li>' +
+
+                (item.pos ? '<span class="pos-badge">' + escapeHtml(item.pos) + '</span> ' : "") +
+
+                escapeHtml(item.text) +
+
+                '</li>'
+
+            ).join("") +
+
+            '</ol>';
+
+    }
+
+    function renderExample(container, example, source) {
+
+        const box = container.querySelector("#wordExample");
+
+        if (!box) return;
+
+        if (example) {
+
+            box.innerHTML = "\u201C" + escapeHtml(example) + "\u201D" +
+
+                (source ? '<span class="word-source">' + escapeHtml(source) + '</span>' : "");
+
+        }
+
+        else {
+
+            box.innerHTML = '<span class="soft-error">No example sentence available for this word.</span>';
+
+        }
+
+    }
+
+    function renderPhonetic(container, phonetic) {
+
+        const box = container.querySelector("#wordIpa");
+
+        if (box) box.textContent = phonetic || "";
+
+    }
+
+    function syncFavorite(container, word) {
+
+        const button = container.querySelector("[data-fav]");
+
+        if (!button) return;
+
+        const saved = typeof isFavorite === "function" && isFavorite(word);
+
+        button.classList.toggle("active", !!saved);
+
+        button.innerHTML = saved
+
+            ? '<i class="fa-solid fa-heart"></i>'
+
+            : '<i class="fa-regular fa-heart"></i>';
+
+    }
+
+    function bindControls(container, state) {
+
+        container.querySelectorAll("[data-pron]").forEach(button => {
+
+            button.addEventListener("click", () => {
+
+                const accent = button.dataset.pron;
+
+                const audio = state.detail && state.detail.audio ? state.detail.audio[accent] : "";
+
+                Speech.playOrSay(audio, state.word, accent, button);
+
+            });
+
+        });
+
+        const favButton = container.querySelector("[data-fav]");
+
+        if (favButton) {
+
+            favButton.addEventListener("click", () => {
+
+                const word = favButton.dataset.fav;
+
+                if (typeof toggleFavorite === "function") toggleFavorite(word);
+
+                const saved = typeof isFavorite === "function" && isFavorite(word);
+
+                showToast(saved ? "\"" + word + "\" added to favorites." : "\"" + word + "\" removed.");
+
+                syncFavorite(container, word);
+
+            });
+
+        }
+
+        container.addEventListener("click", event => {
+
+            const retryArabic = event.target.closest("[data-retry-arabic]");
+
+            if (retryArabic) {
+
+                event.preventDefault();
+
+                loadArabic(container, state);
+
+                return;
+
+            }
+
+            const retryDefinition = event.target.closest("[data-retry-definition]");
+
+            if (retryDefinition) {
+
+                event.preventDefault();
+
+                loadDefinitions(container, state);
+
+            }
+
+        });
+
+    }
+
+    /* ======================================================
+       Loaders
+    ====================================================== */
+
+    async function loadArabic(container, state) {
+
+        const box = container.querySelector("#wordArabic");
+
+        if (box) box.innerHTML = '<span class="spinner"></span>';
+
+        const result = await translateToArabic(state.word);
+
+        state.detail.arabic = result.ok ? result.text : "";
+
+        renderArabic(container, state.detail.arabic, result.provider);
+
+    }
+
+    async function loadDefinitions(container, state) {
+
+        const box = container.querySelector("#wordDefinitions");
+
+        if (box) box.innerHTML = '<span class="spinner"></span>';
+
+        const result = await lookupWord(state.word);
+
+        if (result.ok) {
+
+            state.detail.audio = result.entry.audio;
+
+            state.detail.definitions = result.entry.definitions;
+
+            renderPhonetic(container, result.entry.phonetic);
+
+            renderDefinitions(container, result.entry.definitions);
+
+            if (state.coreExample) return;
+
+            const withExample = result.entry.definitions.find(item => item.example);
+
+            if (withExample && withExample.example) {
+
+                renderExample(container, withExample.example);
+
+            }
+
+            else {
+
+                const wiki = await lookupWiktionary(state.word, true, state.pos);
+
+                renderExample(container, wiki.ok ? wiki.example : "");
+
+            }
+
+            return;
+
+        }
+
+        const wiki = await lookupWiktionary(state.word, false, state.pos);
+
+        if (wiki.ok && wiki.definitions && wiki.definitions.length) {
+
+            renderDefinitions(container, wiki.definitions);
+
+            if (!state.coreExample) renderExample(container, wiki.example || "");
+
+            return;
+
+        }
+
+        renderDefinitions(container, [], result.reason);
+
+        if (!state.coreExample) renderExample(container, "");
+
+    }
+
+    /* ======================================================
+       Public: fill a container with a word card
+    ====================================================== */
+
+    function load(container, word, level, pos) {
+
+        if (!container) return;
+
+        const clean = String(word || "").trim();
+
+        const core = coreWord(clean);
+
+        const state = {
+
+            word: clean,
+
+            coreExample: !!(core && core.example),
+
+            pos: pos || posOf(clean),
+
+            detail: { audio: { us: "", uk: "" }, arabic: "", definitions: [] }
+
+        };
+
+        container.innerHTML = skeleton(clean, level);
+
+        bindControls(container, state);
+
+        syncFavorite(container, clean);
+
+        if (core && core.arabic) {
+
+            state.detail.arabic = core.arabic;
+
+            renderArabic(container, core.arabic, "English-Bot");
+
+        }
+
+        else {
+
+            loadArabic(container, state);
+
+        }
+
+        if (core && core.example) {
+
+            renderExample(container, core.example, "example by English-Bot");
+
+        }
+
+        loadDefinitions(container, state);
+
+        if (typeof saveRecentSearch === "function") {
+
+            try {
+
+                saveRecentSearch(clean);
+
+            }
+
+            catch (error) {
+
+                /* optional */
+
+            }
+
+        }
+
+    }
+
+    return { load, levelBadge, escapeHtml };
+
+})();
+
+/* ==========================================================
+   Word sheet (popup used by the Vocabulary and Favorites tabs)
+========================================================== */
+
+const WordSheet = (() => {
+
+    let opened = false;
+
+    function close() {
+
+        const container = document.getElementById("modalContainer");
+
+        if (!container) return;
+
+        container.classList.remove("active");
+
+        container.innerHTML = "";
+
+        opened = false;
+
+        document.body.classList.remove("sheet-open");
+
+    }
+
+    function open(word, level, pos) {
+
+        const container = document.getElementById("modalContainer");
+
+        if (!container) return;
+
+        container.innerHTML = `
+
+            <div class="sheet" role="dialog" aria-modal="true">
+
+                <button class="sheet-close" id="sheetClose" aria-label="Close">
+
+                    <i class="fa-solid fa-xmark"></i>
+
+                </button>
+
+                <div class="sheet-body" id="sheetBody"></div>
+
+            </div>
+
+        `;
+
+        container.classList.add("active");
+
+        document.body.classList.add("sheet-open");
+
+        opened = true;
+
+        const closeButton = document.getElementById("sheetClose");
+
+        if (closeButton) closeButton.addEventListener("click", close);
+
+        container.addEventListener("click", event => {
+
+            if (event.target === container) close();
+
+        });
+
+        WordView.load(document.getElementById("sheetBody"), word, level, pos);
+
+    }
+
+    function isOpen() {
+
+        return opened;
+
+    }
+
+    return { open, close, isOpen };
+
+})();
+
+/* ==========================================================
+   Dictionary tab
+========================================================== */
+
+const DictionaryTab = (() => {
+
+    function mount() {
+
+        const input = document.getElementById("dictionaryInput");
+
+        const button = document.getElementById("dictionarySearchBtn");
+
+        const result = document.getElementById("dictionaryResult");
+
+        if (!input || !button || !result) return;
+
+        const search = () => {
+
+            const word = input.value.trim();
+
+            if (!word) {
+
+                showToast("Type a word first.", "error");
+
+                input.focus();
+
+                return;
+
+            }
+
+            result.classList.remove("hidden");
+
+            WordView.load(result, word, "");
+
+        };
+
+        button.addEventListener("click", search);
+
+        input.addEventListener("keydown", event => {
+
+            if (event.key === "Enter") {
+
+                event.preventDefault();
+
+                search();
+
+            }
+
+        });
+
+        document.querySelectorAll("[data-recent]").forEach(chip => {
+
+            chip.addEventListener("click", () => {
+
+                input.value = chip.dataset.recent;
+
+                search();
+
+            });
+
+        });
+
+        input.focus();
+
+    }
+
+    return { mount };
+
+})();
+
+/* ==========================================================
+   End of dictionary.js
+========================================================== */

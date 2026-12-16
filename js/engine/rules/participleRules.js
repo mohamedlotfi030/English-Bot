@@ -77,5 +77,5 @@ const adjectival_participle_rule = new GrammarRule({
 
 GrammarEngine.registerRules([
     tense_structure_rule,
-    adjectiple_participle_rule
+    adjectival_participle_rule
 ]);

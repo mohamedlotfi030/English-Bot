@@ -1,311 +1,319 @@
 /* ==========================================================
    English-Bot
    speech.js
-   Version 1.1
+   Pronunciation for the Grammar and Vocabulary tabs.
+
+   Two ways to hear a word or a sentence:
+     1. a recorded MP3 from the dictionary API (when available)
+     2. the browser's built-in speech voices (en-US / en-GB)
+   Both are free and need no key. If a device has no voice for
+   a language the app says so instead of failing silently.
 ========================================================== */
 
 "use strict";
 
-/* ==========================================================
-   Speech Synthesis
-========================================================== */
+const Speech = (() => {
 
-let speechVoices = [];
+    const VOICES = {
 
-function loadVoices(){
+        us: "en-US",
 
-    speechVoices = speechSynthesis.getVoices();
+        uk: "en-GB"
 
-}
+    };
 
-if("speechSynthesis" in window){
+    let voices = [];
 
-    loadVoices();
+    let audioPlayer = null;
 
-    window.speechSynthesis.onvoiceschanged = loadVoices;
+    let activeButton = null;
 
-}
+    /* ======================================================
+       Voices
+    ====================================================== */
 
-/* ==========================================================
-   Speak
-========================================================== */
+    function refreshVoices() {
 
-/**
- * Speak text
- * @param {string} text
- * @param {string} lang
- * @param {number} rate
- */
+        if (!("speechSynthesis" in window)) return;
 
-function speak(text, lang = "en-US", rate = 1){
-
-    if(
-
-        !("speechSynthesis" in window) ||
-
-        typeof text !== "string" ||
-
-        !text.trim()
-
-    ){
-
-        return false;
+        voices = window.speechSynthesis.getVoices() || [];
 
     }
 
-    stopSpeaking();
+    if ("speechSynthesis" in window) {
 
-    const utterance = new SpeechSynthesisUtterance(
+        refreshVoices();
 
-        text.trim()
-
-    );
-
-    utterance.lang = lang;
-
-    utterance.rate = rate;
-
-    utterance.pitch = 1;
-
-    utterance.volume = 1;
-
-    const voice =
-
-        speechVoices.find(
-
-            v => v.lang === lang
-
-        ) ||
-
-        speechVoices.find(
-
-            v => v.lang.startsWith(
-
-                lang.split("-")[0]
-
-            )
-
-        );
-
-    if(voice){
-
-        utterance.voice = voice;
+        window.speechSynthesis.onvoiceschanged = refreshVoices;
 
     }
 
-    speechSynthesis.speak(utterance);
+    function voiceFor(lang) {
 
-    return true;
+        if (!voices.length) refreshVoices();
 
-}
+        if (!voices.length) return null;
 
-/* ==========================================================
-   Stop Speaking
-========================================================== */
+        const exact = voices.find(v => v.lang && v.lang.replace("_", "-").toLowerCase() === lang.toLowerCase());
 
-function stopSpeaking(){
+        if (exact) return exact;
 
-    if("speechSynthesis" in window){
+        const language = lang.split("-")[0].toLowerCase();
 
-        speechSynthesis.cancel();
+        return voices.find(v => v.lang && v.lang.toLowerCase().indexOf(language) === 0) || null;
 
     }
 
-}
+    function hasVoice(lang) {
 
-/* ==========================================================
-   Pause / Resume
-========================================================== */
-
-function pauseSpeaking(){
-
-    if(speechSynthesis.speaking){
-
-        speechSynthesis.pause();
+        return !!voiceFor(lang);
 
     }
 
-}
+    function supportsSpeech() {
 
-function resumeSpeaking(){
-
-    if(speechSynthesis.paused){
-
-        speechSynthesis.resume();
+        return "speechSynthesis" in window && typeof SpeechSynthesisUtterance === "function";
 
     }
 
-}
+    /* ======================================================
+       Speak
+    ====================================================== */
 
-/* ==========================================================
-   Speech Status
-========================================================== */
+    function stop() {
 
-function isSpeaking(){
+        if (supportsSpeech()) window.speechSynthesis.cancel();
 
-    return speechSynthesis.speaking;
+        if (audioPlayer) {
 
-}
-/* ==========================================================
-   Speech Recognition
-========================================================== */
+            audioPlayer.pause();
 
-let recognition = null;
+            audioPlayer.currentTime = 0;
 
-let listening = false;
+        }
 
-/**
- * Start speech recognition
- * @param {Function} callback
- * @param {string} lang
- */
-
-function startListening(callback, lang = "en-US"){
-
-    const SpeechRecognition =
-
-        window.SpeechRecognition ||
-
-        window.webkitSpeechRecognition;
-
-    if(!SpeechRecognition){
-
-        showToast(
-
-            "Speech recognition is not supported.",
-
-            "error"
-
-        );
-
-        return false;
+        setActive(null);
 
     }
 
-    if(listening){
+    function setActive(button) {
 
-        stopListening();
+        if (activeButton && activeButton !== button) {
+
+            activeButton.classList.remove("playing");
+
+        }
+
+        activeButton = button || null;
+
+        if (activeButton) activeButton.classList.add("playing");
 
     }
 
-    recognition = new SpeechRecognition();
+    function speakText(text, lang, options) {
 
-    recognition.lang = lang;
+        const settings = (typeof loadSettings === "function") ? loadSettings() : {};
 
-    recognition.interimResults = false;
+        const rate = (options && options.rate) || settings.speechRate || 1;
 
-    recognition.maxAlternatives = 1;
+        const button = options && options.button;
 
-    listening = true;
+        const value = String(text || "").trim();
 
-    recognition.onresult = function(event){
+        if (!value) return false;
 
-        const transcript =
+        if (!supportsSpeech()) {
 
-            event.results[0][0].transcript;
+            if (typeof showToast === "function") {
 
-        if(typeof callback === "function"){
+                showToast("This browser cannot read text aloud.", "warning");
 
-            callback(transcript);
+            }
+
+            return false;
+
+        }
+
+        stop();
+
+        setActive(button || null);
+
+        const voice = voiceFor(lang);
+
+        const chunks = value.length > 220
+
+            ? value.match(/[^.!?]{1,220}[.!?]?/g) || [value]
+
+            : [value];
+
+        chunks.forEach((chunk, index) => {
+
+            const utterance = new SpeechSynthesisUtterance(chunk.trim());
+
+            utterance.lang = lang;
+
+            utterance.rate = rate;
+
+            utterance.pitch = 1;
+
+            utterance.volume = 1;
+
+            if (voice) utterance.voice = voice;
+
+            if (index === chunks.length - 1) {
+
+                utterance.onend = () => setActive(null);
+
+                utterance.onerror = () => setActive(null);
+
+            }
+
+            window.speechSynthesis.speak(utterance);
+
+        });
+
+        return true;
+
+    }
+
+    /**
+     * Say a word or sentence with an American or British accent.
+     * @param {string} text
+     * @param {"us"|"uk"} accent
+     * @param {HTMLElement} [button]
+     */
+
+    function say(text, accent, button) {
+
+        const lang = VOICES[accent] || VOICES.us;
+
+        const spoken = speakText(text, lang, { button });
+
+        if (!spoken) return false;
+
+        if (!hasVoice(lang) && typeof showToast === "function") {
+
+            showToast(
+
+                accent === "uk"
+
+                    ? "No British voice on this device, using the default voice."
+                    : "No American voice on this device, using the default voice.",
+
+                "warning"
+
+            );
+
+        }
+
+        return true;
+    }
+
+    /**
+     * Play a recorded MP3, then fall back to a speech voice.
+     * @param {string} url
+     * @param {string} fallbackText
+     * @param {"us"|"uk"} accent
+     * @param {HTMLElement} [button]
+     */
+
+    function playOrSay(url, fallbackText, accent, button) {
+
+        if (!url) return say(fallbackText, accent, button);
+
+        stop();
+
+        setActive(button || null);
+
+        if (!audioPlayer) audioPlayer = new Audio();
+
+        const player = audioPlayer;
+
+        player.onerror = () => {
+
+            setActive(null);
+
+            say(fallbackText, accent, button);
+
+        };
+
+        player.onended = () => setActive(null);
+
+        player.src = url;
+
+        const promise = player.play();
+
+        if (promise && typeof promise.catch === "function") {
+
+            promise.catch(() => {
+
+                setActive(null);
+
+                say(fallbackText, accent, button);
+
+            });
+
+        }
+
+        return true;
+
+    }
+
+    /* ======================================================
+       Public API
+    ====================================================== */
+
+    return {
+
+        say,
+
+        speakText,
+
+        stop,
+
+        playOrSay,
+
+        supportsSpeech,
+
+        hasVoice,
+
+        voiceFor,
+
+        getVoices() {
+
+            refreshVoices();
+
+            return voices.slice();
 
         }
 
     };
 
-    recognition.onerror = function(event){
-
-        console.error(event.error);
-
-        listening = false;
-
-        showToast(
-
-            "Speech recognition failed.",
-
-            "error"
-
-        );
-
-    };
-
-    recognition.onend = function(){
-
-        listening = false;
-
-    };
-
-    recognition.start();
-
-    return true;
-
-}
-
-/**
- * Stop speech recognition
- */
-
-function stopListening(){
-
-    if(recognition){
-
-        recognition.stop();
-
-        listening = false;
-
-    }
-
-}
-
-/**
- * Check if recognition is active
- */
-
-function isListening(){
-
-    return listening;
-
-}
+})();
 
 /* ==========================================================
-   Available Voices
+   Backwards compatible helpers (older files call these)
 ========================================================== */
 
-/**
- * Get available voices
- */
+function speak(text, lang, rate) {
 
-function getAvailableVoices(){
+    return Speech.speakText
 
-    return [...speechVoices];
+        ? Speech.speakText(text, lang || "en-US", { rate: rate || 1 })
+
+        : false;
 
 }
 
-/**
- * Find voice by language
- * @param {string} lang
- */
+function speakWord(text, lang) {
 
-function getVoice(lang){
+    return Speech.say(text, (lang || "en-US").toLowerCase() === "en-gb" ? "uk" : "us");
 
-    return speechVoices.find(
+}
 
-        voice => voice.lang === lang
+function stopSpeaking() {
 
-    ) ||
-
-    speechVoices.find(
-
-        voice =>
-
-            voice.lang.startsWith(
-
-                lang.split("-")[0]
-
-            )
-
-    ) ||
-
-    null;
+    Speech.stop();
 
 }
 
