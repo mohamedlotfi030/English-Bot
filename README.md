@@ -14,7 +14,17 @@ It does not call a sentence correct when its own rules can still see something w
 
 **Vocabulary tab.** 4,925 words organised by CEFR level: A1 893, A2 787, B1 689, B2 1,291, C1 1,265. Word levels come from the Oxford 3000 / Oxford 5000 lists. Tap a word to see its Arabic meaning, its explanation in English, an example sentence, its IPA and pronunciation buttons for both accents. 177 common words also ship with a written Arabic meaning and example sentence, so they work offline.
 
-**Also included:** Dictionary search, Favorites, History, Contact (تواصل معنا) and Settings (theme, speech speed, voice test, clearing saved data).
+**5 words today and a day streak.** The Home page picks five words from the A1 and A2 lists for the day, keeps them across a reload, and counts the days you come back.
+
+**Quiz from Favorites.** A saved word, four Arabic meanings, scored as you go. It reads only what is on the device, so it works offline.
+
+**My phrases.** Any corrected sentence can be saved with Add to my phrases and read again later, with US and UK pronunciation.
+
+**English level test.** Fifty questions across grammar, vocabulary and reading, timed at 20 minutes, scored to a CEFR level from A1 to C1 with what to work on next. The bank ships with the app, so it works offline.
+
+**Arabic / English interface.** The whole interface switches language from the header or Settings, including a right-to-left layout. The words being learned stay English.
+
+**Also included:** Dictionary search, Favorites, History, Contact (تواصل معنا) and Settings (theme, language, speech speed, voice test, clearing saved data).
 
 ## The contact form
 
@@ -28,7 +38,7 @@ No secret is stored in the front end: the page only knows the public web-app URL
 | --- | --- | --- |
 | Grammar (main) | Cloudflare Workers AI, behind `worker/` | no API key, 10,000 free neurons a day |
 | Grammar (fallback) | [LanguageTool](https://languagetool.org) public API | about 20 requests per minute for anonymous use |
-| Dictionary | [dictionaryapi.dev](https://dictionaryapi.dev) | IPA, audio, definitions |
+| Dictionary | [Open Dictionary API](https://opendictionary.dev) | IPA by accent, recorded audio from Wikimedia Commons, definitions; keyless and CORS-open (dictionaryapi.dev now blocks browsers) |
 | Extra examples | [Wiktionary REST API](https://en.wiktionary.org/api/rest_v1/) | used when the dictionary has no example |
 | Arabic meaning | Google Translate public endpoint, then [MyMemory](https://mymemory.translated.net) | free, rate limited |
 | Contact form | Google Apps Script + Sheets + Mail | one deployment of `contact-apps-script/Code.gs` |
@@ -39,9 +49,10 @@ Every request has a timeout, and every screen has a readable fallback, so a slow
 
 ```
 index.html
-css/style.css, responsive.css, themes.css
-assets/ASI-logo.svg
-js/app.js, ui.js, checker.js, dictionary.js, vocab.js, vocab-data.js
+css/style.css, responsive.css, themes.css, rtl.css
+assets/ASI-logo.svg, favicon-32.png, favicon-192.png, apple-touch-icon.png, og-cover.png
+js/app.js, ui.js, i18n.js, checker.js, dictionary.js, vocab.js, vocab-data.js
+js/daily.js, quiz.js, placement.js, placement-data.js
 js/api.js, ai-grammar.js, local-grammar.js, speech.js, storage.js, utils.js, contact.js
 js/engine/...            old rule engine, kept but no longer loaded
 contact-apps-script/Code.gs   one-time backend for the contact form
@@ -50,7 +61,7 @@ sitemap.xml, robots.txt
 README-AR.md
 ```
 
-`index.html` carries the Google Search Console verification tag in its `<head>`; `robots.txt` points to `sitemap.xml`.
+`index.html` carries the Google Search Console verification tag in its `<head>`, the canonical URL, the Open Graph and Twitter card tags, and the WebApplication / Organization JSON-LD block. The home page is also written as plain HTML inside `<main id="content">` so a crawler, or a browser with JavaScript off, sees the real content; `js/ui.js` redraws the same markup when the app starts. `robots.txt` points to `sitemap.xml`.
 
 The old rule engine in `js/engine/` is kept in the repo for reference. Its rules produced incorrect corrections (for example it left `he are going` unchanged and flagged correct sentences), so LanguageTool is now the corrector and `js/local-grammar.js` is the offline fallback.
 
