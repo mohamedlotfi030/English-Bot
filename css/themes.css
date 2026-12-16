@@ -1,60 +1,106 @@
 /* ==========================================================
-   English-Bot
-   Theme System
-   Version 1.0
-========================================================== */
-
-/* ==========================================================
-   Dark Theme (Default)
+   إنجليزي صح  ·  سكينة / Serenity
+   Calm and encouraging
+   Drop-in replacement for css/themes.css.
+   Requires the token substitutions in style.css (see style-tokens.patch).
 ========================================================== */
 
 :root{
 
-    --primary:#4f46e5;
-    --primary-hover:#4338ca;
+    color-scheme:dark;
 
-    --success:#22c55e;
-    --warning:#f59e0b;
-    --danger:#ef4444;
-    --info:#0ea5e9;
+    --bg:#0E1614;                             /* page background */
+    --surface:#16211E;                        /* cards, sidebar, header, footer */
+    --surface-2:#1F2C28;                      /* tiles, chips, inputs' neighbours */
+    --surface-3:#273632;                      /* hover state for tiles and secondary buttons */
+    --border:#2C3B36;                         /* hairlines */
+    --border-strong:#3A4C46;                  /* emphasis lines, scrollbar */
+    --text:#ECF2EF;                           /* main reading text */
+    --text-muted:#A9BAB3;                     /* hints, captions, labels */
+    --primary:#6FC3AE;                        /* brand + main action */
+    --primary-hover:#8AD3C1;
+    --primary-contrast:#0B1311;               /* text on primary */
+    --success:#6FCB8E;
+    --success-contrast:#08130C;
+    --warning:#E9C46A;
+    --warning-contrast:#1A1305;
+    --danger:#F08A8A;
+    --danger-contrast:#1A0808;
+    --info:#7FC4E8;
+    --heart:#F0A0B8;                          /* favourite heart */
+    --level-a1:#6FCB8E;
+    --level-a2:#7FC4E8;
+    --level-b1:#B3A0F0;
+    --level-b2:#E9C46A;
+    --level-c1:#F08A8A;
+    --hero-from:#1D4A41;                      /* welcome banner gradient start */
+    --hero-to:#12241F;                        /* welcome banner gradient end */
+    --hero-text:#F2F8F5;                      /* text on the banner */
+    --scrim:rgba(4,10,8,.56);                 /* behind the word card */
+    --shadow:0 15px 35px rgba(0,0,0,.35);
+    --shadow-hover:0 12px 30px rgba(0,0,0,.4);
+    --focus:#8AD3C1;                          /* keyboard focus ring */
 
-    --background:#0f172a;
-    --surface:#1e293b;
-    --surface-light:#334155;
+    /* old names kept so existing rules keep working */
+    --background:var(--bg);
+    --surface-light:var(--surface-2);
+    --text-light:var(--text-muted);
 
-    --border:#475569;
-
-    --text:#f8fafc;
-    --text-light:#cbd5e1;
-
-    --shadow:0 15px 35px rgba(0,0,0,.25);
+    --radius:16px;
+    --transition:.25s ease;
+    --sidebar-width:270px;
 
 }
-
-/* ==========================================================
-   Light Theme
-========================================================== */
 
 body.light{
 
-    --background:#f8fafc;
+    color-scheme:light;
 
-    --surface:#ffffff;
+    --bg:#F4F7F5;                             /* page background */
+    --surface:#FFFFFF;                        /* cards, sidebar, header, footer */
+    --surface-2:#E8EFEA;                      /* tiles, chips, inputs' neighbours */
+    --surface-3:#DCE7E0;                      /* hover state for tiles and secondary buttons */
+    --border:#D3DED7;                         /* hairlines */
+    --border-strong:#B9C9C0;                  /* emphasis lines, scrollbar */
+    --text:#182420;                           /* main reading text */
+    --text-muted:#54655D;                     /* hints, captions, labels */
+    --primary:#256B5C;                        /* brand + main action */
+    --primary-hover:#1C5548;
+    --primary-contrast:#FFFFFF;               /* text on primary */
+    --success:#1F7A4D;
+    --success-contrast:#FFFFFF;
+    --warning:#8A5A06;
+    --warning-contrast:#FFFFFF;
+    --danger:#A32B2B;
+    --danger-contrast:#FFFFFF;
+    --info:#1F6A8C;
+    --heart:#B03A63;                          /* favourite heart */
+    --level-a1:#1F7A4D;
+    --level-a2:#1F6A8C;
+    --level-b1:#5B3FBF;
+    --level-b2:#8A5A06;
+    --level-c1:#A32B2B;
+    --hero-from:#256B5C;                      /* welcome banner gradient start */
+    --hero-to:#153F36;                        /* welcome banner gradient end */
+    --hero-text:#FFFFFF;                      /* text on the banner */
+    --scrim:rgba(18,30,26,.28);               /* behind the word card */
+    --shadow:0 10px 25px rgba(21,45,36,.10);
+    --shadow-hover:0 12px 30px rgba(21,45,36,.14);
+    --focus:#256B5C;                          /* keyboard focus ring */
 
-    --surface-light:#e2e8f0;
+    /* old names kept so existing rules keep working */
+    --background:var(--bg);
+    --surface-light:var(--surface-2);
+    --text-light:var(--text-muted);
 
-    --border:#cbd5e1;
-
-    --text:#0f172a;
-
-    --text-light:#475569;
-
-    --shadow:0 10px 25px rgba(0,0,0,.08);
+    --radius:16px;
+    --transition:.25s ease;
+    --sidebar-width:270px;
 
 }
 
 /* ==========================================================
-   Smooth Theme Animation
+   Shared behaviour that is not a colour
 ========================================================== */
 
 body,
@@ -79,151 +125,29 @@ table,
 
 }
 
-/* ==========================================================
-   Light Theme Fixes
-========================================================== */
+/* A visible keyboard focus ring: the app is used by beginners,
+   many of them on a keyboard, so focus must be visible. */
 
-body.light .hero{
+:focus-visible{
 
-    color:#ffffff;
-
-    text-shadow:0 1px 2px rgba(0,0,0,.25);
-
-}
-
-body.light input,
-body.light textarea,
-body.light select{
-
-    background:#ffffff;
+    outline:2px solid var(--focus);
+    outline-offset:2px;
+    border-radius:6px;
 
 }
-
-body.light table{
-
-    background:#ffffff;
-
-}
-
-body.light .nav-item:hover{
-
-    background:#e2e8f0;
-
-}
-
-body.light .word-chip{
-
-    background:#e2e8f0;
-
-    color:#0f172a;
-
-}
-
-body.light .audio-btn{
-
-    background:#e2e8f0;
-
-    color:#0f172a;
-
-}
-
-body.light .card{
-
-    box-shadow:var(--shadow);
-
-}
-
-body.light #toast{
-
-    background:#ffffff;
-
-    color:#0f172a;
-
-}
-
-body.light .modal{
-
-    background:#ffffff;
-
-}
-
-/* ==========================================================
-   Custom Color Classes
-========================================================== */
-
-.text-primary{
-
-    color:var(--primary);
-
-}
-
-.text-success{
-
-    color:var(--success);
-
-}
-
-.text-danger{
-
-    color:var(--danger);
-
-}
-
-.text-warning{
-
-    color:var(--warning);
-
-}
-
-.bg-primary{
-
-    background:var(--primary);
-
-}
-
-.bg-success{
-
-    background:var(--success);
-
-}
-
-.bg-danger{
-
-    background:var(--danger);
-
-}
-
-.bg-warning{
-
-    background:var(--warning);
-
-}
-
-/* ==========================================================
-   Selection
-========================================================== */
 
 ::selection{
 
     background:var(--primary);
-
-    color:#ffffff;
-
-}
-
-/* ==========================================================
-   Focus Accessibility
-========================================================== */
-
-button:focus,
-input:focus,
-textarea:focus,
-select:focus{
-
-    outline:none;
+    color:var(--primary-contrast);
 
 }
 
-/* ==========================================================
-   End Theme File
-========================================================== */
+.text-primary{ color:var(--primary); }
+.text-success{ color:var(--success); }
+.text-danger{ color:var(--danger); }
+.text-warning{ color:var(--warning); }
+.bg-primary{ background:var(--primary); }
+.bg-success{ background:var(--success); }
+.bg-danger{ background:var(--danger); }
+.bg-warning{ background:var(--warning); }
