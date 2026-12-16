@@ -1,0 +1,19 @@
+name = "english-fix"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+account_id = "3940b3139e012696fd79ce38638b32ec"
+
+# Workers AI: no API key, no secret. The binding below is all the Worker needs.
+[ai]
+binding = "AI"
+
+[vars]
+# Quality first. About 160 checks a day inside the free 10,000 neurons.
+MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+
+# Cheaper model: about 1,000 checks a day inside the free tier, weaker on
+# Arabic explanations. Swap the line above for:
+# MODEL = "@cf/meta/llama-3.1-8b-instruct-fp8-fast"
+
+# Only these sites may call the Worker. Add your own domain if it changes.
+ALLOWED_ORIGINS = "https://mohamedlotfi030.github.io,http://localhost:8000,http://127.0.0.1:8000"
