@@ -187,3 +187,183 @@
         min-width:auto;
     }
 }
+
+/* ==========================================================
+   Version 8 mobile tuning
+========================================================== */
+
+@media (max-width:768px){
+
+    .card{
+
+        padding:18px;
+
+        border-radius:14px;
+
+        margin-bottom:16px;
+
+    }
+
+    .card-head h2{
+
+        font-size:19px;
+
+    }
+
+    .corrected-text{
+
+        font-size:17px;
+
+    }
+
+    .original-text{
+
+        font-size:15px;
+
+    }
+
+    .word-grid{
+
+        grid-template-columns:repeat(auto-fill,minmax(104px,1fr));
+
+        gap:8px;
+
+    }
+
+    .word-tile{
+
+        padding:11px;
+
+        min-height:60px;
+
+    }
+
+    .word-tile-text{
+
+        font-size:14px;
+
+    }
+
+    .level-tab{
+
+        padding:8px 12px;
+
+        font-size:13px;
+
+        flex:1 1 auto;
+
+        justify-content:center;
+
+    }
+
+    .search-row{
+
+        flex-direction:column;
+
+    }
+
+    .search-row .btn{
+
+        width:100%;
+
+    }
+
+    .action-row .btn{
+
+        flex:1 1 100%;
+
+    }
+
+    .settings-row{
+
+        flex-direction:column;
+
+        align-items:flex-start;
+
+    }
+
+    .settings-row .btn{
+
+        width:100%;
+
+    }
+
+    .sheet{
+
+        position:fixed;
+
+        left:0;
+
+        right:0;
+
+        bottom:0;
+
+        top:auto;
+
+        width:100%;
+
+        max-height:92vh;
+
+        border-radius:22px 22px 0 0;
+
+        padding:22px 18px calc(22px + env(safe-area-inset-bottom));
+
+        animation:sheet-up .25s ease;
+
+    }
+
+    .word-title{
+
+        font-size:24px;
+
+    }
+
+    .arabic{
+
+        font-size:20px;
+
+    }
+
+    .pron-row .audio-btn{
+
+        flex:1 1 45%;
+
+    }
+
+    #toast{
+
+        left:14px;
+
+        right:14px;
+
+        bottom:14px;
+
+        text-align:center;
+
+    }
+
+}
+
+@keyframes sheet-up{
+
+    from{ transform:translateY(28px); opacity:.6; }
+
+    to{ transform:translateY(0); opacity:1; }
+
+}
+
+@media (max-width:420px){
+
+    .word-grid{
+
+        grid-template-columns:repeat(auto-fill,minmax(96px,1fr));
+
+    }
+
+    .level-tab-count{
+
+        display:none;
+
+    }
+
+}
