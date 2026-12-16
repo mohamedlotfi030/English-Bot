@@ -9,7 +9,11 @@
           content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
     <meta name="description"
-          content="English-Bot is an English learning assistant: grammar checking, correction with American and British pronunciation, and a CEFR vocabulary list (A1 to C1) with Arabic meanings.">
+          content="تعلّم اللغة الإنجليزية. Grammar checking, correction with American and British pronunciation, and a CEFR vocabulary list (A1 to C1) with Arabic meanings.">
+
+    <meta name="application-name" content="إنجليزي صح">
+
+    <meta name="apple-mobile-web-app-title" content="إنجليزي صح">
 
     <meta name="keywords"
           content="English, Grammar, Vocabulary, CEFR, Pronunciation, Arabic">
@@ -18,7 +22,9 @@
 
     <meta name="theme-color" content="#0f172a">
 
-    <title>English-Bot | Grammar &amp; Vocabulary</title>
+    <meta name="google-site-verification" content="i31UJEdVxPyPYTNIURXRrzcVMBayJY67xHU7uQ_e-KQ" />
+
+    <title>إنجليزي صح | تعلّم اللغة الإنجليزية</title>
 
     <link rel="icon" type="image/svg+xml" href="./assets/ASI-logo.svg">
 
@@ -53,15 +59,15 @@
         <div class="logo">
 
             <img src="./assets/ASI-logo.svg"
-                 alt="English-Bot logo"
+                 alt="إنجليزي صح"
                  width="46"
                  height="46">
 
             <div>
 
-                <h2>English-Bot</h2>
+                <h2 lang="ar">إنجليزي صح</h2>
 
-                <small>Powered by A.S.I</small>
+                <small lang="ar">تعلّم اللغة الإنجليزية</small>
 
             </div>
 
@@ -99,6 +105,11 @@
                 <span>History</span>
             </button>
 
+            <button class="nav-item" data-page="contact">
+                <i class="fa-solid fa-envelope"></i>
+                <span>Contact</span>
+            </button>
+
             <button class="nav-item" data-page="settings">
                 <i class="fa-solid fa-gear"></i>
                 <span>Settings</span>
@@ -107,7 +118,7 @@
         </nav>
 
         <div class="sidebar-footer">
-            <small>Version 8.0</small>
+            <small>Version 8.0 · 16 Dec 2026</small>
         </div>
 
     </aside>
@@ -121,6 +132,8 @@
         <header class="header">
 
             <div class="header-left">
+
+                <span class="header-brand" lang="ar">إنجليزي صح</span>
 
                 <h1 id="pageTitle">Home</h1>
 
@@ -150,7 +163,9 @@
 
         <footer class="footer">
 
-            <p>© 2026 English-Bot</p>
+            <p>© 2026 تعلّم اللغة الإنجليزية</p>
+
+            <p><a class="footer-link" href="#" data-page="contact">تواصل معنا</a></p>
 
             <p>Powered by A.S.I</p>
 
@@ -187,6 +202,7 @@
 <script src="./js/speech.js"></script>
 <script src="./js/api.js"></script>
 <script src="./js/local-grammar.js"></script>
+<script src="./js/ai-grammar.js"></script>
 
 <!-- ==================================================
      FEATURES
@@ -196,6 +212,8 @@
 <script src="./js/dictionary.js"></script>
 <script src="./js/vocab-data.js"></script>
 <script src="./js/vocab.js"></script>
+
+<script src="./js/contact.js"></script>
 
 <!-- ==================================================
      APPLICATION
