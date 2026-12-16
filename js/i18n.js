@@ -314,6 +314,9 @@ const I18N = (() => {
             "dict.from_dictionary": "From the dictionary, not from the 4,925-word list",
             "dict.from_list": "In the word list",
             "dict.save_this": "Save to Favorites",
+            "dict.video.play": "Play",
+            "dict.video.pause": "Pause",
+            "dict.video.next": "Next example",
             "dict.video.title": "Hear a real person say it",
             "dict.video.note": "Real clips of people saying this word in videos. Loaded from YouGlish; needs a connection.",
             "dict.video.open": "Open this word on YouGlish",
@@ -411,6 +414,8 @@ const I18N = (() => {
             "common.close": "Close",
             "common.offline": "You are offline: basic checks only.",
             "common.online": "You are back online.",
+            "common.page_failed": "That page did not open. The previous screen is still here.",
+            "common.lang_failed": "The language could not be changed, so the previous one is still on.",
             "common.no_speech": "This browser cannot read text aloud.",
             "common.no_voice_uk": "No British voice on this device, using the default voice.",
             "common.no_voice_us": "No American voice on this device, using the default voice.",
@@ -717,7 +722,10 @@ const I18N = (() => {
             "dict.from_dictionary": "من القاموس، وليست في قائمة 4,925 كلمة",
             "dict.from_list": "ضمن قائمة الكلمات",
             "dict.save_this": "احفظها في المفضلة",
-            "dict.video.title": "اسمع شخصاً حقيقياً ينطقها",
+                        "dict.video.play": "شغّل",
+            "dict.video.pause": "إيقاف مؤقت",
+            "dict.video.next": "مثال آخر",
+"dict.video.title": "اسمع شخصاً حقيقياً ينطقها",
             "dict.video.note": "مقاطع حقيقية لأشخاص ينطقون هذه الكلمة. تُحمَّل من YouGlish وتحتاج اتصالاً بالإنترنت.",
             "dict.video.open": "افتح هذه الكلمة على YouGlish",
             "dict.video.blocked": "لم يُحمَّل مشغل الفيديو هنا. افتح الكلمة على YouGlish بدلاً منه.",
@@ -811,7 +819,9 @@ const I18N = (() => {
             "common.close": "إغلاق",
             "common.offline": "أنت بدون إنترنت: الفحص الأساسي فقط.",
             "common.online": "عاد الاتصال بالإنترنت.",
-            "common.no_speech": "هذا المتصفح لا يستطيع قراءة النص بصوت عالٍ.",
+                        "common.page_failed": "لم تُفتح هذه الصفحة. الشاشة السابقة لا تزال كما هي.",
+            "common.lang_failed": "تعذّر تغيير اللغة، فبقيت اللغة السابقة.",
+"common.no_speech": "هذا المتصفح لا يستطيع قراءة النص بصوت عالٍ.",
             "common.no_voice_uk": "لا يوجد صوت بريطاني على هذا الجهاز، يُستخدم الصوت الافتراضي.",
             "common.no_voice_us": "لا يوجد صوت أمريكي على هذا الجهاز، يُستخدم الصوت الافتراضي.",
             "common.fav_added": "أُضيفت «{word}» إلى المفضلة.",
@@ -930,21 +940,57 @@ const I18N = (() => {
     /** Change the language, remember it and redraw the interface. */
     function set(next, options) {
 
+        const previous = lang;
+
         lang = normalise(next);
 
-        if (typeof saveData === "function") saveData("englishbot_lang", lang);
+        try {
 
-        apply();
+            apply();
 
-        if (!options || options.redraw !== false) {
+            if (!options || options.redraw !== false) {
 
-            if (typeof UI !== "undefined" && UI.refresh) UI.refresh();
+                if (typeof UI !== "undefined" && UI.refresh) UI.refresh();
+            }
+
+            // A redraw that left the page empty counts as a failure: put
+            // the previous language back rather than show a blank screen.
+            const content = document.getElementById("content");
+
+            if (content && !content.innerHTML.trim()) throw new Error("empty-page");
+
+            if (typeof saveData === "function") saveData("englishbot_lang", lang);
+
+            return true;
+
+        }
+
+        catch (error) {
+
+            lang = previous;
+
+            try { apply(); } catch (again) { /* keep the page as it is */ }
+
+            try {
+
+                if (typeof UI !== "undefined" && UI.refresh) UI.refresh();
+
+            }
+
+            catch (again) { /* the previous page is already drawn */ }
+
+            if (typeof showToast === "function") {
+
+                showToast(t("common.lang_failed"), "error");
+            }
+
+            return false;
         }
     }
 
     function toggle() {
 
-        set(lang === "ar" ? "en" : "ar");
+        return set(lang === "ar" ? "en" : "ar");
     }
 
     /** Read the remembered language (default English). */

@@ -240,11 +240,29 @@ const WordView = (() => {
 
                     </div>
 
+                    <p class="video-caption" id="wordVideoCaption" dir="ltr"></p>
+
                     <div class="video-holder" id="wordVideoHolder">
 
                         <button class="btn btn-secondary" id="wordVideoLoad" type="button">
 
                             <i class="fa-solid fa-play" aria-hidden="true"></i> ${escapeHtml(t("dict.video.load"))}
+
+                        </button>
+
+                    </div>
+
+                    <div class="video-controls hidden" id="wordVideoControls">
+
+                        <button class="btn btn-primary" id="wordVideoPlay" type="button">
+
+                            <i class="fa-solid fa-play" aria-hidden="true"></i> <span>${escapeHtml(t("dict.video.play"))}</span>
+
+                        </button>
+
+                        <button class="btn btn-secondary" id="wordVideoNext" type="button">
+
+                            <i class="fa-solid fa-forward-step" aria-hidden="true"></i> ${escapeHtml(t("dict.video.next"))}
 
                         </button>
 
@@ -1018,25 +1036,7 @@ const WordView = (() => {
 
                 script = null;
 
-                const list = waiting.slice();
-
-                waiting = [];
-
-                list.forEach(entry => {
-
-                    try {
-
-                        entry();
-
-                    }
-
-                    catch (error) {
-
-                        /* reported through the fallback line */
-
-                    }
-
-                });
+                flush();
 
             };
 
@@ -1044,13 +1044,39 @@ const WordView = (() => {
 
         }
 
-        function mount(holder, word, onFail) {
+        /** Turn YouGlish's caption payload into a readable sentence. */
+        function cleanCaption(value) {
+
+            let text = String(value || "");
+
+            try {
+
+                text = decodeURIComponent(text);
+
+            }
+
+            catch (error) {
+
+                /* already decoded */
+
+            }
+
+            return text.replace(/\[\[\[/g, "").replace(/\]\]\]/g, "").replace(/\s+/g, " ").trim();
+
+        }
+
+        /**
+         * Mount a constrained player: the video itself takes no taps
+         * (no scrubber, no stray drag), the sentence is shown above it,
+         * playback stops when the sentence ends, and Next moves on.
+         */
+        function mount(holder, word, hooks) {
 
             counter += 1;
 
             const id = "yg-widget-" + counter;
 
-            const width = Math.max(280, Math.min(holder.clientWidth || 320, 640));
+            const width = Math.max(260, Math.min(holder.clientWidth || 320, 560));
 
             const anchor = document.createElement("a");
 
@@ -1064,47 +1090,76 @@ const WordView = (() => {
 
             anchor.setAttribute("data-width", String(width));
 
-            anchor.setAttribute("data-height", "260");
+            anchor.setAttribute("data-height", "220");
 
             anchor.setAttribute("data-components", "255");
 
-            anchor.setAttribute("data-auto-start", "1");
+            anchor.setAttribute("data-auto-start", "0");
 
             holder.innerHTML = "";
 
             holder.appendChild(anchor);
 
+            const fail = () => {
+
+                holder.innerHTML = "";
+
+                if (hooks && hooks.onFail) hooks.onFail();
+
+            };
+
             ensure(ok => {
 
                 if (!ok || typeof window.YG === "undefined") {
 
-                    holder.innerHTML = "";
-
-                    onFail();
+                    fail();
 
                     return;
-
                 }
+
+                let widget = null;
 
                 try {
 
-                    const widget = new window.YG.Widget(id, {
+                    widget = new window.YG.Widget(id, {
 
                         width,
 
-                        height: 260,
+                        height: 220,
 
                         events: {
 
                             onFetchDone(event) {
 
-                                if (event && event.totalResult === 0) {
+                                if (event && event.totalResult === 0) fail();
 
-                                    holder.innerHTML = "";
+                            },
 
-                                    onFail();
+                            onCaptionChange(event) {
 
-                                }
+                                const text = cleanCaption(event && (event.caption || event.text));
+
+                                if (text && hooks && hooks.onCaption) hooks.onCaption(text);
+
+                            },
+
+                            onVideoChange() {
+
+                                if (hooks && hooks.onCaption) hooks.onCaption("");
+
+                            },
+
+                            onCaptionConsumed() {
+
+                                try { widget.pause(); } catch (error) { /* ignore */ }
+
+                                if (hooks && hooks.onPlaying) hooks.onPlaying(false);
+
+                            },
+
+                            onPlayerStateChange(event) {
+
+                                if (hooks && hooks.onPlaying) hooks.onPlaying(!!(event && event.state === 1));
 
                             }
 
@@ -1118,11 +1173,12 @@ const WordView = (() => {
 
                 catch (error) {
 
-                    holder.innerHTML = "";
+                    fail();
 
-                    onFail();
-
+                    return;
                 }
+
+                if (hooks && hooks.onReady) hooks.onReady(widget);
 
             });
 
@@ -1140,7 +1196,31 @@ const WordView = (() => {
 
         const fallback = container.querySelector("#wordVideoFallback");
 
+        const caption = container.querySelector("#wordVideoCaption");
+
+        const controls = container.querySelector("#wordVideoControls");
+
+        const playButton = container.querySelector("#wordVideoPlay");
+
+        const nextButton = container.querySelector("#wordVideoNext");
+
         if (!button || !holder) return;
+
+        let widget = null;
+
+        let playing = false;
+
+        function setPlaying(value) {
+
+            playing = !!value;
+
+            if (!playButton) return;
+
+            playButton.innerHTML = '<i class="fa-solid ' + (playing ? "fa-pause" : "fa-play") + '" aria-hidden="true"></i> ' +
+
+                '<span>' + escapeHtml(t(playing ? "dict.video.pause" : "dict.video.play")) + "</span>";
+
+        }
 
         button.addEventListener("click", () => {
 
@@ -1156,13 +1236,81 @@ const WordView = (() => {
 
             button.innerHTML = '<span class="spinner"></span>';
 
-            Video.mount(holder, state.word, () => {
+            Video.mount(holder, state.word, {
 
-                if (fallback) fallback.classList.remove("hidden");
+                onFail() {
+
+                    if (fallback) fallback.classList.remove("hidden");
+
+                },
+
+                onCaption(text) {
+
+                    if (!caption) return;
+
+                    caption.textContent = text;
+
+                    caption.classList.toggle("is-empty", !text);
+
+                },
+
+                onPlaying(value) {
+
+                    setPlaying(value);
+
+                },
+
+                onReady(instance) {
+
+                    widget = instance;
+
+                    if (controls) controls.classList.remove("hidden");
+
+                    setPlaying(false);
+
+                }
 
             });
 
         });
+
+        if (playButton) {
+
+            playButton.addEventListener("click", () => {
+
+                if (!widget) return;
+
+                try {
+
+                    if (playing) widget.pause();
+
+                    else widget.play();
+
+                }
+
+                catch (error) {
+
+                    if (fallback) fallback.classList.remove("hidden");
+
+                }
+
+            });
+
+        }
+
+        if (nextButton) {
+
+            nextButton.addEventListener("click", () => {
+
+                if (!widget) return;
+
+                if (caption) caption.textContent = "";
+
+                try { widget.next(); } catch (error) { /* ignore */ }
+
+            });
+
+        }
 
     }
 
@@ -1177,6 +1325,15 @@ const WordView = (() => {
 const WordSheet = (() => {
 
     let opened = false;
+
+    let openState = null;
+
+    /** What is open right now, so a language switch can redraw it. */
+    function current() {
+
+        return openState;
+
+    }
 
     function close() {
 
@@ -1193,6 +1350,8 @@ const WordSheet = (() => {
         }
 
         opened = false;
+
+        openState = null;
 
         document.body.classList.remove("sheet-open");
 
@@ -1212,7 +1371,7 @@ const WordSheet = (() => {
 
     }
 
-    function open(word, level, pos) {
+    function open(word, level, pos, options) {
 
         const container = document.getElementById("modalContainer");
 
@@ -1240,6 +1399,8 @@ const WordSheet = (() => {
 
         opened = true;
 
+        openState = { word, level, pos, options };
+
         const closeButton = document.getElementById("sheetClose");
 
         if (closeButton) closeButton.addEventListener("click", close);
@@ -1250,7 +1411,7 @@ const WordSheet = (() => {
 
         });
 
-        WordView.load(document.getElementById("sheetBody"), word, level, pos);
+        WordView.load(document.getElementById("sheetBody"), word, level, pos, options);
 
     }
 
@@ -1260,7 +1421,7 @@ const WordSheet = (() => {
 
     }
 
-    return { open, close, isOpen };
+    return { open, close, isOpen, current };
 
 })();
 

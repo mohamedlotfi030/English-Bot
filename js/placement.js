@@ -1824,6 +1824,33 @@ const Placement = (() => {
 
     function mount() {
 
+        // A run in progress survives a redraw (a language switch, for
+        // example): the same screen comes back with its clock running.
+        if (state && !state.done) {
+
+            const section = currentSection();
+
+            if (!section) {
+
+                renderIntro();
+
+                return;
+            }
+
+            if (section.phase === "intro") renderSectionIntro();
+
+            else if (section.phase === "ended") renderSectionEnd();
+
+            else {
+
+                startTimer();
+
+                renderItem();
+            }
+
+            return;
+        }
+
         stopTimer();
 
         state = null;

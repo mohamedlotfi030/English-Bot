@@ -176,9 +176,25 @@ const UI = (() => {
 
             langBtn.addEventListener("click", () => {
 
+                // Remember an open word card so it comes back in the
+                // other language instead of disappearing.
+                const open = (typeof WordSheet !== "undefined" && WordSheet.isOpen() && WordSheet.current)
+
+                    ? WordSheet.current()
+
+                    : null;
+
                 WordSheet.close();
 
-                I18N.toggle();
+                const ok = I18N.toggle();
+
+                if (ok === false) return;
+
+                if (open && typeof WordSheet !== "undefined") {
+
+                    WordSheet.open(open.word, open.level, open.pos, open.options);
+
+                }
 
             });
         }
@@ -274,7 +290,26 @@ const UI = (() => {
 
         closeSidebar();
 
-        render(page);
+        // A page render must never leave the learner with an empty
+        // screen. If one throws, the previous screen is put back and a
+        // message says what happened.
+        const content = el("content");
+
+        const snapshot = content ? content.innerHTML : "";
+
+        try {
+
+            render(page);
+
+        }
+
+        catch (error) {
+
+            if (content) content.innerHTML = snapshot;
+
+            if (typeof showToast === "function") showToast(t("common.page_failed"), "error");
+
+        }
 
         if (!options || options.scroll !== false) scrollPageTop("instant");
 
