@@ -348,6 +348,18 @@ const WordView = (() => {
 
                         </a>
 
+                        <a class="link-btn video-open" id="wordVideoPhrase"
+
+                           href="https://playphrase.me/#/search?q=${encodeURIComponent(String(word || "").toLowerCase())}"
+
+                           target="_blank" rel="noopener noreferrer">
+
+                            <i class="fa-solid fa-film" aria-hidden="true"></i>
+
+                            Playphrase
+
+                        </a>
+
                     </div>
 
                     <p class="video-caption" id="wordVideoCaption" dir="ltr"></p>
@@ -1268,7 +1280,7 @@ const WordView = (() => {
 
             const id = "yg-widget-" + counter;
 
-            const width = Math.max(260, Math.min(holder.clientWidth || 320, 560));
+            const width = Math.max(260, holder.clientWidth || 320);
 
             const anchor = document.createElement("a");
 
@@ -1318,9 +1330,9 @@ const WordView = (() => {
                     // The player comes back taller than we asked (its own
                     // search row and accents sit above the video), so the
                     // box takes its real height, capped to the screen.
-                    const natural = Math.max(240, Math.round(frame.offsetHeight || 460));
+                    const natural = Math.max(320, Math.round(frame.offsetHeight || 460));
 
-                    const cap = Math.round(window.innerHeight * 0.56);
+                    const cap = Math.round(window.innerHeight * 0.75);
 
                     holder.style.height = Math.min(natural, cap) + "px";
 
