@@ -35,8 +35,23 @@
 
 @media (max-width:992px){
 
+    /* The shell keeps the same shape on a phone: the header stays
+       and the content column scrolls. The drawer is fixed, so it is
+       not part of the flow. */
+
     body{
-        overflow:auto;
+        overflow:hidden;
+    }
+
+    .app{
+        height:100vh;
+        height:100dvh;
+        overflow:hidden;
+    }
+
+    .main{
+        height:100vh;
+        height:100dvh;
     }
 
     .sidebar{
@@ -363,6 +378,158 @@
     .level-tab-count{
 
         display:none;
+
+    }
+
+}
+
+/* ==========================================================
+   Version 8.1: 5 words a day, quiz, phrases
+========================================================== */
+
+@media (max-width:768px){
+
+    .daily-list{
+
+        grid-template-columns:1fr;
+
+    }
+
+    .daily-head{
+
+        gap:10px;
+
+    }
+
+    .streak-box{
+
+        padding:7px 12px;
+
+    }
+
+    .quiz-word{
+
+        font-size:24px;
+
+    }
+
+    .phrase-row{
+
+        flex-direction:column;
+
+        align-items:flex-start;
+
+    }
+
+    .segmented{
+
+        width:100%;
+
+        justify-content:center;
+
+    }
+
+    .settings-row .segmented{
+
+        width:auto;
+
+    }
+
+}
+
+@media (max-width:480px){
+
+    .daily-item{
+
+        flex-wrap:wrap;
+
+    }
+
+    .daily-known{
+
+        width:100%;
+
+        justify-content:center;
+
+    }
+
+    .quiz-option{
+
+        padding:13px;
+
+        font-size:14px;
+
+    }
+
+    .quiz-word{
+
+        font-size:21px;
+
+    }
+
+    .phrase-item{
+
+        padding:12px;
+
+    }
+
+}
+
+@media (max-width:390px){
+
+    .streak-box{
+
+        width:100%;
+
+        justify-content:center;
+
+    }
+
+    .daily-head{
+
+        flex-direction:column;
+
+        align-items:stretch;
+
+    }
+
+}
+
+@media (max-width:480px){
+
+    .placement-prompt{
+
+        font-size:15.5px;
+
+    }
+
+    .placement-option{
+
+        padding:11px 12px;
+
+        font-size:14px;
+
+        gap:9px;
+
+    }
+
+    .placement-passage{
+
+        max-height:200px;
+
+        padding:12px;
+
+    }
+
+    .placement-actions .btn{
+
+        flex:1 1 100%;
+
+    }
+
+    .placement-row{
+
+        grid-template-columns:36px 1fr 40px;
 
     }
 

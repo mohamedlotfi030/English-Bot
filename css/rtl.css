@@ -1,0 +1,243 @@
+/* ==========================================================
+   إنجليزي صح
+   rtl.css
+   Right-to-left layout for the Arabic interface.
+
+   The flex layouts flip by themselves once <html dir="rtl"> is
+   set, so this file only fixes the places that name a side:
+   borders, absolute positions and the mobile drawer.
+
+   English content stays left-to-right: the words being learned,
+   the sentences, the definitions and the IPA are English even
+   when the interface is Arabic.
+========================================================== */
+
+/* ----------------------------------------------------------
+   The shell
+---------------------------------------------------------- */
+
+html[dir="rtl"] .sidebar{
+
+    border-right:none;
+
+    border-left:1px solid var(--border);
+
+}
+
+html[dir="rtl"] .nav-item{
+
+    text-align:right;
+
+}
+
+html[dir="rtl"] .action-link i,
+
+html[dir="rtl"] .dashboard .card .action-link i{
+
+    transform:scaleX(-1);
+
+}
+
+/* ----------------------------------------------------------
+   Search boxes: the icon moves to the right
+---------------------------------------------------------- */
+
+html[dir="rtl"] .search-box{
+
+    padding-left:20px;
+
+    padding-right:50px;
+
+}
+
+html[dir="rtl"] .search-box i{
+
+    left:auto;
+
+    right:18px;
+
+}
+
+/* ----------------------------------------------------------
+   Lists and cards that reserve space on one side
+---------------------------------------------------------- */
+
+html[dir="rtl"] .btn i{
+
+    margin-right:0;
+
+    margin-left:7px;
+
+}
+
+html[dir="rtl"] .howto-list{
+
+    padding-left:0;
+
+    padding-right:22px;
+
+}
+
+html[dir="rtl"] .definition-list{
+
+    padding-left:0;
+
+    padding-right:20px;
+
+}
+
+html[dir="rtl"] .word-head{
+
+    padding-right:0;
+
+    padding-left:40px;
+
+}
+
+html[dir="rtl"] #dictionaryResult .word-head{
+
+    padding-left:0;
+
+}
+
+html[dir="rtl"] .sheet-body{
+
+    padding-right:0;
+
+    padding-left:2px;
+
+}
+
+html[dir="rtl"] .sheet-close{
+
+    right:auto;
+
+    left:14px;
+
+}
+
+html[dir="rtl"] .arabic-inline{
+
+    margin-left:0;
+
+    margin-right:6px;
+
+}
+
+html[dir="rtl"] .fab{
+
+    right:auto;
+
+    left:30px;
+
+}
+
+/* ----------------------------------------------------------
+   English content keeps its own direction
+---------------------------------------------------------- */
+
+html[dir="rtl"] .word-title,
+html[dir="rtl"] .word-tile-text,
+html[dir="rtl"] .daily-word-text,
+html[dir="rtl"] .definition-list,
+html[dir="rtl"] .example-text,
+html[dir="rtl"] .corrected-text,
+html[dir="rtl"] .original-text,
+html[dir="rtl"] .issue-message,
+html[dir="rtl"] .issue-rule-en,
+html[dir="rtl"] .phrase-text,
+html[dir="rtl"] .phrase-original,
+html[dir="rtl"] .history-item p,
+html[dir="rtl"] .chip-example,
+html[dir="rtl"] .quiz-word,
+html[dir="rtl"] .fixed-from,
+html[dir="rtl"] .fixed-to,
+html[dir="rtl"] .ipa,
+html[dir="rtl"] .stat-number{
+
+    direction:ltr;
+
+    text-align:left;
+
+}
+
+html[dir="rtl"] .word-title,
+html[dir="rtl"] .quiz-word,
+html[dir="rtl"] .phrase-text{
+
+    unicode-bidi:isolate;
+
+}
+
+/* Typing English in the grammar box and the search boxes */
+html[dir="rtl"] #userInput,
+html[dir="rtl"] #dictionaryInput,
+html[dir="rtl"] #vocabSearch,
+html[dir="rtl"] #contactEmail,
+html[dir="rtl"] #contactWebsite{
+
+    direction:ltr;
+
+    text-align:left;
+
+}
+
+/* The Arabic explanation lines stay right-to-left */
+html[dir="rtl"] .issue-rule-ar,
+html[dir="rtl"] .arabic{
+
+    direction:rtl;
+
+    text-align:right;
+
+}
+
+/* ----------------------------------------------------------
+   Mobile drawer: slides in from the right
+---------------------------------------------------------- */
+
+@media (max-width:992px){
+
+    html[dir="rtl"] .sidebar{
+
+        left:auto;
+
+        right:-280px;
+
+    }
+
+    html[dir="rtl"] .sidebar.active{
+
+        left:auto;
+
+        right:0;
+
+    }
+
+    html[dir="rtl"] .sidebar{
+
+        border-left:none;
+
+        border-right:1px solid var(--border);
+
+    }
+
+}
+
+/* ----------------------------------------------------------
+   Small screens
+---------------------------------------------------------- */
+
+@media (max-width:480px){
+
+    html[dir="rtl"] .word-head{
+
+        padding-left:36px;
+
+    }
+
+}
+
+/* ==========================================================
+   End of rtl.css
+========================================================== */
