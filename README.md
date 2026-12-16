@@ -18,7 +18,7 @@ Search covers any English word, not only the 4,925 in the list. A word that is n
 
 Synonyms and opposites come from Datamuse, ranked by frequency and filtered to the word's part of speech; when Datamuse has nothing, the dictionary entry's own relations are used. Where a word genuinely has no synonym or no antonym in English (breakfast, chair), the box is not left empty: it shows related words from Datamuse's co-occurrence data, or the phrases the word actually appears in, mined from real Tatoeba sentences, with one line in Arabic saying there is no direct synonym or opposite. Nothing is invented. Example sentences come from the dictionary's own example, then the Tatoeba corpus, then Wiktionary. Nothing is ever written for the learner: if no source has an example, the card says there is none.
 
-The word card also carries a video block: a real person saying the word, through the YouGlish player (loaded only when the learner asks for it), plus a link that opens the word's YouGlish page in a new tab.
+The word card also carries a video block: a real person saying the word, through the YouGlish player, loaded only when the learner asks for it. The sentence being spoken is shown as a caption above the player, playback stops when that sentence ends, the video surface itself takes no taps (so there is no scrubber to drag by accident), and a Next example button moves to the next clip. A link opens the word's YouGlish page in a new tab as the fallback.
 
 **5 words today and a day streak.** The daily five come from your own level and the level above it, taken from the saved level test result: three from your level, two from the one above. Until the test has been taken the card shows no words at all, only a prompt to take the test, because A1 words are not useful to someone who may already be B2. A retake changes the level for the next day's five; the words already marked today stay marked. The streak counts the days on which words were marked, so it does not start or break on the days before the test.
 
@@ -92,6 +92,8 @@ The old rule engine in `js/engine/` is kept in the repo for reference. Its rules
 - The word card gained a synonym, an opposite, a sourced example sentence and the video pronunciation block.
 - The daily five words now wait for the level test and come from the learner's own level and the one above it. The streak counts days words were marked.
 - The palette is Glacier (blue with mint) in `css/themes.css`, and the `theme-color` meta matches it so the browser bar follows the theme.
+- Fixed: switching the interface to Arabic no longer paints a blank page. Two elements were parked at `left:-9999px` (the skip link and the contact form honeypot); in RTL that offset is measured from the right edge and widened the document by ten thousand pixels. Both are now clipped in place instead of moved off-screen.
+- The language switch keeps an open word card open, keeps a level test in progress running, and falls back to the previous language with a visible message if a redraw ever fails.
 
 ## Running locally
 
