@@ -1387,7 +1387,13 @@ tbody tr:hover{
 
     justify-content:center;
 
-    align-items:center;
+    /* Top-aligned under the sticky header, never centred over it:
+       --sheet-top is set from the real header height when a card opens. */
+    align-items:flex-start;
+
+    padding:var(--sheet-top, 74px) 12px 12px;
+
+    overflow:hidden;
 
     background:var(--scrim);
 
@@ -2762,7 +2768,11 @@ body.sheet-open{
 
     width:min(94%,620px);
 
-    max-height:88vh;
+    /* The whole card fits the viewport under the header and scrolls
+       inside itself, so no edge can be cut off on a phone. */
+    max-height:calc(100vh - var(--sheet-top, 74px) - 16px);
+
+    max-height:calc(100dvh - var(--sheet-top, 74px) - 16px);
 
     overflow-y:auto;
 
@@ -5509,3 +5519,114 @@ body.sheet-open .header{
     flex-wrap:wrap;
     margin-top:10px;
 }
+
+.word-role{
+    display:flex;
+    align-items:baseline;
+    gap:8px;
+    flex-wrap:wrap;
+    margin:8px 0 0;
+    font-size:13px;
+    color:var(--text);
+}
+
+.word-role-label{
+    font-size:11px;
+    font-weight:700;
+    letter-spacing:.05em;
+    text-transform:uppercase;
+    color:var(--text-muted);
+}
+
+.arabic-fallback{
+    display:block;
+    font-size:14px;
+    line-height:1.6;
+    direction:ltr;
+    text-align:left;
+    color:var(--text);
+}
+/* ==========================================================
+   Brand mark · Consistency English
+   Append this at the END of css/style.css so it wins on order.
+   ========================================================== */
+
+/* The header shows one of two mark files, depending on the theme. */
+.logo .logo-mark{
+    display:block;
+    width:46px;
+    height:46px;
+    flex:0 0 46px;
+}
+
+.logo .logo-mark--light{ display:none; }
+
+body.light .logo .logo-mark--dark{ display:none; }
+
+body.light .logo .logo-mark--light{ display:block; }
+
+/* Wordmark, stacked: "Consistency", the ENGLISH kicker, then the tagline.
+   In the 270px sidebar a one-line "Consistency English" crowds the mark,
+   so the second word rides underneath as a letter-spaced kicker. */
+.logo h2,
+.logo h2[lang="en"]{
+    font-family:"Inter","Segoe UI",Tahoma,sans-serif;
+    font-size:19px;
+    font-weight:700;
+    line-height:1.15;
+    letter-spacing:-.01em;
+    white-space:nowrap;
+}
+
+.logo .kicker{
+    font-family:"Inter","Segoe UI",Tahoma,sans-serif;
+    font-weight:700;
+    font-size:9.5px;
+    letter-spacing:.2em;
+    line-height:1.7;
+    color:var(--success);
+}
+
+/* Arabic tagline under the name. */
+.logo small,
+.logo small[lang="ar"]{
+    display:block;
+    font-size:11px;
+    font-weight:500;
+    line-height:1.6;
+    color:var(--text-muted);
+    opacity:.9;
+}
+
+/* Top-bar brand text on phones: now a Latin name, so it needs the Latin face. */
+.header-brand{
+    font-family:"Inter","Segoe UI",sans-serif;
+    font-weight:700;
+    letter-spacing:0;
+}
+
+/* The Latin wordmark is one unit: never let it break across lines
+   inside an Arabic sentence. */
+.hero h2 span[lang="en"],
+.home-how h2 span[lang="en"],
+.card h2 span[lang="en"]{
+    white-space:nowrap;
+}
+
+/* The wordmark is the way home: clickable, no lost focus ring. */
+.logo{
+    cursor:pointer;
+    text-decoration:none;
+    color:inherit;
+    border-radius:14px;
+    transition:var(--transition);
+}
+
+.logo:hover .logo-mark{ transform:translateY(-1px); }
+
+.logo:focus-visible{
+    outline:2px solid var(--primary);
+    outline-offset:4px;
+}
+
+.logo:active{ opacity:.9; }
