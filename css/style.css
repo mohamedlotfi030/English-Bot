@@ -1463,7 +1463,9 @@ tbody tr:hover{
 
     transform:translateY(0);
 
-    pointer-events:auto;
+    /* A toast is never a control: it must not swallow a tap meant for
+       whatever sits under it while it is on screen. */
+    pointer-events:none;
 
 }
 
