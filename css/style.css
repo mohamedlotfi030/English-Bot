@@ -1586,9 +1586,22 @@ tbody tr:hover{
 
     position:absolute;
 
-    left:-9999px;
+    /* Never park an element at left:-9999px: in RTL that offset is
+       measured from the right edge and widens the document by ten
+       thousand pixels, which paints as a blank page. Clip it instead. */
+    left:0;
 
     top:0;
+
+    width:1px;
+
+    height:1px;
+
+    overflow:hidden;
+
+    clip-path:inset(50%);
+
+    white-space:nowrap;
 
     z-index:9999;
 
@@ -1606,7 +1619,13 @@ tbody tr:hover{
 
 .skip-link:focus{
 
-    left:0;
+    width:auto;
+
+    height:auto;
+
+    overflow:visible;
+
+    clip-path:none;
 
 }
 
@@ -3409,7 +3428,8 @@ body.light .status-bad{
 
     position:absolute;
 
-    left:-9999px;
+    /* Same reason as the skip link: no negative offset, clip instead. */
+    left:0;
 
     top:auto;
 
@@ -3418,6 +3438,12 @@ body.light .status-bad{
     height:1px;
 
     overflow:hidden;
+
+    clip-path:inset(50%);
+
+    white-space:nowrap;
+
+    pointer-events:none;
 
 }
 
@@ -5446,4 +5472,40 @@ body.lang-ar .daily-head h2{
     font-size:12px;
     line-height:1.6;
     color:var(--text-muted);
+}
+
+/* With a word card open, the header controls (menu, language, theme)
+   must still be reachable: the sheet's scrim otherwise swallows the
+   tap and the language button does nothing. */
+body.sheet-open .header{
+    position:relative;
+    z-index:10002;
+}
+
+/* Video block: a short clip with the sentence above it. The video
+   itself takes no taps, so there is no scrubber to drag by accident. */
+.video-caption{
+    font-size:14px;
+    line-height:1.6;
+    color:var(--text);
+    background:var(--surface-3);
+    border-radius:10px;
+    padding:10px 12px;
+    margin:0 0 10px;
+    direction:ltr;
+    text-align:left;
+}
+
+.video-caption.is-empty,
+.video-caption:empty{ display:none; }
+
+.video-holder{ position:relative; overflow:hidden; border-radius:10px; }
+
+.video-holder > *{ pointer-events:none; }
+
+.video-controls{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    margin-top:10px;
 }
