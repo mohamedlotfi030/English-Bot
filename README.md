@@ -12,15 +12,32 @@ Arabic upload instructions: [README-AR.md](./README-AR.md)
 
 It does not call a sentence correct when its own rules can still see something wrong: a sentence with no verb is shown as "Partly corrected" with a "Still not right" note.
 
-**Vocabulary tab.** 4,925 words organised by CEFR level: A1 893, A2 787, B1 689, B2 1,291, C1 1,265. Word levels come from the Oxford 3000 / Oxford 5000 lists. Tap a word to see its Arabic meaning, its explanation in English, an example sentence, its IPA and pronunciation buttons for both accents. 177 common words also ship with a written Arabic meaning and example sentence, so they work offline.
+**Vocabulary tab.** 4,925 words organised by CEFR level: A1 893, A2 787, B1 689, B2 1,291, C1 1,265. Word levels come from the Oxford 3000 / Oxford 5000 lists. Tap a word to see its Arabic meaning, an English synonym, an English opposite, its explanation in English, a full example sentence, its IPA and pronunciation buttons for both accents. 177 common words also ship with a written Arabic meaning and example sentence, so they work offline.
 
-**5 words today and a day streak.** The Home page picks five words from the A1 and A2 lists for the day, keeps them across a reload, and counts the days you come back.
+Search covers any English word, not only the 4,925 in the list. A word that is not in the list is looked up and its card is shown in place of the empty state, marked "From the dictionary, not from the 4,925-word list", with the heart to save it to Favorites.
+
+Synonyms and opposites come from Datamuse, ranked by frequency and filtered to the word's part of speech; when Datamuse has nothing, the dictionary entry's own relations are used. Where a word genuinely has no synonym or no antonym in English (breakfast, chair), the box is not left empty: it shows related words from Datamuse's co-occurrence data, or the phrases the word actually appears in, mined from real Tatoeba sentences, with one line in Arabic saying there is no direct synonym or opposite. Nothing is invented. Example sentences come from the dictionary's own example, then the Tatoeba corpus, then Wiktionary. Nothing is ever written for the learner: if no source has an example, the card says there is none.
+
+The word card also carries a video block: a real person saying the word, through the YouGlish player (loaded only when the learner asks for it), plus a link that opens the word's YouGlish page in a new tab.
+
+**5 words today and a day streak.** The daily five come from your own level and the level above it, taken from the saved level test result: three from your level, two from the one above. Until the test has been taken the card shows no words at all, only a prompt to take the test, because A1 words are not useful to someone who may already be B2. A retake changes the level for the next day's five; the words already marked today stay marked. The streak counts the days on which words were marked, so it does not start or break on the days before the test.
 
 **Quiz from Favorites.** A saved word, four Arabic meanings, scored as you go. It reads only what is on the device, so it works offline.
 
 **My phrases.** Any corrected sentence can be saved with Add to my phrases and read again later, with US and UK pronunciation.
 
-**English level test.** Fifty questions across grammar, vocabulary and reading, timed at 20 minutes, scored to a CEFR level from A1 to C1 with what to work on next. The bank ships with the app, so it works offline.
+**English level test.** Four timed sections in the order a real employer assessment uses, 74 questions in about 47 minutes:
+
+1. Vocabulary, 30 items, 8 minutes. A definition in large text, then six word options with no letters. Distractors are the same part of speech as the answer.
+2. Grammar, 20 blanks across 4 cloze passages, 11 minutes. Five choices per blank; a filled blank can be changed until the passage is submitted. Linking words and determiners inside connected text, not isolated tense drills.
+3. Reading, 12 questions across 4 passages, 19 minutes. Four full width options, the passage stays on screen, and the questions ask for inference rather than word matching.
+4. Listening, 12 items, 9 minutes, spoken by the device voice: single sentences, short two-speaker exchanges and longer pieces where one detail has to be caught. Two plays per item, with the plays left on screen. If the device has no speech voice the section says so and shows the transcript.
+
+One item per screen, no back navigation, no skip, a per-section countdown that starts when the section starts, and a visible time that can be hidden. When a section runs out the paper says that the answers so far still count.
+
+The result gives the overall percentage, a CEFR level from A1 to C2, a per-section breakdown, a per-band breakdown and what to work on next. No level is claimed until A1 is passed and every band below the claimed level is passed too; otherwise the screen says Below A1. The level is saved on the device and drives the daily words.
+
+The bank holds 120 vocabulary items (20 at each level), 60 grammar blanks across 12 passages, 36 reading questions across 9 passages and 30 listening items, so a retake is a different paper. Each attempt draws a fixed mix per level, prefers items this device has not seen, and only reuses the least recently seen items when a pool is exhausted. Everything ships with the app, so the test works offline.
 
 **Arabic / English interface.** The whole interface switches language from the header or Settings, including a right-to-left layout. The words being learned stay English.
 
@@ -40,6 +57,9 @@ No secret is stored in the front end: the page only knows the public web-app URL
 | Grammar (fallback) | [LanguageTool](https://languagetool.org) public API | about 20 requests per minute for anonymous use |
 | Dictionary | [Open Dictionary API](https://opendictionary.dev) | IPA by accent, recorded audio from Wikimedia Commons, definitions; keyless and CORS-open (dictionaryapi.dev now blocks browsers) |
 | Extra examples | [Wiktionary REST API](https://en.wiktionary.org/api/rest_v1/) | used when the dictionary has no example |
+| Synonyms and opposites | [Datamuse](https://www.datamuse.com/api/) | rel_syn / rel_ant, keyless, CORS-open |
+| Example sentences | [Tatoeba](https://tatoeba.org) API v1 | CC BY 2.0 FR, credited on the card |
+| Video pronunciation | [YouGlish](https://youglish.com) widget | keyless; free for non-commercial education use; YouGlish and Forvo block being framed, so the widget script is used instead |
 | Arabic meaning | Google Translate public endpoint, then [MyMemory](https://mymemory.translated.net) | free, rate limited |
 | Contact form | Google Apps Script + Sheets + Mail | one deployment of `contact-apps-script/Code.gs` |
 
@@ -64,6 +84,14 @@ README-AR.md
 `index.html` carries the Google Search Console verification tag in its `<head>`, the canonical URL, the Open Graph and Twitter card tags, and the WebApplication / Organization JSON-LD block. The home page is also written as plain HTML inside `<main id="content">` so a crawler, or a browser with JavaScript off, sees the real content; `js/ui.js` redraws the same markup when the app starts. `robots.txt` points to `sitemap.xml`.
 
 The old rule engine in `js/engine/` is kept in the repo for reference. Its rules produced incorrect corrections (for example it left `he are going` unchanged and flagged correct sentences), so LanguageTool is now the corrector and `js/local-grammar.js` is the offline fallback.
+
+## What changed in 9.0 (16 Dec 2026)
+
+- The level test is rebuilt in four sections with a much larger bank, unseen-first retakes, CEFR up to C2 and a per-section breakdown.
+- Vocabulary search falls back to the dictionary for words outside the list.
+- The word card gained a synonym, an opposite, a sourced example sentence and the video pronunciation block.
+- The daily five words now wait for the level test and come from the learner's own level and the one above it. The streak counts days words were marked.
+- The palette is Glacier (blue with mint) in `css/themes.css`, and the `theme-color` meta matches it so the browser bar follows the theme.
 
 ## Running locally
 
