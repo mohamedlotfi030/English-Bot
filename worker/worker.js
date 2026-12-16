@@ -1,5 +1,5 @@
 /* ==========================================================
-   إنجليزي صح — AI proxy (Cloudflare Worker)
+   Consistency English — AI proxy (Cloudflare Worker)
 
    The browser sends an OpenAI-style chat request here; this
    Worker calls Workers AI with the account's own binding.
