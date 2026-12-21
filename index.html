@@ -31,6 +31,16 @@
 
     <meta name="theme-color" content="#0A1119">
 
+    <!-- Installable app: the manifest lives at the site root so the
+         scope and start_url stay inside /English-Bot/. -->
+    <link rel="manifest" href="./manifest.webmanifest">
+
+    <meta name="mobile-web-app-capable" content="yes">
+
+    <meta name="apple-mobile-web-app-capable" content="yes">
+
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
     <!-- Boot guard: never leave a learner on a blank screen or a
          "Loading..." overlay. If the app has not drawn its first page
          within four seconds, or a script throws before it does, this
@@ -217,13 +227,13 @@
     <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 
-    <link rel="stylesheet" href="./css/style.css?v=9.2.2">
+    <link rel="stylesheet" href="./css/style.css?v=9.2.3">
 
-    <link rel="stylesheet" href="./css/responsive.css?v=9.2.2">
+    <link rel="stylesheet" href="./css/responsive.css?v=9.2.3">
 
-    <link rel="stylesheet" href="./css/themes.css?v=9.2.2">
+    <link rel="stylesheet" href="./css/themes.css?v=9.2.3">
 
-    <link rel="stylesheet" href="./css/rtl.css?v=9.2.2">
+    <link rel="stylesheet" href="./css/rtl.css?v=9.2.3">
 
     <script type="application/ld+json">
     {
@@ -383,7 +393,7 @@
         </nav>
 
         <div class="sidebar-footer">
-            <small>Version 9.2.2 · 22 Dec 2026</small>
+            <small>Version 9.2.3 · 22 Dec 2026</small>
         </div>
 
     </aside>
@@ -572,35 +582,126 @@
      CORE
 ================================================== -->
 
-<script src="./js/utils.js?v=9.2.2"></script>
-<script src="./js/i18n.js?v=9.2.2"></script>
-<script src="./js/storage.js?v=9.2.2"></script>
-<script src="./js/speech.js?v=9.2.2"></script>
-<script src="./js/api.js?v=9.2.2"></script>
-<script src="./js/local-grammar.js?v=9.2.2"></script>
-<script src="./js/ai-grammar.js?v=9.2.2"></script>
+<script src="./js/utils.js?v=9.2.3"></script>
+<script src="./js/i18n.js?v=9.2.3"></script>
+<script src="./js/storage.js?v=9.2.3"></script>
+<script src="./js/speech.js?v=9.2.3"></script>
+<script src="./js/api.js?v=9.2.3"></script>
+<script src="./js/local-grammar.js?v=9.2.3"></script>
+<script src="./js/ai-grammar.js?v=9.2.3"></script>
 
 <!-- ==================================================
      FEATURES
 ================================================== -->
 
-<script src="./js/checker.js?v=9.2.2"></script>
-<script src="./js/dictionary.js?v=9.2.2"></script>
-<script src="./js/vocab-data.js?v=9.2.2"></script>
-<script src="./js/vocab.js?v=9.2.2"></script>
-<script src="./js/daily.js?v=9.2.2"></script>
-<script src="./js/quiz.js?v=9.2.2"></script>
-<script src="./js/placement-data.js?v=9.2.2"></script>
-<script src="./js/placement.js?v=9.2.2"></script>
+<script src="./js/checker.js?v=9.2.3"></script>
+<script src="./js/dictionary.js?v=9.2.3"></script>
+<script src="./js/vocab-data.js?v=9.2.3"></script>
+<script src="./js/vocab.js?v=9.2.3"></script>
+<script src="./js/daily.js?v=9.2.3"></script>
+<script src="./js/quiz.js?v=9.2.3"></script>
+<script src="./js/placement-data.js?v=9.2.3"></script>
+<script src="./js/placement.js?v=9.2.3"></script>
 
-<script src="./js/contact.js?v=9.2.2"></script>
+<script src="./js/contact.js?v=9.2.3"></script>
 
 <!-- ==================================================
      APPLICATION
 ================================================== -->
 
-<script src="./js/ui.js?v=9.2.2"></script>
-<script src="./js/app.js?v=9.2.2"></script>
+<script src="./js/ui.js?v=9.2.3"></script>
+<script src="./js/app.js?v=9.2.3"></script>
+
+<!-- ==================================================
+     INSTALLABLE APP
+================================================== -->
+
+<script>
+
+    (function () {
+
+        // Offline shell. The worker lives at the site root so its
+        // scope covers every page of the app, not just the folder of
+        // this html file.
+        if ("serviceWorker" in navigator) {
+
+            window.addEventListener("load", function () {
+
+                navigator.serviceWorker.register("./sw.js", { scope: "./", updateViaCache: "none" })
+
+                    .then(function (registration) {
+
+                        // Ask for a new worker every time the app opens;
+                        // a new deploy then replaces the cached shell on
+                        // the next visit instead of sticking forever.
+                        if (registration && registration.update) registration.update();
+
+                    })
+
+                    .catch(function () { /* offline shell is optional */ });
+
+            });
+
+        }
+
+        var installPrompt = null;
+
+        window.addEventListener("beforeinstallprompt", function (event) {
+
+            event.preventDefault();
+
+            installPrompt = event;
+
+            document.documentElement.classList.add("can-install");
+
+        });
+
+        window.addEventListener("appinstalled", function () {
+
+            installPrompt = null;
+
+            document.documentElement.classList.remove("can-install");
+
+        });
+
+        // Called from Settings. Returns "installed", "dismissed",
+        // "unavailable" (no prompt offered) or "ios" (Safari, where the
+        // install lives in the Share menu).
+        window.EBInstall = function () {
+
+            if (installPrompt) {
+
+                var prompt = installPrompt;
+
+                installPrompt = null;
+
+                prompt.prompt();
+
+                return prompt.userChoice.then(function (choice) {
+
+                    return choice && choice.outcome ? choice.outcome : "dismissed";
+
+                }).catch(function () { return "dismissed"; });
+
+            }
+
+            var ua = navigator.userAgent || "";
+
+            var ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+            return Promise.resolve(ios ? "ios" : "unavailable");
+
+        };
+
+        window.EBCanInstall = function () {
+
+            return !!installPrompt || "serviceWorker" in navigator;
+
+        };
+
+    })();
+
+</script>
 
 </body>
 
