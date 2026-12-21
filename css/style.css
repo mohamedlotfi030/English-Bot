@@ -5680,3 +5680,72 @@ body.light .logo .logo-mark--light{ display:block; }
 .progress-card .settings-row:last-of-type{
     border-bottom:none;
 }
+
+/* ---------- Support page ---------- */
+
+.support-lead{
+    font-size:17px;
+    font-weight:600;
+    margin:6px 0 4px;
+}
+
+.support-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:22px;
+    margin-top:18px;
+    padding-top:18px;
+    border-top:1px solid var(--border);
+}
+
+.support-block{
+    flex:1 1 260px;
+    min-width:0;
+}
+
+.support-block strong{
+    display:block;
+    margin-bottom:4px;
+}
+
+.support-block .btn{
+    margin-top:10px;
+}
+
+.support-copy-label{
+    margin:14px 0 6px;
+    font-size:12px;
+    letter-spacing:.04em;
+    text-transform:uppercase;
+    color:var(--text-muted);
+}
+
+.support-copy{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    align-items:center;
+}
+
+.support-copy code{
+    font-family:inherit;
+    font-size:15px;
+    padding:10px 14px;
+    border-radius:12px;
+    background:var(--surface-2);
+    border:1px solid var(--border);
+}
+
+.support-qr img{
+    display:block;
+    width:180px;
+    height:180px;
+    margin-top:10px;
+    border-radius:12px;
+    background:#fff;
+    padding:8px;
+}
+
+@media (max-width:640px){
+    .support-qr img{ width:150px; height:150px; }
+}
