@@ -22,6 +22,8 @@ const UI = (() => {
 
     ];
 
+    const VERSION = "9.3.0";
+
     let currentPage = "home";
 
     let typedSentence = "";
@@ -120,7 +122,40 @@ const UI = (() => {
        Navigation
     ====================================================== */
 
+    /* The Progress tab is added here rather than in index.html so the
+       navigation, the route table and the page all live in one file. */
+    function ensureProgressNav() {
+
+        const menu = document.querySelector(".sidebar .menu");
+
+        if (!menu || menu.querySelector('.nav-item[data-page="progress"]')) return;
+
+        const anchor = menu.querySelector('.nav-item[data-page="history"]');
+
+        const item = document.createElement("button");
+
+        item.className = "nav-item";
+
+        item.dataset.page = "progress";
+
+        item.innerHTML = '<i class="fa-solid fa-chart-simple" aria-hidden="true"></i> <span>' + t("nav.progress") + "</span>";
+
+        if (anchor && anchor.nextSibling) menu.insertBefore(item, anchor.nextSibling);
+
+        else menu.appendChild(item);
+
+        item.addEventListener("click", () => loadPage("progress"));
+
+        // Keep the version stamp honest even when index.html is older.
+        const stamp = document.querySelector(".sidebar-footer small");
+
+        if (stamp && typeof VERSION !== "undefined") stamp.textContent = "Version " + VERSION + " · 22 Dec 2026";
+
+    }
+
     function bindNavigation() {
+
+        ensureProgressNav();
 
         document.querySelectorAll(".nav-item").forEach(item => {
 
@@ -1595,7 +1630,7 @@ const UI = (() => {
 
         const settings = loadSettings();
 
-        const version = "9.3.0";
+        const version = VERSION;
 
         content.innerHTML = `
 
