@@ -1060,7 +1060,7 @@ const WordView = (() => {
             // In the Arabic interface an empty box speaks Arabic: the
             // English "nothing found" line next to an Arabic note read
             // like a half-translated page.
-            const rtl = typeof I18N !== "undefined" && I18N.isRtl && I18N.isRtl();
+            const rtl = document.documentElement.lang === "ar";
 
             const emptyText = rtl && arabicNote ? arabicNote : englishFallback;
 
