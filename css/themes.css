@@ -151,3 +151,198 @@ table,
 .bg-success{ background:var(--success); }
 .bg-danger{ background:var(--danger); }
 .bg-warning{ background:var(--warning); }
+
+
+/* ==========================================================
+   Colour accents
+   Light/dark stays on body.light; the accent only swaps the brand
+   colours (primary, focus, hero gradient) so every screen follows.
+========================================================== */
+
+html[data-accent="mauve"]{
+
+    --primary:#B07CF0;
+    --primary-hover:#C49AF6;
+    --primary-contrast:#150A22;
+    --focus:#C49AF6;
+    --hero-from:#3A1D5C;
+    --hero-to:#0A1A2B;
+}
+
+html[data-accent="green"]{
+
+    --primary:#35C07A;
+    --primary-hover:#55D392;
+    --primary-contrast:#04140B;
+    --focus:#55D392;
+    --hero-from:#0F3D2A;
+    --hero-to:#0A1A2B;
+}
+
+html[data-accent="navy"]{
+
+    --primary:#2F6FB5;
+    --primary-hover:#4188D4;
+    --primary-contrast:#F2F8FF;
+    --focus:#4188D4;
+    --hero-from:#184878;
+    --hero-to:#0A1A2B;
+}
+
+html[data-accent="maroon"]{
+
+    --primary:#B23A48;
+    --primary-hover:#C9535F;
+    --primary-contrast:#FFF3F4;
+    --focus:#C9535F;
+    --hero-from:#4A141C;
+    --hero-to:#0A1A2B;
+}
+
+html[data-accent="teal"]{
+
+    --primary:#21B6A8;
+    --primary-hover:#3ACBBC;
+    --primary-contrast:#04140F;
+    --focus:#3ACBBC;
+    --hero-from:#0C3B38;
+    --hero-to:#0A1A2B;
+}
+
+/* The light mode needs its own pair: the same hue, dark enough to read. */
+
+body.light[data-accent="mauve"], html[data-accent="mauve"] body.light{
+
+    --primary:#7A3FCB;
+    --primary-hover:#8F55DE;
+    --primary-contrast:#FFFFFF;
+    --focus:#8F55DE;
+    --hero-from:#5B2C93;
+    --hero-to:#2B1A45;
+}
+
+body.light[data-accent="green"], html[data-accent="green"] body.light{
+
+    --primary:#128A52;
+    --primary-hover:#169F60;
+    --primary-contrast:#FFFFFF;
+    --focus:#169F60;
+    --hero-from:#0F5C38;
+    --hero-to:#0A2A1C;
+}
+
+body.light[data-accent="navy"], html[data-accent="navy"] body.light{
+
+    --primary:#184878;
+    --primary-hover:#1F5C96;
+    --primary-contrast:#FFFFFF;
+    --focus:#1F5C96;
+    --hero-from:#184878;
+    --hero-to:#0E2A47;
+}
+
+body.light[data-accent="maroon"], html[data-accent="maroon"] body.light{
+
+    --primary:#8E2A36;
+    --primary-hover:#A63542;
+    --primary-contrast:#FFFFFF;
+    --focus:#A63542;
+    --hero-from:#6B1D27;
+    --hero-to:#2B0F14;
+}
+
+body.light[data-accent="teal"], html[data-accent="teal"] body.light{
+
+    --primary:#0E7C72;
+    --primary-hover:#129488;
+    --primary-contrast:#FFFFFF;
+    --focus:#129488;
+    --hero-from:#0C5B55;
+    --hero-to:#0A2A28;
+}
+
+/* ==========================================================
+   Background mark: the ladder logo, faint and fixed
+========================================================== */
+
+.main{
+
+    position:relative;
+
+    isolation:isolate;
+}
+
+.main::before{
+
+    content:"";
+
+    position:fixed;
+
+    inset:0;
+
+    z-index:-1;
+
+    pointer-events:none;
+
+    background:url("../assets/ASI-logo-light.svg") center 42% / min(34vw, 340px) no-repeat;
+
+    opacity:.045;
+}
+
+body.light .main::before{
+
+    background-image:url("../assets/ASI-logo.svg");
+
+    opacity:.05;
+}
+
+/* On a phone it sits under the text, so it is not worth the noise. */
+@media (max-width:640px){
+
+    .main::before{
+
+        display:none;
+    }
+}
+
+/* Accent swatches in Settings */
+
+.accent-swatches{
+
+    display:flex;
+
+    gap:10px;
+
+    flex-wrap:wrap;
+
+    align-items:center;
+}
+
+.accent-swatch{
+
+    width:30px;
+
+    height:30px;
+
+    border-radius:50%;
+
+    border:2px solid var(--border);
+
+    cursor:pointer;
+
+    padding:0;
+
+    transition:transform .15s ease, box-shadow .15s ease;
+}
+
+.accent-swatch:hover{
+
+    transform:scale(1.08);
+}
+
+.accent-swatch.is-on{
+
+    border-color:var(--text);
+
+    box-shadow:0 0 0 3px color-mix(in srgb, var(--primary) 35%, transparent);
+}
