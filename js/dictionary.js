@@ -472,11 +472,33 @@ const WordView = (() => {
 
     }
 
+    /** Keep a dictionary's own example readable: some sources return a
+        whole paragraph, which is not a sentence a learner can copy. */
+    function shortenExample(text) {
+
+        const clean = String(text || "").replace(/\s+/g, " ").trim();
+
+        if (clean.length <= 180) return clean;
+
+        const cut = clean.slice(0, 180);
+
+        const stop = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("! "), cut.lastIndexOf("? "));
+
+        if (stop > 60) return cut.slice(0, stop + 1);
+
+        const space = cut.lastIndexOf(" ");
+
+        return (space > 60 ? cut.slice(0, space) : cut).replace(/[,;:]$/, "") + "\u2026";
+
+    }
+
     function renderExample(container, example, source) {
 
         const box = container.querySelector("#wordExample");
 
         if (!box) return;
+
+        example = shortenExample(example);
 
         if (example) {
 
@@ -1085,7 +1107,14 @@ const WordView = (() => {
             : tidy(own.antonyms, state.word);
 
         // Only fetch the stand-ins when they are actually needed.
-        const related = synonyms.length ? [] : await lookupRelatedWords(state.word);
+        // Datamuse triggers drift into unrelated words (a learner got
+        // "wheedle, sundae, cybernetic" for serendipity), so a related
+        // word is only shown when it is in the app's own 4,925-word list.
+        const related = synonyms.length
+
+            ? []
+
+            : (await lookupRelatedWords(state.word)).filter(word => !!posOf(word));
 
         const collocations = antonyms.length ? [] : await lookupCollocations(state.word);
 
@@ -1793,7 +1822,7 @@ const DictionaryTab = (() => {
 
             result.classList.remove("hidden");
 
-            WordView.load(result, word, "");
+            WordView.load(result, word, "", "", { origin: "dictionary" });
 
         };
 

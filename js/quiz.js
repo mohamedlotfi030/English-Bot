@@ -227,7 +227,7 @@ const Quiz = (() => {
 
                     <i class="fa-solid fa-heart" aria-hidden="true"></i>
 
-                    ${escapeHtml(I18N.t("quiz.pool", { count: ready }))}
+                    ${escapeHtml(I18N.t(ready === 1 ? "quiz.pool_one" : "quiz.pool", { count: ready }))}
 
                     <span class="quiz-offline"><i class="fa-solid fa-wifi" aria-hidden="true"></i>
 
@@ -386,10 +386,34 @@ const Quiz = (() => {
 
             next.addEventListener("click", advance);
             next.focus();
+            scheduleAutoAdvance(correct);
         }
     }
 
+    let autoTimer = null;
+
+    /* Move on by itself: the learner asked for the exercise to carry
+       on instead of stopping after every answer. A wrong answer gets a
+       longer pause so the right one can be read. */
+    function scheduleAutoAdvance(correct) {
+
+        clearTimeout(autoTimer);
+
+        autoTimer = setTimeout(() => {
+
+            const btn = document.getElementById("quizNextBtn");
+
+            if (!btn || btn.classList.contains("hidden")) return;
+
+            advance();
+
+        }, correct ? 1400 : 3400);
+
+    }
+
     function advance() {
+
+        clearTimeout(autoTimer);
 
         if (!state) return;
 

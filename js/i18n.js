@@ -120,6 +120,7 @@ const I18N = (() => {
             "quiz.need": "Open a saved word once so its Arabic meaning is stored on this device, then the quiz works offline.",
             "quiz.offline": "Works offline",
             "quiz.pool": "{count} saved words ready",
+            "quiz.pool_one": "1 saved word ready",
 
             /* Phrases */
             "phrases.title": "My phrases",
@@ -270,6 +271,9 @@ const I18N = (() => {
             "p2.section.finished": "Section finished.",
             "p2.section.answered": "{n} of {total} answered in this section.",
             "p2.section.next": "Next section",
+            "p2.auto.next": "The next section starts on its own in {n} seconds. Press the button to start it now.",
+            "p2.auto.section": "This section starts on its own in {n} seconds. Press the button to start it now.",
+            "p2.auto.result": "Your result opens on its own in {n} seconds. Press the button to see it now.",
             "p2.section.result": "See my result",
             "p2.item.of": "Question {n} of {total}",
             "p2.time.hide": "Hide time",
@@ -544,6 +548,7 @@ const I18N = (() => {
             "quiz.need": "افتح الكلمة المحفوظة مرة واحدة ليُحفظ معناها العربي على جهازك، وبعدها يعمل الاختبار بدون إنترنت.",
             "quiz.offline": "يعمل بدون إنترنت",
             "quiz.pool": "{count} كلمة محفوظة جاهزة",
+            "quiz.pool_one": "كلمة محفوظة واحدة جاهزة",
 
             "phrases.title": "عباراتي",
             "phrases.sub": "جمل مصحّحة حفظتها لتقرأها مرة أخرى.",
@@ -689,6 +694,9 @@ const I18N = (() => {
             "p2.section.finished": "انتهى القسم.",
             "p2.section.answered": "أجبت عن {n} من {total} في هذا القسم.",
             "p2.section.next": "القسم التالي",
+            "p2.auto.next": "القسم اللي بعده هيبدأ لوحده بعد {n} ثانية. دوس الزرار لو عايز تبدأه دلوقتي.",
+            "p2.auto.section": "القسم ده هيبدأ لوحده بعد {n} ثانية. دوس الزرار لو عايز تبدأه دلوقتي.",
+            "p2.auto.result": "النتيجة هتفتح لوحدها بعد {n} ثانية. دوس الزرار لو عايز تشوفها دلوقتي.",
             "p2.section.result": "اعرض نتيجتي",
             "p2.item.of": "السؤال {n} من {total}",
             "p2.time.hide": "إخفاء الوقت",

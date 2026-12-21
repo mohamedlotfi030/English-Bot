@@ -722,6 +722,8 @@ const Placement = (() => {
 
                     : ""}
 
+                <p class="hint p2-auto-note" id="placementAutoNote" aria-live="polite"></p>
+
                 <button class="btn btn-primary" id="placementSectionStart">
 
                     <i class="fa-solid fa-play" aria-hidden="true"></i> ${escapeHtml(t("p2.section.start"))}
@@ -734,21 +736,69 @@ const Placement = (() => {
 
         const start = document.getElementById("placementSectionStart");
 
+        let autoStart = null;
+
+        const begin = () => {
+
+            if (autoStart) { clearInterval(autoStart); autoStart = null; }
+
+            if (!document.getElementById("placementSectionStart")) return;
+
+            beginSection(section);
+
+        };
+
         if (start) {
 
-            start.addEventListener("click", () => {
-
-                section.phase = "items";
-
-                section.endsAt = Date.now() + section.minutes * 60 * 1000;
-
-                startTimer();
-
-                renderItem();
-
-            });
+            start.addEventListener("click", begin);
 
         }
+
+        // After the first section the paper carries on by itself: the
+        // learner reads the section card, then the clock starts without
+        // another tap. The first section still waits for a deliberate start.
+        if (start && state.sectionIndex > 0) {
+
+            const note = document.getElementById("placementAutoNote");
+
+            let left = 6;
+
+            const paint = () => {
+
+                if (note) note.textContent = t("p2.auto.section", { n: left });
+
+            };
+
+            paint();
+
+            autoStart = setInterval(() => {
+
+                left -= 1;
+
+                if (left <= 0) { begin(); return; }
+
+                paint();
+
+            }, 1000);
+
+        }
+    }
+
+    /* Start a section's clock and draw its first item. Used by the
+       section intro button and by the automatic hand-off that follows
+       a finished section, so both paths behave identically. */
+    function beginSection(section) {
+
+        if (!section) return;
+
+        section.phase = "items";
+
+        section.endsAt = Date.now() + section.minutes * 60 * 1000;
+
+        startTimer();
+
+        renderItem();
+
     }
 
     function endSection(ranOut) {
@@ -804,6 +854,8 @@ const Placement = (() => {
 
                 <p class="hint">${escapeHtml(t("p2.section.answered", { n: given, total: sectionItems(section) }))}</p>
 
+                <p class="hint p2-auto-note" id="placementAutoNote" aria-live="polite"></p>
+
                 <button class="btn btn-primary" id="placementSectionNext">
 
                     ${escapeHtml(last ? t("p2.section.result") : t("p2.section.next"))}
@@ -816,21 +868,54 @@ const Placement = (() => {
 
         const next = document.getElementById("placementSectionNext");
 
+        const note = document.getElementById("placementAutoNote");
+
+        let goTimer = null;
+
+        let left = 4;
+
+        const paint = () => {
+
+            if (note) note.textContent = t(last ? "p2.auto.result" : "p2.auto.next", { n: left });
+
+        };
+
+        const go = () => {
+
+            if (goTimer) { clearInterval(goTimer); goTimer = null; }
+
+            // The learner may have left the page while the countdown ran.
+            if (!document.getElementById("placementSectionNext")) return;
+
+            if (last) {
+
+                finish();
+
+                return;
+
+            }
+
+            state.sectionIndex += 1;
+
+            renderSectionIntro();
+
+        };
+
         if (next) {
 
-            next.addEventListener("click", () => {
+            paint();
 
-                if (last) finish();
+            next.addEventListener("click", go);
 
-                else {
+            goTimer = setInterval(() => {
 
-                    state.sectionIndex += 1;
+                left -= 1;
 
-                    renderSectionIntro();
+                if (left <= 0) { go(); return; }
 
-                }
+                paint();
 
-            });
+            }, 1000);
 
         }
     }
