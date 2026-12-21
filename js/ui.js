@@ -22,7 +22,7 @@ const UI = (() => {
 
     ];
 
-    const VERSION = "9.3.0";
+    const VERSION = "9.4.0";
 
     let currentPage = "home";
 
@@ -284,6 +284,33 @@ const UI = (() => {
     /* ======================================================
        Theme
     ====================================================== */
+
+    const ACCENTS = [
+
+        { id: "blue", color: "#5AA9F0" },
+
+        { id: "mauve", color: "#B07CF0" },
+
+        { id: "green", color: "#35C07A" },
+
+        { id: "navy", color: "#2F6FB5" },
+
+        { id: "maroon", color: "#B23A48" },
+
+        { id: "teal", color: "#21B6A8" }
+
+    ];
+
+    /** Swap only the brand colours; light/dark is a separate switch. */
+    function applyAccent(accent) {
+
+        const id = ACCENTS.some(item => item.id === accent) ? accent : "blue";
+
+        if (id === "blue") document.documentElement.removeAttribute("data-accent");
+
+        else document.documentElement.setAttribute("data-accent", id);
+
+    }
 
     function applyTheme(theme) {
 
@@ -1680,6 +1707,24 @@ const UI = (() => {
 
                     <div>
 
+                        <strong>${escapeHtml(t("settings.accent"))}</strong>
+
+                        <p class="hint">${escapeHtml(t("settings.accent_hint"))}</p>
+
+                    </div>
+
+                    <div class="accent-swatches" role="group" aria-label="${escapeHtml(t("settings.accent"))}">
+
+                        ${ACCENTS.map(item => `<button type="button" class="accent-swatch${settings.accent === item.id ? " is-on" : ""}" data-accent="${item.id}" style="background:${item.color}" title="${escapeHtml(t("accent." + item.id))}" aria-label="${escapeHtml(t("accent." + item.id))}" aria-pressed="${settings.accent === item.id}"></button>`).join("")}
+
+                    </div>
+
+                </div>
+
+                <div class="settings-row">
+
+                    <div>
+
                         <strong>${escapeHtml(t("settings.install"))}</strong>
 
                         <p class="hint" id="installHint">${escapeHtml(t("settings.install_hint"))}</p>
@@ -1779,6 +1824,24 @@ const UI = (() => {
             });
 
         }
+
+        content.querySelectorAll(".accent-swatch").forEach(swatch => {
+
+            swatch.addEventListener("click", () => {
+
+                const current = loadSettings();
+
+                current.accent = swatch.dataset.accent;
+
+                saveSettings(current);
+
+                applyAccent(current.accent);
+
+                loadPage("settings");
+
+            });
+
+        });
 
         const installBtn = el("installAppBtn");
 
@@ -1881,6 +1944,8 @@ const UI = (() => {
         I18N.load();
 
         const settings = loadSettings();
+
+        applyAccent(settings.accent);
 
         applyTheme(settings.theme);
 
