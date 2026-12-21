@@ -34,6 +34,10 @@ const Speech = (() => {
 
     let activeButton = null;
 
+    // Goes up on every stop, so a late event from the previous word or clip
+    // cannot switch off, or talk over, the one that is playing now.
+    let turn = 0;
+
     /* ======================================================
        Voices
     ====================================================== */
@@ -87,6 +91,8 @@ const Speech = (() => {
     ====================================================== */
 
     function stop() {
+
+        turn += 1;
 
         if (supportsSpeech()) window.speechSynthesis.cancel();
 
@@ -142,13 +148,15 @@ const Speech = (() => {
 
         stop();
 
+        const mine = turn;
+
         setActive(button || null);
 
         const voice = voiceFor(lang);
 
         const chunks = value.length > 220
 
-            ? value.match(/[^.!?]{1,220}[.!?]?/g) || [value]
+            ? value.match(/[^.!?]{1,220}(?:[.!?]+|(?=\s)|$)/g) || [value]
 
             : [value];
 
@@ -184,9 +192,9 @@ const Speech = (() => {
 
             if (index === chunks.length - 1) {
 
-                utterance.onend = () => setActive(null);
+                utterance.onend = () => { if (mine === turn) setActive(null); };
 
-                utterance.onerror = () => setActive(null);
+                utterance.onerror = () => { if (mine === turn) setActive(null); };
 
             }
 
@@ -213,7 +221,7 @@ const Speech = (() => {
 
         if (!spoken) return false;
 
-        if (!hasVoice(lang) && typeof showToast === "function") {
+        if (voices.length && !voices.some(v => v.lang && v.lang.replace("_", "-").toLowerCase() === lang.toLowerCase()) && typeof showToast === "function") {
 
             showToast(
 
@@ -242,6 +250,8 @@ const Speech = (() => {
 
         stop();
 
+        const mine = turn;
+
         setActive(button || null);
 
         if (!audioPlayer) audioPlayer = new Audio();
@@ -253,7 +263,7 @@ const Speech = (() => {
 
         const fallback = () => {
 
-            if (handled) return;
+            if (handled || mine !== turn) return;
 
             handled = true;
 
@@ -266,7 +276,7 @@ const Speech = (() => {
 
         player.onerror = fallback;
 
-        player.onended = () => setActive(null);
+        player.onended = () => { if (mine === turn) setActive(null); };
 
         player.src = url;
 
@@ -306,6 +316,8 @@ const Speech = (() => {
 
         stop();
 
+        const mine = turn;
+
         setActive((options && options.button) || null);
 
         const settings = (typeof loadSettings === "function") ? loadSettings() : {};
@@ -343,9 +355,9 @@ const Speech = (() => {
 
             if (index === list.length - 1) {
 
-                utterance.onend = () => setActive(null);
+                utterance.onend = () => { if (mine === turn) setActive(null); };
 
-                utterance.onerror = () => setActive(null);
+                utterance.onerror = () => { if (mine === turn) setActive(null); };
             }
 
             window.speechSynthesis.speak(utterance);

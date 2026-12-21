@@ -538,3 +538,49 @@
     }
 
 }
+
+/* ==========================================================
+   Version 9.1: a compact phone header and footer
+   Both stay on screen, so on a phone they were covering about
+   a third of it.
+========================================================== */
+
+@media (max-width:768px){
+
+    .header{
+        flex-direction:row;
+        justify-content:space-between;
+        align-items:center;
+        gap:10px;
+        min-height:0;
+        padding:10px 14px;
+    }
+
+    .header-brand,
+    .header-left p{
+        display:none;
+    }
+
+    .header-left h1{
+        font-size:20px;
+    }
+
+    .header-right{
+        width:auto;
+        gap:8px;
+    }
+
+    .footer{
+        display:flex;
+        flex-wrap:wrap;
+        justify-content:center;
+        gap:2px 14px;
+        padding:6px 12px calc(6px + env(safe-area-inset-bottom));
+        font-size:12px;
+    }
+
+    .footer p{
+        margin:0;
+    }
+
+}

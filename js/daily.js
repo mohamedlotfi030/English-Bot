@@ -83,9 +83,12 @@ const Daily = (() => {
 
         if (!result) return [];
 
-        const index = LEVELS.indexOf(result.pick);
+        // The word list stops at C1, so a C2 result practises C1 words.
+        const pick = LEVELS.indexOf(result.pick) > -1 ? result.pick : "C1";
 
-        const list = [result.pick];
+        const index = LEVELS.indexOf(pick);
+
+        const list = [pick];
 
         if (index > -1 && LEVELS[index + 1]) list.push(LEVELS[index + 1]);
 

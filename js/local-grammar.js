@@ -175,27 +175,15 @@ const LocalGrammar = (() => {
 
         "higher", "lower", "cheaper", "richer", "happier", "nicer",
 
-        "safer", "stronger", "greater", "cleaner", "warmer", "colder"
+        "safer", "stronger", "greater", "cleaner", "warmer", "colder",
+
+        "taller", "hotter", "smarter", "earlier", "prettier", "funnier",
+
+        "heavier", "busier", "closer", "deeper", "wider", "thinner", "newer"
 
     ];
 
-    const AN_WORDS = [
 
-        "hour", "hourly", "honest", "honestly", "honour", "honor",
-
-        "heir", "heirloom", "honourable", "honorable"
-
-    ];
-
-    const A_WORDS = [
-
-        "university", "user", "unique", "unit", "unite", "union",
-
-        "useful", "useless", "usual", "usually", "european", "one",
-
-        "once", "uniform", "universal", "unicorn", "utility", "ukulele"
-
-    ];
 
     /* Words that really do appear twice in a row in correct English:
        "he had had enough", "I know that that is true", "knock knock". */
@@ -414,6 +402,55 @@ const LocalGrammar = (() => {
 
     }
 
+    /* "Does she like", "What is it like", "make it work": something in
+       front of the subject already decides the verb form. */
+    const VERB_DECIDED_BEFORE = /\b(do|does|did|don't|doesn't|didn't|to|will|would|can|could|shall|should|may|might|must|won't|wouldn't|can't|couldn't|shouldn't|is|are|was|were|am|let|lets|make|makes|made|making|help|helps|helped|see|saw|hear|heard|watch|watched|have|has|had|suggest|suggested|recommend|recommended|insist|insisted|demand|demanded)\s+(that\s+)?$/i;
+
+    function verbDecided(text, subjectIndex) {
+
+        return VERB_DECIDED_BEFORE.test(text.slice(0, subjectIndex));
+
+    }
+
+    /* "My brother and I are", "you and he are": a joined subject is plural. */
+    function afterAnd(text, index) {
+
+        return /\band\s+$/i.test(text.slice(0, index));
+
+    }
+
+    /* "you", "it", "this" and "that" can also be objects ("what I told you
+       is true", "the books that are here"), so they only count as a subject
+       where a clause starts. */
+    const CLAUSE_START = /(^|[.!?,;:"(\u201C]\s*|\b(and|but|or|so|because|if|when|while|although|though|think|thinks|know|knows|say|says|said|hope|believe|sure|where|why|how|whether|until|yesterday|today|now|then|maybe|hello|hi|hey)\s+)$/i;
+
+    function isSubject(text, index, word) {
+
+        if (!/^(you|it|this|that|these|those)$/i.test(word)) return true;
+
+        return CLAUSE_START.test(text.slice(0, index));
+
+    }
+
+    /* What may follow a noun or pronoun that ends its phrase. Keeps the
+       rules away from "apple juice" and "I know he is". */
+    const PHRASE_END = "(?=\\s*(?:[.,!?;:]|$)|\\s+(?:in|on|at|to|from|with|for|of|by|about|near|every|yesterday|today|tomorrow|now|here|there|very|because|but|ago|last|next|and|or|so|when|who|that|is|are|was|were)\\b)";
+
+    const OBJECT_END = "(?=\\s*(?:[.,!?;:]|$)|\\s+(?:in|on|at|to|from|with|for|about|every|yesterday|today|tomorrow|now|here|there|very|because|but|last|so|when)\\b)";
+
+    /** The he/she/it form of a base verb. */
+    function thirdForm(verb) {
+
+        if (verb === "have") return "has";
+
+        if (/(s|sh|ch|x|o)$/.test(verb)) return verb + "es";
+
+        if (/[^aeiou]y$/.test(verb)) return verb.slice(0, -1) + "ies";
+
+        return verb + "s";
+
+    }
+
     function afterSubjunctive(text, index) {
 
         return SUBJUNCTIVE_BEFORE.test(text.slice(0, index));
@@ -486,16 +523,27 @@ const LocalGrammar = (() => {
 
         if (!lower) return false;
 
-        if (AN_WORDS.indexOf(lower) > -1) return true;
-
-        if (A_WORDS.indexOf(lower) > -1) return false;
-
         // a hyphenated word takes the article of its first part:
-        // "a one-time fee", "a user-friendly app"
-        if (lower.indexOf("-") > -1) return needsAn(lower.split("-")[0]);
+        // "a one-time fee", "a user-friendly app", "an x-ray"
+        if (lower.indexOf("-") > 0) return needsAn(raw.split("-")[0]);
 
-        // acronyms are read letter by letter: "an MBA", "an FBI agent", "a UFO"
-        if (/^[A-Z]{2,}$/.test(raw)) return /^[FHLMNRSX]/.test(raw);
+        // one letter is read by its name: "a U.S. citizen", "an M"
+        if (lower.length === 1) return /^[aefhilmnorsx]$/.test(lower);
+
+        // acronyms are read letter by letter: "an MBA", "an ATM", "a UFO",
+        // except the ones that are read as a word: "a NASA engineer"
+        if (/^[A-Z]{2,}$/.test(raw)) {
+
+            if (/^(NASA|NATO|SIM|RAM|ROM|FIFA|LAN|SARS|SWAT|HIV)$/.test(raw)) return raw === "HIV";
+
+            return /^[AEFHILMNORSX]/.test(raw);
+
+        }
+
+        if (/^(hour|honest|honou?r|heir)/.test(lower)) return true;
+
+        // "you" and "w" sounds: a university, a European, a one-off
+        if (/^(uni(?!n|m|den)|us[eu]|eu|ur[aio]|ut[eio]|ukulele|one$|once$)/.test(lower)) return false;
 
         return /^[aeiou]/.test(lower);
 
@@ -730,6 +778,9 @@ const LocalGrammar = (() => {
 
             if (shouldBeAn === isAn) continue;
 
+            // "Vitamin A is", "grade A in": the letter, not the article
+            if (article === "A" && !atSentenceStart(text, match.index)) continue;
+
             const fixed = matchCase(article, shouldBeAn ? "an" : "a");
 
             pushEdit(
@@ -758,113 +809,32 @@ const LocalGrammar = (() => {
 
         const rules = [
 
-            {
+            { regex: /\b(he|she|it|this|that)\s+(are|am)\b/gi, fix: "is", single: true,
+              message: "Use \"is\" with he, she, it, this or that." },
 
-                regex: /\b(he|she|it|this|that)\s+(are|am)\b/gi,
+            { regex: /\b(he|she|it|this|that)\s+(were)\b/gi, fix: "was", single: true, guard: afterSubjunctive,
+              message: "Use \"was\" with he, she, it, this or that." },
 
-                fix: () => "is",
+            { regex: /\b(i)\s+(is|are)\b/gi, fix: "am", single: true,
+              message: "Use \"am\" with \"I\"." },
 
-                message: "Use \"is\" with he, she, it, this or that."
+            { regex: /\b(we|you|they|these|those)\s+(is|am)\b/gi, fix: "are",
+              message: "Use \"are\" with we, you, they, these or those." },
 
-            },
+            { regex: /\b(we|you|they|these|those)\s+(was)\b/gi, fix: "were",
+              message: "Use \"were\" with we, you, they, these or those." },
 
-            {
+            { regex: /\b(he|she|it)\s+(don't)\b/gi, fix: "doesn't", single: true,
+              message: "Use \"doesn't\" with he, she or it." },
 
-                regex: /\b(he|she|it|this|that)\s+(were)\b/gi,
+            { regex: /\b(i|we|you|they)\s+(doesn't)\b/gi, fix: "don't",
+              message: "Use \"don't\" with I, we, you or they." },
 
-                fix: () => "was",
+            { regex: /\b(he|she|it)\s+(have)\b/gi, fix: "has", single: true, guard: verbDecided,
+              message: "Use \"has\" with he, she or it." },
 
-                guard: afterSubjunctive,
-
-                message: "Use \"was\" with he, she, it, this or that."
-
-            },
-
-            {
-
-                regex: /\bi\s+(is|are)\b/gi,
-
-                fix: () => "am",
-
-                message: "Use \"am\" with \"I\"."
-
-            },
-
-            {
-
-                regex: /\b(we|you|they|these|those)\s+(is|am)\b/gi,
-
-                fix: () => "are",
-
-                message: "Use \"are\" with we, you, they, these or those."
-
-            },
-
-            {
-
-                regex: /\b(we|you|they|these|those)\s+(was)\b/gi,
-
-                fix: () => "were",
-
-                message: "Use \"were\" with we, you, they, these or those."
-
-            },
-
-            {
-
-                regex: /\b(he|she|it)\s+(don't)\b/gi,
-
-                fix: () => "doesn't",
-
-                message: "Use \"doesn't\" with he, she or it."
-
-            },
-
-            {
-
-                regex: /\b(i|we|you|they)\s+(doesn't)\b/gi,
-
-                fix: () => "don't",
-
-                message: "Use \"don't\" with I, we, you or they."
-
-            },
-
-            {
-
-                regex: /\b(he|she|it)\s+(have)\b/gi,
-
-                fix: () => "has",
-
-                guard: afterAux,
-
-                message: "Use \"has\" with he, she or it."
-
-            },
-
-            {
-
-                regex: /\b(i|we|you|they)\s+(has)\b/gi,
-
-                fix: () => "have",
-
-                guard: afterAux,
-
-                message: "Use \"have\" with I, we, you or they."
-
-            },
-
-            {
-
-                regex: /\bi\s+am\s+agree\b/gi,
-
-                fix: () => "I agree",
-
-                whole: true,
-
-                message: "\"I agree\" does not take \"am\"."
-
-            }
+            { regex: /\b(i|we|you|they)\s+(has)\b/gi, fix: "have",
+              message: "Use \"have\" with I, we, you or they." }
 
         ];
 
@@ -872,58 +842,20 @@ const LocalGrammar = (() => {
 
             let match;
 
-            rule.regex.lastIndex = 0;
-
             while ((match = rule.regex.exec(text)) !== null) {
 
                 if (rule.guard && rule.guard(text, match.index)) continue;
 
-                if (rule.whole) {
+                if (rule.single && afterAnd(text, match.index)) continue;
 
-                    pushEdit(
-
-                        edits,
-
-                        match.index,
-
-                        match.index + match[0].length,
-
-                        rule.fix(),
-
-                        rule.message,
-
-                        "Agreement",
-
-                        "LOCAL_TO_BE"
-
-                    );
-
-                    continue;
-                }
+                if (!isSubject(text, match.index, match[1])) continue;
 
                 const target = match[2];
 
-                const fixed = matchCase(target, rule.fix());
-
                 const start = match.index + match[0].length - target.length;
 
-                pushEdit(
-
-                    edits,
-
-                    start,
-
-                    start + target.length,
-
-                    fixed,
-
-                    rule.message,
-
-                    "Agreement",
-
-                    "LOCAL_TO_BE"
-
-                );
+                pushEdit(edits, start, start + target.length, matchCase(target, rule.fix),
+                    rule.message, "Agreement", "LOCAL_TO_BE");
 
             }
 
@@ -1068,7 +1000,7 @@ const LocalGrammar = (() => {
 
     }
 
-    const PROPER_NOUNS = ["cairo", "egypt", "alexandria", "giza", "london", "paris", "new york", "dubai", "riyadh", "jeddah", "istanbul", "turkey", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday", "january", "february", "march", "april", "june", "july", "august", "september", "october", "november", "december", "english", "arabic", "ramadan", "nile"];
+    const PROPER_NOUNS = ["cairo", "egypt", "alexandria", "giza", "london", "paris", "new york", "dubai", "riyadh", "jeddah", "istanbul", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday", "january", "february", "april", "june", "july", "august", "september", "october", "november", "december", "english", "arabic", "ramadan", "nile"];
 
     function ruleProperNouns(text, edits) {
 
@@ -1098,7 +1030,7 @@ const LocalGrammar = (() => {
 
     function ruleSpacing(text, edits) {
 
-        const doubleSpace = /\s{2,}/g;
+        const doubleSpace = /[ \t]{2,}/g;
 
         let match;
 
@@ -1162,7 +1094,9 @@ const LocalGrammar = (() => {
 
         const isQuestion = QUESTION_START.test(trimmed) ||
 
-            /^(what|where|when|who|whom|whose|why|how|which)\s+(you|he|she|they|we|i)\s+(are|is|was|were|am|do|does|did|can|could|will|would|have|has)\b/i.test(trimmed) ||
+            /^(does|did|can|could|will|would|are|is|am|was|were|has|should|shall)(n't)?\s+(i|you|he|she|it|we|they|this|that|there|the|my|your|his|her)\b/i.test(trimmed) ||
+
+            /^(do|don't|have|may)\s+(i|you|we|they)\b/i.test(trimmed) ||
 
             /^(how|what)\s+(old|much|many|long|far|often|big|tall|late|early)\s+(are|is|was|were|do|does|did|can|could|will|would)\b/i.test(trimmed);
 
@@ -1224,81 +1158,23 @@ const LocalGrammar = (() => {
 
     function ruleAgreement(text, edits) {
 
-        // he are, she am, they is, I are ...
-        const beWrong = /\b(i|he|she|it|you|we|they)\s+(am|is|are)\b/gi;
-
         let m;
 
-        while ((m = beWrong.exec(text)) !== null) {
-
-            const subject = m[1].toLowerCase();
-
-            const verb = m[2].toLowerCase();
-
-            const right = BE_FOR[subject];
-
-            if (!right || right === verb) continue;
-
-            if (afterSubjunctive(text, m.index)) continue;
-
-            pushEdit(edits, m.index + m[1].length + 1, m.index + m[1].length + 1 + m[2].length,
-
-                matchCase(m[2], right),
-
-                "With " + m[1] + " we say " + right + ", not " + verb + ".",
-
-                "agreement", "agreement-be");
-
-        }
-
-        // he don't, she don't, it don't
-        const dontWrong = /\b(he|she|it)\s+(don't|do not|dont|doesnt)\b/gi;
+        // he do not, she dont. The other he/she/it + be/have/don't
+        // mistakes are handled in ruleToBe.
+        const dontWrong = /\b(he|she|it)\s+(do not|dont|doesnt)\b/gi;
 
         while ((m = dontWrong.exec(text)) !== null) {
 
-            const verb = m[2];
+            if (afterAnd(text, m.index) || !isSubject(text, m.index, m[1])) continue;
 
-            const right = /not/i.test(verb) ? "does not" : "doesn't";
+            const right = /not/i.test(m[2]) ? "does not" : "doesn't";
 
-            pushEdit(edits, m.index + m[1].length + 1, m.index + m[1].length + 1 + verb.length,
+            const start = m.index + m[0].length - m[2].length;
 
-                matchCase(verb, right),
-
+            pushEdit(edits, start, start + m[2].length, matchCase(m[2], right),
                 "With he, she and it we use does, not do.",
-
                 "agreement", "agreement-do");
-
-        }
-
-        // he have, she have, it have
-        const haveWrong = /\b(he|she|it)\s+have\b/gi;
-
-        while ((m = haveWrong.exec(text)) !== null) {
-
-            pushEdit(edits, m.index + m[1].length + 1, m.index + m[1].length + 5,
-
-                matchCase("have", "has"),
-
-                "With he, she and it we use has.",
-
-                "agreement", "agreement-have");
-
-        }
-
-        // my sister have, the man have
-        const nounHave = /\b(my|his|her|the|this|that|a)\s+([a-z]+)\s+have\b/gi;
-
-        while ((m = nounHave.exec(text)) !== null) {
-
-            if (/s$/i.test(m[2])) continue;
-
-            pushEdit(edits, m.index + m[0].length - 4, m.index + m[0].length,
-
-                matchCase("have", "has"),
-
-                "A singular subject takes has, not have.",
-
-                "agreement", "agreement-noun-have");
 
         }
 
@@ -1309,43 +1185,38 @@ const LocalGrammar = (() => {
 
             const verb = m[2].toLowerCase();
 
-            if (!THIRD_PERSON_VERBS.has(verb)) continue;
+            if (verb === "have" || !THIRD_PERSON_VERBS.has(verb)) continue;
+
+            if (/\bdo\s+not\b/i.test(text.slice(m.index, m.index + m[0].length + 4))) continue;
 
             if (/\b(yesterday|last\s+(night|week|month|year)|ago)\b/i.test(text)) continue;
 
-            if (afterAux(text, m.index + m[1].length + 1)) continue;
+            if (verbDecided(text, m.index) || afterAnd(text, m.index)) continue;
 
-            if (afterSubjunctive(text, m.index)) continue;
+            if (afterSubjunctive(text, m.index) && /\bwish\s+$/i.test(text.slice(0, m.index))) continue;
 
-            const right = /(s|sh|ch|x|o)$/.test(verb) ? verb + "es"
+            if (!isSubject(text, m.index, m[1])) continue;
 
-                : /[^aeiou]y$/.test(verb) ? verb.slice(0, -1) + "ies"
+            const right = thirdForm(verb);
 
-                : verb + "s";
+            const start = m.index + m[0].length - m[2].length;
 
-            pushEdit(edits, m.index + m[1].length + 1, m.index + m[1].length + 1 + verb.length,
-
-                matchCase(m[2], right),
-
+            pushEdit(edits, start, start + verb.length, matchCase(m[2], right),
                 "With he, she and it the verb takes -s: " + right + ".",
-
                 "agreement", "agreement-third");
 
         }
 
         // there is many people / there was many cars
-        const thereIs = /\bthere\s+(is|was)\s+(many|a lot of|several|two|three|four|five|some)\b/gi;
+        const thereIs = /\bthere\s+(is|was)\s+(many|several|two|three|four|five)\b/gi;
 
         while ((m = thereIs.exec(text)) !== null) {
 
             const right = m[1].toLowerCase() === "is" ? "are" : "were";
 
             pushEdit(edits, m.index + 6, m.index + 6 + m[1].length,
-
                 matchCase(m[1], right),
-
                 "A plural subject after there takes " + right + ".",
-
                 "agreement", "agreement-there");
 
         }
@@ -1360,12 +1231,8 @@ const LocalGrammar = (() => {
 
         while ((m = wrong.exec(text)) !== null) {
 
-            pushEdit(edits, m.index, m.index + m[1].length + 1 + m[2].length,
-
-                (m[1].toLowerCase().indexOf("'") > -1 ? "I'm " : "I am ") === "" ? "" : m[2] === m[2].toUpperCase() ? m[2] : (m[2].charAt(0).toUpperCase() === m[2].charAt(0) ? "I " + m[2] : "I " + m[2]),
-
+            pushEdit(edits, m.index, m.index + m[0].length, "I " + m[2].toLowerCase(),
                 "Agree is a verb, so it does not take am: I agree.",
-
                 "verb-form", "aux-agree");
 
         }
@@ -1382,11 +1249,11 @@ const LocalGrammar = (() => {
 
             [/\b(depends?|depended|depending)\s+of\b/gi, m => m.replace(/\s+of$/i, " on"), "Depend takes on, not of.", "preposition", "colloc-depend"],
 
-            [/\bmarried\s+with\b/gi, m => "married to", "Married takes to, not with.", "preposition", "colloc-married"],
+            [/\bmarried\s+with\b(?!\s+(children|kids|no|a|one|two|three|four|\d))/gi, m => "married to", "Married takes to, not with.", "preposition", "colloc-married"],
 
             [/\blisten\s+(music|the music)\b/gi, m => "listen to " + m.split(/\s+/).slice(1).join(" "), "Listen takes to: listen to music.", "preposition", "colloc-listen"],
 
-            [/\bin\s+(monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/gi, m => "on " + m.split(/\s+/)[1], "Days take on, not in.", "preposition", "colloc-days"]
+            [/\bin\s+(monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/gi, m => "on " + m.split(/\s+/)[1].charAt(0).toUpperCase() + m.split(/\s+/)[1].slice(1), "Days take on, not in.", "preposition", "colloc-days"]
 
         ];
 
@@ -1428,7 +1295,7 @@ const LocalGrammar = (() => {
 
     function ruleAge(text, edits) {
 
-        const wrong = /\b(i|he|she|we|they|you)\s+have\s+(\d{1,2})\s+years(\s+old)?\b/gi;
+        const wrong = /\b(i|he|she|we|they|you)\s+have\s+(\d{1,2})\s+years(\s+old\b|(?=\s*(?:[.,!?;]|$)))/gi;
 
         let m;
 
@@ -1486,7 +1353,19 @@ const LocalGrammar = (() => {
 
             const have = /^(i|we|they|you)$/i.test(m[1]) ? "have" : "has";
 
-            const participle = /e$/.test(verb) ? verb + "d" : verb + "ed";
+            // back to the base form first: "he lives" -> live
+            const plain = [verb, verb.replace(/s$/, ""), verb.replace(/es$/, ""), verb.replace(/ies$/, "y")]
+                .find(form => COMMON_VERBS.indexOf(form) > -1);
+
+            const known = { live: "lived", work: "worked", study: "studied", know: "known", be: "been",
+                own: "owned", play: "played", love: "loved", like: "liked", want: "wanted", need: "needed",
+                use: "used", stay: "stayed", teach: "taught", learn: "learned", wait: "waited",
+                have: "had", drive: "driven", speak: "spoken", belong: "belonged", serve: "served" };
+
+            // not sure of the participle: say nothing rather than "goed"
+            const participle = plain && known[plain];
+
+            if (!participle) continue;
 
             pushEdit(edits, m.index, m.index + m[0].length,
 
@@ -1532,7 +1411,7 @@ const LocalGrammar = (() => {
 
             datas: "data", luggages: "luggage", moneys: "money", knowledges: "knowledge",
 
-            researches: "research", feedbacks: "feedback", newses: "news"
+            feedbacks: "feedback", newses: "news"
 
         };
 
@@ -1571,7 +1450,7 @@ const LocalGrammar = (() => {
 
         }
 
-        const manyUncountable = /\bmany\s+(information|advice|money|water|food|time|homework|furniture|equipment|news|traffic|work)\b/gi;
+        const manyUncountable = /\bmany\s+(information|advice|money|water|food|homework|furniture|equipment|news|traffic)(?=\s*(?:[.,!?;]|$)|\s+(?:in|on|at|to|from|for|about|and|here|today)\b)/gi;
 
         let m;
 
@@ -1629,6 +1508,10 @@ const LocalGrammar = (() => {
 
         while ((m = re.exec(text)) !== null) {
 
+            // "never say no", "can't take no for an answer" are correct
+            if (m[3].toLowerCase() === "no" &&
+                (/^(say|says|said|saying|mean|take)$/i.test(m[2]) || !/^\s+[a-z]/i.test(text.slice(re.lastIndex)))) continue;
+
             const map = { no: "any", nothing: "anything", nobody: "anybody", nowhere: "anywhere", none: "any" };
 
             const right = map[m[3].toLowerCase()];
@@ -1650,7 +1533,7 @@ const LocalGrammar = (() => {
     function rulePronounCase(text, edits) {
 
         // Me and my brother go -> My brother and I go
-        const meFirst = /^(\s*)me\s+and\s+([a-z]+(?:\s+[a-z]+)?)(\s+[a-z]+)/i;
+        const meFirst = /^(\s*)me\s+and\s+((?:my|his|her|our|the|their)\s+[a-z]+|[a-z]+)(\s+[a-z]+)/i;
 
         const m = meFirst.exec(text);
 
@@ -1699,9 +1582,11 @@ const LocalGrammar = (() => {
 
             if (!THIRD_PERSON_VERBS.has(verb)) continue;
 
-            if (afterAux(text, m.index + m[1].length + 1 + m[2].length + 1)) continue;
+            if (/\b(yesterday|last\s+(night|week|month|year)|ago)\b/i.test(text)) continue;
 
-            const right = /(s|sh|ch|x|o)$/.test(verb) ? verb + "es" : /[^aeiou]y$/.test(verb) ? verb.slice(0, -1) + "ies" : verb + "s";
+            if (/\b(suggest|recommend|insist|demand|ask)(ed|s)?\s+$/i.test(text.slice(0, m.index))) continue;
+
+            const right = thirdForm(verb);
 
             const start = m.index + m[0].length - m[3].length;
 
@@ -1718,7 +1603,7 @@ const LocalGrammar = (() => {
     function ruleQuestionOrder(text, edits) {
 
         // He asked me where was I going -> ... where I was going
-        const reported = /\b(asked|wondered|wanted to know)\b[^.!?]*?\b(where|what|when|why|how|who)\s+(was|were|is|are|did|does|do|can|could|will|would)\s+(i|he|she|they|we|you)\b/gi;
+        const reported = /\b(asked|wondered|wanted to know)\b[^.!?]*?\b(where|what|when|why|how|who)\s+(was|were|is|are|can|could|will|would)\s+(i|he|she|they|we|you)\b/gi;
 
         let m;
 
@@ -1741,7 +1626,14 @@ const LocalGrammar = (() => {
 
         const d = direct.exec(text);
 
-        if (d) {
+        // "When you are ready, call me." and "What you do is important." are
+        // correct: only a real question is reordered.
+        const rest = d ? text.slice(d[0].length).trim() : "";
+
+        const isRealQuestion = d && d[1].toLowerCase() !== "when" && text.indexOf(",") === -1 &&
+            (/^[.!?]?$/.test(rest) ? !/^(do|does|did|can|will|would)$/i.test(d[3]) : /\?$/.test(rest));
+
+        if (isRealQuestion) {
 
             pushEdit(edits, d[1].length + 1, d[0].length, d[3] + " " + d[2],
 
@@ -1761,7 +1653,7 @@ const LocalGrammar = (() => {
 
             tooths: "teeth", mans: "men", womans: "women", sheeps: "sheep",
 
-            fishes: "fish", deers: "deer", oxes: "oxen"
+            deers: "deer", oxes: "oxen"
 
         };
 
@@ -1805,11 +1697,11 @@ const LocalGrammar = (() => {
 
         const pairs = [
 
-            [/\btheir\s+(going|coming|doing|trying|working|studying|playing|eating|looking)\b/gi, m => "They're " + m.split(/\s+/)[1], "Their means belonging; they're means they are.", "confusable", "conf-their"],
+            [/\btheir\s+(going|trying)(?=\s+to\b)/gi, m => matchCase(m, "they're") + " " + m.split(/\s+/)[1], "Their means belonging; they're means they are.", "confusable", "conf-their"],
 
-            [/\byour\s+(going|coming|doing|trying|working|studying|playing|eating|looking)\b/gi, m => "You're " + m.split(/\s+/)[1], "Your means belonging; you're means you are.", "confusable", "conf-your"],
+            [/\byour\s+(going|trying)(?=\s+to\b)/gi, m => matchCase(m, "you're") + " " + m.split(/\s+/)[1], "Your means belonging; you're means you are.", "confusable", "conf-your"],
 
-            [/\bits\s+(a|an|the|very|not|raining|snowing|hot|cold|late|early|good|bad|my|your)\b/gi, m => "it's " + m.split(/\s+/).slice(1).join(" "), "Its means belonging; it's means it is.", "confusable", "conf-its"],
+            [/\bits\s+(?:(?:a|an|the|very|not|raining|snowing|my|your)\b|(?:hot|cold|late|early|good|bad)(?=\s*(?:[.,!?;]|$)|\s+(?:today|now|here|for|to|outside|in)\b))/gi, m => matchCase(m, "it's") + " " + m.split(/\s+/).slice(1).join(" "), "Its means belonging; it's means it is.", "confusable", "conf-its"],
 
             [/\bthe\s+(man|woman|person|people|boy|girl|teacher|student)\s+which\b/gi, m => m.replace(/which$/i, "who"), "Use who for people, not which.", "relative", "rel-which"],
 
@@ -1843,13 +1735,16 @@ const LocalGrammar = (() => {
 
         while ((m = re.exec(text)) !== null) {
 
+            // "I don't know if he will come" is correct: this "if" means whether
+            if (/\b(know|knows|knew|wonder|wonders|wondering|sure|ask|asks|asked|see|tell me|say|certain|doubt)\s+$/i.test(text.slice(0, m.index))) continue;
+
             const start = m.index + 3 + m[1].length + 1;
 
             const verb = m[2].toLowerCase();
 
             const third = /^(he|she|it)$/i.test(m[1]);
 
-            const right = third ? (/(s|sh|ch|x|o)$/.test(verb) ? verb + "es" : /[^aeiou]y$/.test(verb) ? verb.slice(0, -1) + "ies" : verb + "s") : verb;
+            const right = third ? thirdForm(verb) : verb;
 
             pushEdit(edits, start, start + 5 + verb.length, third ? matchCase(verb, right) : verb,
 
@@ -1863,7 +1758,7 @@ const LocalGrammar = (() => {
 
     function ruleReportedWill(text, edits) {
 
-        const re = /\b(told|said)\b([^.!?]*?)\b(will|won't)\b/gi;
+        const re = /\b(told|said)\b([^.!?,;:"\u201C\u201D]*?)\b(will|won't)\b/gi;
 
         let m;
 
@@ -1887,13 +1782,16 @@ const LocalGrammar = (() => {
 
         if (!/\b(yesterday|last\s+(night|week|month|year)|ago)\b/i.test(text)) return;
 
+        // "since last week" takes the present perfect, not the past simple
+        if (/\bsince\b/i.test(text)) return;
+
         const irregular = {
 
             go: "went", come: "came", eat: "ate", see: "saw", buy: "bought", take: "took",
 
             make: "made", get: "got", have: "had", do: "did", say: "said", tell: "told",
 
-            give: "gave", meet: "met", find: "found", think: "thought", know: "knew",
+            give: "gave", meet: "met", find: "found", think: "thought",
 
             write: "wrote", run: "ran", drink: "drank", sleep: "slept", leave: "left",
 
@@ -1905,61 +1803,72 @@ const LocalGrammar = (() => {
 
         };
 
-        // am/is/are + base verb with a past time marker
-        const beGo = /\b(am|is|are|i'm)\s+(go|come|eat|see|buy|take|make|get|have|do|say|tell|give|meet|find|think|write|run|drink|sleep|leave|win|lose|pay|send|speak|sit|stand|fall|feel|bring|teach|catch|build|begin|drive)\b/gi;
+        const bases = Object.keys(irregular).join("|");
 
         let m;
 
+        // I am go, I'm go -> I went
+        const beGo = new RegExp("\\b(i|he|she|we|they|you)(\\s+am|\\s+is|\\s+are|'m|'re|'s)\\s+(" + bases + ")\\b", "gi");
+
         while ((m = beGo.exec(text)) !== null) {
 
-            const base = m[2].toLowerCase();
+            const right = irregular[m[3].toLowerCase()];
 
-            pushEdit(edits, m.index, m.index + m[0].length, matchCase(m[2], irregular[base] || base + "ed"),
+            const start = m.index + m[1].length;
 
-                "With a finished past time we use the past simple: " + (irregular[base] || base + "ed") + ".",
-
+            pushEdit(edits, start, m.index + m[0].length, " " + right,
+                "With a finished past time we use the past simple: " + right + ".",
                 "tense", "past-be");
 
         }
 
-        const havePast = /\b(have|has|had)\s+(went|come|came|ate|saw|bought|took|made|got|did|said|told|gave|met|found|thought|knew|wrote|ran|drank|slept|left|won|lost|paid|sent|spoke|sat|stood|fell|felt|brought|taught|caught|built|began|drove)\b/gi;
+        const pasts = Object.keys(irregular).map(base => irregular[base]).filter(form => form !== "had").join("|");
 
-        let hp;
+        const havePast = new RegExp("\\b(have|has)\\s+(" + pasts + "|come|run)\\b", "gi");
 
-        while ((hp = havePast.exec(text)) !== null) {
+        while ((m = havePast.exec(text)) !== null) {
 
-            const aux = hp[1].toLowerCase();
+            // "should have told me yesterday" is correct
+            if (/\b(would|could|should|might|must|may|will|can't|couldn't|shouldn't|wouldn't|not|to)\s+$/i.test(text.slice(0, m.index))) continue;
 
-            if (aux !== "have" && aux !== "has" && aux !== "had") continue;
+            const past = { come: "came", run: "ran" }[m[2].toLowerCase()] || m[2];
 
-            if (aux === "had" && /\bhad\s+had\b/i.test(hp[0])) continue;
-
-            pushEdit(edits, hp.index, hp.index + hp[0].length, matchCase(hp[1], hp[2]),
-
-                "With a finished past time we use the past simple, not have + past: " + hp[2] + ".",
-
+            pushEdit(edits, m.index, m.index + m[0].length, matchCase(m[1], past),
+                "With a finished past time we use the past simple, not have + past: " + past + ".",
                 "tense", "have-past");
 
         }
 
-        const base = /\b(go|come|eat|see|buy|take|make|get|have|do|say|tell|give|meet|find|think|write|run|drink|sleep|leave|win|lose|pay|send|speak|sit|stand|fall|feel|bring|teach|catch|build|begin|drive)\b/gi;
+        // I go, my father buy ... and the second verb in "I go and buy"
+        const base = new RegExp("\\b(" + bases + ")\\b", "gi");
+
+        let changed = false;
 
         while ((m = base.exec(text)) !== null) {
 
-            const word = m[1].toLowerCase();
+            const before = text.slice(0, m.index);
 
-            if (afterAux(text, m.index)) continue;
+            const subject = /\b(i|you|he|she|it|we|they|(?:my|his|her|our|their|the)\s+(?:father|mother|sister|brother|friend|friends|teacher|son|daughter|wife|husband|boss|man|woman|boy|girl|children|parents))\s+$/i.exec(before);
 
-            if (/\b(to|will|would|can|could|should|may|might|must|let|don't|doesn't|didn't|do|does|did)\s+$/i.test(text.slice(Math.max(0, m.index - 12), m.index))) continue;
+            const joined = changed && /\b(and|then)\s+$/i.test(before) && !/\b(will|would|can|could|should|to\s+(?!the\b|my\b|a\b|an\b|his\b|her\b|our\b|their\b|school\b|work\b|bed\b|[A-Z])[a-z]+)\b/.test(before);
 
-            if (/ing$/i.test(word)) continue;
+            if (!subject && !joined) continue;
 
-            if (/\b(have|has|had)\s+$/i.test(text.slice(Math.max(0, m.index - 8), m.index))) continue;
+            if (subject) {
 
-            pushEdit(edits, m.index, m.index + m[0].length, matchCase(m[0], irregular[word]),
+                // "Did you see him yesterday?", "They made it go"
+                if (verbDecided(text, subject.index) || afterSubjunctive(text, subject.index)) continue;
 
-                "With yesterday or last week we use the past simple: " + irregular[word] + ".",
+                if (!isSubject(text, subject.index, subject[1])) continue;
 
+            }
+
+            const right = irregular[m[1].toLowerCase()];
+
+            changed = true;
+
+            pushEdit(edits, m.index, m.index + m[0].length, matchCase(m[0], right),
+                "With yesterday or last week we use the past simple: " + right + ".",
                 "tense", "past-base");
 
         }
@@ -1973,7 +1882,10 @@ const LocalGrammar = (() => {
 
     const PREPS_BEFORE_GERUND = /\b(without|before|after|for)\s+([a-z]+)\b/gi;
 
-    const NOUN_AFTER_FOR = new Set(("work fun home school lunch breakfast dinner money time help now example you me him her us them this that it").split(" "));
+    /* Verbs that are not also nouns: "without help" and "before work" are
+       correct, "without go" is not. */
+    const GERUND_VERBS = new Set(("go come eat see know think read write make take give get have do tell " +
+        "speak sit teach learn meet bring send pay ask sell leave").split(" "));
 
     const BASE_VERBS = new Set((
 
@@ -1991,7 +1903,7 @@ const LocalGrammar = (() => {
 
         if (/e$/.test(word) && !/ee$/.test(word)) return word.slice(0, -1) + "ing";
 
-        if (/[^aeiou][aeiou][bdgklmnprt]$/.test(word)) return word + word.slice(-1) + "ing";
+        if (!/^(open|answer|listen|visit|offer|remember)$/.test(word) && /[^aeiou][aeiou][bdgklmnprt]$/.test(word)) return word + word.slice(-1) + "ing";
 
         return word + "ing";
 
@@ -1999,53 +1911,28 @@ const LocalGrammar = (() => {
 
     function ruleMissingArticle(text, edits) {
 
-        const nouns = "apple|elephant|engineer|umbrella|orange|egg|hour|idea|answer|example|university|car|book|dog|cat|friend|teacher|student|doctor|house|table|chair|phone|computer|problem|question|job|city|country|man|woman|boy|girl|pencil|bottle|window|door|garden|hotel|museum|hospital|market|bank|shop";
+        const nouns = "apple|elephant|engineer|umbrella|egg|hour|idea|answer|example|university|car|book|dog|cat|friend|teacher|student|doctor|house|table|chair|phone|computer|problem|question|job|city|country|man|woman|boy|girl|pencil|bottle|window|door|garden|hotel|museum|hospital|market|bank|shop";
 
-        const re = new RegExp("\\b(have|has|had|saw|see|sees|want|wants|need|needs|buy|bought|eat|ate|like|likes|is|was|am|are|were|became|found)\\s+(" + nouns + ")\\b", "gi");
+        const re = new RegExp("\\b(have|has|had|saw|see|sees|want|wants|need|needs|buy|bought|eat|ate|is|was|am|became|found)\\s+(" + nouns + ")\\b" + PHRASE_END, "gi");
 
         let m;
 
         while ((m = re.exec(text)) !== null) {
 
-            const before = text.slice(Math.max(0, m.index - 6), m.index).toLowerCase();
-
-            if (/\b(a|an|the|my|his|her|their|our|your|this|that|these|those|some|any|every|no|one|two|three|each)\s*$/.test(before)) continue;
-
             const noun = m[2].toLowerCase();
 
-            const article = /^[aeiou]/.test(noun) ? "an" : "a";
+            const article = needsAn(noun) ? "an" : "a";
 
             const start = m.index + m[0].length - m[2].length;
 
             pushEdit(edits, start, start, article + " ",
-
                 "A singular countable noun needs a or an: " + article + " " + noun + ".",
-
                 "article", "article-missing");
 
         }
 
     }
 
-    function ruleGreetingName(text, edits) {
-
-        const re = /^(hello|hi|hey)[,\s]+i\s+([a-z][a-z'-]*)\b/gi;
-
-        let m;
-
-        while ((m = re.exec(text)) !== null) {
-
-            const name = m[2].charAt(0).toUpperCase() + m[2].slice(1);
-
-            pushEdit(edits, 0, m[0].length, m[1].charAt(0).toUpperCase() + m[1].slice(1) + ", I'm " + name,
-
-                "When you introduce yourself say I'm plus your name: I'm " + name + ".",
-
-                "greeting", "greeting-name");
-
-        }
-
-    }
 
     function ruleGerund(text, edits) {
 
@@ -2077,11 +1964,7 @@ const LocalGrammar = (() => {
 
             const verb = m[2].toLowerCase();
 
-            if (!BASE_VERBS.has(verb)) continue;
-
-            if ((m[1].toLowerCase() === "for" || m[1].toLowerCase() === "after") && NOUN_AFTER_FOR.has(verb)) continue;
-
-            if (afterAux(text, m.index + m[1].length + 1)) continue;
+            if (!GERUND_VERBS.has(verb)) continue;
 
             const start = m.index + m[0].length - m[2].length;
 
@@ -2099,7 +1982,7 @@ const LocalGrammar = (() => {
 
         const irregular = { child: "children", person: "people", man: "men", woman: "women", foot: "feet", tooth: "teeth", mouse: "mice" };
 
-        const re = /\b(two|three|four|five|six|seven|eight|nine|ten|many|several|both|few)\s+(child|person|man|woman|foot|tooth|mouse|cat|dog|book|car|friend|apple|table|chair|house|city|country|year|day|week|month|hour|minute|word|question|student|teacher|brother|sister|son|daughter|thing|place|idea)\b/gi;
+        const re = new RegExp("\\b(two|three|four|five|six|seven|eight|nine|ten|many|several|few)\\s+(child|person|man|woman|foot|tooth|mouse|cat|dog|book|car|friend|apple|table|chair|house|city|country|year|day|week|month|hour|minute|word|question|student|teacher|brother|sister|son|daughter|thing|place|idea)\\b" + PHRASE_END, "gi");
 
         let m;
 
@@ -2137,15 +2020,15 @@ const LocalGrammar = (() => {
 
             if (/\band\s+$/i.test(text.slice(Math.max(0, m.index - 6), m.index))) continue;
 
-            if (/\b(my|his|her|the)\s+[a-z]+\s+and\s+(i|he|she|they|we)\s*$/i.test(text.slice(Math.max(0, m.index - 20), m.index + m[0].length - m[3].length))) continue;
+            // "Does my brother like", "Let the boy go"
+            if (verbDecided(text, m.index)) continue;
 
-            if (afterAux(text, m.index + m[1].length + 1 + m[2].length + 1)) continue;
+            // "the parents of the boy want": the subject is further back
+            if (/\b(of|in|at|on|from|with|near|to|by|for|about)\s+$/i.test(text.slice(0, m.index))) continue;
 
-            const right = /(s|sh|ch|x|o)$/.test(verb) ? verb + "es"
+            if (/\b(yesterday|last\s+(night|week|month|year)|ago)\b/i.test(text)) continue;
 
-                : /[^aeiou]y$/.test(verb) ? verb.slice(0, -1) + "ies"
-
-                : verb + "s";
+            const right = thirdForm(verb);
 
             const start = m.index + m[0].length - m[3].length;
 
@@ -2168,6 +2051,11 @@ const LocalGrammar = (() => {
         while ((m = re.exec(text)) !== null) {
 
             const verb = m[2].toLowerCase();
+
+            const negative = /n'?t$/i.test(m[1]);
+
+            // "What he does is good", "Do plays end late?" are correct
+            if (!negative && (verb === "is" || verb === "was" || !/^does$/i.test(m[1]))) continue;
 
             if (verb === "has") {
 
@@ -2209,7 +2097,7 @@ const LocalGrammar = (() => {
 
             if (!base) continue;
 
-            if (!THIRD_PERSON_VERBS.has(base) && !COMMON_VERBS.indexOf(base) > -1) continue;
+            if (!THIRD_PERSON_VERBS.has(base) && COMMON_VERBS.indexOf(base) === -1) continue;
 
             const start = m.index + m[0].length - m[2].length;
 
@@ -2253,7 +2141,7 @@ const LocalGrammar = (() => {
 
         const map = { i: "me", he: "him", she: "her", they: "them", we: "us", you: "you" };
 
-        const re = /\b(like|likes|liked|love|loves|help|helps|helped|tell|tells|told|ask|asks|asked|call|calls|called|see|sees|saw|know|knows|knew|meet|meets|met|with|for|to|from|about|of|at)\s+(they|he|she|we|i)\b/gi;
+        const re = new RegExp("\\b(like|likes|liked|love|loves|help|helps|helped|tell|tells|told|ask|asks|asked|call|calls|called|see|sees|saw|know|knows|knew|meet|meets|met|with|for|to|from|about|of|at)\\s+(they|he|she|we|i)\\b" + OBJECT_END, "gi");
 
         let m;
 
@@ -2287,9 +2175,12 @@ const LocalGrammar = (() => {
 
             const start = m.index + m[1].length + 1;
 
-            pushEdit(edits, start, m.index + m[0].length, "have " + m[2],
+            const participle = { went: "gone", came: "come", ate: "eaten", saw: "seen", took: "taken",
+                did: "done", gave: "given", knew: "known", wrote: "written", ran: "run", drank: "drunk",
+                spoke: "spoken", fell: "fallen", began: "begun" }[m[2].toLowerCase()] || m[2];
 
-                "After " + m[1] + " we use have + past participle: " + m[1] + " have " + m[2] + ".",
+            pushEdit(edits, start, m.index + m[0].length, "have " + participle,
+                "After " + m[1] + " we use have + past participle: " + m[1] + " have " + participle + ".",
 
                 "tense", "modal-perfect");
 
@@ -2297,27 +2188,10 @@ const LocalGrammar = (() => {
 
     }
 
-    function ruleDoubleComparative(text, edits) {
-
-        const re = /\bmore\s+([a-z]+(er|ier))\b/gi;
-
-        let m;
-
-        while ((m = re.exec(text)) !== null) {
-
-            pushEdit(edits, m.index, m.index + m[0].length, m[1],
-
-                "A short adjective takes -er on its own: " + m[1] + ", not more " + m[1] + ".",
-
-                "Adjectives", "double-comparative");
-
-        }
-
-    }
 
     function ruleSinceFor(text, edits) {
 
-        const re = /\bsince\s+(\d+|one|two|three|four|five|six|seven|eight|nine|ten|many|a few)\s+(years?|months?|weeks?|days?|hours?|minutes?)\b/gi;
+        const re = /\bsince\s+(\d+|one|two|three|four|five|six|seven|eight|nine|ten|many|a few)\s+(years?|months?|weeks?|days?|hours?|minutes?)\b(?!\s+ago)/gi;
 
         let m;
 
@@ -2656,8 +2530,6 @@ const LocalGrammar = (() => {
 
         ruleMissingArticle(input, edits);
 
-        ruleGreetingName(input, edits);
-
         ruleNumberPlural(input, edits);
 
         ruleSingularSubjectVerb(input, edits);
@@ -2671,8 +2543,6 @@ const LocalGrammar = (() => {
         ruleModalPerfect(input, edits);
 
         ruleSinceFor(input, edits);
-
-        ruleDoubleComparative(input, edits);
 
         ruleBeSinceDuration(input, edits);
 
@@ -2716,7 +2586,15 @@ const LocalGrammar = (() => {
 
             finalText = tailResolved.text;
 
-            resolved.kept = resolved.kept.concat(tailResolved.kept);
+            // the mark belongs at the end of what was typed, not at a
+            // position counted on the corrected text
+            const end = input.trimEnd().length;
+
+            resolved.kept = resolved.kept.concat(
+
+                tailResolved.kept.map(edit => ({ ...edit, start: end, end }))
+
+            );
 
         }
 

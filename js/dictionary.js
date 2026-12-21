@@ -763,11 +763,9 @@ const WordView = (() => {
 
                 loadRelations(container, state);
 
-            }
+                    }
 
-        });
-
-        bindVideo(container, state);
+                });
 
             }
 
@@ -814,6 +812,8 @@ const WordView = (() => {
 
         // Nothing usable: show the dictionary's own definition rather
         // than a broken Arabic line.
+        if (state.ready) await state.ready;
+
         const definition = (state.detail.definitions || []).find(item => item.text);
 
         if (definition) {
@@ -903,9 +903,18 @@ const WordView = (() => {
        Public: fill a container with a word card
     ====================================================== */
 
-    function load(container, word, level, pos, options) {
+    function load(host, word, level, pos, options) {
 
-        if (!container) return;
+        if (!host) return;
+
+        // Every card gets its own box. Answers that arrive late for the
+        // previous word then land in a box that is no longer on the page,
+        // instead of overwriting the new word's meaning.
+        const container = document.createElement("div");
+
+        host.innerHTML = "";
+
+        host.appendChild(container);
 
         const clean = String(word || "").trim();
 
@@ -967,7 +976,9 @@ const WordView = (() => {
 
         }
 
-        loadDefinitions(container, state).then(() => {
+        state.ready = loadDefinitions(container, state);
+
+        state.ready.then(() => {
 
             loadExample(container, state);
 

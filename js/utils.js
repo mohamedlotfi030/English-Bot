@@ -128,7 +128,7 @@ async function copyToClipboard(text){
 
         await navigator.clipboard.writeText(String(text));
 
-        showToast("Copied to clipboard.");
+        showToast(typeof I18N !== "undefined" ? I18N.t("checker.copied") : "Copied.");
 
         return true;
 
@@ -138,7 +138,7 @@ async function copyToClipboard(text){
 
         console.error(error);
 
-        showToast("Copy failed.","error");
+        showToast(typeof I18N !== "undefined" ? I18N.t("checker.copy_failed") : "Copy failed.","error");
 
         return false;
 

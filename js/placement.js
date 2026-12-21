@@ -355,6 +355,8 @@ const Placement = (() => {
 
                         id: passage.id + ":" + index,
 
+                        passageId: passage.id,
+
                         kind: "reading",
 
                         level: passage.level,
@@ -757,6 +759,8 @@ const Placement = (() => {
 
         stopTimer();
 
+        if (section.key === "listening" && typeof Speech !== "undefined") Speech.stop();
+
         section.phase = "ended";
 
         section.timeUp = !!ranOut;
@@ -836,6 +840,9 @@ const Placement = (() => {
         const section = currentSection();
 
         if (!state || !section) return;
+
+        // a recording must not run on into the next question
+        if (section.key === "listening" && typeof Speech !== "undefined") Speech.stop();
 
         section.index += 1;
 
@@ -1589,7 +1596,8 @@ const Placement = (() => {
 
             grammar: sectionOf("grammar").items.map(item => item.id),
 
-            reading: sectionOf("reading").items.map(item => item.id),
+            // the paper is drawn by passage, so the passage is what is remembered
+            reading: sectionOf("reading").items.map(item => item.passageId),
 
             listening: sectionOf("listening").items.map(item => item.id)
 
@@ -1760,7 +1768,7 @@ const Placement = (() => {
 
                 ${score.level ? `<p class="hint p2-daily-note">${escapeHtml(t("p2.result.daily", {
 
-                    levels: [score.level, LEVELS[LEVELS.indexOf(score.level) + 1]].filter(Boolean).join(" · ")
+                    levels: Daily.pickLevels().join(" · ")
 
                 }))}</p>` : ""}
 
@@ -1852,6 +1860,15 @@ const Placement = (() => {
         }
 
         stopTimer();
+
+        // a finished test keeps its result when the language changes
+        if (state && state.done) {
+
+            renderResult(scoreOf());
+
+            return;
+
+        }
 
         state = null;
 

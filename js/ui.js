@@ -290,7 +290,7 @@ const UI = (() => {
 
         const input = el("userInput");
 
-        if (input && input.value.trim()) typedSentence = input.value;
+        if (input) typedSentence = input.value;
 
         if (currentPage === "placement" && page !== "placement" &&
 
@@ -351,9 +351,28 @@ const UI = (() => {
     /** Redraw the current page (used when the language changes). */
     function refresh() {
 
+        // keep what is being typed: the page is about to be redrawn
+        const input = el("userInput");
+
+        if (input) typedSentence = input.value;
+
+        const message = el("contactMessage") ? el("contactMessage").value : "";
+
+        const email = el("contactEmail") ? el("contactEmail").value : "";
+
         applyLanguage();
 
         render(currentPage);
+
+        if (el("contactMessage")) {
+
+            el("contactMessage").value = message;
+
+            el("contactMessage").dispatchEvent(new Event("input"));
+
+            el("contactEmail").value = email;
+
+        }
 
     }
 
@@ -790,11 +809,13 @@ const UI = (() => {
 
         GrammarTab.mount();
 
+        // A sentence sent here from History is already in the box: the one
+        // typed earlier must not replace it.
         if (typedSentence) {
 
             const input = el("userInput");
 
-            if (input) {
+            if (input && !input.value) {
 
                 input.value = typedSentence;
 
@@ -1464,7 +1485,7 @@ const UI = (() => {
 
         const settings = loadSettings();
 
-        const version = "8.1";
+        const version = "9.1";
 
         content.innerHTML = `
 
@@ -1638,13 +1659,20 @@ const UI = (() => {
 
             clearAll.addEventListener("click", () => {
 
+                const language = I18N.get();
+
                 clearHistory();
 
                 clearAllData();
 
                 clearApiCache();
 
-                // the saved theme and language are gone too, so go back to the defaults
+                typedSentence = "";
+
+                // the interface language is not learner data: keep it
+                saveData("englishbot_lang", language);
+
+                // the saved theme is gone too, so go back to the default
                 applyTheme(loadSettings().theme);
 
                 showToast(t("settings.cleared"));

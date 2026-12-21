@@ -588,9 +588,7 @@ const AIGrammar = (() => {
 
         ["womans", "women"],
 
-        ["sheeps", "sheep"],
-
-        ["fishes", "fish"]
+        ["sheeps", "sheep"]
 
     ];
 
@@ -721,7 +719,9 @@ const AIGrammar = (() => {
 
             }))
 
-            .filter(item => item.wrong && item.fix && item.ruleEn)
+            // an extra word has no "fix" and a missing word has no "wrong":
+            // both are real mistakes, so one side may be empty
+            .filter(item => (item.wrong || item.fix) && item.ruleEn)
 
             .slice(0, 8);
 

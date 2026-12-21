@@ -87,6 +87,15 @@ README-AR.md
 
 The old rule engine in `js/engine/` is kept in the repo for reference. Its rules produced incorrect corrections (for example it left `he are going` unchanged and flagged correct sentences), so LanguageTool is now the corrector and `js/local-grammar.js` is the offline fallback.
 
+## What changed in 9.1 (22 Dec 2026)
+
+- Offline grammar rules: fixed a crash that left the page on "Checking..." (for example "My brother and I are students."), and removed rules that broke correct sentences ("Does she like tea?", "I need more water.", "Hello, I want...").
+- Grammar tab: a sentence opened from History is the one shown in the box, Clear really clears, extra-word mistakes are listed, and the marks stay in place when the text has line breaks.
+- Dictionary: a slow answer for the previous word can no longer overwrite the new one. Vocabulary search looks a word up once typing pauses.
+- Level test: seen reading passages are remembered, a recording stops with its question, the result survives a language switch, and the instructions match the paper. A C2 result now gets daily words.
+- Speech: a stopped clip no longer talks over the next one.
+- Phones: compact header and footer. Messages in the Grammar tab follow the interface language.
+
 ## What changed in 9.0 (16 Dec 2026)
 
 - The level test is rebuilt in four sections with a much larger bank, unseen-first retakes, CEFR up to C2 and a per-section breakdown.

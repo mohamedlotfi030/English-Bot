@@ -563,7 +563,7 @@ const GrammarTab = (() => {
 
                     <h3 class="result-title"><i class="fa-solid fa-language"></i> ${tr("checker.result")}</h3>
 
-                    <span class="source-badge local"><i class="fa-solid fa-circle-info"></i> English only</span>
+                    <span class="source-badge local"><i class="fa-solid fa-circle-info"></i> ${escapeHtml(tr("checker.english_only"))}</span>
 
                 </div>
 
@@ -623,7 +623,11 @@ const GrammarTab = (() => {
 
     }
 
-    function renderAiResult(original, ai, warnings) {
+    function renderAiResult(typed, ai, warnings) {
+
+        // The AI positions are counted on the text with its spaces tidied,
+        // so the marks must be painted on that same text.
+        const original = String(typed).replace(/\s+/g, " ").trim();
 
         const box = document.getElementById("grammarResult");
 
@@ -643,9 +647,9 @@ const GrammarTab = (() => {
 
         const sourceLabel = ai.source === "workers-ai"
 
-            ? "AI check (Cloudflare Workers AI)"
+            ? tr("checker.source_ai") + " (Cloudflare Workers AI)"
 
-            : (ai.source === "local" ? "English only" : "AI check");
+            : tr("checker.source_ai");
 
         const issues = mistakes.map((mistake, index) => `
 
@@ -655,17 +659,17 @@ const GrammarTab = (() => {
 
                     <span class="issue-index">${index + 1}</span>
 
-                    <span class="badge badge-primary">Grammar</span>
+                    <span class="badge badge-primary">${escapeHtml(tr("nav.checker"))}</span>
 
                 </div>
 
                 <p class="issue-fix">
 
-                    <span class="fixed-from">${escapeHtml(mistake.wrong)}</span>
+                    <span class="fixed-from">${escapeHtml(mistake.wrong || "∅")}</span>
 
                     <span class="fix-arrow">→</span>
 
-                    <span class="fixed-to">${escapeHtml(mistake.fix)}</span>
+                    <span class="fixed-to">${escapeHtml(mistake.fix || "∅")}</span>
 
                 </p>
 
@@ -703,7 +707,7 @@ const GrammarTab = (() => {
 
                 <div class="result-top">
 
-                    <h3 class="result-title"><i class="fa-solid fa-wand-magic-sparkles"></i> Result</h3>
+                    <h3 class="result-title"><i class="fa-solid fa-wand-magic-sparkles"></i> ${escapeHtml(tr("checker.result"))}</h3>
 
                     <span class="source-badge ai"><i class="fa-solid fa-robot"></i> ${escapeHtml(sourceLabel)}</span>
 
@@ -871,7 +875,7 @@ const GrammarTab = (() => {
 
         if (!text) {
 
-            showToast("Type a sentence first.", "error");
+            showToast(tr("checker.need_text"), "error");
 
             input.focus();
 
@@ -881,7 +885,7 @@ const GrammarTab = (() => {
 
         if (text.length > MAX_LENGTH) {
 
-            showToast("Please keep it under " + MAX_LENGTH + " characters.", "error");
+            showToast(tr("checker.too_long", { n: MAX_LENGTH }), "error");
 
             return;
 
@@ -946,15 +950,10 @@ const GrammarTab = (() => {
 
             }
 
-            // The AI answer is trusted for a correct sentence: the local
-            // rules produced false alarms before and must not overrule it.
-            // When it corrected something, the local rules get one last
-            // look at the result and the card says so if it is still wrong.
-            const warnings = (ai.verdict === "wrong" && typeof LocalGrammar.warnings === "function")
-
-                ? LocalGrammar.warnings(ai.corrected)
-
-                : [];
+            // The AI answer is trusted. The local "is there a verb" check
+            // only knows a few hundred verbs, so it called good corrections
+            // such as "Water boils at 100 degrees." incomplete.
+            const warnings = [];
 
             lastResult = { original: text, corrected: ai.corrected, matches: [], source: "ai", extras: [], warnings, ai };
 
@@ -978,7 +977,7 @@ const GrammarTab = (() => {
 
         const aiNote = (ai && !ai.ok && (ai.reason === "quota" || ai.reason === "rate"))
 
-            ? "The AI is resting until its daily allowance comes back. The rules are checking your sentence for now, so nothing is blocked."
+            ? tr("checker.ai_resting")
 
             : "";
 
@@ -1042,13 +1041,13 @@ const GrammarTab = (() => {
 
                 if (response.reason === "rate") {
 
-                    showToast("LanguageTool is busy right now, basic check used.", "warning");
+                    showToast(tr("checker.lt_busy"), "warning");
 
                 }
 
                 else if (response.reason !== "empty") {
 
-                    showToast("No internet connection, basic check used.", "warning");
+                    showToast(tr(navigator.onLine === false ? "checker.offline_basic" : "checker.lt_down"), "warning");
 
                 }
 

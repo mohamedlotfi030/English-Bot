@@ -37,6 +37,8 @@ const VocabTab = (() => {
 
     const LEVEL_KEY = "englishbot_vocab_level";
 
+    let lookupTimer = null;
+
     let state = {
 
         level: "A1",
@@ -168,6 +170,10 @@ const VocabTab = (() => {
 
         if (!grid) return;
 
+        clearTimeout(lookupTimer);
+
+        state.favorites = (typeof getFavorites === "function" ? getFavorites() : []) || [];
+
         state.words = currentWords();
 
         if (!state.words.length) {
@@ -176,9 +182,27 @@ const VocabTab = (() => {
                the list matches, look the word up in the dictionary and
                show its card here, marked as coming from the dictionary
                rather than from the list. */
-            if (state.query.trim()) {
+            const wanted = state.query.trim();
 
-                renderDictionaryLookup(grid, count, more, state.query.trim());
+            if (wanted.length > 1 && /^[a-z][a-z' -]*$/i.test(wanted)) {
+
+                // Wait for a pause in the typing: one lookup per word, not
+                // one per letter, and no half-typed words in the history.
+                grid.innerHTML = '<div class="inline-loader"><span class="spinner"></span></div>';
+
+                if (count) count.textContent = tr("nav.dictionary");
+
+                if (more) more.classList.add("hidden");
+
+                lookupTimer = setTimeout(() => {
+
+                    if (document.getElementById("vocabGrid") === grid) {
+
+                        renderDictionaryLookup(grid, count, more, wanted);
+
+                    }
+
+                }, 700);
 
                 return;
 
