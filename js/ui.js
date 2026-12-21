@@ -1485,7 +1485,7 @@ const UI = (() => {
 
         const settings = loadSettings();
 
-        const version = "9.2.5";
+        const version = "9.2.6";
 
         content.innerHTML = `
 
