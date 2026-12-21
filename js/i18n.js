@@ -869,7 +869,7 @@ const I18N = (() => {
             "level.B2": "B2 فوق المتوسط",
             "level.C1": "C1 متقدم",
 
-            "footer.rights": "© 2026 تعلّم اللغة الإنجليزية",
+            "footer.rights": "© 2026 Consistency English",
             "footer.contact": "تواصل معنا"
         }
 
