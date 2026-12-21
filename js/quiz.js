@@ -591,7 +591,10 @@ const Quiz = (() => {
 
         state = null;
 
-        if (!readyWords().length) {
+        // The round is built from saved words first and from the
+        // learner's level after that, so an empty favorites list is not
+        // an empty section any more.
+        if (!pool().words.length) {
 
             const target = box();
 
