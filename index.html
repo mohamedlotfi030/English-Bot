@@ -31,6 +31,18 @@
 
     <meta name="theme-color" content="#0A1119">
 
+    <!-- Apply the saved colour accent before the first paint, so the
+         page never flashes the default blue on the way in. -->
+    <script>
+        (function () {
+            try {
+                var raw = localStorage.getItem("englishbot_settings");
+                var accent = raw ? JSON.parse(raw).accent : "";
+                if (accent && accent !== "blue") document.documentElement.setAttribute("data-accent", accent);
+            } catch (error) { /* first visit */ }
+        })();
+    </script>
+
     <!-- Installable app: the manifest lives at the site root so the
          scope and start_url stay inside /English-Bot/. -->
     <link rel="manifest" href="./manifest.webmanifest">
@@ -227,13 +239,13 @@
     <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 
-    <link rel="stylesheet" href="./css/style.css?v=9.3.0">
+    <link rel="stylesheet" href="./css/style.css?v=9.4.0">
 
-    <link rel="stylesheet" href="./css/responsive.css?v=9.3.0">
+    <link rel="stylesheet" href="./css/responsive.css?v=9.4.0">
 
-    <link rel="stylesheet" href="./css/themes.css?v=9.3.0">
+    <link rel="stylesheet" href="./css/themes.css?v=9.4.0">
 
-    <link rel="stylesheet" href="./css/rtl.css?v=9.3.0">
+    <link rel="stylesheet" href="./css/rtl.css?v=9.4.0">
 
     <script type="application/ld+json">
     {
@@ -398,7 +410,7 @@
         </nav>
 
         <div class="sidebar-footer">
-            <small>Version 9.3.0 · 22 Dec 2026</small>
+            <small>Version 9.4.0 · 22 Dec 2026</small>
         </div>
 
     </aside>
@@ -587,35 +599,35 @@
      CORE
 ================================================== -->
 
-<script src="./js/utils.js?v=9.3.0"></script>
-<script src="./js/i18n.js?v=9.3.0"></script>
-<script src="./js/storage.js?v=9.3.0"></script>
-<script src="./js/speech.js?v=9.3.0"></script>
-<script src="./js/api.js?v=9.3.0"></script>
-<script src="./js/local-grammar.js?v=9.3.0"></script>
-<script src="./js/ai-grammar.js?v=9.3.0"></script>
+<script src="./js/utils.js?v=9.4.0"></script>
+<script src="./js/i18n.js?v=9.4.0"></script>
+<script src="./js/storage.js?v=9.4.0"></script>
+<script src="./js/speech.js?v=9.4.0"></script>
+<script src="./js/api.js?v=9.4.0"></script>
+<script src="./js/local-grammar.js?v=9.4.0"></script>
+<script src="./js/ai-grammar.js?v=9.4.0"></script>
 
 <!-- ==================================================
      FEATURES
 ================================================== -->
 
-<script src="./js/checker.js?v=9.3.0"></script>
-<script src="./js/dictionary.js?v=9.3.0"></script>
-<script src="./js/vocab-data.js?v=9.3.0"></script>
-<script src="./js/vocab.js?v=9.3.0"></script>
-<script src="./js/daily.js?v=9.3.0"></script>
-<script src="./js/quiz.js?v=9.3.0"></script>
-<script src="./js/placement-data.js?v=9.3.0"></script>
-<script src="./js/placement.js?v=9.3.0"></script>
+<script src="./js/checker.js?v=9.4.0"></script>
+<script src="./js/dictionary.js?v=9.4.0"></script>
+<script src="./js/vocab-data.js?v=9.4.0"></script>
+<script src="./js/vocab.js?v=9.4.0"></script>
+<script src="./js/daily.js?v=9.4.0"></script>
+<script src="./js/quiz.js?v=9.4.0"></script>
+<script src="./js/placement-data.js?v=9.4.0"></script>
+<script src="./js/placement.js?v=9.4.0"></script>
 
-<script src="./js/contact.js?v=9.3.0"></script>
+<script src="./js/contact.js?v=9.4.0"></script>
 
 <!-- ==================================================
      APPLICATION
 ================================================== -->
 
-<script src="./js/ui.js?v=9.3.0"></script>
-<script src="./js/app.js?v=9.3.0"></script>
+<script src="./js/ui.js?v=9.4.0"></script>
+<script src="./js/app.js?v=9.4.0"></script>
 
 <!-- ==================================================
      INSTALLABLE APP
