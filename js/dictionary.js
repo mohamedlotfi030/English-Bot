@@ -1053,21 +1053,40 @@ const WordView = (() => {
 
         const relations = state.relations || {};
 
-        const cell = (label, chips, arabicNote, englishFallback) => `
+        const cell = (label, chips, arabicNote, englishFallback) => {
+
+            const empty = !(chips && chips.length);
+
+            // In the Arabic interface an empty box speaks Arabic: the
+            // English "nothing found" line next to an Arabic note read
+            // like a half-translated page.
+            const rtl = typeof I18N !== "undefined" && I18N.isRtl && I18N.isRtl();
+
+            const emptyText = rtl && arabicNote ? arabicNote : englishFallback;
+
+            const note = arabicNote && !(rtl && empty)
+
+                ? `<span class="word-pair-note" dir="rtl" lang="ar">${escapeHtml(arabicNote)}</span>`
+
+                : "";
+
+            return `
 
             <div class="word-pair">
 
                 <span class="word-pair-label">${escapeHtml(label)}</span>
 
-                ${chips && chips.length
+                ${empty
 
-                    ? `<ul class="word-pair-list">${chips.map(word => '<li class="word-pair-item">' + escapeHtml(word) + "</li>").join("")}</ul>`
+                    ? `<span class="word-pair-empty"${rtl && arabicNote ? ' dir="rtl" lang="ar"' : ""}>${escapeHtml(emptyText)}</span>`
 
-                    : `<span class="word-pair-empty">${escapeHtml(englishFallback)}</span>`}
+                    : `<ul class="word-pair-list">${chips.map(word => '<li class="word-pair-item">' + escapeHtml(word) + "</li>").join("")}</ul>`}
 
-                ${arabicNote ? `<span class="word-pair-note" dir="rtl" lang="ar">${escapeHtml(arabicNote)}</span>` : ""}
+                ${note}
 
             </div>`;
+
+        };
 
         // A word with no true synonym still gets a useful box: related
         // words from real co-occurrence data, and a line in Arabic that
