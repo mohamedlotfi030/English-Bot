@@ -1485,7 +1485,7 @@ const UI = (() => {
 
         const settings = loadSettings();
 
-        const version = "9.1";
+        const version = "9.2.3";
 
         content.innerHTML = `
 
@@ -1528,6 +1528,20 @@ const UI = (() => {
                         ${escapeHtml(settings.theme === "light" ? t("settings.theme_dark") : t("settings.theme_light"))}
 
                     </button>
+
+                </div>
+
+                <div class="settings-row">
+
+                    <div>
+
+                        <strong>${escapeHtml(t("settings.install"))}</strong>
+
+                        <p class="hint" id="installHint">${escapeHtml(t("settings.install_hint"))}</p>
+
+                    </div>
+
+                    <button class="btn btn-primary" id="installAppBtn">${escapeHtml(t("settings.install_btn"))}</button>
 
                 </div>
 
@@ -1616,6 +1630,34 @@ const UI = (() => {
                 toggleTheme();
 
                 loadPage("settings");
+
+            });
+
+        }
+
+        const installBtn = el("installAppBtn");
+
+        if (installBtn) {
+
+            installBtn.addEventListener("click", () => {
+
+                const hint = el("installHint");
+
+                const say = state => {
+
+                    if (!hint) return;
+
+                    if (state === "ios") hint.textContent = t("settings.install_ios");
+
+                    else if (state === "accepted" || state === "installed") hint.textContent = t("settings.install_done");
+
+                    else if (state === "unavailable") hint.textContent = t("settings.install_unavailable");
+
+                };
+
+                if (typeof window.EBInstall !== "function") { say("unavailable"); return; }
+
+                window.EBInstall().then(say).catch(() => say("unavailable"));
 
             });
 
