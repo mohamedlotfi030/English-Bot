@@ -4,7 +4,9 @@
  * only has to do two things well:
  *   1. keep the shell (html, css, js, icons) on the device so the app
  *      opens without a connection, and
- *   2. never serve an old shell after a new version is deployed.
+ *   2. never serve an old shell after a new version is deployed: the
+ *      code files go to the network first and only fall back to the
+ *      cached copy when there is no connection.
  *
  * Rule for updates: the cache name carries the version. A new deploy
  * means a new cache, the old ones are deleted on activate, and the
@@ -15,7 +17,7 @@
  * when the network is gone.
  */
 
-const VERSION = "9.2.6";
+const VERSION = "9.2.7";
 const CACHE = "consistency-english-" + VERSION;
 
 /* Every file the app needs to start. Querystrings are added by the
@@ -100,17 +102,39 @@ self.addEventListener("fetch", event => {
         return;
     }
 
-    event.respondWith(
-        caches.match(request, { ignoreSearch: true }).then(hit => {
-            const fresh = fetch(request).then(response => {
-                if (response && response.ok && response.type === "basic") {
-                    const copy = response.clone();
-                    caches.open(CACHE).then(cache => cache.put(request, copy)).catch(() => null);
-                }
-                return response;
-            }).catch(() => hit);
+    const isImage = /\.(png|jpe?g|webp|gif|svg|ico)$/i.test(url.pathname);
 
-            return hit || fresh;
-        })
+    // Pictures change only with a version bump, so they come from the
+    // cache first. Everything else — html, css, js, the manifest — goes
+    // to the network first, so a new deploy is visible on the very next
+    // visit instead of the one after it; the cached copy is only used
+    // when the network is gone.
+    if (isImage) {
+
+        event.respondWith(
+            caches.match(request, { ignoreSearch: true }).then(hit => {
+                const fresh = fetch(request).then(response => {
+                    if (response && response.ok && response.type === "basic") {
+                        const copy = response.clone();
+                        caches.open(CACHE).then(cache => cache.put(request, copy)).catch(() => null);
+                    }
+                    return response;
+                }).catch(() => hit);
+
+                return hit || fresh;
+            })
+        );
+
+        return;
+    }
+
+    event.respondWith(
+        fetch(request).then(response => {
+            if (response && response.ok && response.type === "basic") {
+                const copy = response.clone();
+                caches.open(CACHE).then(cache => cache.put(request, copy)).catch(() => null);
+            }
+            return response;
+        }).catch(() => caches.match(request, { ignoreSearch: true }))
     );
 });
