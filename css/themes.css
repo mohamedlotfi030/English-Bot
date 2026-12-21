@@ -263,45 +263,36 @@ body.light[data-accent="teal"], html[data-accent="teal"] body.light{
 
 /* ==========================================================
    Background mark: the ladder logo, faint and fixed
+   Painted as the main column's background so it can never sit on
+   top of text, and fixed so it does not travel with the scroll.
 ========================================================== */
 
 .main{
 
-    position:relative;
+    background-image:url("../assets/ASI-watermark.svg");
 
-    isolation:isolate;
+    background-repeat:no-repeat;
+
+    background-position:center 45%;
+
+    background-size:min(34vw, 340px);
+
+    background-attachment:fixed;
 }
 
-.main::before{
+body.light .main{
 
-    content:"";
+    background-image:url("../assets/ASI-watermark.svg");
 
-    position:fixed;
-
-    inset:0;
-
-    z-index:-1;
-
-    pointer-events:none;
-
-    background:url("../assets/ASI-logo-light.svg") center 42% / min(34vw, 340px) no-repeat;
-
-    opacity:.045;
+    background-blend-mode:multiply;
 }
 
-body.light .main::before{
-
-    background-image:url("../assets/ASI-logo.svg");
-
-    opacity:.05;
-}
-
-/* On a phone it sits under the text, so it is not worth the noise. */
+/* On a phone it would sit under the words, so it is left out. */
 @media (max-width:640px){
 
-    .main::before{
+    .main{
 
-        display:none;
+        background-image:none;
     }
 }
 
