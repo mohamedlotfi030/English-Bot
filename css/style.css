@@ -5634,3 +5634,49 @@ body.light .logo .logo-mark--light{ display:block; }
 }
 
 .logo:active{ opacity:.9; }
+
+/* ---------- Day streak (home card + progress page) ---------- */
+
+.streak-wrap{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:10px;
+}
+
+.streak-best{
+    font-size:12px;
+    color:var(--text-muted, #9aa7b4);
+    padding-inline-start:8px;
+    border-inline-start:1px solid var(--border);
+}
+
+.streak-week{
+    display:flex;
+    gap:6px;
+}
+
+.streak-day{
+    width:16px;
+    height:16px;
+    border-radius:5px;
+    background:var(--surface-2);
+    border:1px solid var(--border);
+    display:inline-block;
+}
+
+.streak-day.is-on{
+    background:var(--warning, #f0a020);
+    border-color:var(--warning, #f0a020);
+}
+
+.streak-keep{
+    width:100%;
+    margin:2px 0 0;
+    font-size:13px;
+    color:var(--warning, #f0a020);
+}
+
+.progress-card .settings-row:last-of-type{
+    border-bottom:none;
+}
