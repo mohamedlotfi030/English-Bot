@@ -18,11 +18,11 @@ const UI = (() => {
 
         "favorites", "history", "progress", "quiz", "phrases",
 
-        "placement", "contact", "settings"
+        "placement", "contact", "support", "settings"
 
     ];
 
-    const VERSION = "9.4.0";
+    const VERSION = "9.5.0";
 
     let currentPage = "home";
 
@@ -124,27 +124,37 @@ const UI = (() => {
 
     /* The Progress tab is added here rather than in index.html so the
        navigation, the route table and the page all live in one file. */
-    function ensureProgressNav() {
+    function addNavItem(menu, page, icon, afterPage) {
 
-        const menu = document.querySelector(".sidebar .menu");
+        if (menu.querySelector('.nav-item[data-page="' + page + '"]')) return;
 
-        if (!menu || menu.querySelector('.nav-item[data-page="progress"]')) return;
-
-        const anchor = menu.querySelector('.nav-item[data-page="history"]');
+        const anchor = menu.querySelector('.nav-item[data-page="' + afterPage + '"]');
 
         const item = document.createElement("button");
 
         item.className = "nav-item";
 
-        item.dataset.page = "progress";
+        item.dataset.page = page;
 
-        item.innerHTML = '<i class="fa-solid fa-chart-simple" aria-hidden="true"></i> <span>' + t("nav.progress") + "</span>";
+        item.innerHTML = '<i class="fa-solid ' + icon + '" aria-hidden="true"></i> <span>' + t("nav." + page) + "</span>";
 
         if (anchor && anchor.nextSibling) menu.insertBefore(item, anchor.nextSibling);
 
         else menu.appendChild(item);
 
-        item.addEventListener("click", () => loadPage("progress"));
+        item.addEventListener("click", () => loadPage(page));
+
+    }
+
+    function ensureProgressNav() {
+
+        const menu = document.querySelector(".sidebar .menu");
+
+        if (!menu) return;
+
+        addNavItem(menu, "progress", "fa-chart-simple", "history");
+
+        addNavItem(menu, "support", "fa-hand-holding-heart", "contact");
 
         // Keep the version stamp honest even when index.html is older.
         const stamp = document.querySelector(".sidebar-footer small");
@@ -469,6 +479,8 @@ const UI = (() => {
             case "placement": renderPlacement(content); break;
 
             case "contact": renderContact(content); break;
+
+            case "support": renderSupport(content); break;
 
             case "settings": renderSettings(content); break;
 
@@ -1650,6 +1662,110 @@ const UI = (() => {
             </section>
 
         `;
+
+    }
+
+    function renderSupport(content) {
+
+        content.innerHTML = `
+
+            <section class="card support-card">
+
+                <h2><i class="fa-solid fa-hand-holding-heart" aria-hidden="true"></i> ${escapeHtml(t("support.title"))}</h2>
+
+                <p class="support-lead">${escapeHtml(t("support.lead"))}</p>
+
+                <p class="hint">${escapeHtml(t("support.note"))}</p>
+
+                <div class="support-row">
+
+                    <div class="support-block">
+
+                        <strong>${escapeHtml(t("support.instapay"))}</strong>
+
+                        <p class="hint">${escapeHtml(t("support.instapay_hint"))}</p>
+
+                        <a class="btn btn-primary" href="https://ipn.eg/S/abdelrahmanshib/instapay/9AWxHd" target="_blank" rel="noopener">
+
+                            <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i> ${escapeHtml(t("support.instapay_btn"))}
+
+                        </a>
+
+                        <p class="support-copy-label">${escapeHtml(t("support.copy_label"))}</p>
+
+                        <div class="support-copy">
+
+                            <code id="instapayAddress" dir="ltr">abdelrahmanshib@instapay</code>
+
+                            <button class="btn btn-secondary" id="copyInstapay" type="button">
+
+                                <i class="fa-regular fa-copy" aria-hidden="true"></i> ${escapeHtml(t("support.copy"))}
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                    <div class="support-block support-qr">
+
+                        <strong>${escapeHtml(t("support.qr_title"))}</strong>
+
+                        <p class="hint">${escapeHtml(t("support.qr_hint"))}</p>
+
+                        <img src="./assets/instapay-qr.png" alt="${escapeHtml(t("support.qr_alt"))}" width="296" height="296" loading="lazy">
+
+                    </div>
+
+                </div>
+
+                <div class="support-row">
+
+                    <div class="support-block">
+
+                        <strong>${escapeHtml(t("support.vodafone"))}</strong>
+
+                        <p class="hint">${escapeHtml(t("support.vodafone_hint"))}</p>
+
+                        <a class="btn btn-secondary" href="http://vf.eg/vfcash?id=mt&amp;qrId=utFz3T" target="_blank" rel="noopener">
+
+                            <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i> ${escapeHtml(t("support.vodafone_btn"))}
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+        `;
+
+        const copy = document.getElementById("copyInstapay");
+
+        if (copy) {
+
+            copy.addEventListener("click", () => {
+
+                const value = "abdelrahmanshib@instapay";
+
+                const done = () => showToast(t("support.copied"));
+
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+
+                    navigator.clipboard.writeText(value).then(done).catch(done);
+
+                }
+
+                else {
+
+                    done();
+
+                }
+
+            });
+
+        }
 
     }
 
