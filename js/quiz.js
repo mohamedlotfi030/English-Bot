@@ -144,13 +144,86 @@ const Quiz = (() => {
         return { pos: "", level: "" };
     }
 
+    const LEVELS = ["A1", "A2", "B1", "B2", "C1"];
+
+    /** The level from the last test, plus the level above it. */
+    function levelInfo() {
+
+        const result = (typeof getLevelResult === "function") ? getLevelResult() : null;
+
+        const pick = result && LEVELS.indexOf(result.pick) > -1 ? result.pick : "A1";
+
+        const index = LEVELS.indexOf(pick);
+
+        const list = [pick];
+
+        if (index > -1 && LEVELS[index + 1]) list.push(LEVELS[index + 1]);
+
+        return { levels: list, pick, tested: !!result };
+
+    }
+
+    /** Level words that already carry an Arabic meaning on this device. */
+    function levelWords(levels) {
+
+        const table = (window.VOCAB_DATA && window.VOCAB_DATA.levels) || {};
+
+        const favorites = (typeof getFavorites === "function" ? getFavorites() : []) || [];
+
+        const out = [];
+
+        levels.forEach(level => {
+
+            (table[level] || []).forEach(item => {
+
+                const word = item[0];
+
+                if (favorites.indexOf(word) > -1) return;
+
+                if (!meaningOf(word)) return;
+
+                out.push(word);
+
+            });
+
+        });
+
+        return out;
+
+    }
+
+    /**
+     * What a round is built from: saved words first, exactly as before,
+     * then words from the learner's level so the section is never empty
+     * for someone who has not saved anything yet.
+     */
+    function pool() {
+
+        const saved = shuffle(readyWords());
+
+        const level = levelInfo();
+
+        const words = saved.slice(0, MAX_QUESTIONS);
+
+        const savedCount = words.length;
+
+        const extra = shuffle(levelWords(level.levels)).filter(word => words.indexOf(word) === -1);
+
+        while (words.length < MAX_QUESTIONS && extra.length) words.push(extra.shift());
+
+        return { words, savedCount, filledCount: words.length - savedCount, level };
+
+    }
+
     function buildQuestions() {
 
-        const words = shuffle(readyWords()).slice(0, MAX_QUESTIONS);
+        const built = pool();
+
+        const words = built.words;
 
         const everyMeaning = allMeanings();
 
-        return words.map(word => {
+        const questions = words.map(word => {
 
             const answer = meaningOf(word);
 
@@ -168,10 +241,14 @@ const Quiz = (() => {
 
                 pos: info.pos,
 
-                options: shuffle([answer].concat(wrong))
+                options: shuffle([answer].concat(wrong)),
+
+                requeued: false
 
             };
         });
+
+        return { questions, built };
     }
 
     /* ======================================================
@@ -209,6 +286,31 @@ const Quiz = (() => {
             escapeHtml(I18N.t("quiz.best", { score: best.score, total: best.total })) + '</p>';
     }
 
+    /** One plain sentence: saved words, level words, or both. */
+    function sourceLine() {
+
+        const built = pool();
+
+        const level = built.level;
+
+        if (built.savedCount && built.filledCount) {
+
+            return I18N.t("quiz.source_mixed", { saved: built.savedCount, level: built.filledCount, name: level.pick });
+
+        }
+
+        if (built.savedCount) {
+
+            return I18N.t("quiz.source_saved", { count: built.savedCount });
+
+        }
+
+        const line = I18N.t("quiz.source_level", { count: built.filledCount, name: level.pick });
+
+        return level.tested ? line : line + " " + I18N.t("quiz.source_no_test");
+
+    }
+
     function renderStart() {
 
         const target = box();
@@ -227,13 +329,15 @@ const Quiz = (() => {
 
                     <i class="fa-solid fa-heart" aria-hidden="true"></i>
 
-                    ${escapeHtml(I18N.t(ready === 1 ? "quiz.pool_one" : "quiz.pool", { count: ready }))}
+                    ${escapeHtml(sourceLine())}
 
                     <span class="quiz-offline"><i class="fa-solid fa-wifi" aria-hidden="true"></i>
 
                         ${escapeHtml(I18N.t("quiz.offline"))}</span>
 
                 </p>
+
+                <p class="hint quiz-retry">${escapeHtml(I18N.t("quiz.retry_note"))}</p>
 
                 ${bestLine()}
 
@@ -254,7 +358,9 @@ const Quiz = (() => {
 
     function begin() {
 
-        const questions = buildQuestions();
+        const built = buildQuestions();
+
+        const questions = built.questions;
 
         if (!questions.length) {
 
@@ -263,7 +369,7 @@ const Quiz = (() => {
             return;
         }
 
-        state = { questions, index: 0, score: 0, answered: false };
+        state = { questions, index: 0, score: 0, answered: false, source: built.built };
 
         renderQuestion();
     }
@@ -344,6 +450,14 @@ const Quiz = (() => {
         const correct = chosen === question.answer;
 
         if (correct) state.score += 1;
+
+        // A word the learner misses comes back once, at the end of the
+        // same round. The copy is marked so it is never queued twice.
+        if (!correct && !question.requeued) {
+
+            state.questions.push(Object.assign({}, question, { requeued: true }));
+
+        }
 
         const target = box();
 

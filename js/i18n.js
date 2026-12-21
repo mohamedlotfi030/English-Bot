@@ -121,6 +121,11 @@ const I18N = (() => {
             "quiz.offline": "Works offline",
             "quiz.pool": "{count} saved words ready",
             "quiz.pool_one": "1 saved word ready",
+            "quiz.source_saved": "{count} saved words.",
+            "quiz.source_mixed": "{saved} saved words and {level} from your {name} level.",
+            "quiz.source_level": "{count} words from your {name} level.",
+            "quiz.source_no_test": "No level test yet, so these start at A1.",
+            "quiz.retry_note": "A word you miss comes back once more before the round ends.",
 
             /* Phrases */
             "phrases.title": "My phrases",
@@ -555,6 +560,11 @@ const I18N = (() => {
             "quiz.offline": "يعمل بدون إنترنت",
             "quiz.pool": "{count} كلمة محفوظة جاهزة",
             "quiz.pool_one": "كلمة محفوظة واحدة جاهزة",
+            "quiz.source_saved": "{count} كلمة محفوظة.",
+            "quiz.source_mixed": "{saved} كلمة محفوظة و{level} من مستوى {name}.",
+            "quiz.source_level": "{count} كلمة من مستوى {name}.",
+            "quiz.source_no_test": "لسه ما عملتش اختبار المستوى، فالكلمات بتبدأ من A1.",
+            "quiz.retry_note": "الكلمة اللي تغلط فيها بترجع تاني مرة واحدة قبل ما الجولة تخلص.",
 
             "phrases.title": "عباراتي",
             "phrases.sub": "جمل مصحّحة حفظتها لتقرأها مرة أخرى.",
