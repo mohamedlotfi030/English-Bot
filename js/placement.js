@@ -813,6 +813,9 @@ const Placement = (() => {
 
         section.phase = "ended";
 
+        // Finishing a section counts for the day streak.
+        if (typeof recordActivity === "function") recordActivity("test");
+
         section.timeUp = !!ranOut;
 
         if (ranOut) {

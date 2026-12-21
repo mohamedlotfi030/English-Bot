@@ -16,7 +16,7 @@ const UI = (() => {
 
         "home", "checker", "vocabulary", "dictionary",
 
-        "favorites", "history", "quiz", "phrases",
+        "favorites", "history", "progress", "quiz", "phrases",
 
         "placement", "contact", "settings"
 
@@ -398,6 +398,8 @@ const UI = (() => {
 
             case "history": renderHistory(content); break;
 
+            case "progress": renderProgress(content); break;
+
             case "quiz": renderQuiz(content); break;
 
             case "phrases": renderPhrases(content); break;
@@ -422,15 +424,33 @@ const UI = (() => {
 
         const active = streak.count > 0;
 
+        const week = streak.week || [];
+
+        const boxes = week.map(item =>
+
+            `<span class="streak-day${item.active ? " is-on" : ""}" title="${escapeHtml(item.day)}"></span>`
+
+        ).join("");
+
         return `
 
-            <div class="streak-box${active ? " is-active" : ""}" title="${escapeHtml(Daily.streakLabel(streak))}">
+            <div class="streak-wrap">
 
-                <span class="streak-flame" aria-hidden="true"><i class="fa-solid ${active ? "fa-fire" : "fa-seedling"}"></i></span>
+                <div class="streak-box${active ? " is-active" : ""}" title="${escapeHtml(Daily.streakLabel(streak))}">
 
-                <span class="streak-count">${active ? streak.count : 0}</span>
+                    <span class="streak-flame" aria-hidden="true"><i class="fa-solid ${active ? "fa-fire" : "fa-seedling"}"></i></span>
 
-                <span class="streak-label">${escapeHtml(Daily.streakLabel(streak))}</span>
+                    <span class="streak-count">${active ? streak.count : 0}</span>
+
+                    <span class="streak-label">${escapeHtml(Daily.streakLabel(streak))}</span>
+
+                    <span class="streak-best">${escapeHtml(t("streak.best", { n: streak.best || 0 }))}</span>
+
+                </div>
+
+                ${week.length ? `<div class="streak-week" aria-label="${escapeHtml(t("streak.week"))}">${boxes}</div>` : ""}
+
+                ${streak.keepable ? `<p class="streak-keep"><i class="fa-solid fa-fire" aria-hidden="true"></i> ${escapeHtml(t("streak.keep"))}</p>` : ""}
 
             </div>
 
@@ -477,7 +497,7 @@ const UI = (() => {
 
         const state = Daily.today();
 
-        const streak = Daily.currentStreak();
+        const streak = (typeof streakSummary === "function") ? streakSummary() : Daily.currentStreak();
 
         const done = state.words.filter(item => state.known.indexOf(item.word) > -1).length;
 
@@ -1481,11 +1501,101 @@ const UI = (() => {
        Settings
     ====================================================== */
 
+    function renderProgress(content) {
+
+        const streak = (typeof streakSummary === "function") ? streakSummary() : { count: 0, best: 0, week: [], keepable: false };
+
+        const level = (typeof getLevelResult === "function") ? getLevelResult() : null;
+
+        const favorites = (typeof getFavorites === "function" ? getFavorites() : []) || [];
+
+        const phrases = (typeof getPhrases === "function" ? getPhrases() : []) || [];
+
+        const best = (typeof getQuizBest === "function" ? getQuizBest() : { score: 0, total: 0 }) || { score: 0, total: 0 };
+
+        const activeDays = (streak.week || []).filter(item => item.active).length;
+
+        content.innerHTML = `
+
+            <section class="card progress-card">
+
+                <h2><i class="fa-solid fa-chart-simple" aria-hidden="true"></i> ${escapeHtml(t("progress.streak"))}</h2>
+
+                ${streakBlockHtml(streak)}
+
+                <p class="hint">${escapeHtml(streak.activeToday ? t("streak.today_done") : t("streak.how"))}</p>
+
+                <div class="settings-row">
+
+                    <div>
+
+                        <strong>${escapeHtml(t("progress.week"))}</strong>
+
+                        <p class="hint">${escapeHtml(t("progress.week_hint", { n: activeDays }))}</p>
+
+                    </div>
+
+                </div>
+
+                <div class="settings-row">
+
+                    <div>
+
+                        <strong>${escapeHtml(t("progress.level"))}</strong>
+
+                        <p class="hint">${escapeHtml(level && level.pick ? t("progress.level_value", { level: level.pick }) : t("progress.level_none"))}</p>
+
+                    </div>
+
+                </div>
+
+                <div class="settings-row">
+
+                    <div>
+
+                        <strong>${escapeHtml(t("progress.favorites"))}</strong>
+
+                        <p class="hint">${escapeHtml(t("progress.favorites_value", { n: favorites.length }))}</p>
+
+                    </div>
+
+                </div>
+
+                <div class="settings-row">
+
+                    <div>
+
+                        <strong>${escapeHtml(t("progress.phrases"))}</strong>
+
+                        <p class="hint">${escapeHtml(t("progress.phrases_value", { n: phrases.length }))}</p>
+
+                    </div>
+
+                </div>
+
+                <div class="settings-row">
+
+                    <div>
+
+                        <strong>${escapeHtml(t("progress.quiz"))}</strong>
+
+                        <p class="hint">${escapeHtml(best.total ? t("progress.quiz_value", { score: best.score, total: best.total }) : t("progress.quiz_none"))}</p>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+        `;
+
+    }
+
     function renderSettings(content) {
 
         const settings = loadSettings();
 
-        const version = "9.2.6";
+        const version = "9.3.0";
 
         content.innerHTML = `
 

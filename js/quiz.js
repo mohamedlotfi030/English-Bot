@@ -451,6 +451,8 @@ const Quiz = (() => {
 
         if (correct) state.score += 1;
 
+        if (typeof recordActivity === "function") recordActivity("quiz");
+
         // A word the learner misses comes back once, at the end of the
         // same round. The copy is marked so it is never queued twice.
         if (!correct && !question.requeued) {

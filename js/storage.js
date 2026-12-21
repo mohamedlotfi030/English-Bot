@@ -720,6 +720,98 @@ function localDayKey(date){
 
 }
 
+/* ----------------------------------------------------------
+   Streak: a day counts only when something real was done.
+   Grammar check, quiz answer, word marked, level-test section.
+---------------------------------------------------------- */
+
+/** Mark today as an active day. Safe to call many times a day. */
+function recordActivity(kind){
+
+    const day = localDayKey();
+
+    const state = getStreak();
+
+    const days = Object.assign({}, state.days || {});
+
+    days[day] = true;
+
+    // Keep the map small: two months is more than the week view needs.
+    const keys = Object.keys(days).sort();
+
+    while (keys.length > 62) delete days[keys.shift()];
+
+    const count = state.lastDay === day
+        ? Math.max(state.count || 1, 1)
+        : (state.lastDay === previousDayKey() ? (state.count || 0) + 1 : 1);
+
+    const next = {
+
+        count,
+
+        best: Math.max(state.best || 0, count),
+
+        lastDay: day,
+
+        days,
+
+        lastKind: String(kind || "")
+
+    };
+
+    saveStreak(next);
+
+    return next;
+
+}
+
+/** The streak as the screens show it today, with the last seven days. */
+function streakSummary(){
+
+    const state = getStreak();
+
+    const today = localDayKey();
+
+    const yesterday = previousDayKey();
+
+    const days = state.days || {};
+
+    const week = [];
+
+    for (let back = 6; back >= 0; back -= 1) {
+
+        const date = new Date();
+
+        date.setDate(date.getDate() - back);
+
+        const key = localDayKey(date);
+
+        week.push({ day: key, active: !!days[key] || (key === today && state.lastDay === today) });
+
+    }
+
+    const activeToday = state.lastDay === today || !!days[today];
+
+    const keepable = !activeToday && state.lastDay === yesterday;
+
+    const count = activeToday ? Math.max(state.count || 0, 1) : (keepable ? (state.count || 0) : 0);
+
+    return {
+
+        count,
+
+        best: Math.max(state.best || 0, count),
+
+        week,
+
+        activeToday,
+
+        keepable
+
+    };
+
+}
+
 /** Yesterday's key, so a streak can be compared with today. */
 function previousDayKey(date){
 

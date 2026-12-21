@@ -1124,6 +1124,9 @@ const GrammarTab = (() => {
             /* history is optional */
         }
 
+        // A real check counts for the day streak.
+        if (typeof recordActivity === "function") recordActivity("grammar");
+
     }
 
     /* ======================================================

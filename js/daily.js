@@ -261,56 +261,46 @@ const Daily = (() => {
      * Count today's visit in the streak. Called once per start, so a
      * reload on the same day does not add a second day.
      */
+    /**
+     * A day counts when something real was done. Marking a word is one
+     * of four things that count; the shared streak in storage.js owns
+     * the counting, so the home card and the progress page agree.
+     */
     function touchStreak() {
 
-        // No level test, no words, no streak: the streak counts days
-        // on which words were marked.
-        if (!levelKnown()) return currentStreak();
+        if (typeof recordActivity === "function") return recordActivity("word");
 
-        const day = localDayKey();
+        return getStreak();
 
-        const streak = getStreak();
-
-        if (streak.lastDay === day) {
-
-            return streak;
-        }
-
-        const count = streak.lastDay === previousDayKey() ? streak.count + 1 : 1;
-
-        const next = {
-
-            count,
-
-            best: Math.max(streak.best || 0, count),
-
-            lastDay: day
-
-        };
-
-        saveStreak(next);
-
-        return next;
     }
 
     /** The streak as it should be shown today (no side effects). */
     function currentStreak() {
 
+        if (typeof streakSummary === "function") {
+
+            const view = streakSummary();
+
+            return {
+
+                count: view.count,
+
+                best: view.best,
+
+                week: view.week,
+
+                keepable: view.keepable,
+
+                expired: !view.count && !view.keepable
+
+            };
+
+        }
+
         const streak = getStreak();
 
-        const day = localDayKey();
+        return { count: streak.count || 0, best: streak.best || 0, week: [], keepable: false };
 
-        if (streak.lastDay === day) {
-
-            return streak;
-        }
-
-        if (streak.lastDay === previousDayKey()) {
-
-            return { count: streak.count, best: streak.best, lastDay: streak.lastDay, keepable: true };
-        }
-
-        return { count: 0, best: streak.best, lastDay: streak.lastDay, expired: !!streak.lastDay };
     }
 
     function isKnown(word) {
