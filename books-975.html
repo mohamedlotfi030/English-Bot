@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الملازم — Consistency English</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Grammar books for every level, A1 to C1.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0A1119;color:#E9F1FA;font:16px/1.75 Tahoma,Arial,sans-serif;min-height:100vh}
+a{color:#5AA9F0}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 5%;border-bottom:1px solid #223344;background:#101A24;position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700}
+.btn{background:#15212D;border:1px solid #223344;border-radius:10px;padding:8px 14px;color:inherit;font:inherit;cursor:pointer;text-decoration:none;font-size:.9rem}
+.btn:hover{border-color:#5AA9F0}
+.btn:disabled{opacity:.5;cursor:default}
+main{max-width:900px;margin:0 auto;padding:26px 5% 70px}
+h1{font-size:1.5rem;margin-bottom:6px}
+.lead{color:#9FB2C6;margin-bottom:20px}
+.authbar{background:#101A24;border:1px solid #223344;border-radius:14px;padding:16px 18px;margin-bottom:22px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.authbar .who{display:flex;align-items:center;gap:10px;flex:1;min-width:200px}
+.authbar img{width:36px;height:36px;border-radius:50%;background:#15212D}
+.authbar small{color:#9FB2C6;display:block;font-size:.82rem}
+.authbar p{color:#9FB2C6;font-size:.9rem;flex:1;min-width:220px}
+#gbtn{min-height:44px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.card{background:#101A24;border:1px solid #223344;border-radius:14px;padding:18px 18px 16px;display:flex;flex-direction:column;gap:10px}
+.card h2{font-size:1.05rem;color:#5AA9F0}
+.card .lvl{display:inline-block;font-size:.78rem;letter-spacing:.06em;color:#0A1119;background:#5AA9F0;border-radius:999px;padding:2px 10px;font-weight:700;align-self:flex-start}
+.card p{color:#9FB2C6;font-size:.92rem;flex:1}
+.card .acts{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.msg{font-size:.85rem;min-height:1.1em;color:#9FB2C6}
+.msg.err{color:#FCA5A5}
+.msg.ok{color:#86EFAC}
+footer{border-top:1px solid #223344;padding:18px 5%;text-align:center;color:#9FB2C6;font-size:.85rem}
+@media(max-width:640px){body{font-size:15px}}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="brand"><span>Consistency English</span></div>
+  <div>
+    <button class="btn" id="langBtn">EN</button>
+    <a class="btn" href="./" id="backLink">رجوع للموقع</a>
+  </div>
+</div>
+
+<main>
+  <h1 id="pageTitle">الملازم</h1>
+  <p class="lead" id="pageLead"></p>
+
+  <div class="authbar" id="authbar">
+    <p id="authNote"></p>
+    <div id="gbtn"></div>
+    <div class="who" id="who" hidden>
+      <img id="whoPic" alt="">
+      <div>
+        <b id="whoName"></b>
+        <small id="whoMail"></small>
+      </div>
+      <button class="btn" id="signOutBtn" type="button"></button>
+    </div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <footer>Consistency English · <a href="./privacy.html">Privacy</a> · <a href="./cookies.html">Cookies</a></footer>
+</main>
+
+<script src="./js/config.js"></script>
+<script src="./js/auth.js"></script>
+<script>
+"use strict";
+
+var LANG = (function () { try { return localStorage.getItem("englishbot_lang") || "ar"; } catch (e) { return "ar"; } })();
+
+/* auth.js asks this for the button's language; the app's own i18n is not
+   loaded on this page. */
+window.I18N = { get: function () { return LANG; } };
+
+var COPY = {
+  ar: {
+    dir: "rtl", title: "الملازم", btn: "EN", back: "رجوع للموقع",
+    lead: "ملزمة لكل مستوى، من A1 لـ C1. التحميل متاح بعد تسجيل الدخول بجوجل، عشان نعرف مين بينزّل.",
+    needSignin: "سجّل دخولك بجوجل عشان تنزّل الملزمة.",
+    signedIn: "داخل باسم {name}",
+    signout: "خروج",
+    download: "نزّل الملزمة",
+    verifying: "بيتأكد من الدخول…",
+    verifyFailed: "مش قادرين نتأكد من تسجيل الدخول. جرّب تاني.",
+    unavailable: "التحميل مش متاح دلوقتي. جرّب تاني بعد شوية.",
+    notAvailable: "الملزمة دي لسه مش متاحة.",
+    ready: "التحميل بدأ.",
+    levels: [
+      { code: "A1", name: "مبتدئ", text: "أساسيات: الحروف، الأزمنة البسيطة، وجُمل الحياة اليومية." },
+      { code: "A2", name: "ما قبل المتوسط", text: "الماضي والمستقبل، حوارات أطول، ومفردات أكتر." },
+      { code: "B1", name: "متوسط", text: "الأزمنة المركبة، الشرط، والتعبير عن رأيك بثقة." },
+      { code: "B2", name: "فوق المتوسط", text: "المبني للمجهول، التراكيب المتقدمة، وكتابة أطول." },
+      { code: "C1", name: "متقدم", text: "دقة في التعبير، تراكيب أكاديمية، ومفردات متقدمة." }
+    ]
+  },
+  en: {
+    dir: "ltr", title: "Books", btn: "ع", back: "Back to the site",
+    lead: "One book per level, A1 to C1. Downloads open after you sign in with Google, so we know who is downloading.",
+    needSignin: "Sign in with Google to download the book.",
+    signedIn: "Signed in as {name}",
+    signout: "Sign out",
+    download: "Download the book",
+    verifying: "Checking your sign-in…",
+    verifyFailed: "We could not confirm your sign-in. Try again.",
+    unavailable: "The download is not available right now. Try again shortly.",
+    notAvailable: "This book is not available yet.",
+    ready: "Download started.",
+    levels: [
+      { code: "A1", name: "Beginner", text: "The basics: tenses, simple sentences and everyday phrases." },
+      { code: "A2", name: "Elementary", text: "Past and future, longer conversations, more vocabulary." },
+      { code: "B1", name: "Intermediate", text: "Compound tenses, conditionals, and saying what you think." },
+      { code: "B2", name: "Upper intermediate", text: "Passive voice, advanced structures, longer writing." },
+      { code: "C1", name: "Advanced", text: "Precision, academic structures and advanced vocabulary." }
+    ]
+  }
+};
+
+var verified = null;   // the server's answer, never a guess from the page
+var busy = false;
+
+function esc(v) { return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+function copy() { return COPY[LANG] || COPY.ar; }
+function $(id) { return document.getElementById(id); }
+
+function paint() {
+  var c = copy();
+  document.documentElement.lang = LANG;
+  document.documentElement.dir = c.dir;
+  document.title = c.title + " — Consistency English";
+  $("pageTitle").textContent = c.title;
+  $("pageLead").textContent = c.lead;
+  $("langBtn").textContent = c.btn;
+  $("backLink").textContent = c.back;
+  $("signOutBtn").textContent = c.signout;
+  $("grid").innerHTML = c.levels.map(function (level) {
+    return '<article class="card" data-level="' + esc(level.code) + '">' +
+      '<span class="lvl">' + esc(level.code) + "</span>" +
+      "<h2>" + esc(level.name) + "</h2>" +
+      "<p>" + esc(level.text) + "</p>" +
+      '<div class="acts"><button class="btn dl" type="button" data-level="' + esc(level.code) + '" disabled>' + esc(c.download) + "</button></div>" +
+      '<div class="msg" data-msg="' + esc(level.code) + '"></div>' +
+      "</article>";
+  }).join("");
+  $("grid").querySelectorAll("button.dl").forEach(function (button) {
+    button.addEventListener("click", function () { download(button.dataset.level, button); });
+  });
+  paintAuth();
+}
+
+function paintAuth() {
+  var c = copy();
+  var user = Auth.current();
+  var signedIn = Boolean(verified && verified.ok);
+  $("authNote").hidden = signedIn;
+  $("gbtn").hidden = signedIn;
+  $("who").hidden = !signedIn;
+  $("authNote").textContent = user && !signedIn ? c.verifying : c.needSignin;
+  if (signedIn) {
+    $("whoName").textContent = c.signedIn.replace("{name}", verified.name || (user && user.name) || "");
+    $("whoMail").textContent = verified.email || "";
+    var pic = $("whoPic");
+    if (user && user.picture) { pic.src = user.picture; pic.hidden = false; } else { pic.hidden = true; }
+  }
+  $("grid").querySelectorAll("button.dl").forEach(function (button) { button.disabled = !signedIn || busy; });
+}
+
+async function checkSignIn() {
+  var c = copy();
+  if (!Auth.credential()) { verified = null; paintAuth(); return; }
+  $("authNote").textContent = c.verifying;
+  var result = await Auth.verify();
+  verified = result.ok ? result : null;
+  if (!result.ok) { Auth.signOut(); $("authNote").textContent = c.needSignin; }
+  paintAuth();
+  if (!result.ok) { $("authNote").textContent = c.verifyFailed; }
+}
+
+function mountGoogle() {
+  var c = copy();
+  Auth.renderButton($("gbtn")).catch(function () {
+    $("authNote").textContent = c.needSignin;
+  });
+}
+
+/* The download address is never in this page: the server returns it only
+   after it has checked the token. */
+async function download(level, button) {
+  if (!verified || !verified.ok || busy) return;
+  var c = copy();
+  var msg = document.querySelector('[data-msg="' + level + '"]');
+  busy = true;
+  button.disabled = true;
+  if (msg) { msg.className = "msg"; msg.textContent = c.verifying; }
+  var endpoint = String((window.EB_CONFIG || {}).adminApiUrl || "");
+  try {
+    var response = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "bookFile", credential: Auth.credential(), level: level })
+    });
+    var data = await response.json();
+    if (data && data.ok && data.url) {
+      if (msg) { msg.className = "msg ok"; msg.textContent = c.ready; }
+      window.location.href = data.url;
+    }
+    else if (msg) {
+      msg.className = "msg err";
+      msg.textContent = data && data.error === "no_file" ? c.notAvailable : c.unavailable;
+    }
+  }
+  catch (error) {
+    if (msg) { msg.className = "msg err"; msg.textContent = c.unavailable; }
+  }
+  finally { busy = false; paintAuth(); }
+}
+
+$("langBtn").addEventListener("click", function () {
+  LANG = LANG === "ar" ? "en" : "ar";
+  try { localStorage.setItem("englishbot_lang", LANG); } catch (e) {}
+  paint();
+  if (!(verified && verified.ok)) mountGoogle();
+});
+
+$("signOutBtn").addEventListener("click", function () {
+  verified = null;
+  Auth.signOut();
+  paint();
+  mountGoogle();
+});
+
+document.addEventListener("eb:auth", function (event) {
+  if (event.detail && event.detail.signedIn) checkSignIn();
+  else { verified = null; paintAuth(); }
+});
+
+paint();
+checkSignIn().then(function () { if (!(verified && verified.ok)) mountGoogle(); });
+</script>
+</body>
+</html>
