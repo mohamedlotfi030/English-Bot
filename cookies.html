@@ -6,28 +6,41 @@
 <title>ملفات الكوكيز — Consistency English</title>
 <meta name="description" content="Cookies and browser storage on Consistency English: what the site saves in your browser, what it does not, and how to clear it.">
 <link rel="canonical" href="https://mohamedlotfi030.github.io/English-Bot/cookies.html">
+<link rel="stylesheet" href="./css/themes.css">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:#0A1119;color:#E9F1FA;font:16px/1.75 Tahoma,Arial,sans-serif;min-height:100vh}
-a{color:#5AA9F0}
-.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 5%;border-bottom:1px solid #223344;background:#101A24;position:sticky;top:0;z-index:5}
+body{background:var(--bg);color:var(--text);font:16px/1.75 Tahoma,Arial,sans-serif;min-height:100vh}
+a{color:var(--primary)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 5%;border-bottom:1px solid var(--border);background:var(--surface);position:sticky;top:0;z-index:5}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700}
-.brand small{display:block;color:#9FB2C6;font-weight:400;font-size:.75rem}
-.btn{background:#15212D;border:1px solid #223344;border-radius:10px;padding:8px 14px;color:inherit;font:inherit;cursor:pointer;text-decoration:none;font-size:.9rem}
-.btn:hover{border-color:#5AA9F0}
+.brand small{display:block;color:var(--text-muted);font-weight:400;font-size:.75rem}
+.btn{background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:8px 14px;color:inherit;font:inherit;cursor:pointer;text-decoration:none;font-size:.9rem}
+.btn:hover{border-color:var(--primary)}
 main{max-width:760px;margin:0 auto;padding:28px 5% 70px}
 h1{font-size:1.5rem;margin-bottom:6px}
-.updated{color:#9FB2C6;font-size:.85rem;margin-bottom:22px}
-h2{font-size:1.05rem;margin:22px 0 8px;color:#5AA9F0}
+.updated{color:var(--text-muted);font-size:.85rem;margin-bottom:22px}
+h2{font-size:1.05rem;margin:22px 0 8px;color:var(--primary)}
 p,li{margin-bottom:8px}
 ul{padding-inline-start:22px}
-code{background:#15212D;border:1px solid #223344;border-radius:6px;padding:1px 6px;font-size:.85em;direction:ltr;display:inline-block}
-.card{background:#101A24;border:1px solid #223344;border-radius:14px;padding:18px 20px;margin-bottom:16px}
-footer{border-top:1px solid #223344;padding:18px 5%;text-align:center;color:#9FB2C6;font-size:.85rem}
+code{background:var(--surface-2);border:1px solid var(--border);border-radius:6px;padding:1px 6px;font-size:.85em;direction:ltr;display:inline-block}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px 20px;margin-bottom:16px}
+footer{border-top:1px solid var(--border);padding:18px 5%;text-align:center;color:var(--text-muted);font-size:.85rem}
 @media(max-width:640px){body{font-size:15px}}
 </style>
 </head>
 <body>
+<script>
+/* Theme: follow the light/dark and accent choice saved by the main app. */
+(function () {
+  try {
+    var saved = JSON.parse(localStorage.getItem("englishbot_settings") || "{}");
+    if (saved && saved.theme === "light") document.body.classList.add("light");
+    if (saved && saved.accent && saved.accent !== "blue") {
+      document.documentElement.setAttribute("data-accent", saved.accent);
+    }
+  } catch (e) {}
+})();
+</script>
 <div class="top">
   <div class="brand"><span>Consistency English</span></div>
   <div>
@@ -42,7 +55,18 @@ footer{border-top:1px solid #223344;padding:18px 5%;text-align:center;color:#9FB
 
 <script>
 "use strict";
-var LANG = (function(){ try { return localStorage.getItem("englishbot_lang") || "ar"; } catch(e){ return "ar"; } })();
+var LANG = (function () {
+  try {
+    var raw = localStorage.getItem("englishbot_lang");
+    if (!raw) return "ar";
+    try {
+      var saved = JSON.parse(raw);
+      if (saved === "ar" || saved === "en") return saved;
+    } catch (e) {}
+    if (raw === "ar" || raw === "en") return raw;
+    return "ar";
+  } catch (e) { return "ar"; }
+})();
 
 var COPY = {
   ar: {
@@ -128,7 +152,7 @@ function paint() {
 
 document.getElementById("langBtn").addEventListener("click", function () {
   LANG = LANG === "ar" ? "en" : "ar";
-  try { localStorage.setItem("englishbot_lang", LANG); } catch (e) {}
+  try { localStorage.setItem("englishbot_lang", JSON.stringify(LANG)); } catch (e) {}
   paint();
 });
 

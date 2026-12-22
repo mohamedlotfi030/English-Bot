@@ -6,38 +6,51 @@
 <title>الملازم — Consistency English</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="description" content="Grammar books for every level, A1 to C1.">
+<link rel="stylesheet" href="./css/themes.css">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:#0A1119;color:#E9F1FA;font:16px/1.75 Tahoma,Arial,sans-serif;min-height:100vh}
-a{color:#5AA9F0}
-.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 5%;border-bottom:1px solid #223344;background:#101A24;position:sticky;top:0;z-index:5}
+body{background:var(--bg);color:var(--text);font:16px/1.75 Tahoma,Arial,sans-serif;min-height:100vh}
+a{color:var(--primary)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 5%;border-bottom:1px solid var(--border);background:var(--surface);position:sticky;top:0;z-index:5}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700}
-.btn{background:#15212D;border:1px solid #223344;border-radius:10px;padding:8px 14px;color:inherit;font:inherit;cursor:pointer;text-decoration:none;font-size:.9rem}
-.btn:hover{border-color:#5AA9F0}
+.btn{background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:8px 14px;color:inherit;font:inherit;cursor:pointer;text-decoration:none;font-size:.9rem}
+.btn:hover{border-color:var(--primary)}
 .btn:disabled{opacity:.5;cursor:default}
 main{max-width:900px;margin:0 auto;padding:26px 5% 70px}
 h1{font-size:1.5rem;margin-bottom:6px}
-.lead{color:#9FB2C6;margin-bottom:20px}
-.authbar{background:#101A24;border:1px solid #223344;border-radius:14px;padding:16px 18px;margin-bottom:22px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.lead{color:var(--text-muted);margin-bottom:20px}
+.authbar{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px 18px;margin-bottom:22px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
 .authbar .who{display:flex;align-items:center;gap:10px;flex:1;min-width:200px}
-.authbar img{width:36px;height:36px;border-radius:50%;background:#15212D}
-.authbar small{color:#9FB2C6;display:block;font-size:.82rem}
-.authbar p{color:#9FB2C6;font-size:.9rem;flex:1;min-width:220px}
+.authbar img{width:36px;height:36px;border-radius:50%;background:var(--surface-2)}
+.authbar small{color:var(--text-muted);display:block;font-size:.82rem}
+.authbar p{color:var(--text-muted);font-size:.9rem;flex:1;min-width:220px}
 #gbtn{min-height:44px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
-.card{background:#101A24;border:1px solid #223344;border-radius:14px;padding:18px 18px 16px;display:flex;flex-direction:column;gap:10px}
-.card h2{font-size:1.05rem;color:#5AA9F0}
-.card .lvl{display:inline-block;font-size:.78rem;letter-spacing:.06em;color:#0A1119;background:#5AA9F0;border-radius:999px;padding:2px 10px;font-weight:700;align-self:flex-start}
-.card p{color:#9FB2C6;font-size:.92rem;flex:1}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px 18px 16px;display:flex;flex-direction:column;gap:10px}
+.card h2{font-size:1.05rem;color:var(--primary)}
+.card .lvl{display:inline-block;font-size:.78rem;letter-spacing:.06em;color:var(--primary-contrast);background:var(--primary);border-radius:999px;padding:2px 10px;font-weight:700;align-self:flex-start}
+.card p{color:var(--text-muted);font-size:.92rem;flex:1}
 .card .acts{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.msg{font-size:.85rem;min-height:1.1em;color:#9FB2C6}
-.msg.err{color:#FCA5A5}
-.msg.ok{color:#86EFAC}
-footer{border-top:1px solid #223344;padding:18px 5%;text-align:center;color:#9FB2C6;font-size:.85rem}
+.msg{font-size:.85rem;min-height:1.1em;color:var(--text-muted)}
+.msg.err{color:var(--danger)}
+.msg.ok{color:var(--success)}
+footer{border-top:1px solid var(--border);padding:18px 5%;text-align:center;color:var(--text-muted);font-size:.85rem}
 @media(max-width:640px){body{font-size:15px}}
 </style>
 </head>
 <body>
+<script>
+/* Theme: follow the light/dark and accent choice saved by the main app. */
+(function () {
+  try {
+    var saved = JSON.parse(localStorage.getItem("englishbot_settings") || "{}");
+    if (saved && saved.theme === "light") document.body.classList.add("light");
+    if (saved && saved.accent && saved.accent !== "blue") {
+      document.documentElement.setAttribute("data-accent", saved.accent);
+    }
+  } catch (e) {}
+})();
+</script>
 <div class="top">
   <div class="brand"><span>Consistency English</span></div>
   <div>
@@ -73,7 +86,18 @@ footer{border-top:1px solid #223344;padding:18px 5%;text-align:center;color:#9FB
 <script>
 "use strict";
 
-var LANG = (function () { try { return localStorage.getItem("englishbot_lang") || "ar"; } catch (e) { return "ar"; } })();
+var LANG = (function () {
+  try {
+    var raw = localStorage.getItem("englishbot_lang");
+    if (!raw) return "ar";
+    try {
+      var saved = JSON.parse(raw);
+      if (saved === "ar" || saved === "en") return saved;
+    } catch (e) {}
+    if (raw === "ar" || raw === "en") return raw;
+    return "ar";
+  } catch (e) { return "ar"; }
+})();
 
 /* auth.js asks this for the button's language; the app's own i18n is not
    loaded on this page. */
@@ -229,7 +253,7 @@ async function download(level, button) {
 
 $("langBtn").addEventListener("click", function () {
   LANG = LANG === "ar" ? "en" : "ar";
-  try { localStorage.setItem("englishbot_lang", LANG); } catch (e) {}
+  try { localStorage.setItem("englishbot_lang", JSON.stringify(LANG)); } catch (e) {}
   paint();
   if (!(verified && verified.ok)) mountGoogle();
 });
