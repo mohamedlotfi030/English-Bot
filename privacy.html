@@ -75,14 +75,20 @@ var COPY = {
     collectTitle: "إيه اللي بنجمعه",
     collect: [
       "لو بعت اقتراح: الاسم والإيميل ونص الرسالة وأي ملف ترفقه.",
+      "لو سجلت دخول بحساب جوجل: تاريخ الدخول، والإيميل والاسم اللي في الحساب. بنحفظهم عشان نعرف كام واحد بيستخدم الموقع.",
       "بنستخدم Google Analytics لعدّ الزيارات ومعرفة الصفحات اللي بتتستخدم، ومابيعرفش مين انت."
     ],
     storeTitle: "فين بيتحفظ",
-    store: "الاقتراحات والملفات بتتحفظ في Google Drive وشيت جوجل بتاع صاحب الموقع، ومحدش يقدر يفتحهم غيره.",
+    store: "الاقتراحات والملفات بتتحفظ في Google Drive وشيت جوجل بتاع صاحب الموقع، وسجل الدخول في نفس الشيت. محدش يقدر يفتحهم غيره.",
     noTitle: "إيه اللي مابنعملهوش",
-    no: "مابنبيعش أو نأجّر أو نشارك معلوماتك، ومابنبعتش إيميلات تسويقية.",
+    no: "مابنبيعش أو نأجّر أو نشارك معلوماتك مع حد، ومابنبعش إعلانات لشركات تانية. أي إيميل بنبعته بيكون عن الموقع نفسه، وتقدر توقفه في أي وقت.",
+    mailTitle: "إيميلات المتابعة",
+    mail: [
+      "لما تسجل دخول بحساب جوجل، بنعتبر ده موافقة إننا نبعتلك إيميلات متابعة على نفس الإيميل: تحديثات الموقع، ميزات جديدة، وأي حاجة تخص حسابك. مش بنبعت أكتر من إيميل واحد في الأسبوع.",
+      "عايز توقفها؟ رد على أي إيميل بكلمة STOP، أو ابعت إيميل على abdelrahman.mohamed.fekrah@gmail.com واكتب «وقف الإيميلات». بنوقفها خلال ٤٨ ساعة، وبنحتفظ بإيميلك في قائمة «متبعتش» عشان مايبعتلكش تاني."
+    ],
     delTitle: "حذف بياناتك",
-    del: "ابعت إيميل على abdelrahman.mohamed.fekrah@gmail.com وهنمسح اقتراحك وسجل تسجيل الدخول خلال ٧ أيام."
+    del: "ابعت إيميل على abdelrahman.mohamed.fekrah@gmail.com وهنمسح اقتراحك وسجل دخولك خلال ٧ أيام. لو طلبت وقف الإيميلات، بنسيب إيميلك في قائمة «متبعتش» بس، عشان مايبعتلكش تاني."
   },
   en: {
     dir: "ltr", title: "Privacy Policy", updated: "Last updated: 22 December 2026",
@@ -91,14 +97,20 @@ var COPY = {
     collectTitle: "What we collect",
     collect: [
       "If you submit an idea: the name, email, message and any file you attach.",
+      "If you sign in with Google: the date of the sign-in, and the email and name on that Google account. We keep them to know how many people use the site.",
       "We use Google Analytics to count visits and see which pages are used; it does not tell us who you are."
     ],
     storeTitle: "How it is stored",
-    store: "Ideas and attachments are kept in the site owner's own Google Drive and a Google Sheet, which only he can open.",
+    store: "Ideas and attachments are kept in the site owner's own Google Drive and a Google Sheet, and the sign-in record in the same sheet. Only he can open them.",
     noTitle: "What we do not do",
-    no: "We never sell, rent or share your information, and we do not send marketing email.",
+    no: "We never sell, rent or share your information, and we do not send advertising for other companies. Every email we send is about this site, and you can stop it at any time.",
+    mailTitle: "Follow-up email",
+    mail: [
+      "When you sign in with Google, you agree that we may email you at that address with follow-up about the site: updates, new features, and anything about your account. We send no more than one email a week.",
+      "To stop them, reply STOP to any email, or email abdelrahman.mohamed.fekrah@gmail.com and ask us to stop. We stop within 48 hours and keep your address on a do-not-email list so it is not used again."
+    ],
     delTitle: "Deleting your data",
-    del: "Email abdelrahman.mohamed.fekrah@gmail.com and your submission and sign-in record are deleted within 7 days."
+    del: "Email abdelrahman.mohamed.fekrah@gmail.com and your submission and sign-in record are deleted within 7 days. If you asked us to stop emailing you, your address stays on the do-not-email list only, so it is not used again."
   }
 };
 
@@ -118,6 +130,7 @@ function paint() {
     '<h2>' + esc(c.collectTitle) + '</h2><ul>' + c.collect.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
     '<h2>' + esc(c.storeTitle) + '</h2><p>' + esc(c.store) + '</p>' +
     '<h2>' + esc(c.noTitle) + '</h2><p>' + esc(c.no) + '</p>' +
+    '<h2>' + esc(c.mailTitle) + '</h2>' + c.mail.map(function (x) { return '<p>' + esc(x) + '</p>'; }).join('') +
     '<h2>' + esc(c.delTitle) + '</h2><p>' + esc(c.del) + '</p>';
 }
 

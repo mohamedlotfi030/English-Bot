@@ -93,6 +93,8 @@ var COPY = {
     sw: "الموقع بيحفظ نسخة من ملفاته (الصفحات والستايل والسكربتات) في كاش المتصفح عشان يفتح من غير نت. الكاش ده بيتحدّث لوحده مع كل نسخة جديدة، ومابيحتويش على أي بيانات شخصية.",
     cookieTitle: "كوكيز",
     cookie: "الموقع نفسه مابيحطش أي كوكي. الصفحة الرئيسية بس بتحمّل Google Analytics عشان نعرف عدد الزيارات والصفحات الأكثر استخدامًا، وجوجل بيحط كوكيز بتاعته (زي _ga) عشان يميّز الزيارة. مفيش كوكيز إعلانات، ومفيش تتبّع من شبكات تانية، ومابنبيعش أي بيانات.",
+    emailTitle: "الإيميل مش كوكيز",
+    email: "لو سجلت دخول بجوجل ممكن نبعتلك إيميلات متابعة، وتقدر توقفها في أي وقت. التفاصيل كلها في سياسة الخصوصية.",
     clearTitle: "إزاي تمسحها",
     clear: "من إعدادات المتصفح: Cookies and site data → امسح بيانات الموقع ده. أو من أيقونة القفل جنب العنوان. خد بالك: لو مسحت البيانات، تقدّمك والـ streak والكلمات المحفوظة هيرجعوا من الأول، لأنهم متحفظين في المتصفح مش على سيرفر.",
     contactTitle: "لو عندك سؤال",
@@ -122,6 +124,8 @@ var COPY = {
     sw: "The site keeps a copy of its own files (pages, styles, scripts) in the browser cache so it opens without a network. That cache refreshes itself with each new version and holds no personal data.",
     cookieTitle: "Cookies",
     cookie: "The site itself sets no cookies. Only the main page loads Google Analytics, to count visits and see which pages are used; Google sets its own cookies (such as _ga) to tell one visit from another. There are no advertising cookies, no tracking from other networks, and no data is sold.",
+    emailTitle: "Email is not a cookie",
+    email: "If you sign in with Google we may send you follow-up email, and you can stop it at any time. The details are in the Privacy Policy.",
     clearTitle: "How to clear it",
     clear: "In your browser settings: Cookies and site data, then clear data for this site. Or use the lock icon next to the address. Note that clearing it resets your progress, streak and saved words, because they live in your browser, not on a server.",
     contactTitle: "Questions",
@@ -146,6 +150,7 @@ function paint() {
     '<h2>' + esc(c.sessionTitle) + '</h2><p>' + esc(c.sessionLead) + '</p><ul>' + c.session.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
     '<h2>' + esc(c.swTitle) + '</h2><p>' + esc(c.sw) + '</p>' +
     '<h2>' + esc(c.cookieTitle) + '</h2><p>' + esc(c.cookie) + '</p>' +
+    '<h2>' + esc(c.emailTitle) + '</h2><p>' + esc(c.email) + '</p>' +
     '<h2>' + esc(c.clearTitle) + '</h2><p>' + esc(c.clear) + '</p>' +
     '<h2>' + esc(c.contactTitle) + '</h2><p>' + esc(c.contact) + '</p>';
 }
