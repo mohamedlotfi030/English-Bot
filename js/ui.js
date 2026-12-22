@@ -24,7 +24,7 @@ const UI = (() => {
 
     ];
 
-    const VERSION = "9.7.7";
+    const VERSION = "9.7.8";
 
     let currentPage = "home";
 
@@ -2031,16 +2031,16 @@ const UI = (() => {
 
                 showToast(t("sessions.booked_ok", { email: (data.booking && data.booking.email) || "" }));
 
-                await paintSessions();
+                await paintSessions(undefined, true);
 
                 return;
             }
 
             const reason = (data && data.error) || "";
 
-            if (reason === "duplicate") { showToast(t("sessions.duplicate"), "error"); await paintSessions(); return; }
+            if (reason === "duplicate") { showToast(t("sessions.duplicate"), "error"); await paintSessions(undefined, true); return; }
 
-            if (reason === "full") { showToast(t("sessions.full"), "error"); await paintSessions(); return; }
+            if (reason === "full") { showToast(t("sessions.full"), "error"); await paintSessions(undefined, true); return; }
 
             if (reason === "closed") { showToast(t("sessions.closed"), "error"); return; }
 
@@ -2068,7 +2068,7 @@ const UI = (() => {
 
                 showToast(t("sessions.cancel_ok"));
 
-                await paintSessions();
+                await paintSessions(undefined, true);
 
                 return;
             }
@@ -2081,7 +2081,7 @@ const UI = (() => {
         finally { if (button) button.disabled = false; }
     }
 
-    async function paintSessions(content) {
+    async function paintSessions(content, force) {
 
         const list = el("sessionList");
 
@@ -2101,7 +2101,7 @@ const UI = (() => {
 
         try {
 
-            const all = await Sessions.load(false);
+            const all = await Sessions.load(Boolean(force));
 
             sessionCache = all;
 

@@ -6145,7 +6145,7 @@ body.light .logo .logo-mark--light{ display:block; }
     align-items:center;
     gap:14px;
     flex-wrap:wrap;
-    margin:0 0 18px;
+    margin:10px 12px 0;
     padding:14px 18px;
     border-radius:14px;
     background:var(--surface);
@@ -6209,7 +6209,7 @@ body.light .logo .logo-mark--light{ display:block; }
 }
 
 @media (max-width:640px){
-    .session-banner{ font-size:14px; padding:12px 14px; }
+    .session-banner{ font-size:14px; padding:12px 14px; margin:8px 10px 0; }
     .session-banner-ann{ flex:1 1 100%; }
 }
 
