@@ -86,7 +86,7 @@ var COPY = {
     needSignin: "سجّل دخولك بجوجل عشان تنزّل الملزمة.",
     signedIn: "داخل باسم {name}",
     signout: "خروج",
-    download: "نزّل الملزمة",
+    download: "نزّل الملزمة", editionAr: "عربي/إنجليزي", editionEn: "English only",
     verifying: "بيتأكد من الدخول…",
     verifyFailed: "مش قادرين نتأكد من تسجيل الدخول. جرّب تاني.",
     unavailable: "التحميل مش متاح دلوقتي. جرّب تاني بعد شوية.",
@@ -106,7 +106,7 @@ var COPY = {
     needSignin: "Sign in with Google to download the book.",
     signedIn: "Signed in as {name}",
     signout: "Sign out",
-    download: "Download the book",
+    download: "Download the book", editionAr: "Arabic/English", editionEn: "English only",
     verifying: "Checking your sign-in…",
     verifyFailed: "We could not confirm your sign-in. Try again.",
     unavailable: "The download is not available right now. Try again shortly.",
@@ -144,12 +144,18 @@ function paint() {
       '<span class="lvl">' + esc(level.code) + "</span>" +
       "<h2>" + esc(level.name) + "</h2>" +
       "<p>" + esc(level.text) + "</p>" +
-      '<div class="acts"><button class="btn dl" type="button" data-level="' + esc(level.code) + '" disabled>' + esc(c.download) + "</button></div>" +
+      '<div class="acts">' +
+      '<button class="btn dl" type="button" data-level="' + esc(level.code) + '" data-edition="ar" disabled>' + esc(c.editionAr) + "</button>" +
+      '<button class="btn dl alt" type="button" data-level="' + esc(level.code) + '" data-edition="en" disabled>' + esc(c.editionEn) + "</button>" +
+      "</div>" +
       '<div class="msg" data-msg="' + esc(level.code) + '"></div>' +
       "</article>";
   }).join("");
   $("grid").querySelectorAll("button.dl").forEach(function (button) {
-    button.addEventListener("click", function () { download(button.dataset.level, button); });
+    button.addEventListener("click", function () {
+      var key = button.dataset.level + (button.dataset.edition === "en" ? "_en" : "");
+      download(key, button);
+    });
   });
   paintAuth();
 }

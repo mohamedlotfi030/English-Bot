@@ -102,7 +102,7 @@ var T = {
     add: "إضافة / تعديل", del: "حذف", edit: "تعديل", empty: "مفيش سيشنات.",
     loading: "بيحمّل…", notSet: "الرابط مش متظبط في الصفحة.",
     regs: "التسجيللت", regsShow: "المسجلين", regsEmpty: "مفيش حد سجل لسه.",
-    books: "الملازم", bookHint: "حط لينك ملف الملزمة لكل مستوى — ممكن يكون لينك ملف على Google Drive. لو سيبت المستوى فاضي، الملزمة دي هتظهر للناس إنها لسه مش متاحة.", bookSave: "حفظ الملازم", bookSaved: "اتحفظت.", bookNone: "لسه مش متاحة",
+    books: "الملازم", bookHint: "حط لينك ملف الملزمة لكل مستوى — ممكن يكون لينك ملف على Google Drive. لو سيبت المستوى فاضي، الملزمة دي هتظهر للناس إنها لسه مش متاحة.", bookSave: "حفظ الملازم", bookSaved: "اتحفظت.", bookNone: "لسه مش متاحة", bookAr: "عربي/إنجليزي", bookEn: "English only",
     regsHint: "الاسم والإيميل جايين من حساب جوجل بعد التحقق.", count: "عدد", copy: "نسخ", copied: "اتنسخ.",
     export: "تصدير CSV", capacity: "عدد الأماكن (اختياري)", sendLink: "إرسال اللينك", sendSent: "اتبعت لـ {n}",
     noLink: "حط لينك الانضمام الأول.", confirm: "حضر", pending: "لسه", declined: "اعتذر"
@@ -118,7 +118,7 @@ var T = {
     add: "Add / update", del: "Delete", edit: "Edit", empty: "No sessions yet.",
     loading: "Loading…", notSet: "The endpoint is not set in this page.",
     regs: "Registrations", regsShow: "Registered", regsEmpty: "Nobody has registered yet.",
-    books: "Books", bookHint: "Paste the file link for each level — a Google Drive file link is fine. A level left empty shows as not available yet.", bookSave: "Save the books", bookSaved: "Saved.", bookNone: "Not available yet",
+    books: "Books", bookHint: "Paste the file link for each level — a Google Drive file link is fine. A level left empty shows as not available yet.", bookSave: "Save the books", bookSaved: "Saved.", bookNone: "Not available yet", bookAr: "Arabic/English", bookEn: "English only",
     regsHint: "Name and email come from the verified Google account.", count: "Count", copy: "Copy", copied: "Copied.",
     export: "Export CSV", capacity: "Seats (optional)", sendLink: "Send the link", sendSent: "Sent to {n}",
     noLink: "Set the join link first.", confirm: "Attending", pending: "Pending", declined: "Cannot make it"
@@ -391,10 +391,14 @@ function paintBooks(settings) {
   el("view").innerHTML = "<h3>" + esc(t("books")) + "</h3>" +
     '<p class="hint">' + esc(t("bookHint")) + "</p>" +
     BOOK_LEVELS.map(function (code) {
-      var value = values["book_" + code] || "";
-      return '<label class="field"><span>' + esc(code) + "</span>" +
-        '<input type="url" id="book_' + code + '" value="' + esc(value) + '" placeholder="https://…">' +
-        '<small class="hint">' + esc(value ? "" : t("bookNone")) + "</small></label>";
+      var ar = values["book_" + code] || "";
+      var en = values["book_" + code + "_en"] || "";
+      return '<label class="field"><span>' + esc(code) + " — " + esc(t("bookAr")) + "</span>" +
+        '<input type="url" id="book_' + code + '" value="' + esc(ar) + '" placeholder="https://…">' +
+        '<small class="hint">' + esc(ar ? "" : t("bookNone")) + "</small></label>" +
+        '<label class="field"><span>' + esc(code) + " — " + esc(t("bookEn")) + "</span>" +
+        '<input type="url" id="book_' + code + '_en" value="' + esc(en) + '" placeholder="https://…">' +
+        '<small class="hint">' + esc(en ? "" : t("bookNone")) + "</small></label>";
     }).join("") +
     '<button class="btn main" id="booksSave">' + esc(t("bookSave")) + '</button><div class="msg" id="booksMsg"></div>';
 
@@ -402,9 +406,13 @@ function paintBooks(settings) {
     var button = el("booksSave");
     button.disabled = true;
     var message = el("booksMsg");
-    var jobs = BOOK_LEVELS.map(function (code) {
-      var field = el("book_" + code);
-      return function () { return api("setSetting", { key: "book_" + code, value: field.value.trim() }); };
+    var jobs = [];
+    BOOK_LEVELS.forEach(function (code) {
+      [code, code + "_en"].forEach(function (key) {
+        var field = el("book_" + key);
+        if (!field) return;
+        jobs.push(function () { return api("setSetting", { key: "book_" + key, value: field.value.trim() }); });
+      });
     });
     jobs.reduce(function (chain, job) {
       return chain.then(job);
@@ -456,7 +464,11 @@ function login() {
   var value = el("password").value;
   if (!value) return;
   setPassword(value);
-  api("login").then(function () { showPanel(); }).catch(function () {
+  api("login").then(function () {
+    // The password stays in sessionStorage for the requests, never in the page.
+    if (el("password")) el("password").value = "";
+    showPanel();
+  }).catch(function () {
     setPassword("");
     el("loginMsg").className = "msg err";
     el("loginMsg").textContent = t("wrong");
