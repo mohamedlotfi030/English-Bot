@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Consistency English — Admin</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0b1220;color:#e2e8f0;font:15px/1.6 Tahoma,Arial,sans-serif;min-height:100vh}
+button,input,textarea{font:inherit;color:inherit}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 4%;background:#111827;border-bottom:1px solid #1f2937;position:sticky;top:0;z-index:10}
+.top h1{font-size:1.05rem;color:#d49b27}
+.top .right{display:flex;gap:8px;align-items:center}
+.btn{background:#1f2937;border:1px solid #334155;border-radius:8px;padding:9px 14px;cursor:pointer;font-weight:600;font-size:.9rem}
+.btn:hover{border-color:#d49b27}
+.btn.main{background:#d49b27;color:#0f172a;border-color:#d49b27}
+.btn.danger{color:#fca5a5;border-color:#7f1d1d}
+.btn.sm{padding:6px 10px;font-size:.85rem}
+.btn:disabled{opacity:.5;cursor:default}
+.wrap{max-width:900px;margin:0 auto;padding:18px 4% 80px}
+.login{max-width:380px;margin:12vh auto;background:#111827;border:1px solid #1f2937;border-radius:14px;padding:26px}
+.login h2{color:#d49b27;margin-bottom:6px}
+.login p{color:#94a3b8;font-size:.9rem;margin-bottom:16px}
+input[type=password],input[type=text],input[type=url],input[type=date],input[type=time],input[type=number],textarea{width:100%;background:#0b1220;border:1px solid #334155;border-radius:8px;padding:10px 12px;outline:none}
+input:focus,textarea:focus{border-color:#d49b27}
+textarea{min-height:84px;resize:vertical}
+.msg{margin-top:10px;font-size:.9rem;min-height:1.2em}
+.msg.err{color:#fca5a5}.msg.ok{color:#86efac}
+.tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.tab{background:#111827;border:1px solid #1f2937;border-radius:999px;padding:8px 16px;cursor:pointer;font-size:.9rem}
+.tab.on{background:#d49b27;color:#0f172a;border-color:#d49b27;font-weight:700}
+.card{display:flex;gap:12px;align-items:flex-start;background:#111827;border:1px solid #1f2937;border-radius:12px;padding:12px;margin-bottom:10px}
+.thumb{width:70px;height:70px;border-radius:8px;background:#fff;object-fit:cover;flex-shrink:0}
+.info{flex:1;min-width:0}
+.info b{display:block}
+.info small{color:#94a3b8;display:block;font-size:.82rem}
+.info p{margin:6px 0 8px;white-space:pre-wrap}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.field{display:block;margin-bottom:12px}
+.field span{display:block;color:#94a3b8;font-size:.85rem;margin-bottom:6px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.section{background:#111827;border:1px solid #1f2937;border-radius:12px;padding:16px;margin-bottom:14px}
+.section h3{color:#d49b27;font-size:1rem;margin-bottom:12px}
+.check{display:flex;align-items:center;gap:8px;font-size:.92rem;margin-bottom:12px}
+.empty{color:#94a3b8;font-size:.9rem;padding:10px 0}
+@media(max-width:640px){.grid2,.grid3{grid-template-columns:1fr}.card{flex-wrap:wrap}.top h1{font-size:.95rem}}
+</style>
+<script src="./js/config.js"></script>
+</head>
+<body>
+
+<div class="top">
+  <h1>Consistency English — Admin</h1>
+  <div class="right">
+    <button class="btn sm" id="langBtn">EN</button>
+    <button class="btn sm" id="logoutBtn" hidden>خروج</button>
+  </div>
+</div>
+
+<div class="wrap">
+  <section class="login" id="loginBox">
+    <h2 id="loginTitle">لوحة التحكم</h2>
+    <p id="loginHint">الباسورد بيتفحص على السيرفر، ومش بيتخزن في أي ملف.</p>
+    <input type="password" id="password" autocomplete="current-password" placeholder="الباسورد">
+    <button class="btn main" id="loginBtn" style="width:100%;margin-top:12px">دخول</button>
+    <div class="msg" id="loginMsg"></div>
+  </section>
+
+  <div id="panel" hidden>
+    <div class="tabs">
+      <button class="tab on" data-tab="ideas" id="tabIdeas">الاقتراحات</button>
+      <button class="tab" data-tab="announcement" id="tabAnn">الإعلان</button>
+      <button class="tab" data-tab="sessions" id="tabSessions">السيشنات</button>
+    </div>
+    <div id="view"></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+var API = "";
+var LANG = localStorage.getItem("ce.admin.lang") || "ar";
+
+var T = {
+  ar: {
+    title: "لوحة التحكم", hint: "الباسورد بيتفحص على السيرفر، ومش بيتخزن في أي ملف.",
+    login: "دخول", logout: "خروج", wrong: "الباسورد غلط.", fail: "حصلت مشكلة، جرب تاني.",
+    ideas: "الاقتراحات", ann: "الإعلان", sessions: "السيشنات",
+    noIdeas: "مفيش اقتراحات لسه.", download: "تنزيل", noName: "من غير اسم",
+    annText: "نص الإعلان", annLink: "اللينك (اختياري)", annOn: "إظهار الإعلان", save: "حفظ", saved: "اتحفظ.",
+    level: "المستوى", topic: "التوبيك", date: "التاريخ", time: "الوقت",
+    duration: "دقايق", join: "لينك الانضمام", notes: "ملاحظات",
+    add: "إضافة / تعديل", del: "حذف", edit: "تعديل", empty: "مفيش سيشنات.",
+    loading: "بيحمّل…", notSet: "الرابط مش متظبط في الصفحة."
+  },
+  en: {
+    title: "Admin panel", hint: "The password is checked on the server and never stored in a file.",
+    login: "Sign in", logout: "Sign out", wrong: "Wrong password.", fail: "Something went wrong, try again.",
+    ideas: "Ideas", ann: "Announcement", sessions: "Sessions",
+    noIdeas: "No ideas yet.", download: "Download", noName: "No name",
+    annText: "Announcement text", annLink: "Link (optional)", annOn: "Show the announcement", save: "Save", saved: "Saved.",
+    level: "Level", topic: "Topic", date: "Date", time: "Time",
+    duration: "Minutes", join: "Join link", notes: "Notes",
+    add: "Add / update", del: "Delete", edit: "Edit", empty: "No sessions yet.",
+    loading: "Loading…", notSet: "The endpoint is not set in this page."
+  }
+};
+
+function t(key) { return (T[LANG] || T.ar)[key] || key; }
+
+function el(id) { return document.getElementById(id); }
+
+function applyLang() {
+  document.documentElement.lang = LANG;
+  document.documentElement.dir = LANG === "ar" ? "rtl" : "ltr";
+  el("langBtn").textContent = LANG === "ar" ? "EN" : "ع";
+  el("loginTitle").textContent = t("title");
+  el("loginHint").textContent = t("hint");
+  el("loginBtn").textContent = t("login");
+  el("logoutBtn").textContent = t("logout");
+  el("tabIdeas").textContent = t("ideas");
+  el("tabAnn").textContent = t("ann");
+  el("tabSessions").textContent = t("sessions");
+}
+
+function password() {
+  try { return sessionStorage.getItem("ce.admin.pw") || ""; } catch (e) { return ""; }
+}
+
+function setPassword(value) {
+  try { if (value) sessionStorage.setItem("ce.admin.pw", value); else sessionStorage.removeItem("ce.admin.pw"); } catch (e) {}
+}
+
+function api(action, extra) {
+  var body = Object.assign({ action: action, password: password() }, extra || {});
+  return fetch(API, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(body)
+  }).then(function (r) { return r.json(); }).then(function (data) {
+    if (data && data.error === "auth") { setPassword(""); throw new Error("auth"); }
+    if (!data || !data.ok) throw new Error((data && data.error) || "failed");
+    return data;
+  });
+}
+
+function esc(value) {
+  return String(value == null ? "" : value).replace(/[&<>"']/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+  });
+}
+
+function showLogin() {
+  el("loginBox").hidden = false;
+  el("panel").hidden = true;
+  el("logoutBtn").hidden = true;
+}
+
+function showPanel() {
+  el("loginBox").hidden = true;
+  el("panel").hidden = false;
+  el("logoutBtn").hidden = false;
+  loadTab("ideas");
+}
+
+function paintIdeas(list) {
+  if (!list.length) { el("view").innerHTML = '<div class="empty">' + esc(t("noIdeas")) + "</div>"; return; }
+  el("view").innerHTML = list.map(function (item) {
+    var thumb = item.fileUrl && /\.(png|jpe?g|gif|webp)$/i.test(item.fileName || "")
+      ? '<img class="thumb" src="' + esc(item.fileUrl) + '" alt="">' : "";
+    var file = item.fileUrl
+      ? '<a class="btn sm" href="' + esc(item.fileUrl) + '" target="_blank" rel="noopener">' + esc(t("download")) + "</a>" : "";
+    return '<div class="card">' + thumb +
+      '<div class="info"><b>' + esc(item.name || t("noName")) + "</b>" +
+      "<small>" + esc(String(item.created || "").slice(0, 10)) + (item.email ? " · " + esc(item.email) : "") + "</small>" +
+      "<p>" + esc(item.idea) + "</p>" +
+      '<div class="acts">' + file + "</div></div></div>";
+  }).join("");
+}
+
+function paintAnnouncement(data) {
+  el("view").innerHTML =
+    '<div class="section"><h3>' + esc(t("ann")) + "</h3>" +
+    '<label class="field"><span>' + esc(t("annText")) + '</span><textarea id="annText"></textarea></label>' +
+    '<label class="field"><span>' + esc(t("annLink")) + '</span><input type="url" id="annLink" placeholder="https://…"></label>' +
+    '<label class="check"><input type="checkbox" id="annOn"> ' + esc(t("annOn")) + "</label>" +
+    '<button class="btn main" id="annSave">' + esc(t("save")) + '</button><div class="msg" id="annMsg"></div></div>';
+  el("annText").value = data.text || "";
+  el("annLink").value = data.link || "";
+  el("annOn").checked = Boolean(data.on);
+  el("annSave").addEventListener("click", function () {
+    api("announcementSet", { text: el("annText").value, link: el("annLink").value.trim(), on: el("annOn").checked }).then(function () {
+      el("annMsg").className = "msg ok";
+      el("annMsg").textContent = t("saved");
+    }).catch(function () {
+      el("annMsg").className = "msg err";
+      el("annMsg").textContent = t("fail");
+    });
+  });
+}
+
+function sessionForm(item) {
+  var s = item || {};
+  return '<div class="section"><h3>' + esc(t("add")) + "</h3>" +
+    '<div class="grid3">' +
+    '<label class="field"><span>' + esc(t("level")) + '</span><input type="text" id="sLevel" value="' + esc(s.level || "") + '"></label>' +
+    '<label class="field"><span>' + esc(t("topic")) + '</span><input type="text" id="sTopic" value="' + esc(s.topic || "") + '"></label>' +
+    '<label class="field"><span>' + esc(t("duration")) + '</span><input type="number" id="sDuration" value="' + esc(s.duration || "") + '"></label>' +
+    '<label class="field"><span>' + esc(t("date")) + '</span><input type="date" id="sDate" value="' + esc(s.date || "") + '"></label>' +
+    '<label class="field"><span>' + esc(t("time")) + '</span><input type="time" id="sTime" value="' + esc(s.time || "") + '"></label>' +
+    '<label class="field"><span>' + esc(t("join")) + '</span><input type="url" id="sJoin" value="' + esc(s.join || "") + '"></label>' +
+    "</div>" +
+    '<label class="field"><span>' + esc(t("notes")) + '</span><input type="text" id="sNotes" value="' + esc(s.notes || "") + '"></label>' +
+    '<input type="hidden" id="sId" value="' + esc(s.id || "") + '">' +
+    '<button class="btn main" id="sSave">' + esc(t("save")) + '</button><div class="msg" id="sMsg"></div></div>';
+}
+
+function bindSessionForm(reload) {
+  el("sSave").addEventListener("click", function () {
+    var session = {
+      id: el("sId").value, level: el("sLevel").value.trim(), topic: el("sTopic").value.trim(),
+      date: el("sDate").value, time: el("sTime").value, duration: el("sDuration").value,
+      join: el("sJoin").value.trim(), notes: el("sNotes").value.trim()
+    };
+    if (!session.topic || !session.date) {
+      el("sMsg").className = "msg err"; el("sMsg").textContent = t("fail"); return;
+    }
+    api("sessionSave", { session: session }).then(function () {
+      el("sMsg").className = "msg ok"; el("sMsg").textContent = t("saved");
+      reload();
+    }).catch(function () {
+      el("sMsg").className = "msg err"; el("sMsg").textContent = t("fail");
+    });
+  });
+}
+
+function paintSessions(list) {
+  var rows = list.map(function (item) {
+    return '<div class="card"><div class="info"><b>' + esc(item.topic) + "</b>" +
+      "<small>" + esc(item.level || "") + " · " + esc(item.date || "") + " " + esc(item.time || "") + "</small></div>" +
+      '<div class="acts"><button class="btn sm" data-edit="' + esc(item.id) + '">' + esc(t("edit")) + "</button>" +
+      '<button class="btn sm danger" data-del="' + esc(item.id) + '">' + esc(t("del")) + "</button></div></div>";
+  }).join("");
+  el("view").innerHTML = sessionForm(null) + (rows || '<div class="empty">' + esc(t("empty")) + "</div>");
+
+  function reload() { loadTab("sessions"); }
+  bindSessionForm(reload);
+
+  Array.prototype.forEach.call(document.querySelectorAll("[data-edit]"), function (button) {
+    button.addEventListener("click", function () {
+      var item = list.filter(function (x) { return String(x.id) === button.getAttribute("data-edit"); })[0];
+      if (!item) return;
+      el("sId").value = item.id;
+      el("sLevel").value = item.level || "";
+      el("sTopic").value = item.topic || "";
+      el("sDate").value = item.date || "";
+      el("sTime").value = item.time || "";
+      el("sDuration").value = item.duration || "";
+      el("sJoin").value = item.join || "";
+      el("sNotes").value = item.notes || "";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll("[data-del]"), function (button) {
+    button.addEventListener("click", function () {
+      api("sessionDelete", { id: button.getAttribute("data-del") }).then(reload).catch(function () {
+        el("sMsg").className = "msg err"; el("sMsg").textContent = t("fail");
+      });
+    });
+  });
+}
+
+function loadTab(tab) {
+  Array.prototype.forEach.call(document.querySelectorAll(".tab"), function (button) {
+    button.classList.toggle("on", button.getAttribute("data-tab") === tab);
+  });
+  el("view").innerHTML = '<div class="empty">' + esc(t("loading")) + "</div>";
+
+  if (tab === "ideas") {
+    api("ideas").then(function (data) { paintIdeas(data.ideas || []); })
+      .catch(function () { el("view").innerHTML = '<div class="empty">' + esc(t("fail")) + "</div>"; });
+    return;
+  }
+
+  if (tab === "announcement") {
+    api("announcementGet").then(paintAnnouncement)
+      .catch(function () { el("view").innerHTML = '<div class="empty">' + esc(t("fail")) + "</div>"; });
+    return;
+  }
+
+  fetch(API + "?action=sessions", { cache: "no-store" })
+    .then(function (r) { return r.json(); })
+    .then(function (data) { paintSessions((data && data.sessions) || []); })
+    .catch(function () { el("view").innerHTML = '<div class="empty">' + esc(t("fail")) + "</div>"; });
+}
+
+function login() {
+  var value = el("password").value;
+  if (!value) return;
+  setPassword(value);
+  api("login").then(function () { showPanel(); }).catch(function () {
+    setPassword("");
+    el("loginMsg").className = "msg err";
+    el("loginMsg").textContent = t("wrong");
+  });
+}
+
+function init() {
+  API = (window.EB_CONFIG && window.EB_CONFIG.adminApiUrl) || "";
+  applyLang();
+  el("langBtn").addEventListener("click", function () {
+    LANG = LANG === "ar" ? "en" : "ar";
+    localStorage.setItem("ce.admin.lang", LANG);
+    applyLang();
+    if (!el("panel").hidden) loadTab((document.querySelector(".tab.on") || {}).getAttribute ? document.querySelector(".tab.on").getAttribute("data-tab") : "ideas");
+  });
+  el("loginBtn").addEventListener("click", login);
+  el("password").addEventListener("keydown", function (event) { if (event.key === "Enter") login(); });
+  el("logoutBtn").addEventListener("click", function () { setPassword(""); showLogin(); });
+  Array.prototype.forEach.call(document.querySelectorAll(".tab"), function (button) {
+    button.addEventListener("click", function () { loadTab(button.getAttribute("data-tab")); });
+  });
+  if (!API) { el("loginMsg").textContent = t("notSet"); el("loginBtn").disabled = true; return; }
+  if (password()) { api("login").then(showPanel).catch(function () { setPassword(""); showLogin(); }); }
+  else { showLogin(); }
+}
+
+init();
+</script>
+</body>
+</html>
