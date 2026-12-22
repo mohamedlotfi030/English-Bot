@@ -31,14 +31,13 @@ html{
 html,
 body{
 
-    height:100%;
+    min-height:100%;
 
 }
 
-/* The app shell: the sidebar and the header stay put, and only
-   #content scrolls. Without a bounded height here the content
-   column grows instead of scrolling, and the body is not allowed
-   to scroll, which locks the page. */
+/* The app shell is one scrolling document: the header, the content and
+   the footer all travel with the page. Nothing is pinned over the
+   content, so the last row is always reachable. */
 
 body{
 
@@ -48,13 +47,13 @@ body{
 
     color:var(--text);
 
-    height:100vh;
+    min-height:100vh;
 
-    height:100dvh;
+    min-height:100dvh;
 
     display:flex;
 
-    overflow:hidden;
+    overflow-x:clip;
 
     line-height:1.6;
 
@@ -460,7 +459,11 @@ nav{
 
     min-height:0;
 
-    overflow-x:hidden;
+    /* Not a scroll box: the document scrolls. clip keeps wide rows from
+       spilling sideways without turning this into a scroller. */
+    overflow:visible;
+
+    overflow-x:clip;
 
     /* Enough room at the end of the page that the last row is never
        under the edge of the screen, whatever is pinned elsewhere. */
