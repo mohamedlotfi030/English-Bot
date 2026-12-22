@@ -24,7 +24,7 @@ const UI = (() => {
 
     ];
 
-    const VERSION = "9.7.9";
+    const VERSION = "9.7.10";
 
     let currentPage = "home";
 
@@ -2319,7 +2319,7 @@ const UI = (() => {
 
                 : "";
 
-            parts.push(`<span class="session-banner-ann"><i class="fa-solid fa-bullhorn" aria-hidden="true"></i> ${escapeHtml(annText)}${link}</span>`);
+            parts.push(`<span class="session-banner-ann"><i class="fa-solid fa-bullhorn" aria-hidden="true"></i> <span class="session-banner-text">${escapeHtml(annText)}</span>${link}</span>`);
 
             parts.push(`<button class="session-banner-close" id="bannerClose" type="button" aria-label="${escapeHtml(t("banner.close"))}">×</button>`);
 
@@ -2327,7 +2327,7 @@ const UI = (() => {
 
         if (soon) {
 
-            parts.push(`<span class="session-banner-next"><i class="fa-solid fa-video" aria-hidden="true"></i> ${escapeHtml(t("banner.session", { day: Sessions.formatDay(soon.start), time: Sessions.formatTime(soon.start), topic: soon.topic }))}</span>`);
+            parts.push(`<span class="session-banner-next"><i class="fa-solid fa-video" aria-hidden="true"></i> <span class="session-banner-text">${escapeHtml(t("banner.session", { day: Sessions.formatDay(soon.start), time: Sessions.formatTime(soon.start), topic: soon.topic }))}</span></span>`);
 
             parts.push(`<button class="session-banner-link" id="sessionBannerGo" type="button">${escapeHtml(t("banner.join"))}</button>`);
 
