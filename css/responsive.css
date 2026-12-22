@@ -583,3 +583,14 @@
     }
 
 }
+
+/* The support link stays visible on a phone, only tighter. */
+@media (max-width:640px){
+
+    .header-support{
+
+        padding:6px 10px;
+
+        font-size:12px;
+    }
+}

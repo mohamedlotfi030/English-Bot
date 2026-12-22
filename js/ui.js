@@ -24,7 +24,7 @@ const UI = (() => {
 
     ];
 
-    const VERSION = "9.8.5";
+    const VERSION = "9.8.6";
 
     let currentPage = "home";
 
@@ -258,6 +258,20 @@ const UI = (() => {
             });
 
         });
+
+        // The header keeps "support us" in sight, without adding a
+        // seventh item to the menu.
+        const headerSupport = el("headerSupport");
+
+        if (headerSupport) {
+
+            headerSupport.addEventListener("click", event => {
+
+                event.preventDefault();
+
+                loadPage("support");
+            });
+        }
 
         // The account button in the header opens the profile.
         const accountBtn = el("accountBtn");
