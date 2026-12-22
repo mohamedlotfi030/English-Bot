@@ -70,13 +70,12 @@ body{
 
     width:100%;
 
-    height:100vh;
+    min-height:100vh;
 
-    height:100dvh;
+    min-height:100dvh;
 
-    min-height:0;
-
-    overflow:hidden;
+    /* The whole page scrolls as one document: the header and the footer
+       travel with the content instead of being pinned over it. */
 
 }
 
@@ -152,6 +151,14 @@ a:hover{
 ========================= */
 
 .sidebar{
+
+    /* The nav column stays in view while the page scrolls; it sits in
+       its own column and never covers the content. */
+    position:sticky;
+
+    top:0;
+
+    align-self:flex-start;
 
     width:var(--sidebar-width);
 
@@ -338,15 +345,7 @@ nav{
 
     min-width:0;
 
-    min-height:0;
-
-    height:100vh;
-
-    height:100dvh;
-
     width:calc(100% - var(--sidebar-width));
-
-    overflow:hidden;
 
 }
 
@@ -461,17 +460,14 @@ nav{
 
     min-height:0;
 
-    overflow-y:auto;
-
     overflow-x:hidden;
 
-    overscroll-behavior:contain;
-
-    scroll-behavior:smooth;
-
-    -webkit-overflow-scrolling:touch;
+    /* Enough room at the end of the page that the last row is never
+       under the edge of the screen, whatever is pinned elsewhere. */
 
     padding:30px;
+
+    padding-bottom:calc(40px + env(safe-area-inset-bottom));
 
 }
 
@@ -6238,3 +6234,13 @@ body.light .logo .logo-mark--light{ display:block; }
     .session-banner{ font-size:14px; padding:12px 14px; }
     .session-banner-ann{ flex:1 1 100%; }
 }
+
+/* Live session seats and booking */
+.session-seatline{margin:6px 0 2px}
+.session-seats{display:inline-block;font-size:.82rem;font-weight:700;padding:3px 10px;border-radius:999px;background:rgba(90,169,240,.14);color:var(--accent-text, #5AA9F0);border:1px solid rgba(90,169,240,.35)}
+.session-seats.is-open{background:rgba(134,239,172,.12);color:#4ade80;border-color:rgba(74,222,128,.35)}
+.session-seats.is-full{background:rgba(248,113,113,.12);color:#f87171;border-color:rgba(248,113,113,.35)}
+.session-email-note{display:flex;gap:6px;align-items:flex-start;font-size:.82rem;margin:4px 0 8px}
+.session-book{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0 8px}
+.session-booked{display:inline-flex;gap:6px;align-items:center;font-size:.85rem;font-weight:700;color:#4ade80}
+.session-google{min-height:40px}

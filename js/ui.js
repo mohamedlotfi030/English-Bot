@@ -24,7 +24,7 @@ const UI = (() => {
 
     ];
 
-    const VERSION = "9.7.4";
+    const VERSION = "9.7.5";
 
     let currentPage = "home";
 
@@ -190,7 +190,13 @@ const UI = (() => {
 
         document.querySelectorAll(".nav-item").forEach(item => {
 
-            item.addEventListener("click", () => loadPage(item.dataset.page));
+            item.addEventListener("click", () => {
+
+                // The books page is its own document, outside the app shell.
+                if (item.dataset.page === "books") { location.href = "./books.html"; return; }
+
+                loadPage(item.dataset.page);
+            });
 
         });
 
@@ -414,6 +420,9 @@ const UI = (() => {
         }
 
         currentPage = page;
+
+        // The page scrolls as a document now, so a new page starts at the top.
+        try { window.scrollTo(0, 0); } catch (error) { /* nothing to scroll */ }
 
         document.querySelectorAll(".nav-item").forEach(item => {
 
@@ -1846,6 +1855,80 @@ const UI = (() => {
 
     let sessionCache = null;
 
+    /* Which sessions this signed-in person already booked, from the
+       server; empty until it answers. */
+    let myBookings = null;
+
+    function bookingApi(action, extra) {
+
+        const api = (window.EB_CONFIG || {}).adminApiUrl;
+
+        if (!api || !window.Auth) return Promise.reject(new Error("no endpoint"));
+
+        return fetch(api, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(Object.assign({ action: action, credential: Auth.credential() }, extra || {}))
+        }).then(response => response.json());
+    }
+
+    function signedIn() {
+
+        return Boolean(window.Auth && Auth.credential());
+    }
+
+    async function loadMyBookings() {
+
+        myBookings = new Set();
+
+        if (!signedIn()) return myBookings;
+
+        try {
+
+            const data = await bookingApi("myBookings");
+
+            if (data && data.ok && Array.isArray(data.bookings)) {
+
+                data.bookings.forEach(item => myBookings.add(String(item.sessionId)));
+            }
+        }
+
+        catch (error) { /* the server has not confirmed this sign-in: show no bookings */ }
+
+        return myBookings;
+    }
+
+    function seatsHtml(item) {
+
+        if (item.full || (typeof item.seatsLeft === "number" && item.seatsLeft <= 0)) {
+
+            return `<span class="session-seats is-full">${escapeHtml(t("sessions.full"))}</span>`;
+        }
+
+        if (typeof item.seatsLeft === "number") {
+
+            return `<span class="session-seats">${escapeHtml(t("sessions.seats_left", { count: String(item.seatsLeft) }))}</span>`;
+        }
+
+        return `<span class="session-seats is-open">${escapeHtml(t("sessions.seats_open"))}</span>`;
+    }
+
+    function bookingHtml(item) {
+
+        const id = escapeHtml(String(item.id || ""));
+
+        const mine = Boolean(myBookings && myBookings.has(String(item.id || "")));
+
+        if (mine) {
+
+            return `<div class="session-book"><span class="session-booked"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> ${escapeHtml(t("sessions.booked"))}</span><button class="btn btn-secondary session-cancel" type="button" data-id="${id}">${escapeHtml(t("sessions.cancel"))}</button></div>`;
+        }
+
+        if (item.full) return "";
+
+        return `<div class="session-book"><button class="btn btn-primary session-book-btn" type="button" data-id="${id}">${escapeHtml(t("sessions.book"))}</button><div class="session-google" data-google="${id}" hidden></div></div>`;
+    }
+
     function sessionRowHtml(item) {
 
         const join = item.join
@@ -1884,6 +1967,12 @@ const UI = (() => {
 
                 ${item.notes ? `<p class="hint">${escapeHtml(item.notes)}</p>` : ""}
 
+                <p class="session-seatline">${seatsHtml(item)}</p>
+
+                <p class="hint session-email-note"><i class="fa-regular fa-envelope" aria-hidden="true"></i> ${escapeHtml(t("sessions.email_note"))}</p>
+
+                ${bookingHtml(item)}
+
                 ${join}
 
             </article>
@@ -1892,13 +1981,115 @@ const UI = (() => {
 
     }
 
+    function bindSessionBooking(list) {
+
+        list.querySelectorAll(".session-book-btn").forEach(button => {
+
+            button.addEventListener("click", () => bookSeat(button.dataset.id, list));
+        });
+
+        list.querySelectorAll(".session-cancel").forEach(button => {
+
+            button.addEventListener("click", () => cancelSeat(button.dataset.id, list));
+        });
+    }
+
+    /* Booking needs a Google sign-in the server has checked. The button
+       turns into the official Google button until then. */
+    async function bookSeat(id, list) {
+
+        if (!signedIn()) {
+
+            const box = list.querySelector(`.session-google[data-google="${id}"]`);
+
+            const button = list.querySelector(`.session-book-btn[data-id="${id}"]`);
+
+            if (!box || !window.Auth) return;
+
+            box.hidden = false;
+
+            if (button) button.hidden = true;
+
+            try { await Auth.renderButton(box); }
+
+            catch (error) { showToast(t("sessions.book_failed"), "error"); }
+
+            return;
+        }
+
+        const button = list.querySelector(`.session-book-btn[data-id="${id}"]`);
+
+        if (button) button.disabled = true;
+
+        try {
+
+            const data = await bookingApi("book", { sessionId: id });
+
+            if (data && data.ok) {
+
+                if (myBookings) myBookings.add(String(id));
+
+                showToast(t("sessions.booked_ok", { email: (data.booking && data.booking.email) || "" }));
+
+                await paintSessions();
+
+                return;
+            }
+
+            const reason = (data && data.error) || "";
+
+            if (reason === "duplicate") { showToast(t("sessions.duplicate"), "error"); await paintSessions(); return; }
+
+            if (reason === "full") { showToast(t("sessions.full"), "error"); await paintSessions(); return; }
+
+            if (reason === "closed") { showToast(t("sessions.closed"), "error"); return; }
+
+            showToast(t("sessions.book_failed"), "error");
+        }
+
+        catch (error) { showToast(t("sessions.book_failed"), "error"); }
+
+        finally { if (button) button.disabled = false; }
+    }
+
+    async function cancelSeat(id, list) {
+
+        const button = list.querySelector(`.session-cancel[data-id="${id}"]`);
+
+        if (button) button.disabled = true;
+
+        try {
+
+            const data = await bookingApi("cancel", { sessionId: id });
+
+            if (data && data.ok) {
+
+                if (myBookings) myBookings.delete(String(id));
+
+                showToast(t("sessions.cancel_ok"));
+
+                await paintSessions();
+
+                return;
+            }
+
+            showToast(t("sessions.cancel_failed"), "error");
+        }
+
+        catch (error) { showToast(t("sessions.cancel_failed"), "error"); }
+
+        finally { if (button) button.disabled = false; }
+    }
+
     async function paintSessions(content) {
 
         const list = el("sessionList");
 
         if (!list) return;
 
-        if (!(window.EB_CONFIG || {}).sessionsCsvUrl) {
+        const sessionConfig = window.EB_CONFIG || {};
+
+        if (!sessionConfig.sessionsCsvUrl && !sessionConfig.adminApiUrl) {
 
             list.innerHTML = `<div class="empty"><i class="fa-solid fa-link-slash" aria-hidden="true"></i><p>${escapeHtml(t("sessions.not_configured"))}</p></div>`;
 
@@ -1914,6 +2105,8 @@ const UI = (() => {
 
             sessionCache = all;
 
+            await loadMyBookings();
+
             const soon = Sessions.upcoming(all);
 
             list.innerHTML = soon.length
@@ -1921,6 +2114,8 @@ const UI = (() => {
                 ? soon.map(sessionRowHtml).join("")
 
                 : `<div class="empty"><i class="fa-regular fa-calendar-xmark" aria-hidden="true"></i><p>${escapeHtml(t("sessions.empty"))}</p><p class="hint">${escapeHtml(t("sessions.empty_hint"))}</p></div>`;
+
+            bindSessionBooking(list);
 
             refreshSessionBanner();
 
@@ -1933,6 +2128,14 @@ const UI = (() => {
         }
 
     }
+
+    document.addEventListener("eb:auth", () => {
+
+        const list = el("sessionList");
+
+        if (list) paintSessions();
+
+    });
 
     function renderSessions(content) {
 

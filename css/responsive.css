@@ -40,18 +40,17 @@
        not part of the flow. */
 
     body{
-        overflow:hidden;
+        overflow-x:hidden;
     }
 
     .app{
-        height:100vh;
-        height:100dvh;
-        overflow:hidden;
+        min-height:100vh;
+        min-height:100dvh;
     }
 
     .main{
-        height:100vh;
-        height:100dvh;
+        min-height:100vh;
+        min-height:100dvh;
     }
 
     .sidebar{

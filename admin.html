@@ -27,6 +27,10 @@ input:focus,textarea:focus{border-color:#d49b27}
 textarea{min-height:84px;resize:vertical}
 .msg{margin-top:10px;font-size:.9rem;min-height:1.2em}
 .msg.err{color:#fca5a5}.msg.ok{color:#86efac}
+.tablewrap{overflow:auto;border:1px solid #1f2937;border-radius:10px;margin:10px 0}
+.regtable{width:100%;border-collapse:collapse;font-size:.86rem}
+.regtable th,.regtable td{padding:8px 10px;text-align:start;border-bottom:1px solid #1f2937;white-space:nowrap}
+.regtable th{background:#0b1220;color:#d49b27;font-weight:700}
 .tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
 .tab{background:#111827;border:1px solid #1f2937;border-radius:999px;padding:8px 16px;cursor:pointer;font-size:.9rem}
 .tab.on{background:#d49b27;color:#0f172a;border-color:#d49b27;font-weight:700}
@@ -73,6 +77,8 @@ textarea{min-height:84px;resize:vertical}
       <button class="tab on" data-tab="ideas" id="tabIdeas">الاقتراحات</button>
       <button class="tab" data-tab="announcement" id="tabAnn">الإعلان</button>
       <button class="tab" data-tab="sessions" id="tabSessions">السيشنات</button>
+      <button class="tab" data-tab="registrations" id="tabRegs">التسجيللت</button>
+      <button class="tab" data-tab="books" id="tabBooks">الملازم</button>
     </div>
     <div id="view"></div>
   </div>
@@ -94,7 +100,12 @@ var T = {
     level: "المستوى", topic: "التوبيك", date: "التاريخ", time: "الوقت",
     duration: "دقايق", join: "لينك الانضمام", notes: "ملاحظات",
     add: "إضافة / تعديل", del: "حذف", edit: "تعديل", empty: "مفيش سيشنات.",
-    loading: "بيحمّل…", notSet: "الرابط مش متظبط في الصفحة."
+    loading: "بيحمّل…", notSet: "الرابط مش متظبط في الصفحة.",
+    regs: "التسجيللت", regsShow: "المسجلين", regsEmpty: "مفيش حد سجل لسه.",
+    books: "الملازم", bookHint: "حط لينك ملف الملزمة لكل مستوى — ممكن يكون لينك ملف على Google Drive. لو سيبت المستوى فاضي، الملزمة دي هتظهر للناس إنها لسه مش متاحة.", bookSave: "حفظ الملازم", bookSaved: "اتحفظت.", bookNone: "لسه مش متاحة",
+    regsHint: "الاسم والإيميل جايين من حساب جوجل بعد التحقق.", count: "عدد", copy: "نسخ", copied: "اتنسخ.",
+    export: "تصدير CSV", capacity: "عدد الأماكن (اختياري)", sendLink: "إرسال اللينك", sendSent: "اتبعت لـ {n}",
+    noLink: "حط لينك الانضمام الأول.", confirm: "حضر", pending: "لسه", declined: "اعتذر"
   },
   en: {
     title: "Admin panel", hint: "The password is checked on the server and never stored in a file.",
@@ -105,7 +116,12 @@ var T = {
     level: "Level", topic: "Topic", date: "Date", time: "Time",
     duration: "Minutes", join: "Join link", notes: "Notes",
     add: "Add / update", del: "Delete", edit: "Edit", empty: "No sessions yet.",
-    loading: "Loading…", notSet: "The endpoint is not set in this page."
+    loading: "Loading…", notSet: "The endpoint is not set in this page.",
+    regs: "Registrations", regsShow: "Registered", regsEmpty: "Nobody has registered yet.",
+    books: "Books", bookHint: "Paste the file link for each level — a Google Drive file link is fine. A level left empty shows as not available yet.", bookSave: "Save the books", bookSaved: "Saved.", bookNone: "Not available yet",
+    regsHint: "Name and email come from the verified Google account.", count: "Count", copy: "Copy", copied: "Copied.",
+    export: "Export CSV", capacity: "Seats (optional)", sendLink: "Send the link", sendSent: "Sent to {n}",
+    noLink: "Set the join link first.", confirm: "Attending", pending: "Pending", declined: "Cannot make it"
   }
 };
 
@@ -124,6 +140,8 @@ function applyLang() {
   el("tabIdeas").textContent = t("ideas");
   el("tabAnn").textContent = t("ann");
   el("tabSessions").textContent = t("sessions");
+  el("tabRegs").textContent = t("regs");
+  el("tabBooks").textContent = t("books");
 }
 
 function password() {
@@ -211,6 +229,7 @@ function sessionForm(item) {
     '<label class="field"><span>' + esc(t("duration")) + '</span><input type="number" id="sDuration" value="' + esc(s.duration || "") + '"></label>' +
     '<label class="field"><span>' + esc(t("date")) + '</span><input type="date" id="sDate" value="' + esc(s.date || "") + '"></label>' +
     '<label class="field"><span>' + esc(t("time")) + '</span><input type="time" id="sTime" value="' + esc(s.time || "") + '"></label>' +
+    '<label class="field"><span>' + esc(t("capacity")) + '</span><input type="number" min="0" id="sCapacity" value="' + esc(s.capacity == null ? "" : s.capacity) + '"></label>' +
     '<label class="field"><span>' + esc(t("join")) + '</span><input type="url" id="sJoin" value="' + esc(s.join || "") + '"></label>' +
     "</div>" +
     '<label class="field"><span>' + esc(t("notes")) + '</span><input type="text" id="sNotes" value="' + esc(s.notes || "") + '"></label>' +
@@ -223,7 +242,8 @@ function bindSessionForm(reload) {
     var session = {
       id: el("sId").value, level: el("sLevel").value.trim(), topic: el("sTopic").value.trim(),
       date: el("sDate").value, time: el("sTime").value, duration: el("sDuration").value,
-      join: el("sJoin").value.trim(), notes: el("sNotes").value.trim()
+      join: el("sJoin").value.trim(), notes: el("sNotes").value.trim(),
+      capacity: el("sCapacity").value === "" ? "" : Number(el("sCapacity").value)
     };
     if (!session.topic || !session.date) {
       el("sMsg").className = "msg err"; el("sMsg").textContent = t("fail"); return;
@@ -274,6 +294,130 @@ function paintSessions(list) {
   });
 }
 
+var regCache = {};
+
+function regsCsv(rows) {
+  var lines = ["name,email,bookedAt,status"];
+  rows.forEach(function (r) {
+    lines.push([r.name, r.email, r.bookedAt, r.status].map(function (v) {
+      return '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
+    }).join(","));
+  });
+  return lines.join("\n");
+}
+
+function registrationsTable(rows) {
+  if (!rows.length) return '<div class="empty">' + esc(t("regsEmpty")) + "</div>";
+  var head = "<tr><th>#</th><th>" + esc(t("noName")) + "</th><th>Email</th><th>" + esc(t("date")) + "</th><th>" + esc(t("regs")) + "</th></tr>";
+  var body = rows.map(function (r, i) {
+    var status = r.status === "confirmed" ? t("confirm") : (r.status === "declined" ? t("declined") : t("pending"));
+    return "<tr><td>" + (i + 1) + "</td><td>" + esc(r.name || "") + "</td><td>" + esc(r.email || "") + "</td><td>" + esc(String(r.bookedAt || "").slice(0, 16).replace("T", " ")) + "</td><td>" + esc(status) + "</td></tr>";
+  }).join("");
+  return '<div class="tablewrap"><table class="regtable">' + head + body + "</table></div>";
+}
+
+function paintRegistrations(list) {
+  if (!list.length) { el("view").innerHTML = '<div class="empty">' + esc(t("empty")) + "</div>"; return; }
+  el("view").innerHTML = list.map(function (item) {
+    return '<div class="card"><div class="info"><b>' + esc(item.topic || "") + "</b>" +
+      "<small>" + esc((item.level || "") + " · " + (item.date || "") + " " + (item.time || "")) + "</small></div>" +
+      '<div class="acts"><button class="btn sm" data-regs="' + esc(item.id) + '">' + esc(t("regsShow")) + "</button>" +
+      '<button class="btn sm" data-send="' + esc(item.id) + '">' + esc(t("sendLink")) + "</button></div></div>" +
+      '<div class="section" id="regs-' + esc(item.id) + '"></div>';
+  }).join("") + '<p class="hint">' + esc(t("regsHint")) + "</p>";
+  bindRegActions();
+}
+
+function bindRegActions() {
+  Array.prototype.forEach.call(document.querySelectorAll("[data-regs]"), function (button) {
+    button.addEventListener("click", function () { showRegs(button.getAttribute("data-regs")); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-send]"), function (button) {
+    button.addEventListener("click", function () { sendLink(button.getAttribute("data-send"), button); });
+  });
+}
+
+function showRegs(id) {
+  var box = el("regs-" + id);
+  if (!box) return;
+  box.innerHTML = '<div class="empty">' + esc(t("loading")) + "</div>";
+  api("registrations", { sessionId: id }).then(function (data) {
+    var rows = (data && data.rows) || [];
+    regCache[id] = rows;
+    box.innerHTML = "<h3>" + esc(t("regsShow")) + " (" + rows.length + ")</h3>" +
+      registrationsTable(rows) +
+      '<div class="acts"><button class="btn sm" data-copy="' + esc(id) + '">' + esc(t("copy")) + "</button>" +
+      '<button class="btn sm" data-csv="' + esc(id) + '">' + esc(t("export")) + "</button></div>" +
+      '<div class="msg" id="regmsg-' + esc(id) + '"></div>';
+    var copyBtn = box.querySelector("[data-copy]");
+    if (copyBtn) copyBtn.addEventListener("click", function () {
+      var text = regsCsv(regCache[id] || []);
+      var note = el("regmsg-" + id);
+      var done = function () { if (note) { note.className = "msg ok"; note.textContent = t("copied"); } };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, done);
+      else done();
+    });
+    var csvBtn = box.querySelector("[data-csv]");
+    if (csvBtn) csvBtn.addEventListener("click", function () {
+      var blob = new Blob([regsCsv(regCache[id] || [])], { type: "text/csv;charset=utf-8" });
+      var link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "registrations-" + id + ".csv";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    });
+  }).catch(function () {
+    box.innerHTML = '<div class="empty">' + esc(t("fail")) + "</div>";
+  });
+}
+
+function sendLink(id, button) {
+  if (button) button.disabled = true;
+  api("sendLink", { sessionId: id }).then(function (data) {
+    var box = el("regs-" + id);
+    if (box) box.innerHTML = '<p class="msg ok">' + esc(t("sendSent").replace("{n}", String((data && data.sent) || 0))) + "</p>";
+  }).catch(function (error) {
+    var box = el("regs-" + id);
+    var reason = String((error && error.message) || "");
+    if (box) box.innerHTML = '<p class="msg err">' + esc(reason.indexOf("no_link") > -1 ? t("noLink") : t("fail")) + "</p>";
+  }).then(function () { if (button) button.disabled = false; });
+}
+
+var BOOK_LEVELS = ["A1", "A2", "B1", "B2", "C1"];
+
+function paintBooks(settings) {
+  var values = settings || {};
+  el("view").innerHTML = "<h3>" + esc(t("books")) + "</h3>" +
+    '<p class="hint">' + esc(t("bookHint")) + "</p>" +
+    BOOK_LEVELS.map(function (code) {
+      var value = values["book_" + code] || "";
+      return '<label class="field"><span>' + esc(code) + "</span>" +
+        '<input type="url" id="book_' + code + '" value="' + esc(value) + '" placeholder="https://…">' +
+        '<small class="hint">' + esc(value ? "" : t("bookNone")) + "</small></label>";
+    }).join("") +
+    '<button class="btn main" id="booksSave">' + esc(t("bookSave")) + '</button><div class="msg" id="booksMsg"></div>';
+
+  el("booksSave").addEventListener("click", function () {
+    var button = el("booksSave");
+    button.disabled = true;
+    var message = el("booksMsg");
+    var jobs = BOOK_LEVELS.map(function (code) {
+      var field = el("book_" + code);
+      return function () { return api("setSetting", { key: "book_" + code, value: field.value.trim() }); };
+    });
+    jobs.reduce(function (chain, job) {
+      return chain.then(job);
+    }, Promise.resolve()).then(function () {
+      message.className = "msg ok";
+      message.textContent = t("bookSaved");
+    }).catch(function () {
+      message.className = "msg err";
+      message.textContent = t("fail");
+    }).then(function () { button.disabled = false; });
+  });
+}
+
 function loadTab(tab) {
   Array.prototype.forEach.call(document.querySelectorAll(".tab"), function (button) {
     button.classList.toggle("on", button.getAttribute("data-tab") === tab);
@@ -286,6 +430,12 @@ function loadTab(tab) {
     return;
   }
 
+  if (tab === "books") {
+    api("settingsGet").then(function (data) { paintBooks((data && data.settings) || {}); })
+      .catch(function () { paintBooks({}); });
+    return;
+  }
+
   if (tab === "announcement") {
     api("announcementGet").then(paintAnnouncement)
       .catch(function () { el("view").innerHTML = '<div class="empty">' + esc(t("fail")) + "</div>"; });
@@ -294,7 +444,11 @@ function loadTab(tab) {
 
   fetch(API + "?action=sessions", { cache: "no-store" })
     .then(function (r) { return r.json(); })
-    .then(function (data) { paintSessions((data && data.sessions) || []); })
+    .then(function (data) {
+      var list = (data && data.sessions) || [];
+      if (tab === "registrations") paintRegistrations(list);
+      else paintSessions(list);
+    })
     .catch(function () { el("view").innerHTML = '<div class="empty">' + esc(t("fail")) + "</div>"; });
 }
 
