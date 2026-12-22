@@ -24,7 +24,7 @@ const UI = (() => {
 
     ];
 
-    const VERSION = "9.8.8";
+    const VERSION = "9.8.9";
 
     let currentPage = "home";
 
@@ -1840,7 +1840,7 @@ const UI = (() => {
 
                     <p lang="ar">الموقع وكل حاجة فيه مجاني بالكامل. الدعم اختياري — بس لو حاب تساعدنا نكمل.</p>
 
-                    <p lang="en">Everything here is completely free. Supporting is optional — only if you want to help keep it running.</p>
+                    <p lang="en" dir="ltr">Everything here is completely free. Supporting is optional — only if you want to help keep it running.</p>
 
                 </div>
 
