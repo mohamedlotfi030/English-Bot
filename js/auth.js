@@ -120,6 +120,49 @@ const Auth = (() => {
         document.dispatchEvent(new CustomEvent("eb:auth", { detail: { signedIn: false } }));
     }
 
+    /* One row per confirmed sign-in, in the SignIns tab of the sheet.
+       Fire and forget: the log must never slow down or break a sign-in.
+       The server checks the token again before it writes anything, and
+       it is only called once per browser session. */
+    const LOGGED_KEY = "eb.signin.logged";
+
+    function logSignIn() {
+
+        const endpoint = apiUrl();
+
+        const value = credential();
+
+        if (!endpoint || !value) return;
+
+        try {
+
+            const mark = value.slice(-32);
+
+            if (sessionStorage.getItem(LOGGED_KEY) === mark) return;
+
+            sessionStorage.setItem(LOGGED_KEY, mark);
+        }
+
+        catch (error) { /* private mode: still try once */ }
+
+        try {
+
+            fetch(endpoint, {
+
+                method: "POST",
+
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+
+                body: JSON.stringify({ action: "logSignIn", credential: value }),
+
+                keepalive: true
+
+            }).catch(function () { /* the log is optional */ });
+        }
+
+        catch (error) { /* never let the log touch the sign-in */ }
+    }
+
     /* Server check. Nothing is unlocked until this answers ok. */
     async function verify() {
         const value = credential();
@@ -134,6 +177,10 @@ const Auth = (() => {
             });
             const data = await response.json();
             if (!data || !data.ok) return { ok: false, error: (data && data.error) || "rejected" };
+
+            // The token is confirmed: record the sign-in, without waiting.
+            logSignIn();
+
             return { ok: true, email: data.email || "", name: data.name || "" };
         }
         catch (error) { return { ok: false, error: "network" }; }
@@ -156,7 +203,7 @@ const Auth = (() => {
         });
     }
 
-    return { init, renderButton, current, credential, signOut, verify, claims };
+    return { init, renderButton, current, credential, signOut, verify, logSignIn, claims };
 
 })();
 

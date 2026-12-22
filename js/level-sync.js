@@ -136,6 +136,10 @@ const AccountLevel = (() => {
 
             if (data && data.ok && data.level) {
 
+                // The server accepted the token, so this is a confirmed
+                // sign-in too: record it once, in the background.
+                if (window.Auth && Auth.logSignIn) Auth.logSignIn();
+
                 const value = remember(data.level, data.score);
 
                 // The rest of the app reads the device copy.
