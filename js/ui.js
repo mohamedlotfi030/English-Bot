@@ -24,7 +24,7 @@ const UI = (() => {
 
     ];
 
-    const VERSION = "9.8.15";
+    const VERSION = "9.8.16";
 
     let currentPage = "home";
 
@@ -251,7 +251,7 @@ const UI = (() => {
         // Keep the version stamp honest even when index.html is older.
         const stamp = document.querySelector(".sidebar-footer small");
 
-        if (stamp && typeof VERSION !== "undefined") stamp.textContent = "Version " + VERSION + " · 22 Dec 2026";
+        if (stamp && typeof VERSION !== "undefined") stamp.textContent = "Version " + VERSION + " · 23 Dec 2026";
 
     }
 
