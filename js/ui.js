@@ -18,11 +18,13 @@ const UI = (() => {
 
         "favorites", "history", "progress", "quiz", "phrases",
 
-        "placement", "contact", "support", "settings"
+        "placement", "contact", "support", "settings",
+
+        "sessions", "suggestions", "profile", "report", "admin"
 
     ];
 
-    const VERSION = "9.5.0";
+    const VERSION = "9.6.0";
 
     let currentPage = "home";
 
@@ -53,6 +55,8 @@ const UI = (() => {
     function applyLanguage() {
 
         I18N.apply();
+
+        if (typeof refreshSessionBanner === "function") refreshSessionBanner();
 
         document.querySelectorAll(".nav-item").forEach(item => {
 
@@ -154,7 +158,17 @@ const UI = (() => {
 
         addNavItem(menu, "progress", "fa-chart-simple", "history");
 
+        addNavItem(menu, "report", "fa-file-lines", "progress");
+
+        addNavItem(menu, "sessions", "fa-video", "quiz");
+
         addNavItem(menu, "support", "fa-hand-holding-heart", "contact");
+
+        addNavItem(menu, "suggestions", "fa-lightbulb", "support");
+
+        addNavItem(menu, "profile", "fa-user", "settings");
+
+        addNavItem(menu, "admin", "fa-lock", "profile");
 
         // Keep the version stamp honest even when index.html is older.
         const stamp = document.querySelector(".sidebar-footer small");
@@ -393,7 +407,15 @@ const UI = (() => {
 
         saveSettings(settings);
 
+        if (String(location.hash || "").replace(/^#\/?/, "") !== page) {
+
+            try { history.replaceState(null, "", "#" + page); } catch (error) { /* file:// */ }
+
+        }
+
         closeSidebar();
+
+        refreshSessionBanner();
 
         // A page render must never leave the learner with an empty
         // screen. If one throws, the previous screen is put back and a
@@ -483,6 +505,16 @@ const UI = (() => {
             case "support": renderSupport(content); break;
 
             case "settings": renderSettings(content); break;
+
+            case "sessions": renderSessions(content); break;
+
+            case "suggestions": renderSuggestions(content); break;
+
+            case "profile": renderProfile(content); break;
+
+            case "report": renderReport(content); break;
+
+            case "admin": renderAdmin(content); break;
 
             default: renderHome(content);
 
@@ -722,6 +754,8 @@ const UI = (() => {
                 <p>${escapeHtml(t("home.hero.text"))}</p>
 
             </section>
+
+            ${streakBlockHtml(Daily.currentStreak())}
 
             ${dailyCardHtml()}
 
@@ -1779,6 +1813,1139 @@ const UI = (() => {
 
     }
 
+
+    /* ======================================================
+       Live sessions
+    ====================================================== */
+
+    let sessionCache = null;
+
+    function sessionRowHtml(item) {
+
+        const join = item.join
+
+            ? `<a class="btn btn-primary session-join" href="${escapeHtml(item.join)}" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i> ${escapeHtml(t("sessions.join"))}</a>`
+
+            : "";
+
+        const duration = item.duration
+
+            ? `<span class="session-meta"><i class="fa-regular fa-clock" aria-hidden="true"></i> ${escapeHtml(item.duration)} ${escapeHtml(t("sessions.minutes"))}</span>`
+
+            : "";
+
+        return `
+
+            <article class="card session-card">
+
+                <div class="session-head">
+
+                    <span class="session-level">${escapeHtml(item.level)}</span>
+
+                    <strong>${escapeHtml(item.topic)}</strong>
+
+                </div>
+
+                <p class="session-when">
+
+                    <i class="fa-regular fa-calendar" aria-hidden="true"></i>
+
+                    ${escapeHtml(Sessions.formatDay(item.start))} · ${escapeHtml(Sessions.formatTime(item.start))}
+
+                    ${duration}
+
+                </p>
+
+                ${item.notes ? `<p class="hint">${escapeHtml(item.notes)}</p>` : ""}
+
+                ${join}
+
+            </article>
+
+        `;
+
+    }
+
+    async function paintSessions(content) {
+
+        const list = el("sessionList");
+
+        if (!list) return;
+
+        if (!(window.EB_CONFIG || {}).sessionsCsvUrl) {
+
+            list.innerHTML = `<div class="empty"><i class="fa-solid fa-link-slash" aria-hidden="true"></i><p>${escapeHtml(t("sessions.not_configured"))}</p></div>`;
+
+            return;
+
+        }
+
+        list.innerHTML = `<p class="hint">${escapeHtml(t("sessions.loading"))}</p>`;
+
+        try {
+
+            const all = await Sessions.load(false);
+
+            sessionCache = all;
+
+            const soon = Sessions.upcoming(all);
+
+            list.innerHTML = soon.length
+
+                ? soon.map(sessionRowHtml).join("")
+
+                : `<div class="empty"><i class="fa-regular fa-calendar-xmark" aria-hidden="true"></i><p>${escapeHtml(t("sessions.empty"))}</p><p class="hint">${escapeHtml(t("sessions.empty_hint"))}</p></div>`;
+
+            refreshSessionBanner();
+
+        }
+
+        catch (error) {
+
+            list.innerHTML = `<div class="empty"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i><p>${escapeHtml(t("sessions.error"))}</p></div>`;
+
+        }
+
+    }
+
+    function renderSessions(content) {
+
+        content.innerHTML = `
+
+            <section class="card">
+
+                <h2><i class="fa-solid fa-video" aria-hidden="true"></i> ${escapeHtml(t("sessions.title"))}</h2>
+
+                <p class="hint">${escapeHtml(t("sessions.lead"))}</p>
+
+                <div class="session-actions">
+
+                    <button class="btn btn-secondary" id="sessionRefresh" type="button"><i class="fa-solid fa-rotate" aria-hidden="true"></i> ${escapeHtml(t("sessions.refresh"))}</button>
+
+                </div>
+
+                <div id="sessionList" class="session-list"><p class="hint">${escapeHtml(t("sessions.loading"))}</p></div>
+
+            </section>
+
+        `;
+
+        const refresh = el("sessionRefresh");
+
+        if (refresh) refresh.addEventListener("click", () => { paintSessions(content); });
+
+        paintSessions(content);
+
+    }
+
+    /* The bar at the top of every page: an announcement, the next
+       session, or both. It is removed entirely when neither exists. */
+    let announcementCache = { at: 0, data: null };
+
+    async function readAnnouncement() {
+
+        const api = (window.EB_CONFIG || {}).adminApiUrl;
+
+        if (!api) return null;
+
+        if (announcementCache.data && (Date.now() - announcementCache.at) < 5 * 60000) return announcementCache.data;
+
+        try {
+
+            const response = await fetch(api + "?action=announcement", { cache: "no-store" });
+
+            const data = await response.json();
+
+            announcementCache = { at: Date.now(), data: data };
+
+            return data;
+
+        }
+
+        catch (error) { return announcementCache.data; }
+
+    }
+
+    async function refreshSessionBanner() {
+
+        const main = document.querySelector(".main");
+
+        if (!main) return;
+
+        const config = window.EB_CONFIG || {};
+
+        let banner = el("sessionBanner");
+
+        let soon = null;
+
+        if (window.Sessions && (config.sessionsCsvUrl || config.adminApiUrl)) {
+
+            try {
+
+                const list = sessionCache || await Sessions.load(false);
+
+                sessionCache = list;
+
+                soon = Sessions.next(list);
+
+            }
+
+            catch (error) { soon = null; }
+
+        }
+
+        const ann = await readAnnouncement();
+
+        const annOn = Boolean(ann && ann.on && String(ann.text || "").trim());
+
+        if (!soon && !annOn) { if (banner) banner.remove(); return; }
+
+        if (!banner) {
+
+            banner = document.createElement("div");
+
+            banner.id = "sessionBanner";
+
+            banner.className = "session-banner";
+
+            main.insertBefore(banner, main.firstChild);
+
+        }
+
+        const parts = [];
+
+        if (annOn) {
+
+            parts.push(`<span class="session-banner-ann"><i class="fa-solid fa-bullhorn" aria-hidden="true"></i> ${escapeHtml(String(ann.text).trim())}</span>`);
+
+        }
+
+        if (soon) {
+
+            parts.push(`<span class="session-banner-next"><i class="fa-solid fa-video" aria-hidden="true"></i> ${escapeHtml(t("banner.session", { day: Sessions.formatDay(soon.start), time: Sessions.formatTime(soon.start), topic: soon.topic }))}</span>`);
+
+            parts.push(`<button class="session-banner-link" id="sessionBannerGo" type="button">${escapeHtml(t("banner.join"))}</button>`);
+
+        }
+
+        banner.innerHTML = parts.join("");
+
+        const go = el("sessionBannerGo");
+
+        if (go) go.addEventListener("click", () => loadPage("sessions"));
+
+    }
+
+    /* ======================================================
+       Suggestions
+    ====================================================== */
+
+    function readFileAsBase64(file) {
+
+        return new Promise((resolve, reject) => {
+
+            const reader = new FileReader();
+
+            reader.onload = () => {
+
+                const result = String(reader.result || "");
+
+                resolve({ data: result.split(",")[1] || "", mime: file.type || "application/octet-stream", name: file.name || "idea" });
+
+            };
+
+            reader.onerror = () => reject(new Error("read failed"));
+
+            reader.readAsDataURL(file);
+
+        });
+
+    }
+
+    function renderSuggestions(content) {
+
+        const config = window.EB_CONFIG || {};
+
+        const api = config.adminApiUrl;
+
+        const mail = config.suggestEmail;
+
+        const ready = Boolean(api || mail);
+
+        content.innerHTML = `
+
+            <section class="card">
+
+                <h2><i class="fa-solid fa-lightbulb" aria-hidden="true"></i> ${escapeHtml(t("suggest.title"))}</h2>
+
+                <p class="support-lead">${escapeHtml(t("suggest.lead"))}</p>
+
+                ${ready ? "" : `<p class="hint notice-line"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> ${escapeHtml(t("suggest.not_configured"))}</p>`}
+
+                <form id="suggestForm" class="suggest-form" novalidate>
+
+                    <label class="field"><span>${escapeHtml(t("suggest.name"))}</span>
+
+                        <input type="text" id="suggestName" name="name" autocomplete="name" placeholder="${escapeHtml(t("suggest.name_ph"))}">
+
+                    </label>
+
+                    <label class="field"><span>${escapeHtml(t("suggest.email"))}</span>
+
+                        <input type="email" id="suggestEmail" name="email" autocomplete="email" placeholder="you@example.com">
+
+                    </label>
+
+                    <label class="field"><span>${escapeHtml(t("suggest.idea"))}</span>
+
+                        <textarea id="suggestIdea" name="idea" rows="6" required placeholder="${escapeHtml(t("suggest.idea_ph"))}"></textarea>
+
+                    </label>
+
+                    <label class="field"><span>${escapeHtml(t("suggest.file"))}</span>
+
+                        <input type="file" id="suggestFile" accept="image/*">
+
+                        <p class="hint">${escapeHtml(api ? t("suggest.file_hint") : t("suggest.file_off"))}</p>
+
+                    </label>
+
+                    <button class="btn btn-primary" id="suggestSend" type="submit" ${ready ? "" : "disabled"}><i class="fa-solid fa-paper-plane" aria-hidden="true"></i> ${escapeHtml(t("suggest.send"))}</button>
+
+                    <p class="hint" id="suggestStatus" role="status"></p>
+
+                </form>
+
+            </section>
+
+        `;
+
+        const form = el("suggestForm");
+
+        if (!form) return;
+
+        form.addEventListener("submit", async event => {
+
+            event.preventDefault();
+
+            const status = el("suggestStatus");
+
+            const send = el("suggestSend");
+
+            const idea = (el("suggestIdea").value || "").trim();
+
+            if (idea.length < 10) { if (status) status.textContent = t("suggest.required"); return; }
+
+            if (!ready) { if (status) status.textContent = t("suggest.not_configured"); return; }
+
+            if (send) send.disabled = true;
+
+            if (status) status.textContent = t("suggest.sending");
+
+            try {
+
+                const payload = {
+
+                    action: "idea",
+
+                    name: (el("suggestName").value || "").trim(),
+
+                    email: (el("suggestEmail").value || "").trim(),
+
+                    idea: idea
+
+                };
+
+                const fileInput = el("suggestFile");
+
+                const file = api && fileInput && fileInput.files && fileInput.files[0];
+
+                if (file) {
+
+                    if (file.size > 5 * 1024 * 1024) throw new Error("too big");
+
+                    payload.file = await readFileAsBase64(file);
+
+                }
+
+                let ok = false;
+
+                if (api) {
+
+                    const response = await fetch(api, {
+
+                        method: "POST",
+
+                        headers: { "Content-Type": "text/plain;charset=utf-8" },
+
+                        body: JSON.stringify(payload)
+
+                    });
+
+                    const data = await response.json();
+
+                    ok = Boolean(data && data.ok);
+
+                }
+
+                else {
+
+                    const response = await fetch("https://formsubmit.co/ajax/" + encodeURIComponent(mail), {
+
+                        method: "POST",
+
+                        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+
+                        body: JSON.stringify({ _subject: "Consistency English — idea", name: payload.name, email: payload.email, idea: idea })
+
+                    });
+
+                    ok = response.ok;
+
+                }
+
+                if (!ok) throw new Error("send failed");
+
+                form.reset();
+
+                if (status) status.textContent = t("suggest.ok");
+
+            }
+
+            catch (error) {
+
+                if (status) status.textContent = (error && error.message === "too big") ? t("suggest.too_big") : t("suggest.fail");
+
+            }
+
+            finally { if (send) send.disabled = false; }
+
+        });
+
+    }
+
+    /* ======================================================
+       Profile
+    ====================================================== */
+
+    const PROFILE_KEY = "eb.profile.v1";
+
+    function readProfile() {
+
+        try { return JSON.parse(localStorage.getItem(PROFILE_KEY) || "{}") || {}; }
+
+        catch (error) { return {}; }
+
+    }
+
+    function writeProfile(profile) {
+
+        try { localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); }
+
+        catch (error) { /* ignore */ }
+
+    }
+
+    function profileStats() {
+
+        let words = 0, sentences = 0, streak = 0, quiz = 0;
+
+        try { words = (getFavorites() || []).length; } catch (error) { /* ignore */ }
+
+        try { sentences = (getHistory() || []).length; } catch (error) { /* ignore */ }
+
+        try { streak = Daily.currentStreak().count || 0; } catch (error) { /* ignore */ }
+
+        try {
+
+            const saved = JSON.parse(localStorage.getItem("eb.quiz.best.v1") || "0");
+
+            quiz = Number(saved) || 0;
+
+        }
+
+        catch (error) { quiz = 0; }
+
+        return { words, sentences, streak, quiz };
+
+    }
+
+    function renderProfile(content) {
+
+        const profile = readProfile();
+
+        const stats = profileStats();
+
+        const initial = (profile.name || "A").trim().charAt(0).toUpperCase();
+
+        content.innerHTML = `
+
+            <section class="card profile-card">
+
+                <div class="profile-head">
+
+                    <div class="profile-avatar" id="profileAvatar">${profile.photo ? `<img src="${escapeHtml(profile.photo)}" alt="">` : escapeHtml(initial)}</div>
+
+                    <div>
+
+                        <h2>${escapeHtml(profile.name || t("profile.no_name"))}</h2>
+
+                        <p class="hint">${escapeHtml(t("profile.google_soon"))}</p>
+
+                    </div>
+
+                </div>
+
+                <div class="profile-grid">
+
+                    <label class="field"><span>${escapeHtml(t("profile.name"))}</span>
+
+                        <input type="text" id="profileName" value="${escapeHtml(profile.name || "")}" placeholder="${escapeHtml(t("profile.name_ph"))}">
+
+                    </label>
+
+                    <div class="field"><span>${escapeHtml(t("profile.photo"))}</span>
+
+                        <input type="file" id="profilePhoto" accept="image/*">
+
+                        <p class="hint">${escapeHtml(t("profile.avatar_hint"))}</p>
+
+                    </div>
+
+                </div>
+
+                <button class="btn btn-primary" id="profileSave" type="button"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> ${escapeHtml(t("profile.save"))}</button>
+
+                <p class="hint" id="profileStatus" role="status"></p>
+
+                <div class="profile-stats">
+
+                    <div class="stat"><span>${stats.words}</span><small>${escapeHtml(t("profile.words"))}</small></div>
+
+                    <div class="stat"><span>${stats.sentences}</span><small>${escapeHtml(t("profile.sentences"))}</small></div>
+
+                    <div class="stat"><span>${stats.streak}</span><small>${escapeHtml(t("profile.streak"))}</small></div>
+
+                    <div class="stat"><span>${stats.quiz}</span><small>${escapeHtml(t("profile.quiz_best"))}</small></div>
+
+                </div>
+
+            </section>
+
+        `;
+
+        const save = el("profileSave");
+
+        if (save) save.addEventListener("click", () => {
+
+            const next = readProfile();
+
+            next.name = (el("profileName").value || "").trim();
+
+            writeProfile(next);
+
+            const status = el("profileStatus");
+
+            if (status) status.textContent = t("profile.saved");
+
+            renderProfile(content);
+
+        });
+
+        const photo = el("profilePhoto");
+
+        if (photo) photo.addEventListener("change", () => {
+
+            const file = photo.files && photo.files[0];
+
+            if (!file) return;
+
+            const reader = new FileReader();
+
+            reader.onload = () => {
+
+                const next = readProfile();
+
+                next.photo = String(reader.result || "");
+
+                writeProfile(next);
+
+                renderProfile(content);
+
+            };
+
+            reader.readAsDataURL(file);
+
+        });
+
+    }
+
+    /* ======================================================
+       Weekly report
+    ====================================================== */
+
+    function renderReport(content) {
+
+        const stats = profileStats();
+
+        const streak = (() => { try { return Daily.currentStreak(); } catch (error) { return { count: 0, week: [] }; } })();
+
+        const activeDays = (streak.week || []).filter(day => day.active).length;
+
+        const lines = [
+
+            t("report.line_words", { n: stats.words }),
+
+            t("report.line_sentences", { n: stats.sentences }),
+
+            t("report.line_days", { n: activeDays }),
+
+            t("report.line_streak", { n: stats.streak })
+
+        ];
+
+        content.innerHTML = `
+
+            <section class="card">
+
+                <h2><i class="fa-solid fa-file-lines" aria-hidden="true"></i> ${escapeHtml(t("report.title"))}</h2>
+
+                <p class="hint">${escapeHtml(t("report.lead"))}</p>
+
+                <ul class="report-list">
+
+                    ${lines.map(line => `<li>${escapeHtml(line)}</li>`).join("")}
+
+                </ul>
+
+                <button class="btn btn-secondary" id="reportCopy" type="button"><i class="fa-regular fa-copy" aria-hidden="true"></i> ${escapeHtml(t("report.copy"))}</button>
+
+                <p class="hint" id="reportStatus" role="status"></p>
+
+            </section>
+
+        `;
+
+        const copy = el("reportCopy");
+
+        if (copy) copy.addEventListener("click", () => {
+
+            const text = lines.join("\n");
+
+            const done = () => { const s = el("reportStatus"); if (s) s.textContent = t("report.copied"); };
+
+            if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done).catch(done);
+
+            else done();
+
+        });
+
+    }
+
+    /* ======================================================
+       Admin (structure only, closed until Google sign-in)
+    ====================================================== */
+
+    const ADMIN_KEY = "eb.admin.pw";
+
+    const adminState = { tab: "ideas", ideas: null, ann: null, sessions: null, busy: false, error: "" };
+
+    function adminPasswordValue() {
+
+        try { return sessionStorage.getItem(ADMIN_KEY) || ""; }
+
+        catch (error) { return ""; }
+
+    }
+
+    function setAdminPassword(value) {
+
+        try { if (value) sessionStorage.setItem(ADMIN_KEY, value); else sessionStorage.removeItem(ADMIN_KEY); }
+
+        catch (error) { /* ignore */ }
+
+    }
+
+    async function adminApi(action, extra) {
+
+        const config = window.EB_CONFIG || {};
+
+        if (!config.adminApiUrl) throw new Error("no endpoint");
+
+        const response = await fetch(config.adminApiUrl, {
+
+            method: "POST",
+
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+
+            body: JSON.stringify({ action: action, password: adminPasswordValue(), ...(extra || {}) })
+
+        });
+
+        const data = await response.json();
+
+        if (data && data.error === "auth") { setAdminPassword(""); throw new Error("auth"); }
+
+        if (!data || !data.ok) throw new Error((data && data.error) || "failed");
+
+        return data;
+
+    }
+
+    function adminLoginHtml() {
+
+        return `
+
+            <section class="card">
+
+                <h2><i class="fa-solid fa-lock" aria-hidden="true"></i> ${escapeHtml(t("admin.title"))}</h2>
+
+                <p class="hint">${escapeHtml(t("admin.locked_text"))}</p>
+
+                <div class="suggest-form">
+
+                    <label class="field"><span>${escapeHtml(t("admin.password"))}</span>
+
+                        <input type="password" id="adminPassword" autocomplete="current-password">
+
+                    </label>
+
+                    <button class="btn btn-primary" id="adminLogin" type="button"><i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i> ${escapeHtml(t("admin.enter"))}</button>
+
+                    <p class="hint" id="adminStatus" role="status"></p>
+
+                </div>
+
+            </section>
+
+        `;
+
+    }
+
+    function adminShellHtml() {
+
+        const tab = adminState.tab;
+
+        return `
+
+            <section class="card">
+
+                <h2><i class="fa-solid fa-lock-open" aria-hidden="true"></i> ${escapeHtml(t("admin.title"))}</h2>
+
+                <div class="admin-tabs">
+
+                    <button class="admin-tab${tab === "ideas" ? " is-on" : ""}" data-tab="ideas">${escapeHtml(t("admin.ideas"))}</button>
+
+                    <button class="admin-tab${tab === "announcement" ? " is-on" : ""}" data-tab="announcement">${escapeHtml(t("admin.announcement"))}</button>
+
+                    <button class="admin-tab${tab === "sessions" ? " is-on" : ""}" data-tab="sessions">${escapeHtml(t("admin.sessions"))}</button>
+
+                </div>
+
+                <div id="adminPanel" class="admin-panel"></div>
+
+                <p class="hint" id="adminStatus" role="status"></p>
+
+            </section>
+
+        `;
+
+    }
+
+    function paintAdminIdeas() {
+
+        const panel = el("adminPanel");
+
+        if (!panel) return;
+
+        const list = adminState.ideas || [];
+
+        if (!list.length) { panel.innerHTML = `<p class="hint">${escapeHtml(t("admin.no_ideas"))}</p>`; return; }
+
+        panel.innerHTML = list.map(item => `
+
+            <article class="admin-row">
+
+                <div>
+
+                    <strong>${escapeHtml(item.name || t("admin.anonymous"))}</strong>
+
+                    <span class="hint">${escapeHtml(String(item.created || "").slice(0, 10))}${item.email ? " · " + escapeHtml(item.email) : ""}</span>
+
+                    <p>${escapeHtml(item.idea || "")}</p>
+
+                    ${item.fileUrl ? `<a class="btn btn-secondary" href="${escapeHtml(item.fileUrl)}" target="_blank" rel="noopener"><i class="fa-solid fa-download" aria-hidden="true"></i> ${escapeHtml(t("admin.download"))}</a>` : ""}
+
+                </div>
+
+                ${item.fileUrl && /\.(png|jpe?g|gif|webp)$/i.test(item.fileName || "") ? `<img class="admin-thumb" src="${escapeHtml(item.fileUrl)}" alt="">` : ""}
+
+            </article>
+
+        `).join("");
+
+    }
+
+    function paintAdminAnnouncement() {
+
+        const panel = el("adminPanel");
+
+        if (!panel) return;
+
+        const ann = adminState.ann || { on: false, text: "" };
+
+        panel.innerHTML = `
+
+            <label class="field"><span>${escapeHtml(t("admin.announcement_text"))}</span>
+
+                <textarea id="annText" rows="3" placeholder="${escapeHtml(t("admin.announcement_ph"))}">${escapeHtml(ann.text || "")}</textarea>
+
+            </label>
+
+            <label class="admin-toggle"><input type="checkbox" id="annOn" ${ann.on ? "checked" : ""}> ${escapeHtml(t("admin.announcement_on"))}</label>
+
+            <button class="btn btn-primary" id="annSave" type="button"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> ${escapeHtml(t("admin.save"))}</button>
+
+        `;
+
+        const save = el("annSave");
+
+        if (save) save.addEventListener("click", async () => {
+
+            const status = el("adminStatus");
+
+            try {
+
+                await adminApi("announcementSet", { text: el("annText").value || "", on: el("annOn").checked });
+
+                if (status) status.textContent = t("admin.saved");
+
+                refreshSessionBanner();
+
+            }
+
+            catch (error) { if (status) status.textContent = t("admin.failed"); }
+
+        });
+
+    }
+
+    function sessionFormHtml(item) {
+
+        const s = item || {};
+
+        return `
+
+            <div class="admin-session-form">
+
+                <input type="hidden" id="sessId" value="${escapeHtml(s.id || "")}">
+
+                <input type="text" id="sessLevel" placeholder="${escapeHtml(t("admin.level"))}" value="${escapeHtml(s.level || "")}">
+
+                <input type="text" id="sessTopic" placeholder="${escapeHtml(t("admin.topic"))}" value="${escapeHtml(s.topic || "")}">
+
+                <input type="date" id="sessDate" value="${escapeHtml(s.date || "")}">
+
+                <input type="time" id="sessTime" value="${escapeHtml(s.time || "")}">
+
+                <input type="number" id="sessDuration" min="0" placeholder="${escapeHtml(t("admin.duration"))}" value="${escapeHtml(String(s.duration || ""))}">
+
+                <input type="url" id="sessJoin" placeholder="https://meet…" value="${escapeHtml(s.join || "")}">
+
+                <input type="text" id="sessNotes" placeholder="${escapeHtml(t("admin.notes"))}" value="${escapeHtml(s.notes || "")}">
+
+                <button class="btn btn-primary" id="sessSave" type="button"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> ${escapeHtml(t("admin.save"))}</button>
+
+            </div>
+
+        `;
+
+    }
+
+    function paintAdminSessions() {
+
+        const panel = el("adminPanel");
+
+        if (!panel) return;
+
+        const list = adminState.sessions || [];
+
+        panel.innerHTML = sessionFormHtml(null) + `
+
+            <div class="admin-sessions">
+
+                ${list.map(item => `
+
+                    <div class="admin-row admin-session">
+
+                        <div>
+
+                            <strong>${escapeHtml(item.topic || "")}</strong>
+
+                            <span class="hint">${escapeHtml(item.level || "")} · ${escapeHtml(item.date || "")} ${escapeHtml(item.time || "")}</span>
+
+                        </div>
+
+                        <div class="admin-actions">
+
+                            <button class="btn btn-secondary" data-edit="${escapeHtml(item.id)}" type="button"><i class="fa-solid fa-pen" aria-hidden="true"></i></button>
+
+                            <button class="btn btn-danger" data-del="${escapeHtml(item.id)}" type="button"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>
+
+                        </div>
+
+                    </div>
+
+                `).join("")}
+
+            </div>
+
+        `;
+
+        const save = el("sessSave");
+
+        if (save) save.addEventListener("click", async () => {
+
+            const status = el("adminStatus");
+
+            const session = {
+
+                id: el("sessId").value || "",
+
+                level: el("sessLevel").value.trim(),
+
+                topic: el("sessTopic").value.trim(),
+
+                date: el("sessDate").value,
+
+                time: el("sessTime").value,
+
+                duration: el("sessDuration").value,
+
+                join: el("sessJoin").value.trim(),
+
+                notes: el("sessNotes").value.trim()
+
+            };
+
+            if (!session.topic || !session.date) { if (status) status.textContent = t("admin.failed"); return; }
+
+            try {
+
+                await adminApi("sessionSave", { session: session });
+
+                if (status) status.textContent = t("admin.saved");
+
+                await loadAdminTab("sessions");
+
+            }
+
+            catch (error) { if (status) status.textContent = t("admin.failed"); }
+
+        });
+
+        panel.querySelectorAll("[data-edit]").forEach(button => button.addEventListener("click", () => {
+
+            const item = (adminState.sessions || []).find(x => String(x.id) === button.dataset.edit);
+
+            if (!item) return;
+
+            panel.querySelector(".admin-session-form").outerHTML = sessionFormHtml(item);
+
+            paintAdminSessionsBound();
+
+        }));
+
+        panel.querySelectorAll("[data-del]").forEach(button => button.addEventListener("click", async () => {
+
+            try {
+
+                await adminApi("sessionDelete", { id: button.dataset.del });
+
+                await loadAdminTab("sessions");
+
+            }
+
+            catch (error) { const status = el("adminStatus"); if (status) status.textContent = t("admin.failed"); }
+
+        }));
+
+    }
+
+    function paintAdminSessionsBound() {
+
+        const panel = el("adminPanel");
+
+        if (!panel) return;
+
+        const save = el("sessSave");
+
+        if (!save) return;
+
+        save.addEventListener("click", async () => {
+
+            const status = el("adminStatus");
+
+            const session = {
+
+                id: el("sessId").value || "",
+
+                level: el("sessLevel").value.trim(),
+
+                topic: el("sessTopic").value.trim(),
+
+                date: el("sessDate").value,
+
+                time: el("sessTime").value,
+
+                duration: el("sessDuration").value,
+
+                join: el("sessJoin").value.trim(),
+
+                notes: el("sessNotes").value.trim()
+
+            };
+
+            try {
+
+                await adminApi("sessionSave", { session: session });
+
+                if (status) status.textContent = t("admin.saved");
+
+                await loadAdminTab("sessions");
+
+            }
+
+            catch (error) { if (status) status.textContent = t("admin.failed"); }
+
+        });
+
+    }
+
+    async function loadAdminTab(tab) {
+
+        adminState.tab = tab || adminState.tab;
+
+        const status = el("adminStatus");
+
+        if (tab === "ideas") {
+
+            try { const data = await adminApi("ideas"); adminState.ideas = data.ideas || []; }
+
+            catch (error) { if (status) status.textContent = t("admin.failed"); }
+
+            paintAdminIdeas();
+
+        }
+
+        else if (tab === "announcement") {
+
+            try { adminState.ann = await adminApi("announcementGet"); }
+
+            catch (error) { if (status) status.textContent = t("admin.failed"); }
+
+            paintAdminAnnouncement();
+
+        }
+
+        else {
+
+            try {
+
+                const config = window.EB_CONFIG || {};
+
+                if (config.adminApiUrl) {
+
+                    const response = await fetch(config.adminApiUrl + "?action=sessions", { cache: "no-store" });
+
+                    const data = await response.json();
+
+                    adminState.sessions = (data && data.sessions) || [];
+
+                }
+
+            }
+
+            catch (error) { if (status) status.textContent = t("admin.failed"); }
+
+            paintAdminSessions();
+
+        }
+
+    }
+
+    function renderAdmin(content) {
+
+        const config = window.EB_CONFIG || {};
+
+        if (!config.adminApiUrl) {
+
+            content.innerHTML = `
+
+                <section class="card">
+
+                    <h2><i class="fa-solid fa-lock" aria-hidden="true"></i> ${escapeHtml(t("admin.title"))}</h2>
+
+                    <p class="support-lead">${escapeHtml(t("admin.not_connected"))}</p>
+
+                    <p class="hint">${escapeHtml(t("admin.locked_text"))}</p>
+
+                </section>
+
+            `;
+
+            return;
+
+        }
+
+        if (!adminPasswordValue()) {
+
+            content.innerHTML = adminLoginHtml();
+
+            const login = el("adminLogin");
+
+            if (login) login.addEventListener("click", async () => {
+
+                const status = el("adminStatus");
+
+                setAdminPassword(el("adminPassword").value || "");
+
+                try {
+
+                    await adminApi("login");
+
+                    renderAdmin(content);
+
+                }
+
+                catch (error) {
+
+                    setAdminPassword("");
+
+                    if (status) status.textContent = t("admin.wrong_password");
+
+                }
+
+            });
+
+            return;
+
+        }
+
+        content.innerHTML = adminShellHtml();
+
+        content.querySelectorAll(".admin-tab").forEach(button => button.addEventListener("click", () => {
+
+            content.querySelectorAll(".admin-tab").forEach(b => b.classList.toggle("is-on", b === button));
+
+            loadAdminTab(button.dataset.tab);
+
+        }));
+
+        loadAdminTab(adminState.tab);
+
+    }
+
     function renderSettings(content) {
 
         const settings = loadSettings();
@@ -2079,7 +3246,14 @@ const UI = (() => {
 
         applyLanguage();
 
-        loadPage(settings.lastPage || "home", { scroll: false });
+        // A direct link (#quiz, #support) wins over the remembered page.
+        const fromHash = String(location.hash || "").replace(/^#\/?/, "");
+
+        const startPage = PAGES.indexOf(fromHash) > -1 ? fromHash : (settings.lastPage || "home");
+
+        loadPage(startPage, { scroll: false });
+
+        refreshSessionBanner();
 
         // The first page is drawn: the boot guard can stand down.
         if (typeof window.__appReady === "function") window.__appReady();

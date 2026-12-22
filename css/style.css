@@ -5756,3 +5756,408 @@ body.light .logo .logo-mark--light{ display:block; }
 @media (max-width:640px){
     .support-qr img{ width:160px; height:auto; }
 }
+
+/* Support page: keep the action buttons as boxes, not inline links */
+.support-block a.btn{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    margin-top:14px;
+    line-height:1.2;
+}
+
+.support-block .hint{
+    margin:4px 0 0;
+}
+
+.support-block strong{
+    display:block;
+    margin-bottom:2px;
+}
+
+/* ==========================================================
+   9.6.0 — frosted glass sidebar, sessions, suggestions,
+   profile, weekly report, admin shell
+========================================================== */
+
+/* One element only: the sidebar. Nothing else on the page pays
+   the blur cost, which keeps weaker phones smooth. */
+.sidebar{
+    background:var(--surface);
+    background:color-mix(in srgb, var(--surface) 70%, transparent);
+    -webkit-backdrop-filter:blur(18px) saturate(140%);
+    backdrop-filter:blur(18px) saturate(140%);
+    border-right:1px solid color-mix(in srgb, var(--border) 70%, transparent);
+    border-inline-end:1px solid color-mix(in srgb, var(--border) 70%, transparent);
+}
+
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+    .sidebar{
+        background:var(--surface);
+    }
+}
+
+/* ---------- Session banner ---------- */
+
+.session-banner{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    flex-wrap:wrap;
+    margin:0 0 16px;
+    padding:12px 16px;
+    border-radius:14px;
+    background:color-mix(in srgb, var(--primary) 14%, transparent);
+    border:1px solid color-mix(in srgb, var(--primary) 35%, transparent);
+    font-size:14px;
+}
+
+.session-banner i{
+    color:var(--primary);
+}
+
+.session-banner-link{
+    margin-inline-start:auto;
+    border:none;
+    background:var(--primary);
+    color:#04121a;
+    font-weight:700;
+    font-size:13px;
+    padding:7px 14px;
+    border-radius:10px;
+    cursor:pointer;
+}
+
+/* ---------- Live sessions ---------- */
+
+.session-actions{
+    display:flex;
+    gap:10px;
+    margin:14px 0 4px;
+}
+
+.session-list{
+    display:grid;
+    gap:12px;
+    margin-top:12px;
+}
+
+.session-card{
+    padding:16px 18px;
+}
+
+.session-head{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-bottom:6px;
+}
+
+.session-level{
+    font-size:12px;
+    font-weight:700;
+    letter-spacing:.04em;
+    padding:3px 9px;
+    border-radius:999px;
+    background:color-mix(in srgb, var(--primary) 18%, transparent);
+    color:var(--primary);
+}
+
+.session-when{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    flex-wrap:wrap;
+    font-size:14px;
+    color:var(--text-light);
+    margin:0 0 6px;
+}
+
+.session-meta{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+}
+
+.session-join{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    margin-top:10px;
+}
+
+/* ---------- Suggestions ---------- */
+
+.suggest-form{
+    display:grid;
+    gap:14px;
+    margin-top:16px;
+}
+
+.suggest-form .field{
+    display:grid;
+    gap:6px;
+    font-size:14px;
+}
+
+.suggest-form input,
+.suggest-form textarea{
+    width:100%;
+    padding:12px 14px;
+    border-radius:12px;
+    border:1px solid var(--border);
+    background:var(--surface-2);
+    color:inherit;
+    font:inherit;
+    resize:vertical;
+}
+
+.suggest-form input[type=file]{
+    padding:8px;
+}
+
+.notice-line{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin-top:10px;
+    padding:10px 12px;
+    border-radius:12px;
+    background:color-mix(in srgb, var(--primary) 10%, transparent);
+}
+
+/* ---------- Profile ---------- */
+
+.profile-head{
+    display:flex;
+    align-items:center;
+    gap:16px;
+    margin-bottom:18px;
+}
+
+.profile-avatar{
+    width:72px;
+    height:72px;
+    border-radius:50%;
+    display:grid;
+    place-items:center;
+    font-size:28px;
+    font-weight:700;
+    color:#04121a;
+    background:var(--primary);
+    overflow:hidden;
+    flex:0 0 auto;
+}
+
+.profile-avatar img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+}
+
+.profile-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));
+    gap:14px;
+    margin-bottom:16px;
+}
+
+.profile-grid .field{
+    display:grid;
+    gap:6px;
+    font-size:14px;
+}
+
+.profile-grid input[type=text]{
+    padding:12px 14px;
+    border-radius:12px;
+    border:1px solid var(--border);
+    background:var(--surface-2);
+    color:inherit;
+    font:inherit;
+}
+
+.profile-stats{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(120px, 1fr));
+    gap:12px;
+    margin-top:18px;
+}
+
+.profile-stats .stat{
+    padding:14px;
+    border-radius:14px;
+    background:var(--surface-2);
+    border:1px solid var(--border);
+    text-align:center;
+}
+
+.profile-stats .stat span{
+    display:block;
+    font-size:22px;
+    font-weight:700;
+    color:var(--primary);
+}
+
+.profile-stats .stat small{
+    color:var(--text-light);
+    font-size:12.5px;
+}
+
+/* ---------- Weekly report ---------- */
+
+.report-list{
+    margin:16px 0;
+    padding-inline-start:20px;
+    display:grid;
+    gap:8px;
+}
+
+/* ---------- Admin shell ---------- */
+
+.admin-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(160px, 1fr));
+    gap:12px;
+    margin-top:18px;
+}
+
+.admin-tile{
+    display:grid;
+    gap:6px;
+    padding:16px;
+    border-radius:14px;
+    background:var(--surface-2);
+    border:1px dashed var(--border);
+    text-align:center;
+}
+
+.admin-tile i{
+    color:var(--primary);
+    font-size:18px;
+}
+
+.admin-tile span{
+    font-size:12.5px;
+    color:var(--text-light);
+}
+
+@media (max-width:640px){
+    .session-banner{ font-size:13px; }
+    .profile-avatar{ width:60px; height:60px; font-size:24px; }
+}
+
+/* ---------- Admin ---------- */
+
+.admin-tabs{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    margin:14px 0 18px;
+}
+
+.admin-tab{
+    border:1px solid var(--border);
+    background:var(--surface-2);
+    color:inherit;
+    font:inherit;
+    font-size:14px;
+    padding:9px 16px;
+    border-radius:999px;
+    cursor:pointer;
+}
+
+.admin-tab.is-on{
+    background:var(--primary);
+    color:var(--primary-contrast);
+    border-color:transparent;
+    font-weight:700;
+}
+
+.admin-panel{
+    display:grid;
+    gap:14px;
+}
+
+.admin-row{
+    display:flex;
+    gap:14px;
+    justify-content:space-between;
+    align-items:flex-start;
+    padding:14px 16px;
+    border-radius:14px;
+    background:var(--surface-2);
+    border:1px solid var(--border);
+    flex-wrap:wrap;
+}
+
+.admin-row p{ margin:6px 0 10px; }
+
+.admin-row .hint{ display:block; font-size:12.5px; }
+
+.admin-thumb{
+    width:88px;
+    height:88px;
+    object-fit:cover;
+    border-radius:10px;
+    border:1px solid var(--border);
+}
+
+.admin-actions{
+    display:flex;
+    gap:8px;
+}
+
+.admin-actions .btn{
+    padding:8px 12px;
+}
+
+.admin-toggle{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-size:14px;
+}
+
+.admin-session-form{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(140px, 1fr));
+    gap:10px;
+    padding:16px;
+    border-radius:14px;
+    border:1px dashed var(--border);
+}
+
+.admin-session-form input{
+    padding:10px 12px;
+    border-radius:10px;
+    border:1px solid var(--border);
+    background:var(--surface);
+    color:inherit;
+    font:inherit;
+}
+
+.admin-session-form .btn{
+    grid-column:1 / -1;
+    justify-self:start;
+}
+
+.admin-sessions{
+    display:grid;
+    gap:10px;
+}
+
+.session-banner-ann{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-weight:600;
+}
+
+.session-banner-next{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    color:var(--text-muted);
+}
