@@ -24,7 +24,8 @@ const DailyQuiz = (() => {
 
     function t(key, vars) {
 
-        return (window.I18N && I18N.t) ? I18N.t(key, vars) : key;
+        // I18N is a top-level const, not a window property.
+        return (typeof I18N !== "undefined" && I18N && I18N.t) ? I18N.t(key, vars) : key;
     }
 
     function escapeHtml(value) {
