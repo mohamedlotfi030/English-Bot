@@ -29,6 +29,11 @@ const AIGrammar = (() => {
         // While it is empty the public free endpoint below is used.
         workerUrl: "https://english-fix.mohamedlotfi030.workers.dev",
 
+        // Sent as a header so the Worker can tell the site from a script
+        // that just found the address. It is visible in this file, so it
+        // is a speed bump, not a secret; the real limit is per IP.
+        workerKey: "eb-9f3c2a71d84b4e60",
+
         freeEndpoint: "https://text.pollinations.ai/openai",
 
         model: "openai",
@@ -266,7 +271,9 @@ const AIGrammar = (() => {
 
                     "Content-Type": "application/json",
 
-                    "Accept": "application/json"
+                    "Accept": "application/json",
+
+                    "X-EB-Key": CONFIG.workerKey
 
                 },
 
@@ -415,7 +422,7 @@ const AIGrammar = (() => {
 
                 method: "POST",
 
-                headers: { "Content-Type": "application/json", "Accept": "application/json" },
+                headers: { "Content-Type": "application/json", "Accept": "application/json", "X-EB-Key": CONFIG.workerKey },
 
                 signal: controller.signal,
 
