@@ -24,7 +24,7 @@ const UI = (() => {
 
     ];
 
-    const VERSION = "9.7.8";
+    const VERSION = "9.7.9";
 
     let currentPage = "home";
 
@@ -1889,7 +1889,16 @@ const UI = (() => {
 
             if (data && data.ok && Array.isArray(data.bookings)) {
 
-                data.bookings.forEach(item => myBookings.add(String(item.sessionId)));
+                data.bookings.forEach(item => {
+
+                    // A cancelled booking is not a seat: the server may still
+                    // list the row, so the status decides.
+                    const status = String(item.status || "").toLowerCase();
+
+                    if (status === "cancelled" || status === "canceled" || status === "declined") return;
+
+                    myBookings.add(String(item.sessionId));
+                });
             }
         }
 
