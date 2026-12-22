@@ -1744,6 +1744,9 @@ const WordSheet = (() => {
 
         if (!container) return;
 
+        // Every word the learner opens is one he has seen.
+        if (typeof Activity !== "undefined" && Activity && word) Activity.seen(word);
+
         container.innerHTML = `
 
             <div class="sheet" role="dialog" aria-modal="true">
@@ -1837,6 +1840,13 @@ const DictionaryTab = (() => {
 
                 return;
 
+            }
+
+            if (typeof Activity !== "undefined" && Activity) {
+
+                Activity.searched(word);
+
+                Activity.seen(word);
             }
 
             result.classList.remove("hidden");

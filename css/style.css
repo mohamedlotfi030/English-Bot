@@ -5975,6 +5975,96 @@ body.light .logo .logo-mark--light{ display:block; }
     font-size:12.5px;
 }
 
+.account-btn{
+    overflow:hidden;
+}
+
+.account-avatar{
+    width:24px;
+    height:24px;
+    border-radius:50%;
+    object-fit:cover;
+    display:block;
+}
+
+.account-initial{
+    font-weight:700;
+    font-size:15px;
+}
+
+.profile-who h2{
+    margin:0 0 4px;
+    font-size:20px;
+}
+
+.profile-tabs{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin:18px 0 16px;
+}
+
+.profile-tab{
+    padding:9px 16px;
+    border-radius:999px;
+    border:1px solid var(--border);
+    background:var(--surface-2);
+    color:inherit;
+    font:inherit;
+    font-size:14px;
+    cursor:pointer;
+    transition:background .18s ease, color .18s ease, border-color .18s ease;
+}
+
+.profile-tab:hover{
+    border-color:var(--primary);
+}
+
+.profile-tab.on{
+    background:var(--primary);
+    border-color:var(--primary);
+    color:var(--primary-contrast);
+    font-weight:600;
+}
+
+.profile-day{
+    padding:12px 0;
+    border-top:1px solid var(--border);
+}
+
+.profile-day:first-of-type{
+    border-top:0;
+}
+
+.profile-day-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    gap:12px;
+    flex-wrap:wrap;
+}
+
+.profile-day-words{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    margin:8px 0 0;
+}
+
+.profile-word{
+    padding:4px 10px;
+    border-radius:999px;
+    background:color-mix(in srgb, var(--primary) 12%, transparent);
+    font-size:13px;
+}
+
+.mistake-list{
+    margin:12px 0 0;
+    padding-inline-start:18px;
+    display:grid;
+    gap:8px;
+}
+
 /* ---------- Weekly report ---------- */
 
 .report-list{

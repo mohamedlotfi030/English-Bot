@@ -457,6 +457,8 @@ const Quiz = (() => {
         // same round. The copy is marked so it is never queued twice.
         if (!correct && !question.requeued) {
 
+            if (typeof Activity !== "undefined" && Activity) Activity.wrong(question.word, "quiz");
+
             state.questions.push(Object.assign({}, question, { requeued: true }));
 
         }

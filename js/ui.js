@@ -24,7 +24,7 @@ const UI = (() => {
 
     ];
 
-    const VERSION = "9.7.10";
+    const VERSION = "9.8.0";
 
     let currentPage = "home";
 
@@ -158,23 +158,72 @@ const UI = (() => {
 
     }
 
+    /* The header button shows the learner's own face once Google says who
+       they are, and a plain head otherwise. */
+    function paintAccountButton() {
+
+        const button = document.getElementById("accountBtn");
+
+        if (!button) return;
+
+        const who = (window.Auth && Auth.current()) || null;
+
+        if (who && who.picture) {
+
+            button.innerHTML = '<img class="account-avatar" src="' + escapeHtml(who.picture) + '" alt="">';
+
+        } else if (who && who.name) {
+
+            button.innerHTML = '<span class="account-initial">' + escapeHtml(String(who.name).trim().charAt(0).toUpperCase()) + "</span>";
+
+        } else {
+
+            button.innerHTML = '<i class="fa-solid fa-user" aria-hidden="true"></i>';
+        }
+
+        button.setAttribute("aria-label", t("nav.profile"));
+
+        button.title = t("nav.profile");
+    }
+
     function ensureProgressNav() {
 
         const menu = document.querySelector(".sidebar .menu");
 
         if (!menu) return;
 
-        addNavItem(menu, "progress", "fa-chart-simple", "history");
+        // The menu is the six places a learner works in. Everything that is
+        // the learner's own record (favourites, history, progress, report)
+        // lives inside the profile now, and support lives in the footer.
+        addNavItem(menu, "sessions", "fa-video", "books");
 
-        addNavItem(menu, "report", "fa-file-lines", "progress");
+        // The profile is the learner's own corner, reached from the account
+        // button in the header rather than the menu.
+        let account = document.getElementById("accountBtn");
 
-        addNavItem(menu, "sessions", "fa-video", "quiz");
+        if (!account) {
 
-        addNavItem(menu, "support", "fa-hand-holding-heart", "contact");
+            const right = document.querySelector(".header .header-right");
 
-        addNavItem(menu, "suggestions", "fa-lightbulb", "support");
+            if (right) {
 
-        addNavItem(menu, "profile", "fa-user", "settings");
+                account = document.createElement("button");
+
+                account.className = "icon-btn account-btn";
+
+                account.id = "accountBtn";
+
+                account.dataset.page = "profile";
+
+                account.innerHTML = '<i class="fa-solid fa-user" aria-hidden="true"></i>';
+
+                right.appendChild(account);
+            }
+        }
+
+        paintAccountButton();
+
+        document.addEventListener("eb:auth", paintAccountButton);
 
 
         // Keep the version stamp honest even when index.html is older.
@@ -198,6 +247,27 @@ const UI = (() => {
                 loadPage(item.dataset.page);
             });
 
+        });
+
+        // The account button in the header opens the profile.
+        const accountBtn = el("accountBtn");
+
+        if (accountBtn) {
+
+            accountBtn.addEventListener("click", () => loadPage("profile"));
+        }
+
+        // A hand-typed or shared link (#favorites, #history) still lands on
+        // the right section, including when it changes after boot.
+        window.addEventListener("hashchange", () => {
+
+            const page = String(location.hash || "").replace(/^#\/?/, "");
+
+            if (!page || PAGES.indexOf(page) === -1) return;
+
+            if (page === currentPage) return;
+
+            loadPage(page);
         });
 
         const menuBtn = el("menuBtn");
@@ -407,6 +477,16 @@ const UI = (() => {
     function loadPage(page, options) {
 
         if (PAGES.indexOf(page) === -1) page = "home";
+
+        // Favourites, history, progress and the weekly report are the
+        // learner's own record now: they open inside the profile, on the
+        // matching section, so old links never dead-end.
+        if (["favorites", "history", "progress", "report"].indexOf(page) > -1) {
+
+            profileSection = page;
+
+            page = "profile";
+        }
 
         const input = el("userInput");
 
@@ -2589,13 +2669,126 @@ const UI = (() => {
 
     }
 
-    function renderProfile(content) {
+    let profileSection = "overview";
 
-        const profile = readProfile();
+    function profileIdentity() {
+
+        const user = (window.Auth && Auth.current()) || null;
+
+        const saved = readProfile();
+
+        return {
+
+            signedIn: Boolean(user),
+
+            name: (user && user.name) || saved.name || "",
+
+            email: (user && user.email) || "",
+
+            photo: (user && user.picture) || saved.photo || ""
+        };
+    }
+
+    /* The learner's own days, newest first, with the words in them. */
+    function profileDays() {
+
+        if (!window.Activity) return [];
+
+        return Activity.days().slice(0, 14).map(day => {
+
+            const full = Activity.forDay(day.key);
+
+            return { key: day.key, seen: full.seen, searched: full.searched, wrong: full.wrong.length };
+        });
+    }
+
+    function renderProfileOverview(body) {
+
+        const days = profileDays();
+
+        const mistakes = window.Activity ? Activity.mistakes(12) : [];
 
         const stats = profileStats();
 
-        const initial = (profile.name || "A").trim().charAt(0).toUpperCase();
+        body.innerHTML = `
+
+            <section class="card">
+
+                <h2><i class="fa-solid fa-circle-question" aria-hidden="true"></i> ${escapeHtml(t("profile.today_quiz"))}</h2>
+
+                <p class="hint">${escapeHtml(t("profile.today_quiz_hint"))}</p>
+
+                <p class="hint">${escapeHtml(t("profile.quiz_best"))}: <strong>${stats.quiz}</strong></p>
+
+                <button class="btn btn-primary" id="profileQuizBtn" type="button"><i class="fa-solid fa-play" aria-hidden="true"></i> ${escapeHtml(t("profile.start_quiz"))}</button>
+
+            </section>
+
+            <section class="card">
+
+                <h2><i class="fa-regular fa-calendar" aria-hidden="true"></i> ${escapeHtml(t("profile.words_by_day"))}</h2>
+
+                ${days.length ? days.map(day => `
+                    <div class="profile-day">
+                        <div class="profile-day-head">
+                            <strong>${escapeHtml(day.key)}</strong>
+                            <span class="hint">${escapeHtml(t("profile.day_counts", { seen: String(day.seen.length), searched: String(day.searched.length), wrong: String(day.wrong) }))}</span>
+                        </div>
+                        ${day.seen.length ? `<p class="profile-day-words">${day.seen.map(word => `<span class="profile-word">${escapeHtml(word)}</span>`).join("")}</p>` : ""}
+                    </div>
+                `).join("") : `<p class="hint">${escapeHtml(t("profile.no_activity"))}</p>`}
+
+            </section>
+
+            <section class="card">
+
+                <h2><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> ${escapeHtml(t("profile.mistakes"))}</h2>
+
+                ${mistakes.length ? `<ul class="mistake-list">${mistakes.map(item => `<li><strong>${escapeHtml(item.word)}</strong> <span class="hint">×${item.count} · ${escapeHtml(item.from)}</span></li>`).join("")}</ul>` : `<p class="hint">${escapeHtml(t("profile.no_mistakes"))}</p>`}
+
+            </section>
+
+        `;
+
+        const start = el("profileQuizBtn");
+
+        if (start) start.addEventListener("click", () => loadPage("quiz"));
+    }
+
+    function paintProfileSection(content) {
+
+        const body = el("profileBody");
+
+        if (!body) return;
+
+        if (profileSection === "favorites") { renderFavorites(body); return; }
+
+        if (profileSection === "history") { renderHistory(body); return; }
+
+        if (profileSection === "progress") { renderProgress(body); return; }
+
+        if (profileSection === "report") { renderReport(body); return; }
+
+        renderProfileOverview(body);
+    }
+
+    function renderProfile(content) {
+
+        const who = profileIdentity();
+
+        const totals = window.Activity ? Activity.totals() : { seen: 0, searched: 0, wrong: 0, days: 0 };
+
+        const stats = profileStats();
+
+        const initial = (who.name || "A").trim().charAt(0).toUpperCase();
+
+        const tabs = [
+            ["overview", t("profile.tab_overview")],
+            ["favorites", t("profile.tab_favorites")],
+            ["history", t("profile.tab_history")],
+            ["progress", t("profile.tab_progress")],
+            ["report", t("profile.tab_report")]
+        ];
 
         content.innerHTML = `
 
@@ -2603,45 +2796,27 @@ const UI = (() => {
 
                 <div class="profile-head">
 
-                    <div class="profile-avatar" id="profileAvatar">${profile.photo ? `<img src="${escapeHtml(profile.photo)}" alt="">` : escapeHtml(initial)}</div>
+                    <div class="profile-avatar" id="profileAvatar">${who.photo ? `<img src="${escapeHtml(who.photo)}" alt="">` : escapeHtml(initial)}</div>
 
-                    <div>
+                    <div class="profile-who">
 
-                        <h2>${escapeHtml(profile.name || t("profile.no_name"))}</h2>
+                        <h2>${escapeHtml(who.name || t("profile.no_name"))}</h2>
 
-                        <p class="hint">${escapeHtml(t("profile.google_soon"))}</p>
-
-                    </div>
-
-                </div>
-
-                <div class="profile-grid">
-
-                    <label class="field"><span>${escapeHtml(t("profile.name"))}</span>
-
-                        <input type="text" id="profileName" value="${escapeHtml(profile.name || "")}" placeholder="${escapeHtml(t("profile.name_ph"))}">
-
-                    </label>
-
-                    <div class="field"><span>${escapeHtml(t("profile.photo"))}</span>
-
-                        <input type="file" id="profilePhoto" accept="image/*">
-
-                        <p class="hint">${escapeHtml(t("profile.avatar_hint"))}</p>
+                        <p class="hint">${who.email ? escapeHtml(who.email) : escapeHtml(t("profile.signin_hint"))}</p>
 
                     </div>
 
+                    ${who.signedIn
+                        ? `<button class="btn btn-secondary" id="profileSignOut" type="button">${escapeHtml(t("auth.signout"))}</button>`
+                        : `<div id="profileGoogle"></div>`}
+
                 </div>
-
-                <button class="btn btn-primary" id="profileSave" type="button"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> ${escapeHtml(t("profile.save"))}</button>
-
-                <p class="hint" id="profileStatus" role="status"></p>
 
                 <div class="profile-stats">
 
-                    <div class="stat"><span>${stats.words}</span><small>${escapeHtml(t("profile.words"))}</small></div>
+                    <div class="stat"><span>${totals.seen}</span><small>${escapeHtml(t("profile.words_seen"))}</small></div>
 
-                    <div class="stat"><span>${stats.sentences}</span><small>${escapeHtml(t("profile.sentences"))}</small></div>
+                    <div class="stat"><span>${totals.searched}</span><small>${escapeHtml(t("profile.words_searched"))}</small></div>
 
                     <div class="stat"><span>${stats.streak}</span><small>${escapeHtml(t("profile.streak"))}</small></div>
 
@@ -2651,52 +2826,42 @@ const UI = (() => {
 
             </section>
 
+            <div class="profile-tabs">
+
+                ${tabs.map(([key, label]) => `<button class="profile-tab${key === profileSection ? " on" : ""}" type="button" data-section="${key}">${escapeHtml(label)}</button>`).join("")}
+
+            </div>
+
+            <div id="profileBody"></div>
+
         `;
 
-        const save = el("profileSave");
+        content.querySelectorAll("[data-section]").forEach(button => {
 
-        if (save) save.addEventListener("click", () => {
+            button.addEventListener("click", () => {
 
-            const next = readProfile();
+                profileSection = button.dataset.section;
 
-            next.name = (el("profileName").value || "").trim();
+                content.querySelectorAll("[data-section]").forEach(other => other.classList.toggle("on", other === button));
 
-            writeProfile(next);
+                paintProfileSection(content);
+            });
+        });
 
-            const status = el("profileStatus");
+        const signOut = el("profileSignOut");
 
-            if (status) status.textContent = t("profile.saved");
+        if (signOut) signOut.addEventListener("click", () => {
+
+            if (window.Auth) Auth.signOut();
 
             renderProfile(content);
-
         });
 
-        const photo = el("profilePhoto");
+        const googleBox = el("profileGoogle");
 
-        if (photo) photo.addEventListener("change", () => {
+        if (googleBox && window.Auth) Auth.renderButton(googleBox).catch(() => null);
 
-            const file = photo.files && photo.files[0];
-
-            if (!file) return;
-
-            const reader = new FileReader();
-
-            reader.onload = () => {
-
-                const next = readProfile();
-
-                next.photo = String(reader.result || "");
-
-                writeProfile(next);
-
-                renderProfile(content);
-
-            };
-
-            reader.readAsDataURL(file);
-
-        });
-
+        paintProfileSection(content);
     }
 
     /* ======================================================
@@ -3578,7 +3743,12 @@ const UI = (() => {
         // A direct link (#quiz, #support) wins over the remembered page.
         const fromHash = String(location.hash || "").replace(/^#\/?/, "");
 
-        const startPage = PAGES.indexOf(fromHash) > -1 ? fromHash : (settings.lastPage || "home");
+        // Someone who is signed in opens straight onto their profile.
+        const signedIn = Boolean(window.Auth && Auth.current());
+
+        const startPage = PAGES.indexOf(fromHash) > -1
+            ? fromHash
+            : (signedIn ? "profile" : (settings.lastPage || "home"));
 
         loadPage(startPage, { scroll: false });
 
