@@ -612,6 +612,16 @@ const I18N = (() => {
 
             "footer.privacy": "Privacy",
             "footer.cookies": "Cookies",
+
+            "auth.signin_title": "Sign in with Google",
+            "auth.signin_lead": "We use your name and email only to know who is downloading the books.",
+            "auth.signin_unavailable": "Google sign-in is not available right now.",
+            "auth.signed_in_as": "Signed in as {name}",
+            "auth.signout": "Sign out",
+            "auth.verifying": "Checking your sign-in…",
+            "auth.verify_failed": "We could not confirm your sign-in. Try again.",
+            "auth.download": "Download the book",
+            "auth.download_ready": "Your download is ready.",
             "footer.rights": "© 2026 Consistency English",
             "footer.contact": "Contact us"
         },
@@ -1195,6 +1205,16 @@ const I18N = (() => {
 
             "footer.privacy": "الخصوصية",
             "footer.cookies": "ملفات الكوكيز",
+
+            "auth.signin_title": "سجّل دخولك بجوجل",
+            "auth.signin_lead": "بنستخدم اسمك وإيميلك بس عشان نعرف مين بينزّل الملازم.",
+            "auth.signin_unavailable": "تسجيل الدخول بجوجل مش متاح دلوقتي.",
+            "auth.signed_in_as": "داخل باسم {name}",
+            "auth.signout": "خروج",
+            "auth.verifying": "بيتأكد من الدخول…",
+            "auth.verify_failed": "مش قادرين نتأكد من تسجيل الدخول. جرّب تاني.",
+            "auth.download": "نزّل الملزمة",
+            "auth.download_ready": "التحميل جاهز.",
             "footer.rights": "© 2026 Consistency English",
             "footer.contact": "تواصل معنا"
         }

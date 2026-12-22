@@ -25,5 +25,11 @@ window.EB_CONFIG = {
        The Apps Script web app (apps-script/Code.gs). One /exec URL
        gives the site the announcement, the session list and the
        password-checked admin actions. See docs/ADMIN-SETUP.md.      */
-    adminApiUrl: "https://script.google.com/macros/s/AKfycbxIAsc_7h9kj1T4s7VmaZ3v4f1nUBxbEIDWUnW3-Qj3dInAhBLdgnBJ-rdLRrqz4MQ/exec"
+    adminApiUrl: "https://script.google.com/macros/s/AKfycbxIAsc_7h9kj1T4s7VmaZ3v4f1nUBxbEIDWUnW3-Qj3dInAhBLdgnBJ-rdLRrqz4MQ/exec",
+
+    /* Google sign-in ------------------------------------------------
+       The OAuth client for this site (Google Cloud console). The ID
+       token it returns is checked on the server (action "auth")
+       before anything is unlocked. See docs/ADMIN-SETUP.md.        */
+    googleClientId: "582560118579-5l3mcd2bdme2g655fj1sqp019mh61kkr.apps.googleusercontent.com"
 };
