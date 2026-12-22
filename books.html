@@ -221,6 +221,25 @@ function mountGoogle() {
 
 /* The download address is never in this page: the server returns it only
    after it has checked the token. */
+/* The book is private in Drive, so the server sends the PDF itself as
+   base64 and the page builds the file and saves it. The old direct link
+   is still used if the server ever answers with one instead. */
+function saveBook(data, level) {
+  var binary = atob(String(data.data || ""));
+  var bytes = new Uint8Array(binary.length);
+  for (var i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  var blob = new Blob([bytes], { type: data.mime || "application/pdf" });
+  var name = data.name || ("Consistency-English-" + level + ".pdf");
+  var href = URL.createObjectURL(blob);
+  var link = document.createElement("a");
+  link.href = href;
+  link.download = name;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  setTimeout(function () { URL.revokeObjectURL(href); }, 60000);
+}
+
 async function download(level, button) {
   if (!verified || !verified.ok || busy) return;
   var c = copy();
@@ -236,7 +255,11 @@ async function download(level, button) {
       body: JSON.stringify({ action: "bookFile", credential: Auth.credential(), level: level })
     });
     var data = await response.json();
-    if (data && data.ok && data.url) {
+    if (data && data.ok && data.data) {
+      if (msg) { msg.className = "msg ok"; msg.textContent = c.ready; }
+      saveBook(data, level);
+    }
+    else if (data && data.ok && data.url) {
       if (msg) { msg.className = "msg ok"; msg.textContent = c.ready; }
       window.location.href = data.url;
     }
