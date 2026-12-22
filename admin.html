@@ -49,6 +49,31 @@ textarea{min-height:84px;resize:vertical}
 .section h3{color:#d49b27;font-size:1rem;margin-bottom:12px}
 .check{display:flex;align-items:center;gap:8px;font-size:.92rem;margin-bottom:12px}
 .empty{color:#94a3b8;font-size:.9rem;padding:10px 0}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.78rem;font-weight:700}
+.pill.on{background:#14532d;color:#86efac}
+.pill.off{background:#3f1d1d;color:#fca5a5}
+.pill.mute{background:#1f2937;color:#94a3b8}
+.fu-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.fu-bar input[type=text]{flex:1;min-width:150px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{background:#0b1220;border:1px solid #334155;border-radius:999px;padding:6px 12px;cursor:pointer;font-size:.85rem}
+.seg button.on{background:#d49b27;color:#0f172a;border-color:#d49b27;font-weight:700}
+.fu-table{font-size:.82rem}
+.fu-table td.fu-email{white-space:nowrap}
+.fu-table small{display:block;font-size:.78rem}
+.fu-table th,.fu-table td{padding:8px 7px}
+.fu-table input[type=checkbox]{width:16px;height:16px}
+.fu-bulk{display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:#111827;border:1px solid #334155;border-radius:12px;padding:12px;margin:10px 0}
+.fu-bulk select{background:#0b1220;border:1px solid #334155;border-radius:8px;padding:8px 10px}
+.fu-sum{display:flex;gap:16px;flex-wrap:wrap;font-size:.9rem;margin-bottom:10px;color:#94a3b8}
+.fu-sum b{color:#e2e8f0}
+.fu-mail{background:#0b1220;border:1px solid #1f2937;border-radius:10px;padding:12px;margin-bottom:12px}
+.fu-mail .subj{font-weight:700;color:#d49b27;margin-bottom:8px}
+.fu-mail pre{white-space:pre-wrap;word-break:break-word;font:inherit;line-height:1.7}
+.fu-list{list-style:none;font-size:.85rem;color:#94a3b8;margin:8px 0}
+.fu-list li{padding:5px 0;border-bottom:1px solid #1f2937;display:flex;gap:8px;align-items:center;justify-content:space-between}
+.fu-hint{color:#94a3b8;font-size:.85rem;margin:8px 0}
+details summary{cursor:pointer;color:#94a3b8;font-size:.85rem;margin-bottom:8px}
 @media(max-width:640px){.grid2,.grid3{grid-template-columns:1fr}.card{flex-wrap:wrap}.top h1{font-size:.95rem}}
 </style>
 <script src="./js/config.js"></script>
@@ -79,6 +104,7 @@ textarea{min-height:84px;resize:vertical}
       <button class="tab" data-tab="sessions" id="tabSessions">السيشنات</button>
       <button class="tab" data-tab="registrations" id="tabRegs">التسجيللت</button>
       <button class="tab" data-tab="books" id="tabBooks">الملازم</button>
+      <button class="tab" data-tab="followup" id="tabFollow">المتابعة</button>
     </div>
     <div id="view"></div>
   </div>
@@ -105,7 +131,25 @@ var T = {
     books: "الملازم", bookHint: "حط لينك ملف الملزمة لكل مستوى — ممكن يكون لينك ملف على Google Drive. لو سيبت المستوى فاضي، الملزمة دي هتظهر للناس إنها لسه مش متاحة.", bookSave: "حفظ الملازم", bookSaved: "اتحفظت.", bookNone: "لسه مش متاحة", bookAr: "عربي/إنجليزي", bookEn: "English only",
     regsHint: "الاسم والإيميل جايين من حساب جوجل بعد التحقق.", count: "عدد", copy: "نسخ", copied: "اتنسخ.",
     export: "تصدير CSV", capacity: "عدد الأماكن (اختياري)", sendLink: "إرسال اللينك", sendSent: "اتبعت لـ {n}",
-    noLink: "حط لينك الانضمام الأول.", confirm: "حضر", pending: "لسه", declined: "اعتذر"
+    noLink: "حط لينك الانضمام الأول.", confirm: "حضر", pending: "لسه", declined: "اعتذر",
+    followup: "المتابعة",
+    fuLead: "كل اللي سجل دخول بحساب جوجل، وحالته، وآخر إيميل اتبعتله. اختار ناس وابعتلهم متابعة أو شكر.",
+    fuAll: "الكل", fuActive: "شغال", fuLapsed: "واقف",
+    fuEmail: "الإيميل", fuName: "الاسم", fuFirst: "أول دخول", fuLast: "آخر دخول", fuNum: "دخولات", fuState: "الحالة",
+    fuSearch: "ابحث بالإيميل أو الاسم", fuSortLast: "الأحدث دخولاً", fuSortOld: "الأقدم دخولاً", fuSortCount: "الأكتر دخولات", fuSortEmail: "أبجدي",
+    fuSelected: "محدد", fuOf: "من", fuType: "نوع الرسالة", fuFollowup: "متابعة", fuThanks: "شكر", fuLang: "اللغة",
+    fuPreview: "معاينة قبل الإرسال", fuRecipients: "هيتبعت لـ", fuSkippedN: "هيتخطى", fuRemaining: "فاضل النهاردة",
+    fuSubject: "الموضوع", fuConfirm: "تأكيد الإرسال", fuCancel: "رجوع",
+    fuNoSignins: "لسه مفيش سجل دخول. ركّب بلوك تسجيل الدخول في Apps Script واعمل Deploy، وبعدها الحسابات هتظهر هنا لوحدها.",
+    fuBlockedTitle: "قايمة متبعتش", fuBlockedEmpty: "مفيش حد موقوف.", fuBlock: "وقف", fuUnblock: "رجّعه",
+    fuBlockAdd: "ضيف إيميل للقايمة", fuAdd: "ضيف", fuBlockedTag: "موقوف",
+    fuCapNote: "الحد اليومي", fuSentOk: "اتبعت", fuFailedN: "فشل", fuSending: "بيبعت", fuNothing: "مفيش حد محدد.",
+    fuReasonNoEmail: "في قايمة متبعتش", fuReasonRecent: "اتبعتله نفس النوع قبل كده", fuReasonUnknown: "مش في قايمة المستخدمين", fuReasonBad: "إيميل غلط",
+    fuRules: "شغال = دخل خلال آخر 30 يوم. مش بيتبعت نفس النوع لنفس الشخص قبل 30 يوم، ومفيش إرسال لأي حد في قايمة متبعتش.",
+    fuLastSent: "آخر إيميل", fuShowSkipped: "اللي هيتخطى", fuNeedSelect: "اختار حد الأول.",
+    fuAskConfirm: "راجع النص فوق كويس. أول ما تأكد، الرسالة بتتبعت من إيميلك على طول.",
+    fuDone: "خلص", fuToday: "النهاردة", fuDaysAgo: "قبل {n} يوم", fuNone: "مفيش", fuMore: "وعدد أكبر",
+    fuNoAccess: "التاب ده محتاج تعمل Deploy لبلوك المتابعة في Apps Script الأول."
   },
   en: {
     title: "Admin panel", hint: "The password is checked on the server and never stored in a file.",
@@ -121,7 +165,25 @@ var T = {
     books: "Books", bookHint: "Paste the file link for each level — a Google Drive file link is fine. A level left empty shows as not available yet.", bookSave: "Save the books", bookSaved: "Saved.", bookNone: "Not available yet", bookAr: "Arabic/English", bookEn: "English only",
     regsHint: "Name and email come from the verified Google account.", count: "Count", copy: "Copy", copied: "Copied.",
     export: "Export CSV", capacity: "Seats (optional)", sendLink: "Send the link", sendSent: "Sent to {n}",
-    noLink: "Set the join link first.", confirm: "Attending", pending: "Pending", declined: "Cannot make it"
+    noLink: "Set the join link first.", confirm: "Attending", pending: "Pending", declined: "Cannot make it",
+    followup: "Follow-up",
+    fuLead: "Everyone who signed in with Google, their state, and the last email they got. Pick people and send a follow-up or a thank you.",
+    fuAll: "All", fuActive: "Active", fuLapsed: "Lapsed",
+    fuEmail: "Email", fuName: "Name", fuFirst: "First seen", fuLast: "Last seen", fuNum: "Sign-ins", fuState: "State",
+    fuSearch: "Search by email or name", fuSortLast: "Newest first", fuSortOld: "Oldest first", fuSortCount: "Most sign-ins", fuSortEmail: "A to Z",
+    fuSelected: "Selected", fuOf: "of", fuType: "Email kind", fuFollowup: "Follow-up", fuThanks: "Thank you", fuLang: "Language",
+    fuPreview: "Preview before sending", fuRecipients: "Recipients", fuSkippedN: "Skipped", fuRemaining: "Left today",
+    fuSubject: "Subject", fuConfirm: "Send now", fuCancel: "Back",
+    fuNoSignins: "No sign-in record yet. Install the sign-in block in Apps Script and deploy, then accounts show up here by themselves.",
+    fuBlockedTitle: "Do not email", fuBlockedEmpty: "Nobody is blocked.", fuBlock: "Block", fuUnblock: "Restore",
+    fuBlockAdd: "Add an address", fuAdd: "Add", fuBlockedTag: "blocked",
+    fuCapNote: "Daily limit", fuSentOk: "Sent", fuFailedN: "Failed", fuSending: "Sending", fuNothing: "Nobody is selected.",
+    fuReasonNoEmail: "on the do-not-email list", fuReasonRecent: "already got this kind recently", fuReasonUnknown: "not in the user list", fuReasonBad: "not a valid address",
+    fuRules: "Active = signed in within the last 30 days. The same kind is not sent to the same person inside 30 days, and nobody on the do-not-email list is ever sent to.",
+    fuLastSent: "Last email", fuShowSkipped: "Skipped", fuNeedSelect: "Pick someone first.",
+    fuAskConfirm: "Read the text above. Once you confirm, the email goes out from your account right away.",
+    fuDone: "Done", fuToday: "today", fuDaysAgo: "{n} days ago", fuNone: "none", fuMore: "and more",
+    fuNoAccess: "This tab needs the follow-up block deployed in Apps Script first."
   }
 };
 
@@ -142,6 +204,7 @@ function applyLang() {
   el("tabSessions").textContent = t("sessions");
   el("tabRegs").textContent = t("regs");
   el("tabBooks").textContent = t("books");
+  el("tabFollow").textContent = t("followup");
 }
 
 function password() {
@@ -444,6 +507,15 @@ function loadTab(tab) {
     return;
   }
 
+  if (tab === "followup") {
+    api("fuList").then(paintFollowup)
+      .catch(function (error) {
+        var reason = String((error && error.message) || "");
+        el("view").innerHTML = '<div class="empty">' + esc(reason === "unknown action" ? t("fuNoAccess") : t("fail")) + "</div>";
+      });
+    return;
+  }
+
   if (tab === "announcement") {
     api("announcementGet").then(paintAnnouncement)
       .catch(function () { el("view").innerHTML = '<div class="empty">' + esc(t("fail")) + "</div>"; });
@@ -458,6 +530,389 @@ function loadTab(tab) {
       else paintSessions(list);
     })
     .catch(function () { el("view").innerHTML = '<div class="empty">' + esc(t("fail")) + "</div>"; });
+}
+
+/* ==========================================================
+   المتابعة — follow-up: who signed in, and bulk email
+   ========================================================== */
+
+var FU_STATE = {
+  users: [], meta: {}, blocked: [], filter: "all", sort: "last", q: "",
+  picked: {}, type: "followup", lang: "ar", preview: null, busy: false, resultMsg: ""
+};
+
+function fuKey(email) { return String(email || "").toLowerCase(); }
+
+function fuShort(iso, withTime) {
+  var s = String(iso || "");
+  if (s.length < 10) return "";
+  var date = s.slice(8, 10) + "/" + s.slice(5, 7) + "/" + s.slice(2, 4);
+  return date;
+}
+
+function fuAgo(days) {
+  if (days === null || days === undefined || days === "") return "";
+  if (Number(days) <= 0) return t("fuToday");
+  return t("fuDaysAgo").replace("{n}", days);
+}
+
+function fuCounts() {
+  var counts = { all: FU_STATE.users.length, active: 0, lapsed: 0 };
+  FU_STATE.users.forEach(function (user) {
+    if (user.status === "active") counts.active++;
+    else counts.lapsed++;
+  });
+  return counts;
+}
+
+function fuFiltered() {
+  var q = FU_STATE.q.trim().toLowerCase();
+  var list = FU_STATE.users.filter(function (user) {
+    if (FU_STATE.filter === "active" && user.status !== "active") return false;
+    if (FU_STATE.filter === "lapsed" && user.status === "active") return false;
+    if (q && (user.email + " " + (user.name || "")).toLowerCase().indexOf(q) === -1) return false;
+    return true;
+  });
+  var sort = FU_STATE.sort;
+  list.sort(function (a, b) {
+    if (sort === "count") return b.count - a.count || a.email.localeCompare(b.email);
+    if (sort === "email") return a.email.localeCompare(b.email);
+    var x = a.last || "";
+    var y = b.last || "";
+    if (x === y) return a.email.localeCompare(b.email);
+    if (sort === "old") return x < y ? -1 : 1;
+    return x < y ? 1 : -1;
+  });
+  return list;
+}
+
+function fuPickedList() {
+  return Object.keys(FU_STATE.picked).filter(function (key) { return FU_STATE.picked[key]; });
+}
+
+function fuRenderRows() {
+  var body = el("fuBody");
+  if (!body) return;
+  var list = fuFiltered();
+  if (!list.length) {
+    body.innerHTML = '<tr><td colspan="8"><div class="empty">' + esc(t("regsEmpty")) + "</div></td></tr>";
+    fuUpdateBulk();
+    return;
+  }
+  body.innerHTML = list.map(function (user) {
+    var key = fuKey(user.email);
+    var lastSent = user.sentFollowup || user.sentThanks || "";
+    var lastKind = user.sentFollowup && user.sentFollowup === lastSent ? t("fuFollowup") : (user.sentThanks ? t("fuThanks") : "");
+    var pill = user.status === "active"
+      ? '<span class="pill on">' + esc(t("fuActive")) + "</span>"
+      : '<span class="pill off">' + esc(t("fuLapsed")) + "</span>";
+    var tags = pill;
+    if (user.blocked) tags += ' <span class="pill mute">' + esc(t("fuBlockedTag")) + "</span>";
+    var action = user.blocked
+      ? '<button class="btn sm" data-unblock="' + esc(user.email) + '">' + esc(t("fuUnblock")) + "</button>"
+      : '<button class="btn sm danger" data-block="' + esc(user.email) + '">' + esc(t("fuBlock")) + "</button>";
+    var sentLine = lastSent
+      ? '<small class="fu-hint">' + esc(t("fuLastSent")) + ": " + esc(lastKind) + " " + esc(fuShort(lastSent)) + "</small>"
+      : "";
+    return "<tr>" +
+      '<td><input type="checkbox" data-pick="' + esc(user.email) + '"' + (FU_STATE.picked[key] ? " checked" : "") + "></td>" +
+      '<td class="fu-email">' + esc(user.email) + sentLine + "</td>" +
+      "<td>" + esc(user.name || t("noName")) + "</td>" +
+      "<td>" + esc(fuShort(user.first)) + "</td>" +
+      '<td>' + esc(fuShort(user.last)) + ' <small class="fu-hint">' + esc(fuAgo(user.days)) + "</small></td>" +
+      "<td>" + esc(user.count) + "</td>" +
+      "<td>" + tags + "</td>" +
+      '<td class="acts">' + action + "</td>" +
+      "</tr>";
+  }).join("");
+  fuUpdateBulk();
+}
+
+function fuUpdateBulk() {
+  var visible = fuFiltered();
+  var all = el("fuAll");
+  if (all) {
+    var pickedVisible = visible.filter(function (user) { return FU_STATE.picked[fuKey(user.email)]; }).length;
+    all.checked = visible.length > 0 && pickedVisible === visible.length;
+    all.indeterminate = pickedVisible > 0 && pickedVisible < visible.length;
+  }
+  var label = el("fuSelectedCount");
+  if (label) label.textContent = String(fuPickedList().length);
+  var total = el("fuTotalCount");
+  if (total) total.textContent = String(FU_STATE.users.length);
+  var button = el("fuPreviewBtn");
+  if (button) button.disabled = FU_STATE.busy || fuPickedList().length === 0;
+}
+
+function fuBlockedHtml() {
+  var rows = FU_STATE.blocked.map(function (item) {
+    return "<li><span>" + esc(item.email) +
+      (item.note ? ' <small class="fu-hint">' + esc(item.note) + "</small>" : "") +
+      "</span><button class=\"btn sm\" data-unblock=\"" + esc(item.email) + "\">" + esc(t("fuUnblock")) + "</button></li>";
+  }).join("");
+  return '<div class="section"><h3>' + esc(t("fuBlockedTitle")) + "</h3>" +
+    (rows ? '<ul class="fu-list">' + rows + "</ul>" : '<div class="empty">' + esc(t("fuBlockedEmpty")) + "</div>") +
+    '<div class="fu-bar"><input type="text" id="fuBlockInput" placeholder="name@example.com">' +
+    '<button class="btn" id="fuBlockAdd">' + esc(t("fuAdd")) + "</button></div>" +
+    '<div class="msg" id="fuBlockMsg"></div></div>';
+}
+
+function paintFollowup(data) {
+  FU_STATE.users = (data && data.users) || [];
+  FU_STATE.meta = (data && data.meta) || {};
+  FU_STATE.blocked = (data && data.blocked) || [];
+  FU_STATE.picked = {};
+  FU_STATE.preview = null;
+
+  var counts = fuCounts();
+  var meta = FU_STATE.meta;
+  var html = '<p class="fu-hint">' + esc(t("fuLead")) + "</p>";
+
+  if (!FU_STATE.users.length) {
+    html += '<div class="empty">' + esc(t("fuNoSignins")) + "</div>";
+  } else {
+    html += '<div class="fu-bar"><div class="seg" id="fuFilter">' +
+      '<button data-f="all"' + (FU_STATE.filter === "all" ? ' class="on"' : "") + ">" + esc(t("fuAll")) + " (" + counts.all + ")</button>" +
+      '<button data-f="active"' + (FU_STATE.filter === "active" ? ' class="on"' : "") + ">" + esc(t("fuActive")) + " (" + counts.active + ")</button>" +
+      '<button data-f="lapsed"' + (FU_STATE.filter === "lapsed" ? ' class="on"' : "") + ">" + esc(t("fuLapsed")) + " (" + counts.lapsed + ")</button>" +
+      "</div>" +
+      '<input type="text" id="fuSearch" placeholder="' + esc(t("fuSearch")) + '" value="' + esc(FU_STATE.q) + '">' +
+      '<select id="fuSort">' +
+      '<option value="last"' + (FU_STATE.sort === "last" ? " selected" : "") + ">" + esc(t("fuSortLast")) + "</option>" +
+      '<option value="old"' + (FU_STATE.sort === "old" ? " selected" : "") + ">" + esc(t("fuSortOld")) + "</option>" +
+      '<option value="count"' + (FU_STATE.sort === "count" ? " selected" : "") + ">" + esc(t("fuSortCount")) + "</option>" +
+      '<option value="email"' + (FU_STATE.sort === "email" ? " selected" : "") + ">" + esc(t("fuSortEmail")) + "</option>" +
+      "</select></div>" +
+      '<p class="fu-hint">' + esc(t("fuRules")) + " · " + esc(t("fuCapNote")) + ": " +
+      esc(meta.sentToday || 0) + "/" + esc(meta.cap || 0) + "</p>" +
+      '<div class="tablewrap"><table class="regtable fu-table"><thead><tr>' +
+      '<th><input type="checkbox" id="fuAll"></th>' +
+      "<th>" + esc(t("fuEmail")) + "</th><th>" + esc(t("fuName")) + "</th>" +
+      "<th>" + esc(t("fuFirst")) + "</th><th>" + esc(t("fuLast")) + "</th>" +
+      "<th>" + esc(t("fuNum")) + "</th><th>" + esc(t("fuState")) + "</th><th></th>" +
+      '</tr></thead><tbody id="fuBody"></tbody></table></div>' +
+      '<div class="fu-bulk">' +
+      '<span>' + esc(t("fuSelected")) + ': <b id="fuSelectedCount">0</b> ' + esc(t("fuOf")) + ' <b id="fuTotalCount">0</b></span>' +
+      '<select id="fuType">' +
+      '<option value="followup"' + (FU_STATE.type === "followup" ? " selected" : "") + ">" + esc(t("fuFollowup")) + "</option>" +
+      '<option value="thanks"' + (FU_STATE.type === "thanks" ? " selected" : "") + ">" + esc(t("fuThanks")) + "</option>" +
+      "</select>" +
+      '<select id="fuLang">' +
+      '<option value="ar"' + (FU_STATE.lang === "ar" ? " selected" : "") + ">عربي</option>" +
+      '<option value="en"' + (FU_STATE.lang === "en" ? " selected" : "") + ">English</option>" +
+      "</select>" +
+      '<button class="btn main" id="fuPreviewBtn" disabled>' + esc(t("fuPreview")) + "</button>" +
+      '<div class="msg" id="fuBulkMsg"></div></div>' +
+      '<div id="fuPreviewBox"></div>';
+  }
+
+  html += fuBlockedHtml();
+  el("view").innerHTML = html;
+
+  if (FU_STATE.resultMsg) {
+    var box = document.createElement("div");
+    box.className = "msg ok";
+    box.textContent = FU_STATE.resultMsg;
+    var bulk = el("fuPreviewBox");
+    if (bulk && bulk.parentNode) bulk.parentNode.insertBefore(box, bulk);
+    FU_STATE.resultMsg = "";
+  }
+
+  if (FU_STATE.users.length) {
+    fuRenderRows();
+    bindFollowup();
+  } else {
+    bindFollowup();
+  }
+}
+
+function bindFollowup() {
+  Array.prototype.forEach.call(document.querySelectorAll("#fuFilter button"), function (button) {
+    button.addEventListener("click", function () {
+      FU_STATE.filter = button.getAttribute("data-f");
+      Array.prototype.forEach.call(document.querySelectorAll("#fuFilter button"), function (other) {
+        other.classList.toggle("on", other === button);
+      });
+      fuRenderRows();
+    });
+  });
+
+  var search = el("fuSearch");
+  if (search) search.addEventListener("input", function () { FU_STATE.q = search.value; fuRenderRows(); });
+
+  var sort = el("fuSort");
+  if (sort) sort.addEventListener("change", function () { FU_STATE.sort = sort.value; fuRenderRows(); });
+
+  var all = el("fuAll");
+  if (all) all.addEventListener("change", function () {
+    fuFiltered().forEach(function (user) {
+      if (all.checked) FU_STATE.picked[fuKey(user.email)] = true;
+      else delete FU_STATE.picked[fuKey(user.email)];
+    });
+    fuRenderRows();
+  });
+
+  var body = el("fuBody");
+  if (body) body.addEventListener("change", function (event) {
+    var box = event.target;
+    var email = box && box.getAttribute ? box.getAttribute("data-pick") : null;
+    if (!email) return;
+    if (box.checked) FU_STATE.picked[fuKey(email)] = true;
+    else delete FU_STATE.picked[fuKey(email)];
+    fuUpdateBulk();
+  });
+
+  var type = el("fuType");
+  if (type) type.addEventListener("change", function () { FU_STATE.type = type.value; });
+  var lang = el("fuLang");
+  if (lang) lang.addEventListener("change", function () { FU_STATE.lang = lang.value; });
+
+  var preview = el("fuPreviewBtn");
+  if (preview) preview.addEventListener("click", fuPreview);
+
+  Array.prototype.forEach.call(document.querySelectorAll("[data-block]"), function (button) {
+    button.addEventListener("click", function () { fuBlock(button.getAttribute("data-block"), true); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-unblock]"), function (button) {
+    button.addEventListener("click", function () { fuBlock(button.getAttribute("data-unblock"), false); });
+  });
+
+  var add = el("fuBlockAdd");
+  if (add) add.addEventListener("click", function () {
+    var input = el("fuBlockInput");
+    var email = input ? input.value.trim() : "";
+    if (!email) return;
+    fuBlock(email, true);
+  });
+}
+
+function fuBlock(email, block) {
+  api("fuBlock", { email: email, block: block }).then(function () {
+    return api("fuList");
+  }).then(paintFollowup).catch(function () {
+    var msg = el("fuBlockMsg");
+    if (msg) { msg.className = "msg err"; msg.textContent = t("fail"); }
+  });
+}
+
+function fuPreview() {
+  var emails = fuPickedList();
+  var msg = el("fuBulkMsg");
+  if (!emails.length) {
+    if (msg) { msg.className = "msg err"; msg.textContent = t("fuNeedSelect"); }
+    return;
+  }
+  FU_STATE.busy = true;
+  fuUpdateBulk();
+  if (msg) { msg.className = "msg"; msg.textContent = t("loading"); }
+  api("fuPreview", { type: FU_STATE.type, lang: FU_STATE.lang, emails: emails }).then(function (data) {
+    FU_STATE.preview = data;
+    if (msg) msg.textContent = "";
+    el("fuPreviewBox").innerHTML = fuPreviewHtml(data);
+    bindPreview();
+  }).catch(function (error) {
+    if (msg) { msg.className = "msg err"; msg.textContent = String((error && error.message) || t("fail")); }
+  }).then(function () {
+    FU_STATE.busy = false;
+    fuUpdateBulk();
+  });
+}
+
+function fuReason(skip) {
+  if (skip.reason === "no-email") return t("fuReasonNoEmail");
+  if (skip.reason === "recent") return t("fuReasonRecent") + " (" + fuAgo(skip.days) + ")";
+  if (skip.reason === "unknown") return t("fuReasonUnknown");
+  return t("fuReasonBad");
+}
+
+function fuPreviewHtml(data) {
+  var sample = data.sample;
+  var skipped = data.skipped || [];
+  var skippedHtml = skipped.length
+    ? '<details><summary>' + esc(t("fuShowSkipped")) + " (" + skipped.length + ')</summary><ul class="fu-list">' +
+      skipped.map(function (skip) {
+        return "<li><span>" + esc(skip.email) + '</span><small>' + esc(fuReason(skip)) + "</small></li>";
+      }).join("") + "</ul></details>"
+    : "";
+  var room = Math.min(data.count || 0, data.remainingToday || 0);
+  var warn = room < (data.count || 0)
+    ? '<p class="msg err">' + esc(t("fuRemaining")) + ": " + esc(data.remainingToday || 0) + " / " + esc(data.cap || 0) + "</p>"
+    : "";
+
+  return '<div class="section"><h3>' + esc(t("fuPreview")) + "</h3>" +
+    '<div class="fu-sum">' +
+    "<span>" + esc(t("fuRecipients")) + ": <b>" + esc(data.count || 0) + "</b></span>" +
+    "<span>" + esc(t("fuSkippedN")) + ": <b>" + skipped.length + "</b></span>" +
+    "<span>" + esc(t("fuRemaining")) + ": <b>" + esc(data.remainingToday || 0) + "</b> / " + esc(data.cap || 0) + "</span>" +
+    "</div>" + warn +
+    (sample
+      ? '<div class="fu-mail"><div class="subj">' + esc(t("fuSubject")) + ": " + esc(sample.subject) + '</div><pre dir="' + (data.lang === "ar" ? "rtl" : "ltr") + '">' + esc(sample.body) + "</pre></div>"
+      : '<div class="empty">' + esc(t("fuNothing")) + "</div>") +
+    (sample ? '<p class="fu-hint">' + esc(sample.email) + " · " + esc(t("fuAskConfirm")) + "</p>" : "") +
+    skippedHtml +
+    '<div class="acts">' +
+    '<button class="btn main" id="fuConfirm"' + (data.count ? "" : " disabled") + ">" + esc(t("fuConfirm")) + (data.count ? " (" + data.count + ")" : "") + "</button>" +
+    '<button class="btn" id="fuCancel">' + esc(t("fuCancel")) + "</button>" +
+    "</div>" +
+    '<div class="msg" id="fuSendMsg"></div></div>';
+}
+
+function bindPreview() {
+  var confirm = el("fuConfirm");
+  if (confirm) confirm.addEventListener("click", fuSendNow);
+  var cancel = el("fuCancel");
+  if (cancel) cancel.addEventListener("click", function () {
+    FU_STATE.preview = null;
+    el("fuPreviewBox").innerHTML = "";
+  });
+}
+
+function fuSendNow() {
+  if (FU_STATE.busy) return;
+  var emails = fuPickedList();
+  if (!emails.length) return;
+
+  var size = (FU_STATE.meta && FU_STATE.meta.batchMax) || 10;
+  var chunks = [];
+  for (var i = 0; i < emails.length; i += size) chunks.push(emails.slice(i, i + size));
+
+  FU_STATE.busy = true;
+  var confirm = el("fuConfirm");
+  if (confirm) confirm.disabled = true;
+  var cancel = el("fuCancel");
+  if (cancel) cancel.disabled = true;
+
+  var total = { sent: 0, failed: [], skipped: [] };
+  var note = el("fuSendMsg");
+
+  function done() {
+    FU_STATE.busy = false;
+    var parts = [t("fuDone") + ": " + t("fuSentOk") + " " + total.sent];
+    if (total.failed.length) parts.push(t("fuFailedN") + " " + total.failed.length);
+    if (total.skipped.length) parts.push(t("fuSkippedN") + " " + total.skipped.length);
+    FU_STATE.resultMsg = parts.join(" · ");
+    loadTab("followup");
+  }
+
+  function next() {
+    if (!chunks.length) { done(); return; }
+    var chunk = chunks.shift();
+    if (note) { note.className = "msg"; note.textContent = t("fuSending") + " " + total.sent + " / " + emails.length; }
+    api("fuSend", { type: FU_STATE.type, lang: FU_STATE.lang, emails: chunk }).then(function (data) {
+      total.sent += Number(data.sent || 0);
+      total.failed = total.failed.concat(data.failed || []);
+      total.skipped = total.skipped.concat(data.skipped || []);
+      next();
+    }).catch(function (error) {
+      var reason = String((error && error.message) || "");
+      if (note) { note.className = "msg err"; note.textContent = reason === "cap" ? t("fuRemaining") + ": 0" : t("fail"); }
+      FU_STATE.busy = false;
+      if (confirm) confirm.disabled = false;
+      if (cancel) cancel.disabled = false;
+    });
+  }
+
+  next();
 }
 
 function login() {
