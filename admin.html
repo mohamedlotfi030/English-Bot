@@ -68,6 +68,8 @@ textarea{min-height:84px;resize:vertical}
 .fu-sum{display:flex;gap:16px;flex-wrap:wrap;font-size:.9rem;margin-bottom:10px;color:#94a3b8}
 .fu-sum b{color:#e2e8f0}
 .fu-mail{background:#0b1220;border:1px solid #1f2937;border-radius:10px;padding:12px;margin-bottom:12px}
+#fuBodyInput{min-height:300px;font-family:inherit;line-height:1.7}
+#fuSubjectInput{margin-bottom:2px}
 .fu-mail .subj{font-weight:700;color:#d49b27;margin-bottom:8px}
 .fu-mail pre{white-space:pre-wrap;word-break:break-word;font:inherit;line-height:1.7}
 .fu-list{list-style:none;font-size:.85rem;color:#94a3b8;margin:8px 0}
@@ -149,7 +151,14 @@ var T = {
     fuLastSent: "آخر إيميل", fuShowSkipped: "اللي هيتخطى", fuNeedSelect: "اختار حد الأول.",
     fuAskConfirm: "راجع النص فوق كويس. أول ما تأكد، الرسالة بتتبعت من إيميلك على طول.",
     fuDone: "خلص", fuToday: "النهاردة", fuDaysAgo: "قبل {n} يوم", fuNone: "مفيش", fuMore: "وعدد أكبر",
-    fuNoAccess: "التاب ده محتاج تعمل Deploy لبلوك المتابعة في Apps Script الأول."
+    fuNoAccess: "التاب ده محتاج تعمل Deploy لبلوك المتابعة في Apps Script الأول.",
+    fuBodyLabel: "نص الرسالة (تقدر تعدله)",
+    fuTokensHint: "التوكنز دي بتتعبّى لوحدها لكل واحد: {name} الاسم، {daysText} عدد الأيام، {times} عدد الدخولات، {last} تاريخ آخر دخول، {site} لينك الموقع. لو شلت أي واحد منهم، النص بيتبعت زي ما هو.",
+    fuRestore: "رجّع النص الأصلي",
+    fuSampleTitle: "شكل الرسالة عند أول واحد",
+    fuNoStop: "شلت سطر STOP. الرسالة كده مفيهاش طريقة إلغاء اشتراك، وده مطلوب قانونًا في الإيميلات دي.",
+    fuNeedSubject: "الموضوع فاضي.",
+    fuOverCap: "العدد المحدد أكبر من الفاضل النهاردة، هيتبعت لحد الحد وبس.",
   },
   en: {
     title: "Admin panel", hint: "The password is checked on the server and never stored in a file.",
@@ -183,7 +192,14 @@ var T = {
     fuLastSent: "Last email", fuShowSkipped: "Skipped", fuNeedSelect: "Pick someone first.",
     fuAskConfirm: "Read the text above. Once you confirm, the email goes out from your account right away.",
     fuDone: "Done", fuToday: "today", fuDaysAgo: "{n} days ago", fuNone: "none", fuMore: "and more",
-    fuNoAccess: "This tab needs the follow-up block deployed in Apps Script first."
+    fuNoAccess: "This tab needs the follow-up block deployed in Apps Script first.",
+    fuBodyLabel: "Message text (you can edit it)",
+    fuTokensHint: "These fill in per person: {name} the name, {daysText} days since the last sign-in, {times} how many times, {last} the last date, {site} the site link. Delete any of them and the text goes out exactly as you wrote it.",
+    fuRestore: "Restore the original text",
+    fuSampleTitle: "How it reads for the first recipient",
+    fuNoStop: "You removed the STOP line. The email then has no unsubscribe route, which these emails need by law.",
+    fuNeedSubject: "The subject is empty.",
+    fuOverCap: "More people are selected than today's limit allows; it sends up to the limit.",
   }
 };
 
@@ -537,8 +553,9 @@ function loadTab(tab) {
    ========================================================== */
 
 var FU_STATE = {
-  users: [], meta: {}, blocked: [], filter: "all", sort: "last", q: "",
-  picked: {}, type: "followup", lang: "ar", preview: null, busy: false, resultMsg: ""
+  users: [], meta: {}, blocked: [], defaults: null, filter: "all", sort: "last", q: "",
+  picked: {}, type: "followup", lang: "ar", preview: null, busy: false, resultMsg: "",
+  editor: { subject: "", body: "" }, sampleUser: null
 };
 
 function fuKey(email) { return String(email || "").toLowerCase(); }
@@ -661,8 +678,10 @@ function paintFollowup(data) {
   FU_STATE.users = (data && data.users) || [];
   FU_STATE.meta = (data && data.meta) || {};
   FU_STATE.blocked = (data && data.blocked) || [];
+  FU_STATE.defaults = (data && data.defaults) || FU_STATE.defaults;
   FU_STATE.picked = {};
   FU_STATE.preview = null;
+  FU_STATE.sampleUser = null;
 
   var counts = fuCounts();
   var meta = FU_STATE.meta;
@@ -805,8 +824,13 @@ function fuPreview() {
   FU_STATE.busy = true;
   fuUpdateBulk();
   if (msg) { msg.className = "msg"; msg.textContent = t("loading"); }
-  api("fuPreview", { type: FU_STATE.type, lang: FU_STATE.lang, emails: emails }).then(function (data) {
+  FU_STATE.editor = fuEditorText();
+  api("fuPreview", {
+    type: FU_STATE.type, lang: FU_STATE.lang, emails: emails,
+    subject: FU_STATE.editor.subject, body: FU_STATE.editor.body
+  }).then(function (data) {
     FU_STATE.preview = data;
+    FU_STATE.sampleUser = fuSampleUser(data);
     if (msg) msg.textContent = "";
     el("fuPreviewBox").innerHTML = fuPreviewHtml(data);
     bindPreview();
@@ -818,6 +842,74 @@ function fuPreview() {
   });
 }
 
+/* ---- the editable text ------------------------------------------------ */
+
+function fuDraftKey() { return FU_STATE.type + ":" + FU_STATE.lang; }
+
+function fuDrafts() {
+  try { return JSON.parse(sessionStorage.getItem("ce.fu.drafts") || "{}"); }
+  catch (error) { return {}; }
+}
+
+function fuDefaultText() {
+  var all = FU_STATE.defaults || {};
+  var kind = all[FU_STATE.type] || {};
+  var text = kind[FU_STATE.lang] || {};
+  return { subject: String(text.subject || ""), body: String(text.body || "") };
+}
+
+/* An edit is kept per kind and language, so coming back to the tab in the
+   same session shows the same words. */
+function fuEditorText() {
+  var saved = fuDrafts()[fuDraftKey()];
+  if (saved && typeof saved.body === "string") {
+    return { subject: String(saved.subject || ""), body: String(saved.body) };
+  }
+  return fuDefaultText();
+}
+
+function fuSaveDraft() {
+  var all = fuDrafts();
+  all[fuDraftKey()] = { subject: FU_STATE.editor.subject, body: FU_STATE.editor.body };
+  try { sessionStorage.setItem("ce.fu.drafts", JSON.stringify(all)); }
+  catch (error) { /* private mode: the edit lives in memory for this page */ }
+}
+
+function fuRenderText(text, vars) {
+  var out = String(text == null ? "" : text).replace(/\{(\w+)\}/g, function (match, key) {
+    return vars && vars[key] !== undefined && vars[key] !== null ? String(vars[key]) : "";
+  });
+  return out.replace(/[ \t]+([،,.!])/g, "$1");
+}
+
+function fuSampleUser(data) {
+  var email = data && data.sample ? String(data.sample.email || "").toLowerCase() : "";
+  if (!email) return null;
+  for (var i = 0; i < FU_STATE.users.length; i++) {
+    if (String(FU_STATE.users[i].email).toLowerCase() === email) return FU_STATE.users[i];
+  }
+  return null;
+}
+
+function fuPaintSample() {
+  var box = el("fuSampleBox");
+  if (!box) return;
+  var user = FU_STATE.sampleUser;
+  var vars = user && user.vars ? user.vars[FU_STATE.lang] : {};
+  var dir = FU_STATE.lang === "ar" ? "rtl" : "ltr";
+  box.innerHTML = '<div class="subj">' + esc(t("fuSubject")) + ": " + esc(fuRenderText(FU_STATE.editor.subject, vars)) + "</div>" +
+    '<pre dir="' + dir + '">' + esc(fuRenderText(FU_STATE.editor.body, vars)) + "</pre>";
+  var who = el("fuSampleWho");
+  if (who) who.textContent = user ? user.email : "";
+}
+
+function fuStopWarning() {
+  var box = el("fuStopWarn");
+  if (!box) return;
+  var hasStop = String(FU_STATE.editor.body || "").toUpperCase().indexOf("STOP") > -1;
+  box.innerHTML = hasStop ? "" : '<p class="msg err">' + esc(t("fuNoStop")) + "</p>";
+}
+
 function fuReason(skip) {
   if (skip.reason === "no-email") return t("fuReasonNoEmail");
   if (skip.reason === "recent") return t("fuReasonRecent") + " (" + fuAgo(skip.days) + ")";
@@ -826,43 +918,79 @@ function fuReason(skip) {
 }
 
 function fuPreviewHtml(data) {
-  var sample = data.sample;
   var skipped = data.skipped || [];
+  var count = Number(data.count || 0);
+  var remaining = Number(data.remainingToday || 0);
+  var cap = Number(data.cap || 0);
+  var editor = FU_STATE.editor || fuDefaultText();
   var skippedHtml = skipped.length
     ? '<details><summary>' + esc(t("fuShowSkipped")) + " (" + skipped.length + ')</summary><ul class="fu-list">' +
       skipped.map(function (skip) {
         return "<li><span>" + esc(skip.email) + '</span><small>' + esc(fuReason(skip)) + "</small></li>";
       }).join("") + "</ul></details>"
     : "";
-  var room = Math.min(data.count || 0, data.remainingToday || 0);
-  var warn = room < (data.count || 0)
-    ? '<p class="msg err">' + esc(t("fuRemaining")) + ": " + esc(data.remainingToday || 0) + " / " + esc(data.cap || 0) + "</p>"
-    : "";
 
   return '<div class="section"><h3>' + esc(t("fuPreview")) + "</h3>" +
     '<div class="fu-sum">' +
-    "<span>" + esc(t("fuRecipients")) + ": <b>" + esc(data.count || 0) + "</b></span>" +
+    "<span>" + esc(t("fuRecipients")) + ": <b>" + esc(count) + "</b></span>" +
     "<span>" + esc(t("fuSkippedN")) + ": <b>" + skipped.length + "</b></span>" +
-    "<span>" + esc(t("fuRemaining")) + ": <b>" + esc(data.remainingToday || 0) + "</b> / " + esc(data.cap || 0) + "</span>" +
-    "</div>" + warn +
-    (sample
-      ? '<div class="fu-mail"><div class="subj">' + esc(t("fuSubject")) + ": " + esc(sample.subject) + '</div><pre dir="' + (data.lang === "ar" ? "rtl" : "ltr") + '">' + esc(sample.body) + "</pre></div>"
-      : '<div class="empty">' + esc(t("fuNothing")) + "</div>") +
-    (sample ? '<p class="fu-hint">' + esc(sample.email) + " · " + esc(t("fuAskConfirm")) + "</p>" : "") +
+    "<span>" + esc(t("fuRemaining")) + ": <b>" + esc(remaining) + "</b> / " + esc(cap) + "</span>" +
+    "</div>" +
+    (count > remaining ? '<p class="msg err">' + esc(t("fuOverCap")) + "</p>" : "") +
+    '<label class="field"><span>' + esc(t("fuSubject")) + '</span><input type="text" id="fuSubjectInput" value="' + esc(editor.subject) + '"></label>' +
+    '<label class="field"><span>' + esc(t("fuBodyLabel")) + '</span><textarea id="fuBodyInput" rows="16">' + esc(editor.body) + "</textarea></label>" +
+    '<p class="fu-hint">' + esc(t("fuTokensHint")) + "</p>" +
+    '<div class="acts"><button class="btn sm" id="fuRestore">' + esc(t("fuRestore")) + "</button></div>" +
+    '<div id="fuStopWarn"></div>' +
+    '<h3 style="margin:16px 0 8px">' + esc(t("fuSampleTitle")) + "</h3>" +
+    '<div class="fu-mail" id="fuSampleBox"></div>' +
+    '<p class="fu-hint" id="fuSampleWho"></p>' +
+    '<p class="fu-hint">' + esc(t("fuAskConfirm")) + "</p>" +
     skippedHtml +
     '<div class="acts">' +
-    '<button class="btn main" id="fuConfirm"' + (data.count ? "" : " disabled") + ">" + esc(t("fuConfirm")) + (data.count ? " (" + data.count + ")" : "") + "</button>" +
+    '<button class="btn main" id="fuConfirm"' + (count ? "" : " disabled") + ">" + esc(t("fuConfirm")) + (count ? " (" + count + ")" : "") + "</button>" +
     '<button class="btn" id="fuCancel">' + esc(t("fuCancel")) + "</button>" +
     "</div>" +
     '<div class="msg" id="fuSendMsg"></div></div>';
 }
 
 function bindPreview() {
+  var subject = el("fuSubjectInput");
+  var body = el("fuBodyInput");
+
+  function sync() {
+    FU_STATE.editor = {
+      subject: subject ? subject.value : FU_STATE.editor.subject,
+      body: body ? body.value : FU_STATE.editor.body
+    };
+    fuSaveDraft();
+    fuPaintSample();
+    fuStopWarning();
+  }
+
+  if (subject) subject.addEventListener("input", sync);
+  if (body) body.addEventListener("input", sync);
+
+  var restore = el("fuRestore");
+  if (restore) restore.addEventListener("click", function () {
+    var original = fuDefaultText();
+    FU_STATE.editor = { subject: original.subject, body: original.body };
+    if (subject) subject.value = original.subject;
+    if (body) body.value = original.body;
+    fuSaveDraft();
+    fuPaintSample();
+    fuStopWarning();
+  });
+
+  fuPaintSample();
+  fuStopWarning();
+
   var confirm = el("fuConfirm");
   if (confirm) confirm.addEventListener("click", fuSendNow);
   var cancel = el("fuCancel");
   if (cancel) cancel.addEventListener("click", function () {
     FU_STATE.preview = null;
+    FU_STATE.sampleUser = null;
     el("fuPreviewBox").innerHTML = "";
   });
 }
@@ -871,6 +999,16 @@ function fuSendNow() {
   if (FU_STATE.busy) return;
   var emails = fuPickedList();
   if (!emails.length) return;
+
+  var text = {
+    subject: String(FU_STATE.editor.subject || ""),
+    body: String(FU_STATE.editor.body || "")
+  };
+  if (!text.subject.trim()) {
+    var bulkMsg = el("fuBulkMsg");
+    if (bulkMsg) { bulkMsg.className = "msg err"; bulkMsg.textContent = t("fuNeedSubject"); }
+    return;
+  }
 
   var size = (FU_STATE.meta && FU_STATE.meta.batchMax) || 10;
   var chunks = [];
@@ -898,7 +1036,10 @@ function fuSendNow() {
     if (!chunks.length) { done(); return; }
     var chunk = chunks.shift();
     if (note) { note.className = "msg"; note.textContent = t("fuSending") + " " + total.sent + " / " + emails.length; }
-    api("fuSend", { type: FU_STATE.type, lang: FU_STATE.lang, emails: chunk }).then(function (data) {
+    api("fuSend", {
+      type: FU_STATE.type, lang: FU_STATE.lang, emails: chunk,
+      subject: text.subject, body: text.body
+    }).then(function (data) {
       total.sent += Number(data.sent || 0);
       total.failed = total.failed.concat(data.failed || []);
       total.skipped = total.skipped.concat(data.skipped || []);
