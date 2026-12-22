@@ -124,6 +124,8 @@ const I18N = (() => {
 
             "banner.session": "{topic} · {day} at {time}",
             "banner.join": "Details",
+            "banner.open": "Open",
+            "banner.close": "Dismiss",
 
             "suggest.title": "Your idea, built in",
             "suggest.lead": "Tell us what would make the app better. A missing feature, a word list, a lesson you wish existed.",
@@ -608,6 +610,8 @@ const I18N = (() => {
             "level.B2": "B2 upper",
             "level.C1": "C1 advanced",
 
+            "footer.privacy": "Privacy",
+            "footer.cookies": "Cookies",
             "footer.rights": "© 2026 Consistency English",
             "footer.contact": "Contact us"
         },
@@ -714,6 +718,8 @@ const I18N = (() => {
 
             "banner.session": "{topic} · {day} الساعة {time}",
             "banner.join": "التفاصيل",
+            "banner.open": "افتح",
+            "banner.close": "إغلاق",
 
             "suggest.title": "فكرتك تتحوّل ميزة",
             "suggest.lead": "قولنا إيه اللي هيخلي التطبيق أحسن. ميزة ناقصة، قائمة كلمات، درس نفسك فيه.",
@@ -1187,6 +1193,8 @@ const I18N = (() => {
             "level.B2": "B2 فوق المتوسط",
             "level.C1": "C1 متقدم",
 
+            "footer.privacy": "الخصوصية",
+            "footer.cookies": "ملفات الكوكيز",
             "footer.rights": "© 2026 Consistency English",
             "footer.contact": "تواصل معنا"
         }

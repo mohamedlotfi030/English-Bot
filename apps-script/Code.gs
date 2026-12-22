@@ -94,6 +94,7 @@ function setup() {
   var existing = rows(s).map(function (r) { return r.key; });
   if (existing.indexOf("announcement_text") === -1) s.appendRow(["announcement_text", ""]);
   if (existing.indexOf("announcement_on") === -1) s.appendRow(["announcement_on", "false"]);
+  if (existing.indexOf("announcement_link") === -1) s.appendRow(["announcement_link", ""]);
   return "ready";
 }
 
@@ -111,7 +112,8 @@ function doGet(e) {
     return json({
       ok: true,
       on: String(map.announcement_on).toLowerCase() === "true",
-      text: map.announcement_text || ""
+      text: map.announcement_text || "",
+      link: map.announcement_link || ""
     });
   }
 
@@ -171,11 +173,17 @@ function doPost(e) {
 
   if (action === "announcementGet") {
     var map = settingsMap();
-    return json({ ok: true, on: String(map.announcement_on).toLowerCase() === "true", text: map.announcement_text || "" });
+    return json({
+      ok: true,
+      on: String(map.announcement_on).toLowerCase() === "true",
+      text: map.announcement_text || "",
+      link: map.announcement_link || ""
+    });
   }
 
   if (action === "announcementSet") {
     setSetting("announcement_text", body.text || "");
+    setSetting("announcement_link", body.link || "");
     setSetting("announcement_on", body.on ? "true" : "false");
     return json({ ok: true });
   }

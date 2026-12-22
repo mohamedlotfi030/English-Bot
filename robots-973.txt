@@ -1,5 +1,0 @@
-User-agent: *
-Allow: /
-Disallow: /admin.html
-
-Sitemap: https://mohamedlotfi030.github.io/English-Bot/sitemap.xml

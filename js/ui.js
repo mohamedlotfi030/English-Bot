@@ -20,11 +20,11 @@ const UI = (() => {
 
         "placement", "contact", "support", "settings",
 
-        "sessions", "suggestions", "profile", "report", "admin"
+        "sessions", "suggestions", "profile", "report"
 
     ];
 
-    const VERSION = "9.7.2";
+    const VERSION = "9.7.3";
 
     let currentPage = "home";
 
@@ -55,6 +55,14 @@ const UI = (() => {
     function applyLanguage() {
 
         I18N.apply();
+
+        const privacyLink = document.querySelector('.footer a[href*="privacy.html"]');
+
+        if (privacyLink) privacyLink.textContent = t("footer.privacy");
+
+        const cookiesLink = document.querySelector('.footer a[href*="cookies.html"]');
+
+        if (cookiesLink) cookiesLink.textContent = t("footer.cookies");
 
         if (typeof refreshSessionBanner === "function") refreshSessionBanner();
 
@@ -168,7 +176,6 @@ const UI = (() => {
 
         addNavItem(menu, "profile", "fa-user", "settings");
 
-        addNavItem(menu, "admin", "fa-lock", "profile");
 
         // Keep the version stamp honest even when index.html is older.
         const stamp = document.querySelector(".sidebar-footer small");
@@ -202,6 +209,27 @@ const UI = (() => {
                 if (overlay) overlay.classList.toggle("active");
 
             });
+
+        }
+
+        // The privacy and cookies pages sit outside the app; the footer links to them.
+        const footer = document.querySelector(".footer");
+
+        if (footer && !footer.querySelector('a[href*="privacy.html"]')) {
+
+            const row = document.createElement("p");
+
+            row.className = "footer-legal";
+
+            row.innerHTML =
+
+                '<a class="footer-link" href="./privacy.html">' + escapeHtml(t("footer.privacy")) + "</a>" +
+
+                '<span aria-hidden="true"> · </span>' +
+
+                '<a class="footer-link" href="./cookies.html">' + escapeHtml(t("footer.cookies")) + "</a>";
+
+            footer.appendChild(row);
 
         }
 
@@ -513,8 +541,6 @@ const UI = (() => {
             case "profile": renderProfile(content); break;
 
             case "report": renderReport(content); break;
-
-            case "admin": renderAdmin(content); break;
 
             default: renderHome(content);
 
@@ -1938,9 +1964,28 @@ const UI = (() => {
 
     }
 
-    /* The bar at the top of every page: an announcement, the next
-       session, or both. It is removed entirely when neither exists. */
+    /* The bar at the top of every page: the announcement, the next
+       session, or both. A visitor can dismiss the announcement; the
+       dismissal sticks for that exact text, so a new text shows again. */
     let announcementCache = { at: 0, data: null };
+
+    const BANNER_KEY = "eb.banner.dismissed";
+
+    function bannerDismissed(text) {
+
+        try { return localStorage.getItem(BANNER_KEY) === String(text || ""); }
+
+        catch (error) { return false; }
+
+    }
+
+    function dismissBanner(text) {
+
+        try { localStorage.setItem(BANNER_KEY, String(text || "")); }
+
+        catch (error) { /* private mode: the bar simply stays */ }
+
+    }
 
     async function readAnnouncement() {
 
@@ -1966,13 +2011,44 @@ const UI = (() => {
 
     }
 
+    /* Several things ask for the bar at once when a page starts
+       (init, navigation, a language switch). Without this guard each
+       call builds its own bar and the page shows two, so one refresh
+       runs at a time and a request that arrives meanwhile reruns after. */
+    let bannerBusy = false;
+
+    let bannerQueued = false;
+
     async function refreshSessionBanner() {
+
+        if (bannerBusy) { bannerQueued = true; return; }
+
+        bannerBusy = true;
+
+        try { await renderSessionBanner(); }
+
+        catch (error) { /* the bar is optional; never break the page for it */ }
+
+        finally {
+
+            bannerBusy = false;
+
+            if (bannerQueued) { bannerQueued = false; refreshSessionBanner(); }
+
+        }
+
+    }
+
+    async function renderSessionBanner() {
 
         const main = document.querySelector(".main");
 
         if (!main) return;
 
         const config = window.EB_CONFIG || {};
+
+        // A bar left over from an earlier render is dropped, so only one stays.
+        document.querySelectorAll("#sessionBanner").forEach((node, index) => { if (index > 0) node.remove(); });
 
         let banner = el("sessionBanner");
 
@@ -1996,9 +2072,18 @@ const UI = (() => {
 
         const ann = await readAnnouncement();
 
-        const annOn = Boolean(ann && ann.on && String(ann.text || "").trim());
+        const annText = String((ann && ann.text) || "").trim();
 
-        if (!soon && !annOn) { if (banner) banner.remove(); return; }
+        const annOn = Boolean(ann && ann.on && annText) && !bannerDismissed(annText);
+
+        const annLink = String((ann && ann.link) || "").trim();
+
+        if (!soon && !annOn) {
+
+            document.querySelectorAll("#sessionBanner").forEach(node => node.remove());
+
+            return;
+        }
 
         if (!banner) {
 
@@ -2016,7 +2101,15 @@ const UI = (() => {
 
         if (annOn) {
 
-            parts.push(`<span class="session-banner-ann"><i class="fa-solid fa-bullhorn" aria-hidden="true"></i> ${escapeHtml(String(ann.text).trim())}</span>`);
+            const link = annLink
+
+                ? `<a class="session-banner-cta" href="${escapeHtml(annLink)}" target="_blank" rel="noopener">${escapeHtml(t("banner.open"))}</a>`
+
+                : "";
+
+            parts.push(`<span class="session-banner-ann"><i class="fa-solid fa-bullhorn" aria-hidden="true"></i> ${escapeHtml(annText)}${link}</span>`);
+
+            parts.push(`<button class="session-banner-close" id="bannerClose" type="button" aria-label="${escapeHtml(t("banner.close"))}">×</button>`);
 
         }
 
@@ -2033,6 +2126,16 @@ const UI = (() => {
         const go = el("sessionBannerGo");
 
         if (go) go.addEventListener("click", () => loadPage("sessions"));
+
+        const close = el("bannerClose");
+
+        if (close) close.addEventListener("click", () => {
+
+            dismissBanner(annText);
+
+            refreshSessionBanner();
+
+        });
 
     }
 
@@ -3237,6 +3340,16 @@ const UI = (() => {
     ====================================================== */
 
     function init() {
+
+        // The admin panel lives on its own page now; an old #admin
+        // link still lands there instead of a dead route.
+        if (String(location.hash || "").replace(/^#\/?/, "") === "admin") {
+
+            location.replace("./admin.html");
+
+            return;
+
+        }
 
         I18N.load();
 
