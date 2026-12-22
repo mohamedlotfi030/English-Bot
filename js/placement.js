@@ -1697,6 +1697,10 @@ const Placement = (() => {
         // words come from this level and the one above it.
         if (typeof saveLevelResult === "function") saveLevelResult(score.level);
 
+        // The level belongs to the Google account, so the quiz and the
+        // daily words follow the learner onto another device.
+        if (window.AccountLevel) AccountLevel.saveLevel(score.level, score.right);
+
         renderResult(score);
 
     }

@@ -124,11 +124,27 @@ const DailyQuiz = (() => {
         return String(item.ar || "").trim();
     }
 
-    function learnerLevels() {
+    /* The account's level when one is given, the device's otherwise. */
+    function levelsFor(level) {
 
-        const result = (typeof getLevelResult === "function") ? getLevelResult() : null;
+        const clean = String(level || "").toUpperCase();
 
-        const pick = result && LEVELS.indexOf(result.pick) > -1 ? result.pick : "A1";
+        const pick = LEVELS.indexOf(clean) > -1 ? clean : "";
+
+        if (!pick) {
+
+            const result = (typeof getLevelResult === "function") ? getLevelResult() : null;
+
+            const saved = result && LEVELS.indexOf(result.pick) > -1 ? result.pick : "A1";
+
+            const index = LEVELS.indexOf(saved);
+
+            const list = [saved];
+
+            if (index > -1 && LEVELS[index + 1]) list.push(LEVELS[index + 1]);
+
+            return list;
+        }
 
         const index = LEVELS.indexOf(pick);
 
@@ -139,23 +155,41 @@ const DailyQuiz = (() => {
         return list;
     }
 
-    function levelPool() {
+    /* The learner's level first, then the nearest levels that still
+       carry an Arabic meaning, so a B1 learner is never handed an
+       empty quiz by a thin meaning table. */
+    function levelOrder(level) {
+
+        const chosen = levelsFor(level);
+
+        const base = LEVELS.indexOf(chosen[0]);
+
+        const rest = LEVELS.filter(item => chosen.indexOf(item) === -1);
+
+        rest.sort((a, b) => Math.abs(LEVELS.indexOf(a) - base) - Math.abs(LEVELS.indexOf(b) - base));
+
+        return chosen.concat(rest);
+    }
+
+    function levelPool(level) {
 
         const table = (window.VOCAB_DATA && window.VOCAB_DATA.levels) || {};
 
-        const levels = learnerLevels();
-
         const out = [];
 
-        levels.forEach(level => {
+        const order = levelOrder(level);
 
-            (table[level] || []).forEach(item => {
+        for (let i = 0; i < order.length; i += 1) {
+
+            (table[order[i]] || []).forEach(item => {
 
                 const word = item[0];
 
                 if (out.indexOf(word) === -1 && meaningOf(word)) out.push(word);
             });
-        });
+
+            if (out.length >= COUNT * 4) break;
+        }
 
         return out;
     }
@@ -177,13 +211,13 @@ const DailyQuiz = (() => {
     }
 
     /* The five of the day: same list for every visitor, new at midnight. */
-    function questionsFor(date) {
+    function questionsFor(date, level) {
 
         const key = dayKey(date);
 
-        const random = randomFrom(hashSeed(key + "|" + SEED_SALT));
+        const random = randomFrom(hashSeed(key + "|" + SEED_SALT + "|" + (level || "")));
 
-        const words = shuffled(levelPool(), random).slice(0, COUNT);
+        const words = shuffled(levelPool(level), random).slice(0, COUNT);
 
         const meanings = meaningPool();
 
@@ -214,7 +248,7 @@ const DailyQuiz = (() => {
 
         const key = dayKey();
 
-        const questions = questionsFor();
+        const questions = questionsFor(undefined, opts.level);
 
         const done = todayResult();
 

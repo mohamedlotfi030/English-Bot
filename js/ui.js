@@ -24,7 +24,7 @@ const UI = (() => {
 
     ];
 
-    const VERSION = "9.8.3";
+    const VERSION = "9.8.4";
 
     let currentPage = "home";
 
@@ -224,6 +224,16 @@ const UI = (() => {
         paintAccountButton();
 
         document.addEventListener("eb:auth", paintAccountButton);
+
+        document.addEventListener("eb:auth", () => {
+
+            if (currentPage === "profile") {
+
+                const page = el("content");
+
+                if (page) renderProfile(page);
+            }
+        });
 
 
         // Keep the version stamp honest even when index.html is older.
@@ -2702,6 +2712,80 @@ const UI = (() => {
         });
     }
 
+    /* The daily quiz belongs to the account: sign in, then the level
+       comes from the account, and a device that has never tested is
+       sent to the placement test. */
+    function mountDailyCard(host) {
+
+        if (!host || typeof DailyQuiz === "undefined" || !DailyQuiz) return;
+
+        const signedIn = Boolean(window.Auth && Auth.current && Auth.current());
+
+        const refresh = () => { const page = el("content"); if (page) renderProfile(page); };
+
+        if (!signedIn) {
+
+            host.innerHTML = `
+                <p class="hint">${escapeHtml(t("profile.quiz_signin"))}</p>
+                <div id="dailySignIn" class="daily-signin"></div>
+            `;
+
+            if (window.Auth && Auth.renderButton) Auth.renderButton(el("dailySignIn")).catch(() => null);
+
+            return;
+        }
+
+        host.innerHTML = '<p class="hint">' + escapeHtml(t("profile.quiz_loading")) + "</p>";
+
+        const useDeviceLevel = () => {
+
+            const local = (typeof AccountLevel !== "undefined" && AccountLevel.local) ? AccountLevel.local() : null;
+
+            if (local) { DailyQuiz.mount(host, { level: local.pick, onFinish: refresh }); return; }
+
+            const device = (typeof getLevelResult === "function") ? getLevelResult() : null;
+
+            if (device) { DailyQuiz.mount(host, { onFinish: refresh }); return; }
+
+            levelPrompt(host);
+        };
+
+        if (typeof AccountLevel === "undefined" || !AccountLevel) { useDeviceLevel(); return; }
+
+        AccountLevel.fetchLevel().then(result => {
+
+            if (!el("profileDailyQuiz")) return;
+
+            if (result.status === "ok" && result.value) {
+
+                DailyQuiz.mount(host, { level: result.value.pick, onFinish: refresh });
+
+                return;
+            }
+
+            if (result.status === "none") { levelPrompt(host); return; }
+
+            // The account could not be read right now: the device keeps it working.
+            useDeviceLevel();
+
+        }).catch(() => { if (el("profileDailyQuiz")) useDeviceLevel(); });
+    }
+
+    function levelPrompt(host) {
+
+        host.innerHTML = `
+            <p class="hint">${escapeHtml(t("profile.quiz_level_needed"))}</p>
+            <p class="hint">${escapeHtml(t("profile.quiz_level_hint"))}</p>
+            <button class="btn btn-primary" id="dailyGoPlacement" type="button">
+                <i class="fa-solid fa-ranking-star" aria-hidden="true"></i> ${escapeHtml(t("profile.quiz_level_btn"))}
+            </button>
+        `;
+
+        const button = el("dailyGoPlacement");
+
+        if (button) button.addEventListener("click", () => loadPage("placement"));
+    }
+
     /* The best five-question day, straight from the activity record. */
     function bestQuizText() {
 
@@ -2756,13 +2840,7 @@ const UI = (() => {
 
         `;
 
-        if (typeof DailyQuiz !== "undefined" && DailyQuiz) {
-
-            DailyQuiz.mount(el("profileDailyQuiz"), {
-
-                onFinish: () => { const host = el("content"); if (host) renderProfile(host); }
-            });
-        }
+        mountDailyCard(el("profileDailyQuiz"));
     }
 
     function paintProfileSection(content) {
