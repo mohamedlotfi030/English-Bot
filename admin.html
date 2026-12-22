@@ -538,8 +538,9 @@ function loadTab(tab) {
     return;
   }
 
-  fetch(API + "?action=sessions", { cache: "no-store" })
-    .then(function (r) { return r.json(); })
+  // sessionsFull, not the public list: only the admin copy carries the
+  // join link, and the public one deliberately does not.
+  api("sessionsFull")
     .then(function (data) {
       var list = (data && data.sessions) || [];
       if (tab === "registrations") paintRegistrations(list);
