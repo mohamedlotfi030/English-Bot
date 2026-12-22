@@ -5798,35 +5798,6 @@ body.light .logo .logo-mark--light{ display:block; }
 
 /* ---------- Session banner ---------- */
 
-.session-banner{
-    display:flex;
-    align-items:center;
-    gap:12px;
-    flex-wrap:wrap;
-    margin:0 0 16px;
-    padding:12px 16px;
-    border-radius:14px;
-    background:color-mix(in srgb, var(--primary) 14%, transparent);
-    border:1px solid color-mix(in srgb, var(--primary) 35%, transparent);
-    font-size:14px;
-}
-
-.session-banner i{
-    color:var(--primary);
-}
-
-.session-banner-link{
-    margin-inline-start:auto;
-    border:none;
-    background:var(--primary);
-    color:#04121a;
-    font-weight:700;
-    font-size:13px;
-    padding:7px 14px;
-    border-radius:10px;
-    cursor:pointer;
-}
-
 /* ---------- Live sessions ---------- */
 
 .session-actions{
@@ -6163,6 +6134,12 @@ body.light .logo .logo-mark--light{ display:block; }
 
 /* ---------- Announcement / session bar ---------- */
 
+/* The bar reads as a calm surface with an accent edge, not a slab of
+   colour: the text keeps the theme's own full contrast (15:1 or better
+   in every theme), the actions sit on the accent with the accent's own
+   contrast colour (5.2:1 or better), and the icons take the accent so
+   they never disappear into the background. */
+
 .session-banner{
     display:flex;
     align-items:center;
@@ -6171,15 +6148,16 @@ body.light .logo .logo-mark--light{ display:block; }
     margin:0 0 18px;
     padding:14px 18px;
     border-radius:14px;
-    background:var(--primary);
-    color:var(--primary-contrast);
-    border:1px solid transparent;
-    box-shadow:0 10px 24px rgba(0,0,0,.18);
+    background:var(--surface);
+    color:var(--text);
+    border:1px solid var(--border-strong);
+    border-inline-start:4px solid var(--primary);
+    box-shadow:var(--shadow);
     font-size:15px;
     font-weight:600;
 }
 
-.session-banner i{ opacity:.85; }
+.session-banner i{ color:var(--primary); opacity:1; }
 
 .session-banner-ann{
     display:flex;
@@ -6189,48 +6167,45 @@ body.light .logo .logo-mark--light{ display:block; }
     flex:1 1 320px;
 }
 
-.session-banner-cta{
-    background:var(--primary-contrast);
-    color:var(--primary);
+.session-banner-cta,
+.session-banner-link{
+    background:var(--primary);
+    color:var(--primary-contrast);
+    border:1px solid var(--primary);
     border-radius:999px;
-    padding:5px 14px;
+    padding:7px 16px;
     font-size:13.5px;
     font-weight:700;
     text-decoration:none;
     white-space:nowrap;
+    cursor:pointer;
+}
+
+.session-banner-cta:hover,
+.session-banner-link:hover{
+    background:var(--primary-hover);
+    border-color:var(--primary-hover);
 }
 
 .session-banner-close{
     margin-inline-start:auto;
     background:transparent;
     border:none;
-    color:inherit;
+    color:var(--text-muted);
     font-size:20px;
     line-height:1;
     cursor:pointer;
-    opacity:.75;
-    padding:0 4px;
+    padding:0 6px;
 }
 
-.session-banner-close:hover{ opacity:1; }
+.session-banner-close:hover{ color:var(--text); }
 
 .session-banner-next{
     display:flex;
     align-items:center;
     gap:8px;
-    opacity:.9;
+    color:var(--text-muted);
     font-weight:500;
-}
-
-.session-banner-link{
-    background:var(--primary-contrast);
-    color:var(--primary);
-    border:none;
-    border-radius:999px;
-    padding:7px 16px;
-    font-weight:700;
-    font-size:13.5px;
-    cursor:pointer;
 }
 
 @media (max-width:640px){
