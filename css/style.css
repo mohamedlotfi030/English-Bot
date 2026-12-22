@@ -409,34 +409,6 @@ nav{
 
 }
 
-.header-support{
-
-    padding:7px 14px;
-
-    border-radius:999px;
-
-    background:color-mix(in srgb, var(--primary) 14%, transparent);
-
-    color:var(--primary);
-
-    font-size:13px;
-
-    font-weight:700;
-
-    text-decoration:none;
-
-    white-space:nowrap;
-
-    line-height:1;
-
-}
-
-.header-support:hover{
-
-    background:color-mix(in srgb, var(--primary) 22%, transparent);
-
-}
-
 /* ==========================================================
    Header Buttons
 ========================================================== */
@@ -5714,6 +5686,36 @@ body.light .logo .logo-mark--light{ display:block; }
     font-size:17px;
     font-weight:600;
     margin:6px 0 4px;
+}
+
+.support-free{
+
+    margin:16px 0 4px;
+
+    padding:14px 16px;
+
+    border-radius:14px;
+
+    border:1px solid var(--primary);
+
+    background:color-mix(in srgb, var(--primary) 10%, transparent);
+
+    display:grid;
+
+    gap:6px;
+
+}
+
+.support-free p{
+
+    margin:0;
+
+    font-size:14.5px;
+
+    font-weight:600;
+
+    color:var(--primary);
+
 }
 
 .support-row{

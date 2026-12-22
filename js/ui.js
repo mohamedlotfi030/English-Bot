@@ -24,7 +24,7 @@ const UI = (() => {
 
     ];
 
-    const VERSION = "9.8.6";
+    const VERSION = "9.8.8";
 
     let currentPage = "home";
 
@@ -258,20 +258,6 @@ const UI = (() => {
             });
 
         });
-
-        // The header keeps "support us" in sight, without adding a
-        // seventh item to the menu.
-        const headerSupport = el("headerSupport");
-
-        if (headerSupport) {
-
-            headerSupport.addEventListener("click", event => {
-
-                event.preventDefault();
-
-                loadPage("support");
-            });
-        }
 
         // The account button in the header opens the profile.
         const accountBtn = el("accountBtn");
@@ -1849,6 +1835,14 @@ const UI = (() => {
                 <p class="support-lead">${escapeHtml(t("support.lead"))}</p>
 
                 <p class="hint">${escapeHtml(t("support.note"))}</p>
+
+                <div class="support-free">
+
+                    <p lang="ar">الموقع وكل حاجة فيه مجاني بالكامل. الدعم اختياري — بس لو حاب تساعدنا نكمل.</p>
+
+                    <p lang="en">Everything here is completely free. Supporting is optional — only if you want to help keep it running.</p>
+
+                </div>
 
                 <div class="support-row">
 
