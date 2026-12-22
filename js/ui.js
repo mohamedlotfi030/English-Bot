@@ -24,7 +24,7 @@ const UI = (() => {
 
     ];
 
-    const VERSION = "9.8.11";
+    const VERSION = "9.8.14";
 
     let currentPage = "home";
 
@@ -263,8 +263,11 @@ const UI = (() => {
 
             item.addEventListener("click", () => {
 
-                // The books page is its own document, outside the app shell.
+                // The books and phonics pages are their own documents,
+                // outside the app shell.
                 if (item.dataset.page === "books") { location.href = "./books.html"; return; }
+
+                if (item.dataset.page === "phonetics") { location.href = "./phonetics.html"; return; }
 
                 loadPage(item.dataset.page);
             });
