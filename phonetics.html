@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+<title>Phonics — Consistency English</title>
+
+<meta name="description"
+      content="نطق تركيبات الحروف الإنجليزية بالعربي: sh, ch, th, wh, ph, ea, oo, ai, ar, st, nd وأكتر من 50 صوت، مع خطوات النطق وثلاث كلمات لكل صوت وزرار سماع لكل واحد.">
+
+<meta name="keywords"
+      content="الصوتيات, نطق الحروف الإنجليزية, تركيبات الحروف, phonics, digraphs, تعلم النطق بالعربي, sh ch th wh ph">
+
+<meta name="author" content="A.S.I">
+
+<meta name="theme-color" content="#0A1119">
+
+<meta name="robots" content="index, follow">
+
+<link rel="canonical" href="https://mohamedlotfi030.github.io/English-Bot/phonetics.html">
+
+<meta property="og:type" content="website">
+
+<meta property="og:title" content="Phonics — Consistency English">
+
+<meta property="og:description"
+      content="Hear every English letter combination, see how the mouth makes it, and learn three words with it.">
+
+<meta property="og:url" content="https://mohamedlotfi030.github.io/English-Bot/phonetics.html">
+
+<meta property="og:image" content="https://mohamedlotfi030.github.io/English-Bot/assets/og-cover.png">
+
+<link rel="icon" href="./assets/favicon.ico" sizes="any">
+
+<link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
+
+<link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png">
+
+<link rel="icon" type="image/png" sizes="192x192" href="./assets/favicon-192.png">
+
+<link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet">
+
+<link rel="stylesheet" href="./css/themes.css?v=9.8.14">
+
+<link rel="stylesheet" href="./css/phonetics.css?v=9.8.14">
+
+<script>
+/* Follow the choices the learner already made in the app: the light or
+   dark theme, the accent colour and the interface language. This runs
+   before the first paint so the page never flashes the wrong colours. */
+(function () {
+    try {
+        var saved = JSON.parse(localStorage.getItem("englishbot_settings") || "{}") || {};
+        if (saved.theme === "light") document.documentElement.setAttribute("data-ph-light", "1");
+        if (saved.accent && saved.accent !== "blue") {
+            document.documentElement.setAttribute("data-accent", saved.accent);
+        }
+    } catch (error) { /* first visit */ }
+
+    try {
+        var lang = JSON.parse(localStorage.getItem("englishbot_lang") || '"en"');
+        if (lang === "ar") {
+            document.documentElement.lang = "ar";
+            document.documentElement.dir = "rtl";
+        }
+    } catch (error) { /* keep English */ }
+})();
+</script>
+
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "LearningResource",
+    "name": "Phonics — Consistency English",
+    "url": "https://mohamedlotfi030.github.io/English-Bot/phonetics.html",
+    "description": "English letter combinations with the Arabic pronunciation, the mouth steps, three example words and a play button for each sound.",
+    "inLanguage": ["ar", "en"],
+    "learningResourceType": "Reference",
+    "educationalLevel": "Beginner",
+    "isAccessibleForFree": true,
+    "teaches": "English phonics: digraphs, vowel teams, r-controlled vowels and common word endings",
+    "publisher": {
+        "@type": "Organization",
+        "name": "A.S.I",
+        "url": "https://mohamedlotfi030.github.io/English-Bot/"
+    }
+}
+</script>
+
+</head>
+
+<body>
+
+<script>
+/* The light theme is a class on <body>, which does not exist yet when the
+   head runs, so it is applied here, before the first paint. */
+(function () {
+    if (document.documentElement.getAttribute("data-ph-light") !== "1") return;
+    document.body.classList.add("light");
+})();
+</script>
+
+<div class="phonetics-page">
+
+    <!-- =========================
+         Top bar
+    ========================== -->
+
+    <header class="ph-top">
+
+        <a class="ph-brand" href="./" id="brandLink">
+
+            <img class="logo-mark logo-mark--dark" src="./assets/ASI-logo.svg" alt="Consistency English" width="40" height="40">
+
+            <img class="logo-mark logo-mark--light" src="./assets/ASI-logo-light.svg" alt="" aria-hidden="true" width="40" height="40">
+
+            <span>
+
+                <span class="ph-brand-name" lang="en">Consistency English</span>
+
+                <small id="brandTag">Phonics</small>
+
+            </span>
+
+        </a>
+
+        <div class="ph-actions">
+
+            <button class="ph-icon-btn" id="langBtn" type="button" aria-label="Switch language" title="Switch language">ع</button>
+
+            <button class="ph-icon-btn" id="themeBtn" type="button" aria-label="Switch theme" title="Switch theme"></button>
+
+            <a class="ph-icon-btn" id="backLink" href="./" aria-label="Back to the app" title="Back to the app"></a>
+
+        </div>
+
+    </header>
+
+    <!-- =========================
+         Intro
+    ========================== -->
+
+    <main>
+
+        <section class="ph-hero">
+
+            <h1 id="pageTitle">Phonics</h1>
+
+            <p id="pageLead"></p>
+
+            <p class="ph-hint" id="pageHint"></p>
+
+            <p class="ph-count" id="pageCount"></p>
+
+        </section>
+
+        <div class="ph-tools">
+
+            <div class="ph-search">
+
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+
+                    <circle cx="11" cy="11" r="7"></circle>
+
+                    <line x1="20" y1="20" x2="16.5" y2="16.5"></line>
+
+                </svg>
+
+                <input id="search" type="search" autocomplete="off" spellcheck="false" aria-label="Search">
+
+            </div>
+
+            <div class="ph-filters" id="filters"></div>
+
+        </div>
+
+        <p class="ph-notice" id="noSpeech" hidden></p>
+
+        <div id="groups"></div>
+
+        <p class="ph-empty" id="empty" hidden></p>
+
+        <noscript>
+
+            <div class="ph-noscript">
+
+                <p><b>The interactive cards need JavaScript.</b> Every combination on this page is listed here as text: sh, ch, th, wh, ph, kn, wr, qu, gh, ck, ng, nk, tch, dge, mb, ea, ee, oo, ai, ay, oa, ow, ou, oi, oy, au, aw, ew, ie, igh, ar, er, ir, or, ur, st, nd, nt, mp, sk, ld, lf, lk, ft, ct, pt, rd, rk, rm, rn, rt, sp, lt.</p>
+
+                <p>كل تركيبة في الصفحة ليها النطق بالعربي، وخطوات النطق، وثلاث كلمات. الصفحة محتاجة JavaScript عشان تظهر وتشتغل أزرار السماع.</p>
+
+            </div>
+
+        </noscript>
+
+    </main>
+
+    <footer class="ph-footer">
+
+        <span id="footerText">© 2026 Consistency English</span>
+
+        <a href="./" id="footerBack">Back to the app</a>
+
+    </footer>
+
+</div>
+
+<script src="./js/phonetics.js?v=9.8.14"></script>
+
+</body>
+
+</html>
