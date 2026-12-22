@@ -26,7 +26,8 @@
 
         en: {
 
-            title: "Phonics",
+            title: "English phonics: letter combinations",
+            seoTitle: "English phonics: letter combinations with Arabic pronunciation",
             brandTag: "Phonics",
             lead: "Every letter combination, the sound it makes, how to say it, and three words to practise it.",
             hint: "The play buttons use the voice built into your browser, so the accent can differ a little from phone to phone.",
@@ -59,7 +60,8 @@
 
         ar: {
 
-            title: "الصوتيات",
+            title: "نطق الحروف الإنجليزية المركبة",
+            seoTitle: "نطق الحروف الإنجليزية المركبة بالعربي",
             brandTag: "الصوتيات",
             lead: "كل تركيبة حروف بنطقها، وإزاي تطلع من بقك، وثلاث كلمات تتمرن عليها.",
             hint: "أزرار السماع بتستخدم الصوت الموجود في متصفحك، فالنطق ممكن يختلف شوية من موبايل لموبايل.",
@@ -843,7 +845,7 @@
 
         document.body.classList.toggle("lang-ar", state.lang === "ar");
 
-        document.title = t("title") + " — Consistency English";
+        document.title = t("seoTitle") + " — Consistency English";
 
         el("brandTag").textContent = t("brandTag");
 
