@@ -6065,6 +6065,139 @@ body.light .logo .logo-mark--light{ display:block; }
     gap:8px;
 }
 
+/* ---------- Daily quiz (five a day) ---------- */
+
+.dq-progress{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    font-size:13.5px;
+    color:var(--text-light);
+    margin-bottom:14px;
+}
+
+.dq-dots{
+    display:flex;
+    gap:6px;
+}
+
+.dq-dots i{
+    width:9px;
+    height:9px;
+    border-radius:50%;
+    background:var(--border);
+    display:block;
+}
+
+.dq-dots i.done{
+    background:var(--primary);
+}
+
+.dq-dots i.now{
+    background:var(--primary);
+    transform:scale(1.25);
+}
+
+.dq-word{
+    font-size:30px;
+    font-weight:700;
+    margin:0 0 6px;
+    text-align:center;
+    color:var(--primary);
+}
+
+.dq-options{
+    display:grid;
+    gap:10px;
+    margin:14px 0 8px;
+}
+
+.dq-option{
+    padding:13px 16px;
+    border-radius:14px;
+    border:1px solid var(--border);
+    background:var(--surface-2);
+    color:inherit;
+    font:inherit;
+    font-size:15px;
+    cursor:pointer;
+    text-align:start;
+    transition:border-color .15s ease, background .15s ease;
+}
+
+.dq-option:hover:not(:disabled){
+    border-color:var(--primary);
+}
+
+.dq-option:disabled{
+    cursor:default;
+}
+
+.dq-option.correct{
+    border-color:var(--primary);
+    background:color-mix(in srgb, var(--primary) 16%, transparent);
+    font-weight:600;
+}
+
+.dq-option.wrong{
+    border-color:#c0392b;
+    background:color-mix(in srgb, #c0392b 14%, transparent);
+}
+
+.dq-feedback{
+    min-height:22px;
+    margin:6px 0 0;
+    font-size:14px;
+}
+
+.dq-feedback.is-correct{
+    color:var(--primary);
+}
+
+.dq-feedback.is-wrong{
+    color:#c0392b;
+}
+
+.dq-done{
+    text-align:center;
+}
+
+.dq-score{
+    font-size:34px;
+    margin:6px 0 2px;
+    color:var(--primary);
+}
+
+.dq-review{
+    list-style:none;
+    margin:14px 0;
+    padding:0;
+    display:grid;
+    gap:8px;
+    text-align:start;
+}
+
+.dq-review li{
+    display:flex;
+    align-items:baseline;
+    gap:8px;
+}
+
+.dq-mark{
+    width:18px;
+    text-align:center;
+    font-weight:700;
+}
+
+.dq-mark.ok{
+    color:#1e7d4f;
+}
+
+.dq-mark.no{
+    color:#c0392b;
+}
+
 /* ---------- Weekly report ---------- */
 
 .report-list{

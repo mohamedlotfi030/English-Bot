@@ -267,33 +267,13 @@ body.light[data-accent="teal"], html[data-accent="teal"] body.light{
    top of text, and fixed so it does not travel with the scroll.
 ========================================================== */
 
+/* The faint ladder mark used to be painted behind the main column.
+   On a finished page it read as a stray pale box sitting on the
+   cards, so it is gone: the logo lives in the sidebar only. */
+
 .main{
 
-    background-image:url("../assets/ASI-watermark.svg");
-
-    background-repeat:no-repeat;
-
-    background-position:center 45%;
-
-    background-size:min(34vw, 340px);
-
-    background-attachment:fixed;
-}
-
-body.light .main{
-
-    background-image:url("../assets/ASI-watermark.svg");
-
-    background-blend-mode:multiply;
-}
-
-/* On a phone it would sit under the words, so it is left out. */
-@media (max-width:640px){
-
-    .main{
-
-        background-image:none;
-    }
+    background-image:none;
 }
 
 /* Accent swatches in Settings */

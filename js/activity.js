@@ -222,6 +222,62 @@ const Activity = (() => {
     }
 
     /* The words that keep coming back as mistakes, worst first. */
+    /* ---------- the daily quiz ---------- */
+
+    /* One result per day: the score of the five, and which ones missed. */
+    function daily(score, total, answers) {
+
+        const data = read();
+
+        const key = dayKey();
+
+        if (!data.days[key]) data.days[key] = { seen: [], searched: [], wrong: [] };
+
+        data.days[key].daily = {
+
+            score: Number(score) || 0,
+
+            total: Number(total) || 0,
+
+            at: new Date().toISOString(),
+
+            answers: Array.isArray(answers) ? answers.map(item => ({ word: item.word, ok: !!item.ok })) : []
+        };
+
+        trimDays(data);
+
+        return write(data);
+    }
+
+    function dailyResult(key) {
+
+        const day = read().days[key || dayKey()];
+
+        return (day && day.daily) ? day.daily : null;
+    }
+
+    /* The best five-question score so far, as a fraction. */
+    function bestDaily() {
+
+        const days = read().days;
+
+        let best = null;
+
+        Object.keys(days).forEach(key => {
+
+            const item = days[key].daily;
+
+            if (!item || !item.total) return;
+
+            if (!best || (item.score / item.total) > (best.score / best.total)) {
+
+                best = { score: item.score, total: item.total, day: key };
+            }
+        });
+
+        return best;
+    }
+
     function mistakes(limit) {
 
         const data = read();
@@ -254,7 +310,7 @@ const Activity = (() => {
         catch (error) { return false; }
     }
 
-    return { seen, searched, wrong, forDay, days, totals, mistakes, clear, dayKey };
+    return { seen, searched, wrong, forDay, days, totals, mistakes, daily, dailyResult, bestDaily, clear, dayKey };
 
 })();
 

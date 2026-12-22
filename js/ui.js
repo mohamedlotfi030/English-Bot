@@ -24,7 +24,7 @@ const UI = (() => {
 
     ];
 
-    const VERSION = "9.8.1";
+    const VERSION = "9.8.2";
 
     let currentPage = "home";
 
@@ -2702,6 +2702,14 @@ const UI = (() => {
         });
     }
 
+    /* The best five-question day, straight from the activity record. */
+    function bestQuizText() {
+
+        const best = (window.Activity && Activity.bestDaily) ? Activity.bestDaily() : null;
+
+        return best ? best.score + "/" + best.total : "0";
+    }
+
     function renderProfileOverview(body) {
 
         const days = profileDays();
@@ -2718,9 +2726,7 @@ const UI = (() => {
 
                 <p class="hint">${escapeHtml(t("profile.today_quiz_hint"))}</p>
 
-                <p class="hint">${escapeHtml(t("profile.quiz_best"))}: <strong>${stats.quiz}</strong></p>
-
-                <button class="btn btn-primary" id="profileQuizBtn" type="button"><i class="fa-solid fa-play" aria-hidden="true"></i> ${escapeHtml(t("profile.start_quiz"))}</button>
+                <div id="profileDailyQuiz"></div>
 
             </section>
 
@@ -2750,9 +2756,13 @@ const UI = (() => {
 
         `;
 
-        const start = el("profileQuizBtn");
+        if (typeof DailyQuiz !== "undefined" && DailyQuiz) {
 
-        if (start) start.addEventListener("click", () => loadPage("quiz"));
+            DailyQuiz.mount(el("profileDailyQuiz"), {
+
+                onFinish: () => { const host = el("content"); if (host) renderProfile(host); }
+            });
+        }
     }
 
     function paintProfileSection(content) {
@@ -2820,7 +2830,7 @@ const UI = (() => {
 
                     <div class="stat"><span>${stats.streak}</span><small>${escapeHtml(t("profile.streak"))}</small></div>
 
-                    <div class="stat"><span>${stats.quiz}</span><small>${escapeHtml(t("profile.quiz_best"))}</small></div>
+                    <div class="stat"><span>${bestQuizText()}</span><small>${escapeHtml(t("profile.quiz_best"))}</small></div>
 
                 </div>
 
