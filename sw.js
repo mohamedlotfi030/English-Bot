@@ -92,11 +92,18 @@ self.addEventListener("fetch", event => {
     if (url.origin !== self.location.origin) return;
 
     if (request.mode === "navigate") {
+        // Only the app shell is kept as the offline copy. Saving every
+        // navigation would let a visit to privacy.html or cookies.html
+        // overwrite it, so the app would open on that page offline.
+        const isShell = /\/$/.test(url.pathname) || /\/index\.html$/.test(url.pathname);
+
         event.respondWith(
             fetch(request)
                 .then(response => {
-                    const copy = response.clone();
-                    caches.open(CACHE).then(cache => cache.put("./index.html", copy)).catch(() => null);
+                    if (isShell) {
+                        const copy = response.clone();
+                        caches.open(CACHE).then(cache => cache.put("./index.html", copy)).catch(() => null);
+                    }
                     return response;
                 })
                 .catch(() => caches.match("./index.html", { ignoreSearch: true }).then(hit => hit || caches.match("./", { ignoreSearch: true })))
