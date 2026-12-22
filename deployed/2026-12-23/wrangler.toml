@@ -1,0 +1,24 @@
+name = "english-fix"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+account_id = "3940b3139e012696fd79ce38638b32ec"
+
+# Workers AI: no API key, no secret. The binding below is all the Worker needs.
+[ai]
+binding = "AI"
+
+# Per-caller rate limit. One object per caller address, so a burst cannot be
+# spread over several Worker instances and counted several times.
+[[durable_objects.bindings]]
+name = "RATE"
+class_name = "RateLimiter"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["RateLimiter"]
+
+[vars]
+MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+
+# Only these sites may call the Worker. Add your own domain if it changes.
+ALLOWED_ORIGINS = "https://mohamedlotfi030.github.io,http://localhost:8000,http://127.0.0.1:8000"
