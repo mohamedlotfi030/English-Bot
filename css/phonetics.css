@@ -1,0 +1,1027 @@
+/* ==========================================================
+   Consistency English  ·  css/phonetics.css
+   The Phonics page (phonetics.html).
+
+   Colours, radii and fonts come from css/themes.css, so the
+   page follows the light/dark theme and the accent colour the
+   learner picked in the app. Every side is written with
+   logical properties so Arabic (dir="rtl") flips by itself.
+========================================================== */
+
+.phonetics-page{
+
+    max-width:1180px;
+
+    margin:0 auto;
+
+    padding:0 20px 64px;
+}
+
+/* ----------------------------------------------------------
+   Top bar
+---------------------------------------------------------- */
+
+.ph-top{
+
+    position:sticky;
+
+    top:0;
+
+    z-index:20;
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:space-between;
+
+    gap:14px;
+
+    padding:12px 0;
+
+    background:var(--bg);
+
+    border-bottom:1px solid var(--border);
+}
+
+.ph-brand{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:10px;
+
+    text-decoration:none;
+
+    color:var(--text);
+
+    font-weight:700;
+
+    font-size:15px;
+}
+
+.ph-brand img{
+
+    width:40px;
+
+    height:40px;
+}
+
+.ph-brand small{
+
+    display:block;
+
+    font-weight:500;
+
+    font-size:11px;
+
+    letter-spacing:.08em;
+
+    color:var(--text-muted);
+}
+
+.ph-actions{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:8px;
+}
+
+.ph-icon-btn{
+
+    min-width:42px;
+
+    height:42px;
+
+    padding:0 10px;
+
+    border:1px solid var(--border);
+
+    border-radius:12px;
+
+    background:var(--surface-2);
+
+    color:var(--text);
+
+    font:inherit;
+
+    font-size:14px;
+
+    font-weight:600;
+
+    display:inline-flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    cursor:pointer;
+
+    text-decoration:none;
+
+    transition:var(--transition);
+}
+
+.ph-icon-btn:hover{
+
+    background:var(--primary);
+
+    color:var(--primary-contrast);
+
+    border-color:var(--primary);
+}
+
+.ph-icon-btn svg{
+
+    width:18px;
+
+    height:18px;
+}
+
+/* ----------------------------------------------------------
+   Intro
+---------------------------------------------------------- */
+
+.ph-hero{
+
+    padding:30px 0 8px;
+}
+
+.ph-hero h1{
+
+    font-size:clamp(26px,4vw,36px);
+
+    line-height:1.25;
+
+    margin-bottom:8px;
+}
+
+.ph-hero p{
+
+    color:var(--text-muted);
+
+    font-size:15px;
+
+    max-width:62ch;
+}
+
+.ph-hero .ph-hint{
+
+    margin-top:10px;
+
+    font-size:13px;
+
+    color:var(--text-muted);
+
+    opacity:.9;
+}
+
+.ph-count{
+
+    display:inline-block;
+
+    margin-top:14px;
+
+    font-size:12.5px;
+
+    font-weight:600;
+
+    color:var(--primary);
+
+    background:var(--surface-2);
+
+    border:1px solid var(--border);
+
+    border-radius:999px;
+
+    padding:4px 12px;
+}
+
+/* ----------------------------------------------------------
+   Search and filters
+---------------------------------------------------------- */
+
+.ph-tools{
+
+    display:flex;
+
+    flex-direction:column;
+
+    gap:12px;
+
+    margin:18px 0 8px;
+}
+
+.ph-search{
+
+    position:relative;
+
+    width:100%;
+}
+
+.ph-search svg{
+
+    position:absolute;
+
+    inset-inline-start:16px;
+
+    top:50%;
+
+    transform:translateY(-50%);
+
+    width:18px;
+
+    height:18px;
+
+    color:var(--text-muted);
+
+    pointer-events:none;
+}
+
+.ph-search input{
+
+    width:100%;
+
+    padding:14px 18px;
+
+    padding-inline-start:46px;
+
+    border:1px solid var(--border);
+
+    border-radius:14px;
+
+    background:var(--surface);
+
+    color:var(--text);
+
+    font:inherit;
+
+    font-size:15px;
+
+    outline:none;
+
+    transition:var(--transition);
+}
+
+.ph-search input::placeholder{
+
+    color:var(--text-muted);
+}
+
+.ph-search input:focus{
+
+    border-color:var(--primary);
+
+    box-shadow:0 0 0 3px color-mix(in srgb, var(--primary) 25%, transparent);
+}
+
+.ph-filters{
+
+    display:flex;
+
+    gap:8px;
+
+    overflow-x:auto;
+
+    padding-bottom:4px;
+
+    scrollbar-width:thin;
+}
+
+.ph-filter{
+
+    flex:0 0 auto;
+
+    border:1px solid var(--border);
+
+    background:var(--surface);
+
+    color:var(--text-muted);
+
+    border-radius:999px;
+
+    padding:8px 14px;
+
+    font:inherit;
+
+    font-size:13px;
+
+    font-weight:600;
+
+    cursor:pointer;
+
+    transition:var(--transition);
+
+    white-space:nowrap;
+}
+
+.ph-filter:hover{
+
+    border-color:var(--primary);
+
+    color:var(--text);
+}
+
+.ph-filter.active{
+
+    background:var(--primary);
+
+    border-color:var(--primary);
+
+    color:var(--primary-contrast);
+}
+
+.ph-notice{
+
+    margin:14px 0 0;
+
+    padding:12px 14px;
+
+    border:1px solid var(--border);
+
+    border-inline-start:3px solid var(--warning);
+
+    border-radius:12px;
+
+    background:var(--surface-2);
+
+    color:var(--text-muted);
+
+    font-size:13.5px;
+}
+
+/* ----------------------------------------------------------
+   Groups
+---------------------------------------------------------- */
+
+.ph-group{
+
+    margin-top:34px;
+}
+
+.ph-group h2{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:10px;
+
+    font-size:19px;
+
+    margin-bottom:6px;
+}
+
+.ph-group h2 .ph-group-count{
+
+    font-size:12px;
+
+    font-weight:600;
+
+    color:var(--primary-contrast);
+
+    background:var(--primary);
+
+    border-radius:999px;
+
+    padding:2px 9px;
+}
+
+.ph-group p.ph-group-lead{
+
+    color:var(--text-muted);
+
+    font-size:13.5px;
+
+    margin-bottom:16px;
+}
+
+.ph-grid{
+
+    display:grid;
+
+    grid-template-columns:repeat(auto-fill,minmax(300px,1fr));
+
+    gap:16px;
+}
+
+/* ----------------------------------------------------------
+   One sound card
+---------------------------------------------------------- */
+
+.ph-card{
+
+    display:flex;
+
+    flex-direction:column;
+
+    gap:12px;
+
+    background:var(--surface);
+
+    border:1px solid var(--border);
+
+    border-radius:var(--radius);
+
+    padding:18px;
+
+    transition:var(--transition);
+}
+
+.ph-card:hover{
+
+    border-color:var(--border-strong);
+
+    box-shadow:var(--shadow);
+}
+
+.ph-combo{
+
+    font-size:54px;
+
+    font-weight:700;
+
+    line-height:1;
+
+    text-align:center;
+
+    color:var(--primary);
+
+    letter-spacing:.01em;
+
+    direction:ltr;
+}
+
+.ph-letters{
+
+    display:flex;
+
+    justify-content:center;
+
+    gap:6px;
+
+    direction:ltr;
+}
+
+.ph-letter{
+
+    min-width:26px;
+
+    padding:2px 8px;
+
+    border:1px solid var(--border);
+
+    border-radius:8px;
+
+    background:var(--surface-2);
+
+    color:var(--text-muted);
+
+    font-size:12.5px;
+
+    font-weight:700;
+
+    text-align:center;
+}
+
+.ph-sound{
+
+    text-align:center;
+
+    font-size:15px;
+
+    color:var(--text-muted);
+}
+
+.ph-sound b{
+
+    color:var(--text);
+
+    font-size:17px;
+}
+
+.ph-sound .ph-ipa{
+
+    display:inline-block;
+
+    margin-inline-start:8px;
+
+    font-size:12.5px;
+
+    direction:ltr;
+
+    color:var(--text-muted);
+
+    font-family:inherit;
+}
+
+/* Speak buttons ------------------------------------------------ */
+
+.ph-hear{
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    gap:8px;
+
+    width:100%;
+
+    padding:11px 14px;
+
+    border:0;
+
+    border-radius:12px;
+
+    background:var(--primary);
+
+    color:var(--primary-contrast);
+
+    font:inherit;
+
+    font-size:14px;
+
+    font-weight:600;
+
+    cursor:pointer;
+
+    transition:var(--transition);
+}
+
+.ph-hear:hover{
+
+    background:var(--primary-hover);
+}
+
+.ph-hear svg{
+
+    width:17px;
+
+    height:17px;
+}
+
+.ph-hear.is-speaking{
+
+    animation:ph-pulse 1s ease-in-out infinite;
+}
+
+@keyframes ph-pulse{
+
+    0%,100%{ opacity:1; }
+
+    50%{ opacity:.65; }
+}
+
+@media (prefers-reduced-motion: reduce){
+
+    .ph-hear.is-speaking{ animation:none; }
+
+    .ph-card:hover{ box-shadow:none; }
+}
+
+/* Blocks inside the card --------------------------------------- */
+
+.ph-block{
+
+    background:var(--surface-2);
+
+    border:1px solid var(--border);
+
+    border-radius:12px;
+
+    padding:11px 13px;
+}
+
+.ph-block h3{
+
+    font-size:11.5px;
+
+    font-weight:700;
+
+    letter-spacing:.06em;
+
+    text-transform:uppercase;
+
+    color:var(--primary);
+
+    margin-bottom:6px;
+}
+
+.ph-block p{
+
+    font-size:13.5px;
+
+    line-height:1.75;
+
+    color:var(--text-muted);
+}
+
+.ph-steps{
+
+    list-style:none;
+
+    display:flex;
+
+    flex-direction:column;
+
+    gap:7px;
+}
+
+.ph-steps li{
+
+    display:flex;
+
+    gap:9px;
+
+    font-size:13.5px;
+
+    line-height:1.65;
+
+    color:var(--text-muted);
+}
+
+.ph-steps .ph-n{
+
+    flex:0 0 auto;
+
+    width:19px;
+
+    height:19px;
+
+    border-radius:50%;
+
+    background:var(--primary);
+
+    color:var(--primary-contrast);
+
+    font-size:11px;
+
+    font-weight:700;
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    margin-top:2px;
+}
+
+/* Example words ------------------------------------------------ */
+
+.ph-words{
+
+    display:grid;
+
+    grid-template-columns:repeat(3,minmax(0,1fr));
+
+    gap:8px;
+}
+
+.ph-word{
+
+    position:relative;
+
+    display:block;
+
+    width:100%;
+
+    min-height:88px;
+
+    padding:14px 8px 11px;
+
+    background:var(--surface-2);
+
+    border:1px solid var(--border);
+
+    border-radius:12px;
+
+    color:inherit;
+
+    font:inherit;
+
+    text-align:center;
+
+    cursor:pointer;
+
+    touch-action:manipulation;
+
+    -webkit-tap-highlight-color:transparent;
+
+    transition:transform .15s ease, background .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+
+/* The finger goes down on the word, so the press shows on the whole tile. */
+button.ph-word:active{
+
+    transform:scale(.97);
+
+    background:var(--surface-3);
+}
+
+button.ph-word:focus-visible{
+
+    outline:2px solid var(--focus);
+
+    outline-offset:2px;
+}
+
+.ph-word .ph-emoji{
+
+    display:block;
+
+    font-size:22px;
+
+    line-height:1.3;
+}
+
+.ph-word .ph-w{
+
+    display:block;
+
+    font-size:13.5px;
+
+    font-weight:700;
+
+    color:var(--text);
+
+    word-break:break-word;
+
+    direction:ltr;
+}
+
+.ph-word .ph-m{
+
+    display:block;
+
+    margin-top:2px;
+
+    font-size:11px;
+
+    line-height:1.5;
+
+    color:var(--text-muted);
+}
+
+/* The small speaker is the sign that the tile speaks: it is not a
+   second button, so it never takes the tap away from the word. */
+.ph-word .ph-say{
+
+    position:absolute;
+
+    top:5px;
+
+    inset-inline-end:5px;
+
+    width:24px;
+
+    height:24px;
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    border:1px solid var(--border);
+
+    border-radius:50%;
+
+    background:var(--surface);
+
+    color:var(--primary);
+
+    pointer-events:none;
+
+    transition:var(--transition);
+}
+
+.ph-word .ph-say svg{
+
+    width:12px;
+
+    height:12px;
+}
+
+.ph-word:hover .ph-say{
+
+    border-color:var(--primary);
+}
+
+/* Playing: the tile itself says it, not only the badge. */
+.ph-word.is-speaking{
+
+    border-color:var(--primary);
+
+    background:var(--surface-3);
+
+    background:color-mix(in srgb, var(--primary) 16%, var(--surface-2));
+
+    box-shadow:0 0 0 2px color-mix(in srgb, var(--primary) 30%, transparent);
+}
+
+.ph-word.is-speaking .ph-say{
+
+    background:var(--primary);
+
+    color:var(--primary-contrast);
+
+    border-color:var(--primary);
+}
+
+.ph-word.is-speaking .ph-w{
+
+    color:var(--primary);
+}
+
+@media (prefers-reduced-motion: reduce){
+
+    button.ph-word:active{ transform:none; }
+}
+
+/* Remember line ------------------------------------------------ */
+
+.ph-remember{
+
+    display:flex;
+
+    gap:8px;
+
+    font-size:13px;
+
+    line-height:1.7;
+
+    color:var(--text);
+
+    border-inline-start:3px solid var(--primary);
+
+    padding-inline-start:10px;
+}
+
+.ph-remember strong{
+
+    color:var(--primary);
+
+    font-weight:700;
+
+    white-space:nowrap;
+}
+
+/* ----------------------------------------------------------
+   Empty state, footer, small screens
+---------------------------------------------------------- */
+
+.ph-empty{
+
+    margin:40px 0;
+
+    text-align:center;
+
+    color:var(--text-muted);
+
+    font-size:14.5px;
+}
+
+.ph-footer{
+
+    margin-top:46px;
+
+    padding-top:18px;
+
+    border-top:1px solid var(--border);
+
+    display:flex;
+
+    flex-wrap:wrap;
+
+    align-items:center;
+
+    justify-content:space-between;
+
+    gap:10px;
+
+    color:var(--text-muted);
+
+    font-size:12.5px;
+}
+
+.ph-footer a{
+
+    color:var(--primary);
+
+    text-decoration:none;
+
+    font-weight:600;
+}
+
+.ph-footer a:hover{
+
+    text-decoration:underline;
+}
+
+.ph-noscript{
+
+    margin:24px 0;
+
+    padding:16px 18px;
+
+    border:1px solid var(--border);
+
+    border-radius:14px;
+
+    background:var(--surface);
+
+    color:var(--text-muted);
+
+    font-size:14px;
+
+    line-height:1.8;
+}
+
+@media (max-width:520px){
+
+    .phonetics-page{ padding:0 14px 48px; }
+
+    .ph-hero{ padding-top:22px; }
+
+    .ph-grid{ grid-template-columns:1fr; }
+
+    .ph-combo{ font-size:46px; }
+
+    .ph-card{ padding:16px; }
+
+    .ph-word .ph-w{ font-size:13px; }
+
+    .ph-word .ph-m{ font-size:10.5px; }
+
+    .ph-brand span.ph-brand-name{ font-size:13px; }
+
+    .ph-icon-btn{ min-width:40px; height:40px; }
+}
+
+@media (min-width:900px){
+
+    .ph-grid{ grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); }
+}
+
+/* The two logos: the dark-theme mark is the default, the light-theme
+   mark takes over when body.light is on (same rule as style.css). */
+.ph-brand .logo-mark--light{ display:none; }
+
+body.light .ph-brand .logo-mark--dark{ display:none; }
+
+body.light .ph-brand .logo-mark--light{ display:block; }
+
+/* ----------------------------------------------------------
+   Page base (this page does not load style.css, so the shell
+   rules it needs live here)
+---------------------------------------------------------- */
+
+*,
+*::before,
+*::after{ box-sizing:border-box; }
+
+html{ min-height:100%; }
+
+body{
+
+    margin:0;
+
+    min-height:100vh;
+
+    background:var(--bg);
+
+    color:var(--text);
+
+    font-family:"Inter","Segoe UI",Tahoma,Arial,sans-serif;
+
+    font-size:15px;
+
+    line-height:1.6;
+
+    text-align:start;
+
+    -webkit-font-smoothing:antialiased;
+
+    transition:background .25s ease, color .25s ease;
+}
+
+h1, h2, h3, p, ol, ul{ margin:0; padding:0; }
+
+ol, ul{ list-style:none; }
+
+a{ color:inherit; }
+
+button{ font:inherit; }
+
+:focus-visible{ outline:2px solid var(--focus); outline-offset:3px; }
+
+img{ max-width:100%; }
+
+/* The back arrow points the way the reader goes: right in Arabic. */
+html[dir="rtl"] #backLink svg{ transform:scaleX(-1); }
