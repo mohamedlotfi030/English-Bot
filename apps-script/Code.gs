@@ -216,6 +216,8 @@ function saveIdea(body) {
   }
 
   sh.appendRow([newId(), new Date(), body.name || "", body.email || "", idea, fileName, fileUrl, fileId]);
+
+  notifyIdea({ name: body.name || "", email: body.email || "", idea: idea, fileName: fileName, fileUrl: fileUrl });
   return { ok: true };
 }
 
