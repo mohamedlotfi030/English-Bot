@@ -24,7 +24,7 @@ const UI = (() => {
 
     ];
 
-    const VERSION = "9.8.0";
+    const VERSION = "9.8.1";
 
     let currentPage = "home";
 
@@ -195,7 +195,7 @@ const UI = (() => {
         // The menu is the six places a learner works in. Everything that is
         // the learner's own record (favourites, history, progress, report)
         // lives inside the profile now, and support lives in the footer.
-        addNavItem(menu, "sessions", "fa-video", "books");
+        addNavItem(menu, "sessions", "fa-video", "dictionary");
 
         // The profile is the learner's own corner, reached from the account
         // button in the header rather than the menu.
