@@ -1972,6 +1972,10 @@ const UI = (() => {
        server; empty until it answers. */
     let myBookings = null;
 
+    /* The join link of each session this person booked. The public list
+       never carries a link, so it is asked for one booking at a time. */
+    let myJoinLinks = {};
+
     function bookingApi(action, extra) {
 
         const api = (window.EB_CONFIG || {}).adminApiUrl;
@@ -2020,6 +2024,33 @@ const UI = (() => {
         return myBookings;
     }
 
+    /* Ask for the join link of every session this person booked. The server
+       answers only for a real booking, so nothing else is shown a link. */
+    async function loadMyJoinLinks(list) {
+
+        myJoinLinks = {};
+
+        if (!signedIn() || !myBookings || !myBookings.size) return myJoinLinks;
+
+        const mine = (list || []).filter(item => myBookings.has(String(item.id || "")));
+
+        await Promise.all(mine.map(async item => {
+
+            const id = String(item.id || "");
+
+            try {
+
+                const data = await bookingApi("joinLink", { sessionId: id });
+
+                if (data && data.ok && data.join) myJoinLinks[id] = String(data.join);
+            }
+
+            catch (error) { /* no link for this one: the row simply has no button */ }
+        }));
+
+        return myJoinLinks;
+    }
+
     function seatsHtml(item) {
 
         if (item.full || (typeof item.seatsLeft === "number" && item.seatsLeft <= 0)) {
@@ -2053,9 +2084,11 @@ const UI = (() => {
 
     function sessionRowHtml(item) {
 
-        const join = item.join
+        const joinUrl = (myJoinLinks && myJoinLinks[String(item.id || "")]) || item.join || "";
 
-            ? `<a class="btn btn-primary session-join" href="${escapeHtml(item.join)}" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i> ${escapeHtml(t("sessions.join"))}</a>`
+        const join = joinUrl
+
+            ? `<a class="btn btn-primary session-join" href="${escapeHtml(joinUrl)}" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i> ${escapeHtml(t("sessions.join"))}</a>`
 
             : "";
 
@@ -2230,6 +2263,8 @@ const UI = (() => {
             await loadMyBookings();
 
             const soon = Sessions.upcoming(all);
+
+            await loadMyJoinLinks(soon);
 
             list.innerHTML = soon.length
 
