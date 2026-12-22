@@ -219,6 +219,37 @@ function saveIdea(body) {
   return { ok: true };
 }
 
+/* Every new idea also lands in the inbox of the account that deployed
+   this script, so nobody has to open the sheet to notice it. */
+function notifyIdea(item) {
+  var to = Session.getEffectiveUser().getEmail();
+  if (!to) return;
+
+  var lines = [
+    "New idea on Consistency English",
+    "",
+    "Name: " + (item.name || "—"),
+    "Email: " + (item.email || "—"),
+    "",
+    item.idea,
+    ""
+  ];
+
+  if (item.fileUrl) lines.push("File: " + item.fileName + " — " + item.fileUrl);
+
+  lines.push("", "Open the admin page to see every idea.");
+
+  try {
+    MailApp.sendEmail({
+      to: to,
+      subject: "Consistency English — new idea",
+      body: lines.join("\n")
+    });
+  } catch (error) {
+    // A mail failure must never lose the idea itself.
+  }
+}
+
 function saveSession(session) {
   var sh = sheet(SESSIONS, SESSION_HEADERS);
   var id = String(session.id || "");

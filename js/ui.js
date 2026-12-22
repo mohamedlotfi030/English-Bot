@@ -24,7 +24,7 @@ const UI = (() => {
 
     ];
 
-    const VERSION = "9.7.0";
+    const VERSION = "9.7.1";
 
     let currentPage = "home";
 
@@ -2040,6 +2040,10 @@ const UI = (() => {
        Suggestions
     ====================================================== */
 
+    /* The Apps Script web app takes a 50 MB request, and base64 adds a
+       third on top, so 10 MB of file is the safe ceiling. */
+    const SUGGEST_FILE_LIMIT = 10 * 1024 * 1024;
+
     function readFileAsBase64(file) {
 
         return new Promise((resolve, reject) => {
@@ -2104,7 +2108,7 @@ const UI = (() => {
 
                     <label class="field"><span>${escapeHtml(t("suggest.file"))}</span>
 
-                        <input type="file" id="suggestFile" accept="image/*">
+                        <input type="file" id="suggestFile" accept="image/*,.pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
 
                         <p class="hint">${escapeHtml(api ? t("suggest.file_hint") : t("suggest.file_off"))}</p>
 
@@ -2162,7 +2166,7 @@ const UI = (() => {
 
                 if (file) {
 
-                    if (file.size > 5 * 1024 * 1024) throw new Error("too big");
+                    if (file.size > SUGGEST_FILE_LIMIT) throw new Error("too big");
 
                     payload.file = await readFileAsBase64(file);
 
