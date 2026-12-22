@@ -24,7 +24,7 @@ const UI = (() => {
 
     ];
 
-    const VERSION = "9.7.1";
+    const VERSION = "9.7.2";
 
     let currentPage = "home";
 

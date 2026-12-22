@@ -25,5 +25,5 @@ window.EB_CONFIG = {
        The Apps Script web app (apps-script/Code.gs). One /exec URL
        gives the site the announcement, the session list and the
        password-checked admin actions. See docs/ADMIN-SETUP.md.      */
-    adminApiUrl: ""
+    adminApiUrl: "https://script.google.com/macros/s/AKfycbxIAsc_7h9kj1T4s7VmaZ3v4f1nUBxbEIDWUnW3-Qj3dInAhBLdgnBJ-rdLRrqz4MQ/exec"
 };
