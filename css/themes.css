@@ -540,3 +540,86 @@ body.light[data-accent="blue"], html[data-accent="blue"] body.light{
     --hero-text:#FFFFFF;
     --scrim:hsla(210, 30%, 20%, 0.55);
 }
+
+
+/* ==========================================================
+   9.8.15 — Fekrah theme / ثيم فكرة
+   Colours are not invented: they are the ones fekrah-adv.com
+   paints with — the :root block inside its home page and
+   assets/styles/fk-nav.css.
+
+     --bg-primary  #090d14   --bg-card      #101826
+     --border      #1e2d42   --gold-main    #d49b27
+     --gold-dark   #b88218   --text-primary #e2e8f0
+     --text-muted  #94a3b8   --royal-blue   #1a4b84
+
+   Gold leads, charcoal-navy carries the surfaces, royal blue is
+   the second colour (hero, level A2, focus on light). Fekrah has
+   no light theme of its own; the light values below come from its
+   white-mode overrides (#f8fafc / #ffffff / #cbd5e1 / #0f172a /
+   #475569) with its own text gold #8a5f0a deepened a touch to
+   #8f6309 so gold text and white-on-gold both clear WCAG AA.
+========================================================== */
+
+html[data-accent="fekrah"]{
+
+    --bg:#090D14;                 /* 15.8:1 with --text */
+    --surface:#101826;
+    --surface-2:#152033;
+    --surface-3:#1C2A3F;
+    --border:#1E2D42;
+    --border-strong:#2E4460;
+    --text:#E2E8F0;               /* Fekrah --text-primary */
+    --text-muted:#94A3B8;         /* Fekrah --text-muted: 6.9:1 on surface */
+    --primary:#D49B27;            /* Fekrah --gold-main: 7.2:1 on surface */
+    --primary-hover:#E6B245;
+    --primary-contrast:#0A0E15;   /* 7.8:1 on the gold */
+    --focus:#E6B245;
+    --hero-from:#1A4B84;          /* Fekrah --royal-blue */
+    --hero-to:#0B1220;
+    --hero-text:#F2F6FC;
+    --scrim:rgba(9,13,20,.62);
+    --info:#7FA9DE;               /* royal blue, lifted to read on dark */
+    --level-a2:#7FA9DE;
+}
+
+body.light[data-accent="fekrah"], html[data-accent="fekrah"] body.light{
+
+    --bg:#F8FAFC;                 /* Fekrah white-mode --bg-primary */
+    --surface:#FFFFFF;            /* Fekrah white-mode --bg-card */
+    --surface-2:#EEF2F7;
+    --surface-3:#E2E9F1;
+    --border:#CBD5E1;             /* Fekrah white-mode --border-color */
+    --border-strong:#A9B7C8;
+    --text:#0F172A;               /* Fekrah white-mode --text-primary */
+    --text-muted:#475569;         /* Fekrah white-mode --text-muted */
+    --primary:#8F6309;            /* Fekrah light gold, deepened for AA: 5.3:1 on white, 4.7:1 on a tile */
+    --primary-hover:#7A5507;
+    --primary-contrast:#FFFFFF;
+    --focus:#8F6309;
+    --hero-from:#1A4B84;
+    --hero-to:#0B1220;
+    --hero-text:#FFFFFF;
+    --scrim:rgba(15,23,42,.35);
+    --info:#1A4B84;
+    --level-a2:#1A4B84;
+}
+
+/* One pill in the app is still painted with the old blue by hand;
+   it follows the accent so nothing blue is left behind. */
+html[data-accent="fekrah"] .session-seats{
+    background:rgba(212,155,39,.14);
+    border-color:rgba(212,155,39,.35);
+    color:var(--primary);
+}
+
+body.light[data-accent="fekrah"] .session-seats{
+    background:rgba(143,99,9,.10);
+    border-color:rgba(143,99,9,.30);
+}
+
+/* Fekrah draws with Segoe UI / Tahoma and ships no web font.
+   The app keeps Inter for reading; uncomment if you want the
+   Fekrah face on the theme as well.
+html[data-accent="fekrah"] body{ font-family:"Segoe UI",Tahoma,Geneva,Verdana,sans-serif; }
+*/
