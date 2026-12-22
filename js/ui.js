@@ -24,7 +24,7 @@ const UI = (() => {
 
     ];
 
-    const VERSION = "9.8.9";
+    const VERSION = "9.8.10";
 
     let currentPage = "home";
 
@@ -120,6 +120,14 @@ const UI = (() => {
 
         if (footerContact) footerContact.textContent = t("footer.contact");
 
+        const footerSupport = document.querySelector(".footer [data-page='support']");
+
+        if (footerSupport) footerSupport.textContent = t("nav.support");
+
+        // The account button carries the profile name in its label; repaint it
+        // here so it follows the language like every other control.
+        paintAccountButton();
+
         const title = el("pageTitle");
 
         const subtitle = el("pageSubtitle");
@@ -196,6 +204,10 @@ const UI = (() => {
         // the learner's own record (favourites, history, progress, report)
         // lives inside the profile now, and support lives in the footer.
         addNavItem(menu, "sessions", "fa-video", "dictionary");
+
+        // Settings was dropped from the menu in 9.8.0 and had no other
+        // way in; it comes back at the end of the menu.
+        addNavItem(menu, "settings", "fa-gear", "support");
 
         // The profile is the learner's own corner, reached from the account
         // button in the header rather than the menu.
@@ -879,8 +891,6 @@ const UI = (() => {
                 <p>${escapeHtml(t("home.hero.text"))}</p>
 
             </section>
-
-            ${streakBlockHtml(Daily.currentStreak())}
 
             ${dailyCardHtml()}
 

@@ -407,6 +407,8 @@ const DEFAULT_SETTINGS = Object.freeze({
 
     theme:"dark",
 
+    accent:"blue",
+
     pronunciation:"en-US",
 
     speechRate:1,
