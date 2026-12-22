@@ -24,7 +24,7 @@ const UI = (() => {
 
     ];
 
-    const VERSION = "9.8.14";
+    const VERSION = "9.8.15";
 
     let currentPage = "home";
 
@@ -450,7 +450,9 @@ const UI = (() => {
 
         { id: "maroon", color: "#B23A48" },
 
-        { id: "teal", color: "#21B6A8" }
+        { id: "teal", color: "#21B6A8" },
+
+        { id: "fekrah", color: "#D49B27" }
 
     ];
 
