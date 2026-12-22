@@ -1,0 +1,562 @@
+/* ==========================================================
+   Consistency English  ·  Glacier / نهر جليدي
+   Cool-forward: blue leads on a deep slate canvas, mint supports the success and level colours, and a warm amber only appears where it must warn.
+   Drop-in replacement for css/themes.css.
+   Same variable names as Serenity; only the colours change.
+========================================================== */
+
+:root{
+
+    color-scheme:dark;
+
+    --bg:#0A1119;                           /* page background */
+    --surface:#101A24;                      /* cards, sidebar, header, footer */
+    --surface-2:#15212D;                    /* tiles, chips, inputs' neighbours */
+    --surface-3:#1B2A38;                    /* hover state for tiles and secondary buttons */
+    --border:#223344;                       /* hairlines */
+    --border-strong:#31465C;                /* emphasis lines, scrollbar */
+    --text:#E9F1FA;                         /* main reading text */
+    --text-muted:#9FB2C6;                   /* hints, captions, labels */
+    --primary:#5AA9F0;                      /* brand + main action */
+    --primary-hover:#7CBCF5;
+    --primary-contrast:#04121F;             /* text on primary */
+    --success:#5FD3A6;
+    --success-contrast:#04180F;
+    --warning:#F2C75C;
+    --warning-contrast:#1A1305;
+    --danger:#F58A94;
+    --danger-contrast:#1A0608;
+    --info:#7FD4E8;
+    --heart:#F0A0C0;                        /* favourite heart */
+    --level-a1:#5FD3A6;
+    --level-a2:#7FD4E8;
+    --level-b1:#A9A0F5;
+    --level-b2:#F2C75C;
+    --level-c1:#F58A94;
+    --hero-from:#123A6B;                    /* welcome banner gradient start */
+    --hero-to:#0A1A2B;                      /* welcome banner gradient end */
+    --hero-text:#F2F8FF;                    /* text on the banner */
+    --scrim:rgba(3,10,18,.60);              /* behind the word card */
+    --shadow:0 15px 35px rgba(0,0,0,.45);
+    --shadow-hover:0 12px 30px rgba(0,0,0,.5);
+    --focus:#7CBCF5;                        /* keyboard focus ring */
+
+    /* old names kept so existing rules keep working */
+    --background:var(--bg);
+    --surface-light:var(--surface-2);
+    --text-light:var(--text-muted);
+
+    --radius:16px;
+    --transition:.25s ease;
+    --sidebar-width:270px;
+
+}
+
+body.light{
+
+    color-scheme:light;
+
+    --bg:#F3F7FC;                           /* page background */
+    --surface:#FFFFFF;                      /* cards, sidebar, header, footer */
+    --surface-2:#E8F0F9;                    /* tiles, chips, inputs' neighbours */
+    --surface-3:#DAE7F5;                    /* hover state for tiles and secondary buttons */
+    --border:#D5E2F0;                       /* hairlines */
+    --border-strong:#B4C9DF;                /* emphasis lines, scrollbar */
+    --text:#101A26;                         /* main reading text */
+    --text-muted:#4C5E73;                   /* hints, captions, labels */
+    --primary:#1D5FA8;                      /* brand + main action */
+    --primary-hover:#174C87;
+    --primary-contrast:#FFFFFF;             /* text on primary */
+    --success:#187049;
+    --success-contrast:#FFFFFF;
+    --warning:#7F5A02;
+    --warning-contrast:#FFFFFF;
+    --danger:#A62B37;
+    --danger-contrast:#FFFFFF;
+    --info:#126E7A;
+    --heart:#A83A6A;                        /* favourite heart */
+    --level-a1:#187049;
+    --level-a2:#126E7A;
+    --level-b1:#5B3FBF;
+    --level-b2:#7F5A02;
+    --level-c1:#A62B37;
+    --hero-from:#1D5FA8;                    /* welcome banner gradient start */
+    --hero-to:#123A6B;                      /* welcome banner gradient end */
+    --hero-text:#F5F9FF;                    /* text on the banner */
+    --scrim:rgba(16,30,48,.28);             /* behind the word card */
+    --shadow:0 10px 25px rgba(20,40,70,.10);
+    --shadow-hover:0 12px 30px rgba(20,40,70,.16);
+    --focus:#1D5FA8;                        /* keyboard focus ring */
+
+    /* old names kept so existing rules keep working */
+    --background:var(--bg);
+    --surface-light:var(--surface-2);
+    --text-light:var(--text-muted);
+
+    --radius:16px;
+    --transition:.25s ease;
+    --sidebar-width:270px;
+
+}
+
+/* ==========================================================
+   Shared behaviour that is not a colour
+========================================================== */
+
+body,
+.sidebar,
+.header,
+.card,
+button,
+input,
+textarea,
+select,
+table,
+.stat-card,
+.flashcard,
+.dictionary-card,
+.result-box{
+
+    transition:
+        background .3s ease,
+        color .3s ease,
+        border-color .3s ease,
+        box-shadow .3s ease;
+
+}
+
+/* A visible keyboard focus ring: the app is used by beginners,
+   many of them on a keyboard, so focus must be visible. */
+
+:focus-visible{
+
+    outline:2px solid var(--focus);
+    outline-offset:2px;
+    border-radius:6px;
+
+}
+
+::selection{
+
+    background:var(--primary);
+    color:var(--primary-contrast);
+
+}
+
+.text-primary{ color:var(--primary); }
+.text-success{ color:var(--success); }
+.text-danger{ color:var(--danger); }
+.text-warning{ color:var(--warning); }
+.bg-primary{ background:var(--primary); }
+.bg-success{ background:var(--success); }
+.bg-danger{ background:var(--danger); }
+.bg-warning{ background:var(--warning); }
+
+
+/* ==========================================================
+   Colour accents
+   Light/dark stays on body.light; the accent only swaps the brand
+   colours (primary, focus, hero gradient) so every screen follows.
+========================================================== */
+
+html[data-accent="mauve"]{
+
+    --primary:#B07CF0;
+    --primary-hover:#C49AF6;
+    --primary-contrast:#150A22;
+    --focus:#C49AF6;
+    --hero-from:#3A1D5C;
+    --hero-to:#0A1A2B;
+}
+
+html[data-accent="green"]{
+
+    --primary:#35C07A;
+    --primary-hover:#55D392;
+    --primary-contrast:#04140B;
+    --focus:#55D392;
+    --hero-from:#0F3D2A;
+    --hero-to:#0A1A2B;
+}
+
+html[data-accent="navy"]{
+
+    --primary:#2F6FB5;
+    --primary-hover:#4188D4;
+    --primary-contrast:#F2F8FF;
+    --focus:#4188D4;
+    --hero-from:#184878;
+    --hero-to:#0A1A2B;
+}
+
+html[data-accent="maroon"]{
+
+    --primary:#B23A48;
+    --primary-hover:#C9535F;
+    --primary-contrast:#FFF3F4;
+    --focus:#C9535F;
+    --hero-from:#4A141C;
+    --hero-to:#0A1A2B;
+}
+
+html[data-accent="teal"]{
+
+    --primary:#21B6A8;
+    --primary-hover:#3ACBBC;
+    --primary-contrast:#04140F;
+    --focus:#3ACBBC;
+    --hero-from:#0C3B38;
+    --hero-to:#0A1A2B;
+}
+
+/* The light mode needs its own pair: the same hue, dark enough to read. */
+
+body.light[data-accent="mauve"], html[data-accent="mauve"] body.light{
+
+    --primary:#7A3FCB;
+    --primary-hover:#8F55DE;
+    --primary-contrast:#FFFFFF;
+    --focus:#8F55DE;
+    --hero-from:#5B2C93;
+    --hero-to:#2B1A45;
+}
+
+body.light[data-accent="green"], html[data-accent="green"] body.light{
+
+    --primary:#128A52;
+    --primary-hover:#169F60;
+    --primary-contrast:#FFFFFF;
+    --focus:#169F60;
+    --hero-from:#0F5C38;
+    --hero-to:#0A2A1C;
+}
+
+body.light[data-accent="navy"], html[data-accent="navy"] body.light{
+
+    --primary:#184878;
+    --primary-hover:#1F5C96;
+    --primary-contrast:#FFFFFF;
+    --focus:#1F5C96;
+    --hero-from:#184878;
+    --hero-to:#0E2A47;
+}
+
+body.light[data-accent="maroon"], html[data-accent="maroon"] body.light{
+
+    --primary:#8E2A36;
+    --primary-hover:#A63542;
+    --primary-contrast:#FFFFFF;
+    --focus:#A63542;
+    --hero-from:#6B1D27;
+    --hero-to:#2B0F14;
+}
+
+body.light[data-accent="teal"], html[data-accent="teal"] body.light{
+
+    --primary:#0E7C72;
+    --primary-hover:#129488;
+    --primary-contrast:#FFFFFF;
+    --focus:#129488;
+    --hero-from:#0C5B55;
+    --hero-to:#0A2A28;
+}
+
+/* ==========================================================
+   Background mark: the ladder logo, faint and fixed
+   Painted as the main column's background so it can never sit on
+   top of text, and fixed so it does not travel with the scroll.
+========================================================== */
+
+.main{
+
+    background-image:url("../assets/ASI-watermark.svg");
+
+    background-repeat:no-repeat;
+
+    background-position:center 45%;
+
+    background-size:min(34vw, 340px);
+
+    background-attachment:fixed;
+}
+
+body.light .main{
+
+    background-image:url("../assets/ASI-watermark.svg");
+
+    background-blend-mode:multiply;
+}
+
+/* On a phone it would sit under the words, so it is left out. */
+@media (max-width:640px){
+
+    .main{
+
+        background-image:none;
+    }
+}
+
+/* Accent swatches in Settings */
+
+.accent-swatches{
+
+    display:flex;
+
+    gap:10px;
+
+    flex-wrap:wrap;
+
+    align-items:center;
+}
+
+.accent-swatch{
+
+    width:30px;
+
+    height:30px;
+
+    border-radius:50%;
+
+    border:2px solid var(--border);
+
+    cursor:pointer;
+
+    padding:0;
+
+    transition:transform .15s ease, box-shadow .15s ease;
+}
+
+.accent-swatch:hover{
+
+    transform:scale(1.08);
+}
+
+.accent-swatch.is-on{
+
+    border-color:var(--text);
+
+    box-shadow:0 0 0 3px color-mix(in srgb, var(--primary) 35%, transparent);
+}
+
+/* ==========================================================
+   9.7.0 — full palettes per accent
+   Each accent owns the whole surface now: page background,
+   cards, borders, text, buttons and the hero gradient, in
+   both the dark and the light interface.
+========================================================== */
+html[data-accent="mauve"]{
+    --bg:hsl(285 32% 6%);
+    --surface:hsl(285 28% 9%);
+    --surface-2:hsl(285 26% 12%);
+    --surface-3:hsl(285 24% 16%);
+    --border:hsl(285 24% 19%);
+    --border-strong:hsl(285 26% 28%);
+    --text:hsl(285 32% 95%);
+    --text-muted:hsl(285 18% 71%);
+    --primary:#C08CF0;
+    --primary-hover:hsl(285 60% 72%);
+    --primary-contrast:hsl(285 60% 6%);
+    --focus:hsl(285 60% 72%);
+    --hero-from:hsl(285 55% 24%);
+    --hero-to:hsl(285 42% 8%);
+    --hero-text:hsl(285 40% 97%);
+    --scrim:hsla(285, 40%, 6%, 0.62);
+}
+body.light[data-accent="mauve"], html[data-accent="mauve"] body.light{
+    --bg:hsl(285 42% 97%);
+    --surface:#FFFFFF;
+    --surface-2:hsl(285 40% 94%);
+    --surface-3:hsl(285 38% 90%);
+    --border:hsl(285 30% 86%);
+    --border-strong:hsl(285 30% 76%);
+    --text:hsl(285 32% 12%);
+    --text-muted:hsl(285 16% 40%);
+    --primary:#7B3FB0;
+    --primary-hover:hsl(285 52% 26%);
+    --primary-contrast:#FFFFFF;
+    --focus:hsl(285 52% 26%);
+    --hero-from:hsl(285 52% 30%);
+    --hero-to:hsl(285 46% 16%);
+    --hero-text:#FFFFFF;
+    --scrim:hsla(285, 30%, 20%, 0.55);
+}
+html[data-accent="green"]{
+    --bg:hsl(152 32% 6%);
+    --surface:hsl(152 28% 9%);
+    --surface-2:hsl(152 26% 12%);
+    --surface-3:hsl(152 24% 16%);
+    --border:hsl(152 24% 19%);
+    --border-strong:hsl(152 26% 28%);
+    --text:hsl(152 32% 95%);
+    --text-muted:hsl(152 18% 71%);
+    --primary:#4FD1A0;
+    --primary-hover:hsl(152 60% 72%);
+    --primary-contrast:hsl(152 60% 6%);
+    --focus:hsl(152 60% 72%);
+    --hero-from:hsl(152 55% 24%);
+    --hero-to:hsl(152 42% 8%);
+    --hero-text:hsl(152 40% 97%);
+    --scrim:hsla(152, 40%, 6%, 0.62);
+}
+body.light[data-accent="green"], html[data-accent="green"] body.light{
+    --bg:hsl(152 42% 97%);
+    --surface:#FFFFFF;
+    --surface-2:hsl(152 40% 94%);
+    --surface-3:hsl(152 38% 90%);
+    --border:hsl(152 30% 86%);
+    --border-strong:hsl(152 30% 76%);
+    --text:hsl(152 32% 12%);
+    --text-muted:hsl(152 16% 40%);
+    --primary:#1E7A5A;
+    --primary-hover:hsl(152 52% 26%);
+    --primary-contrast:#FFFFFF;
+    --focus:hsl(152 52% 26%);
+    --hero-from:hsl(152 52% 30%);
+    --hero-to:hsl(152 46% 16%);
+    --hero-text:#FFFFFF;
+    --scrim:hsla(152, 30%, 20%, 0.55);
+}
+html[data-accent="navy"]{
+    --bg:hsl(222 32% 6%);
+    --surface:hsl(222 28% 9%);
+    --surface-2:hsl(222 26% 12%);
+    --surface-3:hsl(222 24% 16%);
+    --border:hsl(222 24% 19%);
+    --border-strong:hsl(222 26% 28%);
+    --text:hsl(222 32% 95%);
+    --text-muted:hsl(222 18% 71%);
+    --primary:#6E9BF5;
+    --primary-hover:hsl(222 60% 72%);
+    --primary-contrast:hsl(222 60% 6%);
+    --focus:hsl(222 60% 72%);
+    --hero-from:hsl(222 55% 24%);
+    --hero-to:hsl(222 42% 8%);
+    --hero-text:hsl(222 40% 97%);
+    --scrim:hsla(222, 40%, 6%, 0.62);
+}
+body.light[data-accent="navy"], html[data-accent="navy"] body.light{
+    --bg:hsl(222 42% 97%);
+    --surface:#FFFFFF;
+    --surface-2:hsl(222 40% 94%);
+    --surface-3:hsl(222 38% 90%);
+    --border:hsl(222 30% 86%);
+    --border-strong:hsl(222 30% 76%);
+    --text:hsl(222 32% 12%);
+    --text-muted:hsl(222 16% 40%);
+    --primary:#2B4C8C;
+    --primary-hover:hsl(222 52% 26%);
+    --primary-contrast:#FFFFFF;
+    --focus:hsl(222 52% 26%);
+    --hero-from:hsl(222 52% 30%);
+    --hero-to:hsl(222 46% 16%);
+    --hero-text:#FFFFFF;
+    --scrim:hsla(222, 30%, 20%, 0.55);
+}
+html[data-accent="maroon"]{
+    --bg:hsl(350 32% 6%);
+    --surface:hsl(350 28% 9%);
+    --surface-2:hsl(350 26% 12%);
+    --surface-3:hsl(350 24% 16%);
+    --border:hsl(350 24% 19%);
+    --border-strong:hsl(350 26% 28%);
+    --text:hsl(350 32% 95%);
+    --text-muted:hsl(350 18% 71%);
+    --primary:#E0697A;
+    --primary-hover:hsl(350 60% 72%);
+    --primary-contrast:hsl(350 60% 6%);
+    --focus:hsl(350 60% 72%);
+    --hero-from:hsl(350 55% 24%);
+    --hero-to:hsl(350 42% 8%);
+    --hero-text:hsl(350 40% 97%);
+    --scrim:hsla(350, 40%, 6%, 0.62);
+}
+body.light[data-accent="maroon"], html[data-accent="maroon"] body.light{
+    --bg:hsl(350 42% 97%);
+    --surface:#FFFFFF;
+    --surface-2:hsl(350 40% 94%);
+    --surface-3:hsl(350 38% 90%);
+    --border:hsl(350 30% 86%);
+    --border-strong:hsl(350 30% 76%);
+    --text:hsl(350 32% 12%);
+    --text-muted:hsl(350 16% 40%);
+    --primary:#8E2A36;
+    --primary-hover:hsl(350 52% 26%);
+    --primary-contrast:#FFFFFF;
+    --focus:hsl(350 52% 26%);
+    --hero-from:hsl(350 52% 30%);
+    --hero-to:hsl(350 46% 16%);
+    --hero-text:#FFFFFF;
+    --scrim:hsla(350, 30%, 20%, 0.55);
+}
+html[data-accent="teal"]{
+    --bg:hsl(180 32% 6%);
+    --surface:hsl(180 28% 9%);
+    --surface-2:hsl(180 26% 12%);
+    --surface-3:hsl(180 24% 16%);
+    --border:hsl(180 24% 19%);
+    --border-strong:hsl(180 26% 28%);
+    --text:hsl(180 32% 95%);
+    --text-muted:hsl(180 18% 71%);
+    --primary:#3FC9C9;
+    --primary-hover:hsl(180 60% 72%);
+    --primary-contrast:hsl(180 60% 6%);
+    --focus:hsl(180 60% 72%);
+    --hero-from:hsl(180 55% 24%);
+    --hero-to:hsl(180 42% 8%);
+    --hero-text:hsl(180 40% 97%);
+    --scrim:hsla(180, 40%, 6%, 0.62);
+}
+body.light[data-accent="teal"], html[data-accent="teal"] body.light{
+    --bg:hsl(180 42% 97%);
+    --surface:#FFFFFF;
+    --surface-2:hsl(180 40% 94%);
+    --surface-3:hsl(180 38% 90%);
+    --border:hsl(180 30% 86%);
+    --border-strong:hsl(180 30% 76%);
+    --text:hsl(180 32% 12%);
+    --text-muted:hsl(180 16% 40%);
+    --primary:#0F6F73;
+    --primary-hover:hsl(180 52% 26%);
+    --primary-contrast:#FFFFFF;
+    --focus:hsl(180 52% 26%);
+    --hero-from:hsl(180 52% 30%);
+    --hero-to:hsl(180 46% 16%);
+    --hero-text:#FFFFFF;
+    --scrim:hsla(180, 30%, 20%, 0.55);
+}
+html[data-accent="blue"]{
+    --bg:hsl(210 32% 6%);
+    --surface:hsl(210 28% 9%);
+    --surface-2:hsl(210 26% 12%);
+    --surface-3:hsl(210 24% 16%);
+    --border:hsl(210 24% 19%);
+    --border-strong:hsl(210 26% 28%);
+    --text:hsl(210 32% 95%);
+    --text-muted:hsl(210 18% 71%);
+    --primary:#5AA9F0;
+    --primary-hover:hsl(210 60% 72%);
+    --primary-contrast:hsl(210 60% 6%);
+    --focus:hsl(210 60% 72%);
+    --hero-from:hsl(210 55% 24%);
+    --hero-to:hsl(210 42% 8%);
+    --hero-text:hsl(210 40% 97%);
+    --scrim:hsla(210, 40%, 6%, 0.62);
+}
+body.light[data-accent="blue"], html[data-accent="blue"] body.light{
+    --bg:hsl(210 42% 97%);
+    --surface:#FFFFFF;
+    --surface-2:hsl(210 40% 94%);
+    --surface-3:hsl(210 38% 90%);
+    --border:hsl(210 30% 86%);
+    --border-strong:hsl(210 30% 76%);
+    --text:hsl(210 32% 12%);
+    --text-muted:hsl(210 16% 40%);
+    --primary:#1F6FB2;
+    --primary-hover:hsl(210 52% 26%);
+    --primary-contrast:#FFFFFF;
+    --focus:hsl(210 52% 26%);
+    --hero-from:hsl(210 52% 30%);
+    --hero-to:hsl(210 46% 16%);
+    --hero-text:#FFFFFF;
+    --scrim:hsla(210, 30%, 20%, 0.55);
+}
