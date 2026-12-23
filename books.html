@@ -48,6 +48,7 @@ footer{border-top:1px solid var(--border);padding:18px 5%;text-align:center;colo
 .interactive-card p{color:var(--text-muted)}
 .interactive-open{display:inline-flex;align-items:center;justify-content:center;min-width:72px;min-height:44px;background:var(--primary);color:var(--primary-contrast);font-weight:700}
 .interactive-open:hover{background:var(--primary-hover);color:var(--primary-contrast)}
+.interactive-links{display:flex;flex-wrap:wrap;gap:8px}
 .interactive-levels{display:flex;flex-wrap:wrap;gap:8px;list-style:none}
 .interactive-levels li{padding:2px 10px;border:1px solid var(--border);border-radius:999px;color:var(--text-muted);font-size:.85rem}
 @media(max-width:420px){.book-tabs{gap:5px;padding:4px}.book-tab{padding:8px 7px;font-size:.88rem}.interactive-card{padding:18px}}
@@ -105,12 +106,14 @@ footer{border-top:1px solid var(--border);padding:18px 5%;text-align:center;colo
       <h1 id="interactiveTitle"></h1>
       <p id="interactiveIntro"></p>
       <p id="interactiveChoices"></p>
-      <p><span id="interactiveReadyPrefix"></span> <bdi dir="ltr">A1</bdi></p>
-      <a class="btn interactive-open" href="https://mohamedlotfi030.github.io/English-Bot/a1/" id="interactiveOpen"><bdi dir="ltr">A1</bdi></a>
-      <p id="interactiveComing"></p>
-      <ul class="interactive-levels" aria-label="Upcoming levels">
-        <li><bdi dir="ltr">A2</bdi></li><li><bdi dir="ltr">B1</bdi></li><li><bdi dir="ltr">B2</bdi></li><li><bdi dir="ltr">C1</bdi></li>
-      </ul>
+      <p id="interactiveReadyPrefix"></p>
+      <div class="interactive-links" id="interactiveLinks">
+        <a class="btn interactive-open" href="https://mohamedlotfi030.github.io/English-Bot/a1/" data-level="A1"><bdi dir="ltr">A1</bdi></a>
+        <a class="btn interactive-open" href="https://mohamedlotfi030.github.io/English-Bot/a2/" data-level="A2"><bdi dir="ltr">A2</bdi></a>
+        <a class="btn interactive-open" href="https://mohamedlotfi030.github.io/English-Bot/b1/" data-level="B1"><bdi dir="ltr">B1</bdi></a>
+        <a class="btn interactive-open" href="https://mohamedlotfi030.github.io/English-Bot/b2/" data-level="B2"><bdi dir="ltr">B2</bdi></a>
+        <a class="btn interactive-open" href="https://mohamedlotfi030.github.io/English-Bot/c1/" data-level="C1"><bdi dir="ltr">C1</bdi></a>
+      </div>
     </div>
   </section>
 <footer>Consistency English · <a href="./privacy.html">Privacy</a> · <a href="./cookies.html">Cookies</a></footer>
@@ -342,8 +345,7 @@ checkSignIn().then(function () { if (!(verified && verified.ok)) mountGoogle(); 
   COPY.ar.interactiveTitle = "ملزمة تفاعلية";
   COPY.ar.interactiveIntro = "نفس قواعد الملزمة، لكن بشكل تفاعلي على الموقع.";
   COPY.ar.interactiveChoices = "تقدر تدرس بالإنجليزية فقط أو بالإنجليزية والعربية.";
-  COPY.ar.interactiveReady = "المستوى الجاهز الآن هو";
-  COPY.ar.interactiveComing = "المستويات الأخرى قريبًا";
+  COPY.ar.interactiveReady = "المستويات الخمسة كلها جاهزة الآن:";
 
   COPY.en.tabPdf = "PDF book";
   COPY.en.tabInteractive = "Interactive book";
@@ -351,8 +353,7 @@ checkSignIn().then(function () { if (!(verified && verified.ok)) mountGoogle(); 
   COPY.en.interactiveTitle = "Interactive book";
   COPY.en.interactiveIntro = "The same grammar rules, now interactive on the site.";
   COPY.en.interactiveChoices = "Study in English only or in English and Arabic.";
-  COPY.en.interactiveReady = "Ready now:";
-  COPY.en.interactiveComing = "Other levels coming soon";
+  COPY.en.interactiveReady = "All five levels are ready:";
 
   var tabPdf = $("tabPdf");
   var tabInteractive = $("tabInteractive");
@@ -382,9 +383,10 @@ checkSignIn().then(function () { if (!(verified && verified.ok)) mountGoogle(); 
     $("interactiveIntro").textContent = c.interactiveIntro;
     $("interactiveChoices").textContent = c.interactiveChoices;
     $("interactiveReadyPrefix").textContent = c.interactiveReady;
-    $("interactiveComing").textContent = c.interactiveComing;
-    $("interactiveOpen").setAttribute("aria-label", arabic ? "افتح ملزمة المستوى A1" : "Open the A1 book");
-    $("interactivePanel").querySelector(".interactive-levels").setAttribute("aria-label", arabic ? "المستويات القادمة" : "Upcoming levels");
+    Array.prototype.forEach.call($("interactiveLinks").querySelectorAll("a"), function (link) {
+      var level = link.getAttribute("data-level");
+      link.setAttribute("aria-label", arabic ? "افتح ملزمة المستوى " + level : "Open the " + level + " book");
+    });
   }
 
   function activate(tab) {
