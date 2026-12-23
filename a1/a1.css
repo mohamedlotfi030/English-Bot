@@ -315,3 +315,10 @@ a.mark{text-decoration:none}
   .cwrap{max-width:620px;margin-left:auto;margin-right:auto}
   .foot{max-width:620px;margin-left:auto;margin-right:auto}
 }
+
+/* back button (added for the interactive books) */
+.backbtn{flex:0 0 auto;width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.13);color:#DDE9F5;
+  font-size:19px;line-height:1;text-decoration:none;padding:0 0 2px;margin-right:-2px}
+.backbtn:hover{background:rgba(255,255,255,.14)}
+.backbtn:active{transform:scale(.96)}
