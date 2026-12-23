@@ -24,7 +24,7 @@ const UI = (() => {
 
     ];
 
-    const VERSION = "9.8.16";
+    const VERSION = "9.8.17";
 
     let currentPage = "home";
 
@@ -889,11 +889,57 @@ const UI = (() => {
 
         content.innerHTML = `
 
-            <section class="card hero">
+            <section class="card hero hero-a">
 
-                <h2>${escapeHtml(t("home.hero.title"))} <span lang="en">Consistency English</span> <i class="fa-solid fa-hand" aria-hidden="true"></i></h2>
+                <div class="ha-copy">
 
-                <p>${escapeHtml(t("home.hero.text"))}</p>
+                    <span class="hero-kicker"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i> ${escapeHtml(t("home.hero.kicker"))}</span>
+
+                    <h2>${escapeHtml(t("home.hero.headline"))}</h2>
+
+                    <p class="ha-sub">${escapeHtml(t("home.hero.sub", { total: totalLabel }))}</p>
+
+                    <div class="ha-input">
+
+                        <input type="text" dir="ltr" maxlength="1000" value="${escapeHtml(t("home.hero.demoValue"))}" aria-label="${escapeHtml(t("home.hero.demoPlaceholder"))}" placeholder="${escapeHtml(t("home.hero.demoPlaceholder"))}">
+
+                        <button class="ha-go" type="button"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> ${escapeHtml(t("home.hero.go"))}</button>
+
+                    </div>
+
+                    <div class="ha-actions">
+
+                        <a class="ha-ghost" href="./books.html">${escapeHtml(t("home.hero.ghost"))} <i class="fa-solid fa-arrow-left" aria-hidden="true"></i></a>
+
+                    </div>
+
+                </div>
+
+                <div class="ha-side">
+
+                    <div class="ha-word">
+
+                        <span class="lvl">B1</span>
+
+                        <b>consistent</b>
+
+                        <span class="ipa">/kənˈsɪstənt/</span>
+
+                        <span class="ar">${escapeHtml(t("home.hero.sampleGloss"))}</span>
+
+                    </div>
+
+                    <ul class="ha-proof">
+
+                        <li>${escapeHtml(t("home.hero.chipWords", { total: totalLabel }))}</li>
+
+                        <li>${escapeHtml(t("home.hero.chipAudio"))}</li>
+
+                        <li>${escapeHtml(t("home.hero.chipBooks"))}</li>
+
+                    </ul>
+
+                </div>
 
             </section>
 
@@ -999,7 +1045,50 @@ const UI = (() => {
 
         });
 
+        // The hero demo sends the sentence to the grammar tab and runs the
+        // check there, so the button on the home page is real, not a picture.
+        const heroInput = content.querySelector(".ha-input input");
+
+        const heroGo = content.querySelector(".ha-go");
+
+        if (heroGo) {
+
+            const runHeroCheck = () => {
+
+                const sentence = heroInput ? String(heroInput.value || "").trim() : "";
+
+                if (!sentence) { if (heroInput) heroInput.focus(); return; }
+
+                typedSentence = sentence.slice(0, 1000);
+
+                loadPage("checker");
+
+                const check = el("checkBtn");
+
+                if (check) check.click();
+
+            };
+
+            heroGo.addEventListener("click", runHeroCheck);
+
+            if (heroInput) {
+
+                heroInput.addEventListener("keydown", event => {
+
+                    if (event.key === "Enter") { event.preventDefault(); runHeroCheck(); }
+
+                });
+
+            }
+
+        }
+
         bindDaily();
+
+        // The one-time welcome note lives in index.html and is shown here,
+        // so it only ever appears on the home page and never over a page
+        // the visitor came back to.
+        if (typeof window.EBWelcomeNote === "function") window.EBWelcomeNote();
 
     }
 
