@@ -239,7 +239,7 @@
     <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 
-    <link rel="stylesheet" href="./css/style.css?v=9.8.15">
+    <link rel="stylesheet" href="./css/style.css?v=9.8.17">
 
     <link rel="stylesheet" href="./css/responsive.css?v=9.8.15">
 
@@ -393,7 +393,7 @@
         </nav>
 
         <div class="sidebar-footer">
-            <small>Version 9.8.16 · 23 Dec 2026</small>
+            <small>Version 9.8.17 · 23 Dec 2026</small>
         </div>
 
     </aside>
@@ -448,11 +448,57 @@
 
         <main id="content">
 
-            <section class="card hero">
+            <section class="card hero hero-a">
 
-                <h2>Welcome to <span lang="en">Consistency English</span> <i class="fa-solid fa-hand" aria-hidden="true"></i></h2>
+                <div class="ha-copy">
 
-                <p>Check your grammar, hear the correction, and learn words level by level.</p>
+                    <span class="hero-kicker"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i> موقع مجاني لتعلم الإنجليزي</span>
+
+                    <h2>اكتب جملة إنجليزي… واعرف غلطك في ثانية</h2>
+
+                    <p class="ha-sub">تصحيح قواعد فوري، وقاموس 4,925 كلمة بالمعنى والنطق، واختبار مستوى من A1 لـ C1.</p>
+
+                    <div class="ha-input">
+
+                        <input type="text" dir="ltr" maxlength="1000" value="I has went to school yesterday." aria-label="اكتب جملة إنجليزي" placeholder="اكتب جملة إنجليزي">
+
+                        <button class="ha-go" type="button"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> صحّح</button>
+
+                    </div>
+
+                    <div class="ha-actions">
+
+                        <a class="ha-ghost" href="./books.html">أو سجّل بجوجل ونزّل ملزمة مستواك <i class="fa-solid fa-arrow-left" aria-hidden="true"></i></a>
+
+                    </div>
+
+                </div>
+
+                <div class="ha-side">
+
+                    <div class="ha-word">
+
+                        <span class="lvl">B1</span>
+
+                        <b>consistent</b>
+
+                        <span class="ipa">/kənˈsɪstənt/</span>
+
+                        <span class="ar">ثابت، منتظم</span>
+
+                    </div>
+
+                    <ul class="ha-proof">
+
+                        <li>4,925 كلمة</li>
+
+                        <li>53 صوت</li>
+
+                        <li>5 ملازم</li>
+
+                    </ul>
+
+                </div>
 
             </section>
 
@@ -589,7 +635,7 @@
 ================================================== -->
 
 <script src="./js/utils.js?v=9.8.15"></script>
-<script src="./js/i18n.js?v=9.8.15"></script>
+<script src="./js/i18n.js?v=9.8.17"></script>
 <script src="./js/storage.js?v=9.8.15"></script>
 <script src="./js/activity.js?v=9.8.15"></script>
 <script src="./js/daily-quiz.js?v=9.8.15"></script>
@@ -621,7 +667,7 @@
 <script src="./js/config.js?v=9.8.15"></script>
 <script src="./js/auth.js?v=9.8.15"></script>
 <script src="./js/sessions.js?v=9.8.15"></script>
-<script src="./js/ui.js?v=9.8.16"></script>
+<script src="./js/ui.js?v=9.8.17"></script>
 <script src="./js/app.js?v=9.8.15"></script>
 
 <!-- ==================================================
@@ -714,6 +760,131 @@
     })();
 
 </script>
+
+        <div class="welcome-note" id="welcomeNote" role="region" aria-labelledby="wnTitle" aria-describedby="wnLead" hidden>
+
+            <div class="wn-head">
+
+                <span class="wn-ic"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i></span>
+
+                <b id="wnTitle" data-wn="title">قبل ما تبدأ، كلمتين عن الموقع</b>
+
+                <button class="wn-x" type="button" data-wn-close aria-label="إغلاق"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+
+            </div>
+
+            <p class="wn-lead" id="wnLead" data-wn="lead">موقع مجاني لتعلم الإنجليزي: تصحيح قواعد فوري، قاموس 4,925 كلمة بالمعنى والنطق، واختبار مستوى من A1 لـ C1.</p>
+
+            <p class="wn-sub" data-wn="sub">سجّل بجوجل مرة واحدة، وده اللي بيتحفظ على حسابك:</p>
+
+            <ul class="wn-list">
+
+                <li data-wn="li1">نتيجة اختبار المستوى، وتفتح على أي جهاز.</li>
+
+                <li data-wn="li2">كلمات اليوم واختبار اليوم بيمشوا على مستواك.</li>
+
+                <li data-wn="li3">تنزيل الملازم الخمسة، بالعربي أو بالإنجليزي.</li>
+
+            </ul>
+
+            <div class="wn-actions">
+
+                <button class="wn-go" type="button" data-wn-go data-wn="go">سجّل بجوجل</button>
+
+                <button class="wn-later" type="button" data-wn-close data-wn="later">مش دلوقتي</button>
+
+            </div>
+
+            <p class="wn-foot" data-wn="foot">بيظهر مرة واحدة بس.</p>
+
+        </div>
+
+        <script>
+        /* One-time welcome note. It belongs to the home page, so the home
+           render calls window.EBWelcomeNote() and nothing else does. Shown
+           once per browser, never to someone already signed in. */
+        (function () {
+            var note = document.getElementById("welcomeNote");
+            if (!note) return;
+            var KEY = "eb.welcome.seen.v1";
+            var TEXT = {
+                ar: {
+                    title: "قبل ما تبدأ، كلمتين عن الموقع",
+                    lead: "موقع مجاني لتعلم الإنجليزي: تصحيح قواعد فوري، قاموس 4,925 كلمة بالمعنى والنطق، واختبار مستوى من A1 لـ C1.",
+                    sub: "سجّل بجوجل مرة واحدة، وده اللي بيتحفظ على حسابك:",
+                    li1: "نتيجة اختبار المستوى، وتفتح على أي جهاز.",
+                    li2: "كلمات اليوم واختبار اليوم بيمشوا على مستواك.",
+                    li3: "تنزيل الملازم الخمسة، بالعربي أو بالإنجليزي.",
+                    go: "سجّل بجوجل",
+                    later: "مش دلوقتي",
+                    foot: "بيظهر مرة واحدة بس."
+                },
+                en: {
+                    title: "Before you start, a word about the site",
+                    lead: "A free English learning site: instant grammar correction, a 4,925-word dictionary with meaning and pronunciation, and a level test from A1 to C1.",
+                    sub: "Sign in with Google once, and this is what is saved to your account:",
+                    li1: "Your level test result, which opens on any device.",
+                    li2: "The daily words and the daily quiz follow your level.",
+                    li3: "Download all five books, in Arabic or English.",
+                    go: "Sign in with Google",
+                    later: "Not now",
+                    foot: "This appears once."
+                }
+            };
+
+            function seen() {
+                try { return !!localStorage.getItem(KEY); } catch (e) { return false; }
+            }
+
+            function signedIn() {
+                try { return !!(window.Auth && Auth.current && Auth.current()); } catch (e) { return false; }
+            }
+
+            function close() {
+                try { localStorage.setItem(KEY, "1"); } catch (e) { /* private mode */ }
+                document.body.classList.remove("has-welcome-note");
+                if (note.parentNode) note.parentNode.removeChild(note);
+            }
+
+            window.EBWelcomeNote = function () {
+                if (!note.parentNode) return;
+                if (seen() || signedIn()) { note.parentNode.removeChild(note); return; }
+                // i18n.js declares I18N with const, so it is reachable as a bare
+                // name but not on window: read it that way, or the note would
+                // stay Arabic on an English page.
+                var lang = "ar";
+                try {
+                    if (typeof I18N !== "undefined" && I18N.get && I18N.get() === "en") lang = "en";
+                } catch (e) { /* Arabic */ }
+                var dict = TEXT[lang] || TEXT.ar;
+                Array.prototype.forEach.call(note.querySelectorAll("[data-wn]"), function (node) {
+                    var value = dict[node.getAttribute("data-wn")];
+                    if (value) node.textContent = value;
+                });
+                var closeX = note.querySelector(".wn-x");
+                if (closeX) closeX.setAttribute("aria-label", lang === "en" ? "Close" : "إغلاق");
+                note.removeAttribute("hidden");
+                document.body.classList.add("has-welcome-note");
+            };
+
+            Array.prototype.forEach.call(note.querySelectorAll("[data-wn-close]"), function (button) {
+                button.addEventListener("click", close);
+            });
+
+            var go = note.querySelector("[data-wn-go]");
+            if (go) go.addEventListener("click", function () {
+                if (!(window.Auth && Auth.renderButton)) { window.location.href = "./books.html"; return; }
+                var host = document.createElement("div");
+                host.className = "wn-google";
+                go.parentNode.insertBefore(host, go);
+                go.setAttribute("hidden", "hidden");
+                Auth.renderButton(host).catch(function () {
+                    go.removeAttribute("hidden");
+                    if (host.parentNode) host.parentNode.removeChild(host);
+                });
+            });
+        })();
+        </script>
 
 </body>
 
