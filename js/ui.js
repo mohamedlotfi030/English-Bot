@@ -24,7 +24,7 @@ const UI = (() => {
 
     ];
 
-    const VERSION = "9.8.17";
+    const VERSION = "9.8.18";
 
     let currentPage = "home";
 
@@ -502,6 +502,16 @@ const UI = (() => {
     ====================================================== */
 
     function loadPage(page, options) {
+
+        // A paper is running in exam focus mode: the page stays put until
+        // it is finished or cancelled, whatever was clicked, linked or
+        // reached with the back button.
+        if (page !== "placement" && typeof PlacementFocus !== "undefined" && PlacementFocus.isBlocking()) {
+
+            PlacementFocus.blockedNavigation();
+
+            return;
+        }
 
         if (PAGES.indexOf(page) === -1) page = "home";
 

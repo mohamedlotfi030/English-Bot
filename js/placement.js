@@ -595,6 +595,8 @@ const Placement = (() => {
 
                 <p class="hint">${escapeHtml(t("p2.intro.rules"))}</p>
 
+                <p class="hint p2f-intro-note"><i class="fa-solid fa-lock" aria-hidden="true"></i> ${escapeHtml(t("p2f.intro"))}</p>
+
                 ${voice ? "" : `<p class="p2-warn"><i class="fa-solid fa-volume-xmark" aria-hidden="true"></i> ${escapeHtml(t("p2.intro.novoice"))}</p>`}
 
                 <button class="btn btn-primary" id="placementStart">
@@ -659,11 +661,75 @@ const Placement = (() => {
 
             answers: {},
 
-            done: false
+            done: false,
+
+            cancelled: false
 
         };
 
+        // Exam focus mode: full screen where the browser allows it,
+        // the shell out of the way, and leaving the page noticed.
+        // begin() runs inside the click on the start button, so the
+        // full-screen request still counts as a user gesture.
+        if (typeof PlacementFocus !== "undefined") {
+
+            PlacementFocus.start({ onCancel: cancelAttempt });
+        }
+
         renderSectionIntro();
+    }
+
+    /* The focus mode saw a second absence: this attempt is void. It is
+       never scored, never saved, and never sent anywhere. */
+    function cancelAttempt() {
+
+        if (!state || state.done || state.cancelled) return;
+
+        stopTimer();
+
+        if (typeof Speech !== "undefined") Speech.stop();
+
+        state.cancelled = true;
+
+        renderCancelled();
+    }
+
+    function renderCancelled() {
+
+        const target = box();
+
+        if (!target) return;
+
+        target.innerHTML = `
+
+            <div class="placement-intro p2f-cancelled">
+
+                <div class="p2f-cancelled-icon"><i class="fa-solid fa-circle-xmark" aria-hidden="true"></i></div>
+
+                <h3 class="p2-section-title">${escapeHtml(t("p2f.cancel.title"))}</h3>
+
+                <p class="placement-lead">${escapeHtml(t("p2f.cancel.body"))}</p>
+
+                <p class="hint">${escapeHtml(t("p2f.cancel.note"))}</p>
+
+                <button class="btn btn-primary" id="placementCancelledRestart">
+
+                    <i class="fa-solid fa-rotate-right" aria-hidden="true"></i> ${escapeHtml(t("p2f.cancel.button"))}
+
+                </button>
+
+            </div>
+
+        `;
+
+        const again = document.getElementById("placementCancelledRestart");
+
+        if (again) again.addEventListener("click", () => {
+
+            state = null;
+
+            renderIntro();
+        });
     }
 
     /* ======================================================
@@ -1672,11 +1738,13 @@ const Placement = (() => {
 
     function finish() {
 
-        if (!state || state.done) return;
+        if (!state || state.done || state.cancelled) return;
 
         state.done = true;
 
         stopTimer();
+
+        if (typeof PlacementFocus !== "undefined") PlacementFocus.stop();
 
         markSeen({
 
@@ -1924,9 +1992,19 @@ const Placement = (() => {
 
     function mount() {
 
+        // A cancelled attempt stays cancelled: no section, no clock.
+        if (state && state.cancelled && !state.done) {
+
+            renderCancelled();
+
+            return;
+        }
+
         // A run in progress survives a redraw (a language switch, for
         // example): the same screen comes back with its clock running.
         if (state && !state.done) {
+
+            if (typeof PlacementFocus !== "undefined") PlacementFocus.refresh();
 
             const section = currentSection();
 
@@ -1974,11 +2052,24 @@ const Placement = (() => {
 
         if (typeof Speech !== "undefined") Speech.stop();
 
+        if (typeof PlacementFocus !== "undefined") PlacementFocus.stop();
+
         state = null;
 
     }
 
-    return { mount, stop };
+    /* The clock of the section on screen, for the focus warning. */
+    function clock() {
+
+        const section = currentSection();
+
+        if (!state || !section || section.phase !== "items") return "";
+
+        return clockText();
+
+    }
+
+    return { mount, stop, clock };
 
 })();
 

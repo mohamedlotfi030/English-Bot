@@ -1,0 +1,301 @@
+/* ==========================================================
+   English-Bot
+   placement-focus.css
+   Exam focus mode for the level test.
+
+   The behaviour lives in js/placement-focus.js; this file is only
+   the look of it: the shell stepping out of the way, the focus
+   strip above the paper, the warning card and the cancelled card.
+========================================================== */
+
+/* ----------------------------------------------------------
+   The shell steps out of the way
+   While a paper is running, the sidebar, the header and the
+   footer are not on the screen at all, so nothing on the page
+   invites the learner to wander off.
+---------------------------------------------------------- */
+
+body.is-test-focus .sidebar,
+body.is-test-focus .header,
+body.is-test-focus .footer,
+body.is-test-focus .skip-link{
+    display:none !important;
+}
+
+body.is-test-focus .main{
+    width:100%;
+}
+
+body.is-test-focus #content{
+    width:100%;
+    max-width:880px;
+    margin:0 auto;
+    padding:14px 4% calc(32px + env(safe-area-inset-bottom));
+}
+
+/* In focus mode the paper keeps its card, so it still looks like
+   the rest of the site; only the shell around it goes. */
+body.is-test-focus #content > .card{
+    margin:0;
+}
+
+body.is-test-focus #content > .card:hover{
+    transform:none;
+    box-shadow:none;
+}
+
+/* ----------------------------------------------------------
+   Focus strip
+   A thin, quiet line at the top of the paper: the mode is on,
+   and the clock does not stop while you are away.
+---------------------------------------------------------- */
+
+.p2f-strip{
+    position:sticky;
+    top:0;
+    z-index:20;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+    margin:0 0 14px;
+    padding:9px 14px;
+    border:1px solid color-mix(in srgb, var(--primary) 38%, var(--border));
+    border-radius:12px;
+    background:color-mix(in srgb, var(--primary) 10%, var(--surface));
+    color:var(--text);
+    font-size:12.5px;
+    line-height:1.6;
+}
+
+.p2f-strip > i{
+    color:var(--primary);
+    font-size:13px;
+}
+
+.p2f-strip strong{
+    font-weight:700;
+}
+
+.p2f-strip-note{
+    color:var(--text-muted);
+    font-size:12px;
+}
+
+.p2f-strip-note::before{
+    content:"·";
+    margin-inline-end:6px;
+    color:var(--border-strong);
+}
+
+/* The rule, said once before the paper starts. */
+
+.p2f-intro-note{
+    display:flex;
+    align-items:flex-start;
+    gap:8px;
+    margin-top:10px;
+    padding:10px 12px;
+    border:1px solid var(--border);
+    border-radius:10px;
+    background:var(--surface-2);
+    color:var(--text-muted);
+    font-size:13px;
+    line-height:1.7;
+}
+
+.p2f-intro-note i{
+    margin-top:3px;
+    color:var(--primary);
+    font-size:12px;
+}
+
+/* ----------------------------------------------------------
+   Warning card
+---------------------------------------------------------- */
+
+.p2f-overlay{
+    position:fixed;
+    inset:0;
+    z-index:10050;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:calc(18px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom));
+    background:var(--scrim);
+    -webkit-backdrop-filter:blur(6px);
+    backdrop-filter:blur(6px);
+    animation:p2f-fade .18s ease-out;
+}
+
+@keyframes p2f-fade{
+    from{ opacity:0; }
+    to{ opacity:1; }
+}
+
+.p2f-card{
+    width:100%;
+    max-width:460px;
+    max-height:calc(100dvh - 40px);
+    overflow:auto;
+    padding:24px 22px 20px;
+    border:1px solid var(--border-strong);
+    border-top:3px solid var(--warning);
+    border-radius:18px;
+    background:var(--surface);
+    color:var(--text);
+    box-shadow:var(--shadow);
+    text-align:start;
+}
+
+.p2f-icon{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    width:46px;
+    height:46px;
+    margin-bottom:12px;
+    border-radius:50%;
+    background:color-mix(in srgb, var(--warning) 18%, transparent);
+    color:var(--warning);
+    font-size:19px;
+}
+
+.p2f-title{
+    margin:0 0 8px;
+    font-size:19px;
+    line-height:1.45;
+    font-weight:700;
+}
+
+.p2f-body{
+    margin:0 0 10px;
+    font-size:15px;
+    line-height:1.85;
+}
+
+.p2f-note{
+    margin:0 0 10px;
+    color:var(--text-muted);
+    font-size:13.5px;
+    line-height:1.75;
+}
+
+.p2f-clock{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    margin:2px 0 12px;
+    padding:5px 12px;
+    border:1px solid var(--border);
+    border-radius:999px;
+    background:var(--surface-2);
+    color:var(--text);
+    font-size:13px;
+    font-weight:700;
+    font-variant-numeric:tabular-nums;
+}
+
+.p2f-clock i{
+    color:var(--text-muted);
+    font-size:12px;
+}
+
+.p2f-clock bdi{
+    font-variant-numeric:tabular-nums;
+}
+
+.p2f-btn{
+    width:100%;
+    margin-top:6px;
+}
+
+.p2f-small{
+    margin:10px 0 0;
+    color:var(--text-muted);
+    font-size:12px;
+    text-align:center;
+}
+
+/* ----------------------------------------------------------
+   Cancelled card
+---------------------------------------------------------- */
+
+.p2f-cancelled{
+    padding:10px 0 6px;
+    text-align:center;
+}
+
+.p2f-cancelled-icon{
+    margin-bottom:10px;
+    color:var(--danger);
+    font-size:34px;
+}
+
+.p2f-cancelled .p2-section-title{
+    color:var(--danger);
+}
+
+.p2f-cancelled .placement-lead{
+    margin-inline:auto;
+    max-width:520px;
+}
+
+.p2f-cancelled .btn{
+    margin-top:14px;
+}
+
+/* ----------------------------------------------------------
+   Phones
+---------------------------------------------------------- */
+
+@media (max-width:640px){
+
+    body.is-test-focus #content{
+        padding:10px 12px calc(24px + env(safe-area-inset-bottom));
+    }
+
+    .p2f-strip{
+        gap:6px;
+        padding:8px 10px;
+        font-size:11.5px;
+        border-radius:10px;
+    }
+
+    /* The note takes its own line here, so no separator dot. */
+    .p2f-strip-note{
+        flex-basis:100%;
+        margin-top:2px;
+    }
+
+    .p2f-strip-note::before{
+        content:none;
+    }
+
+    .p2f-card{
+        padding:20px 16px 16px;
+        border-radius:16px;
+    }
+
+    .p2f-title{
+        font-size:17px;
+    }
+
+    .p2f-body{
+        font-size:14.5px;
+        line-height:1.8;
+    }
+
+    .p2f-note{
+        font-size:13px;
+    }
+}
+
+/* A very short landscape phone screen (a phone turned sideways)
+   cannot centre a tall card: let it sit at the top and scroll. */
+@media (max-height:460px){
+
+    .p2f-overlay{
+        align-items:flex-start;
+    }
+}

@@ -481,6 +481,23 @@ const I18N = (() => {
             "p2.focus.band": "Your weakest band is {level}: spend a week there before moving up.",
             "p2.focus.keep": "Keep the same mix: a little vocabulary, one passage and one recording a day.",
 
+            /* Exam focus mode on the level test */
+            "p2f.strip": "Focus mode",
+            "p2f.intro": "The test runs in focus mode: leaving the page gives you one warning, and leaving again cancels the attempt, so its result will not count.",
+            "p2f.strip.nofs": "this browser cannot go full screen, but the test works the same. Keep this page open.",
+            "p2f.warn.title": "You left the test",
+            "p2f.warn.body": "This test is for you, to find your real level. Nobody is watching, so leaving only fools yourself.",
+            "p2f.warn.clock": "The clock did not stop while you were away.",
+            "p2f.warn.left": "Left in this section:",
+            "p2f.warn.next": "Leave again and the test is cancelled, and its result will not count.",
+            "p2f.warn.button": "Back to the test",
+            "p2f.warn.small": "This is the only warning.",
+            "p2f.cancel.title": "The test was cancelled",
+            "p2f.cancel.body": "You left the page a second time, so this attempt is cancelled and its result will not count. You can start again whenever you like, on a fresh paper.",
+            "p2f.cancel.note": "Nothing from this attempt was saved.",
+            "p2f.cancel.button": "Start again",
+            "p2f.blocked": "The test is running. Finish it first, then go anywhere you like.",
+
             /* Word card: synonyms, opposites, examples, video */
             "dict.related": "Related words",
             "dict.often_with": "Often used with",
@@ -1134,6 +1151,23 @@ const I18N = (() => {
             "p2.focus.listening": "الاستماع: شغّل التسجيل مرتين، مرة للمعنى العام ومرة للتفصيل.",
             "p2.focus.band": "أضعف نطاق لديك هو {level}: اقض أسبوعاً فيه قبل أن تنتقل.",
             "p2.focus.keep": "حافظ على الخطة: قليل من المفردات، وقطعة قراءة، وتسجيل واحد كل يوم.",
+
+            /* وضع التركيز في اختبار المستوى */
+            "p2f.strip": "وضع التركيز",
+            "p2f.intro": "الاختبار بيشتغل في وضع التركيز: لو خرجت من الصفحة هتاخد تحذير، ولو خرجت تاني الاختبار هيتلغي ونتيجته مش هتتحسب.",
+            "p2f.strip.nofs": "المتصفح ده مش بيدعم ملء الشاشة، بس الاختبار شغال عادي. سيبه مفتوح.",
+            "p2f.warn.title": "خرجت من الاختبار",
+            "p2f.warn.body": "الاختبار ده عشان تعرف مستواك انت، مش عشان حد يشوفه. مفيش حد بيتابعك، فلو خرجت انت اللي بتضحك على نفسك.",
+            "p2f.warn.clock": "الوقت مش واقف: اللي فات بيتحسب.",
+            "p2f.warn.left": "فاضل في القسم:",
+            "p2f.warn.next": "لو خرجت تاني، الاختبار هيتلغي ونتيجته مش هتتحسب.",
+            "p2f.warn.button": "رجعني للاختبار",
+            "p2f.warn.small": "دي التحذير الوحيد.",
+            "p2f.cancel.title": "الاختبار اتلغى",
+            "p2f.cancel.body": "خرجت من الصفحة تاني، فالاختبار ده اتلغى ونتيجته مش هتتحسب. تقدر تبدأ من جديد وقت ما تحب، وهتاخد ورقة جديدة.",
+            "p2f.cancel.note": "مفيش حاجة اتحفظت من المحاولة دي.",
+            "p2f.cancel.button": "ابدأ من جديد",
+            "p2f.blocked": "الاختبار شغال. كمّله الأول وبعدين روح أي حتة.",
 
             /* بطاقة الكلمة */
                         "dict.related": "كلمات قريبة",
