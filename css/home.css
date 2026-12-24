@@ -1,0 +1,1275 @@
+/* ==========================================================
+   Consistency English
+   home.css — the landing page (version 9.9.0)
+
+   The home page is the only screen that has to sell the whole
+   site, so its pieces live here instead of in style.css: the
+   hero with its preview card, the six feature cards, the
+   account section, the sentence try-out, the story, the three
+   steps and the closing band.
+
+   Colours come from the tokens in themes.css, so the dark
+   theme, the light theme and every accent are handled for free.
+   Sides are written as logical properties (inline-start/end) so
+   the Arabic right-to-left layout flips without extra rules.
+========================================================== */
+
+/* ----------------------------------------------------------
+   Hero
+---------------------------------------------------------- */
+
+.hv2-hero{
+
+    display:grid;
+
+    grid-template-columns:1.15fr .85fr;
+
+    gap:34px;
+
+    align-items:center;
+
+    padding:38px 38px 34px;
+
+    margin-bottom:26px;
+
+    /* responsive.css centres .hero on a phone, which reads badly for a
+       four-line paragraph in Arabic. The copy stays start-aligned. */
+    text-align:start;
+
+}
+
+.hv2-hero h2{
+
+    font-size:33px;
+
+    line-height:1.32;
+
+    margin:0 0 12px;
+
+    color:var(--hero-text);
+
+}
+
+.hv2-sub{
+
+    font-size:16px;
+
+    line-height:1.85;
+
+    margin:0 0 22px;
+
+    color:var(--hero-text);
+
+    opacity:.93;
+
+    max-width:62ch;
+
+}
+
+.hv2-copy{
+
+    min-width:0;
+
+}
+
+/* The sign-in block: the Google button, or who is already here. */
+
+.hv2-acct{
+
+    display:flex;
+
+    flex-direction:column;
+
+    align-items:flex-start;
+
+    gap:8px;
+
+}
+
+.hv2-acct-label{
+
+    margin:0;
+
+    font-size:13.5px;
+
+    font-weight:800;
+
+    color:var(--hero-text);
+
+    letter-spacing:.2px;
+
+}
+
+.hv2-acct-note{
+
+    margin:0;
+
+    font-size:12.5px;
+
+    line-height:1.6;
+
+    color:var(--hero-text);
+
+    opacity:.8;
+
+}
+
+.hv2-google{
+
+    display:flex;
+
+    align-items:center;
+
+    min-height:44px;
+
+}
+
+.hv2-google iframe{
+
+    max-width:100%;
+
+}
+
+/* The stand-in for Google's own button: shown before the script loads, and
+   kept when it cannot load at all. */
+
+.hv2-gbtn{
+
+    display:inline-flex;
+
+    align-items:center;
+
+    gap:9px;
+
+    min-height:42px;
+
+    padding:9px 20px;
+
+    background:#FFFFFF;
+
+    color:#1F1F1F;
+
+    border:1px solid #DADCE0;
+
+    border-radius:999px;
+
+    font-size:14.5px;
+
+    font-weight:700;
+
+    text-decoration:none;
+
+}
+
+.hv2-gbtn:hover{
+
+    background:#F6F8FB;
+
+    text-decoration:none;
+
+}
+
+.hv2-gbtn:focus-visible{
+
+    outline:2px solid var(--focus);
+
+    outline-offset:2px;
+
+}
+
+.hv2-acct-actions{
+
+    display:flex;
+
+    flex-wrap:wrap;
+
+    gap:10px;
+
+    margin:4px 0 2px;
+
+}
+
+.hv2-ghost{
+
+    display:inline-flex;
+
+    align-items:center;
+
+    gap:8px;
+
+    margin-top:16px;
+
+    padding:0 0 3px;
+
+    background:none;
+
+    border:0;
+
+    border-bottom:1px dashed rgba(255,255,255,.45);
+
+    color:var(--hero-text);
+
+    font-family:inherit;
+
+    font-size:14px;
+
+    cursor:pointer;
+
+    opacity:.95;
+
+}
+
+.hv2-ghost:hover{
+
+    opacity:1;
+
+}
+
+/* The preview: one wrong sentence, one right one, one word card. */
+
+.hv2-preview{
+
+    display:flex;
+
+    flex-direction:column;
+
+    gap:12px;
+
+    min-width:0;
+
+}
+
+.hv2-fix{
+
+    background:var(--surface);
+
+    border:1px solid var(--border);
+
+    border-radius:16px;
+
+    padding:16px 18px 14px;
+
+    box-shadow:var(--shadow);
+
+}
+
+.hv2-line{
+
+    display:flex;
+
+    align-items:baseline;
+
+    gap:9px;
+
+    margin:0 0 6px;
+
+    font-size:14.5px;
+
+    line-height:1.6;
+
+}
+
+.hv2-line:last-of-type{
+
+    margin-bottom:0;
+
+}
+
+.hv2-mark{
+
+    flex:0 0 auto;
+
+    width:18px;
+
+    text-align:center;
+
+    font-size:12px;
+
+}
+
+.hv2-line.is-bad .hv2-mark{
+
+    color:var(--danger);
+
+}
+
+.hv2-line.is-good .hv2-mark{
+
+    color:var(--success);
+
+}
+
+.hv2-txt{
+
+    min-width:0;
+
+    direction:ltr;
+
+    text-align:left;
+
+}
+
+.hv2-line.is-bad .hv2-txt{
+
+    color:var(--text-muted);
+
+    text-decoration:line-through;
+
+    text-decoration-color:color-mix(in srgb, var(--danger) 65%, transparent);
+
+}
+
+.hv2-line.is-good .hv2-txt{
+
+    color:var(--text);
+
+    font-weight:700;
+
+}
+
+.hv2-fix-note{
+
+    margin:8px 0 0;
+
+    font-size:12.5px;
+
+    color:var(--text-muted);
+
+}
+
+.hv2-word{
+
+    position:relative;
+
+    background:var(--surface);
+
+    border:1px solid var(--border);
+
+    border-radius:16px;
+
+    padding:18px 18px 16px;
+
+    box-shadow:var(--shadow);
+
+}
+
+.hv2-lvl{
+
+    position:absolute;
+
+    inset-inline-start:14px;
+
+    top:14px;
+
+    font-size:11px;
+
+    font-weight:800;
+
+    color:var(--primary);
+
+    background:color-mix(in srgb, var(--primary) 18%, transparent);
+
+    border-radius:999px;
+
+    padding:2px 9px;
+
+}
+
+.hv2-word b{
+
+    display:block;
+
+    font-size:25px;
+
+    color:var(--text);
+
+    margin:6px 0 2px;
+
+}
+
+.hv2-ipa{
+
+    font-size:14px;
+
+    color:var(--text-muted);
+
+    letter-spacing:.4px;
+
+}
+
+.hv2-ar{
+
+    display:block;
+
+    margin-top:8px;
+
+    font-size:15px;
+
+    color:var(--text);
+
+}
+
+.hv2-proof{
+
+    display:flex;
+
+    flex-wrap:wrap;
+
+    gap:8px;
+
+    margin:0;
+
+    padding:0;
+
+    list-style:none;
+
+}
+
+.hv2-proof li{
+
+    font-size:12.5px;
+
+    color:var(--hero-text);
+
+    opacity:.9;
+
+    background:rgba(255,255,255,.12);
+
+    border:1px solid rgba(255,255,255,.2);
+
+    border-radius:999px;
+
+    padding:4px 10px;
+
+}
+
+/* ----------------------------------------------------------
+   Sections and the six feature cards
+---------------------------------------------------------- */
+
+.hv2-sec{
+
+    margin:34px 0;
+
+    scroll-margin-top:20px;
+
+}
+
+.hv2-sec-head{
+
+    max-width:72ch;
+
+    margin-bottom:18px;
+
+}
+
+.hv2-sec-head h2{
+
+    font-size:24px;
+
+    margin:0 0 8px;
+
+    color:var(--text);
+
+}
+
+.hv2-sec-head p{
+
+    margin:0;
+
+    color:var(--text-muted);
+
+    line-height:1.8;
+
+}
+
+.hv2-grid{
+
+    display:grid;
+
+    grid-template-columns:repeat(3,1fr);
+
+    gap:16px;
+
+}
+
+.hv2-feat{
+
+    margin-bottom:0;
+
+    padding:20px;
+
+    display:flex;
+
+    flex-direction:column;
+
+    gap:7px;
+
+    cursor:pointer;
+
+    color:inherit;
+
+    text-decoration:none;
+
+}
+
+a.hv2-feat:hover{
+
+    text-decoration:none;
+
+}
+
+.hv2-feat:focus-visible{
+
+    outline:2px solid var(--focus);
+
+    outline-offset:2px;
+
+}
+
+.hv2-fic{
+
+    width:38px;
+
+    height:38px;
+
+    border-radius:11px;
+
+    display:grid;
+
+    place-items:center;
+
+    background:color-mix(in srgb, var(--primary) 16%, transparent);
+
+    color:var(--primary);
+
+    font-size:16px;
+
+    margin-bottom:4px;
+
+}
+
+.hv2-feat h3{
+
+    margin:0;
+
+    font-size:16.5px;
+
+    line-height:1.45;
+
+    color:var(--text);
+
+}
+
+.hv2-feat p{
+
+    margin:0;
+
+    font-size:14px;
+
+    line-height:1.75;
+
+    color:var(--text-muted);
+
+}
+
+.hv2-open{
+
+    display:inline-flex;
+
+    align-items:center;
+
+    gap:6px;
+
+    margin-top:auto;
+
+    padding-top:10px;
+
+    font-size:13px;
+
+    font-weight:700;
+
+    color:var(--primary);
+
+}
+
+/* ----------------------------------------------------------
+   The account section
+---------------------------------------------------------- */
+
+.hv2-signup{
+
+    display:grid;
+
+    grid-template-columns:1.05fr .95fr;
+
+    gap:22px;
+
+    align-items:start;
+
+    margin:38px 0;
+
+    scroll-margin-top:20px;
+
+}
+
+.hv2-signup-copy h2{
+
+    font-size:26px;
+
+    margin:0 0 10px;
+
+    color:var(--text);
+
+}
+
+.hv2-lead{
+
+    margin:0 0 18px;
+
+    color:var(--text-muted);
+
+    line-height:1.85;
+
+}
+
+.hv2-reasons{
+
+    list-style:none;
+
+    margin:0;
+
+    padding:0;
+
+    display:grid;
+
+    gap:14px;
+
+}
+
+.hv2-reasons li{
+
+    display:flex;
+
+    align-items:flex-start;
+
+    gap:12px;
+
+}
+
+.hv2-ric{
+
+    flex:0 0 auto;
+
+    width:34px;
+
+    height:34px;
+
+    border-radius:10px;
+
+    display:grid;
+
+    place-items:center;
+
+    background:color-mix(in srgb, var(--primary) 14%, transparent);
+
+    color:var(--primary);
+
+    font-size:14px;
+
+}
+
+.hv2-reasons strong{
+
+    display:block;
+
+    font-size:15px;
+
+    color:var(--text);
+
+}
+
+.hv2-reasons p{
+
+    margin:2px 0 0;
+
+    font-size:14px;
+
+    line-height:1.7;
+
+    color:var(--text-muted);
+
+}
+
+.hv2-fine{
+
+    margin:16px 0 0;
+
+    font-size:12.5px;
+
+    line-height:1.7;
+
+    color:var(--text-muted);
+
+}
+
+.hv2-signup-card{
+
+    margin-bottom:0;
+
+    padding:24px;
+
+    border:1px solid var(--border-strong);
+
+    background:linear-gradient(160deg,
+        color-mix(in srgb, var(--primary) 14%, var(--surface)),
+        var(--surface) 62%);
+
+}
+
+.hv2-signup-card h3{
+
+    margin:0 0 6px;
+
+    font-size:19px;
+
+    color:var(--text);
+
+}
+
+.hv2-signup-card .hint{
+
+    margin:0 0 16px;
+
+    font-size:13px;
+
+    line-height:1.7;
+
+    color:var(--text-muted);
+
+}
+
+.hv2-signup-card .hv2-acct-label,
+
+.hv2-signup-card .hv2-acct-note{
+
+    color:var(--text);
+
+}
+
+.hv2-or{
+
+    margin:14px 0 8px;
+
+    font-size:11.5px;
+
+    font-weight:700;
+
+    letter-spacing:.08em;
+
+    text-transform:uppercase;
+
+    color:var(--text-muted);
+
+}
+
+.hv2-link{
+
+    background:none;
+
+    border:0;
+
+    padding:0;
+
+    color:var(--primary);
+
+    font-family:inherit;
+
+    font-size:13.5px;
+
+    font-weight:700;
+
+    cursor:pointer;
+
+    text-align:start;
+
+}
+
+.hv2-link:hover{
+
+    text-decoration:underline;
+
+}
+
+/* ----------------------------------------------------------
+   Try a sentence without an account
+---------------------------------------------------------- */
+
+.hv2-try{
+
+    padding:26px;
+
+}
+
+.hv2-try h2{
+
+    font-size:21px;
+
+    margin:0 0 6px;
+
+    color:var(--text);
+
+}
+
+.hv2-try .hv2-try-sub{
+
+    margin:0 0 16px;
+
+    color:var(--text-muted);
+
+    line-height:1.8;
+
+}
+
+.hv2-input{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:10px;
+
+    background:var(--surface-2);
+
+    border:1px solid var(--border-strong);
+
+    border-radius:14px;
+
+    padding:8px;
+
+    padding-inline-start:16px;
+
+}
+
+.hv2-input input{
+
+    flex:1;
+
+    min-width:0;
+
+    background:transparent;
+
+    border:0;
+
+    outline:none;
+
+    color:var(--text);
+
+    font-size:16px;
+
+    direction:ltr;
+
+    text-align:left;
+
+}
+
+.hv2-input input::placeholder{
+
+    color:var(--text-muted);
+
+}
+
+.hv2-input input:focus-visible{
+
+    outline:2px solid var(--focus);
+
+    outline-offset:2px;
+
+    border-radius:6px;
+
+}
+
+.hv2-input .hv2-go{
+
+    flex:0 0 auto;
+
+    display:inline-flex;
+
+    align-items:center;
+
+    gap:7px;
+
+    background:var(--primary);
+
+    color:var(--primary-contrast);
+
+    border:0;
+
+    border-radius:10px;
+
+    padding:11px 20px;
+
+    font-family:inherit;
+
+    font-size:15px;
+
+    font-weight:800;
+
+    cursor:pointer;
+
+}
+
+.hv2-input .hv2-go:hover{
+
+    background:var(--primary-hover);
+
+}
+
+.hv2-try .hint{
+
+    margin:10px 0 0;
+
+    font-size:12.5px;
+
+    color:var(--text-muted);
+
+}
+
+/* ----------------------------------------------------------
+   Story
+---------------------------------------------------------- */
+
+.hv2-story h2{
+
+    font-size:22px;
+
+    margin:0 0 12px;
+
+    color:var(--text);
+
+}
+
+.hv2-story p{
+
+    margin:0 0 12px;
+
+    max-width:78ch;
+
+    line-height:1.9;
+
+    color:var(--text-muted);
+
+}
+
+.hv2-story p:last-child{
+
+    margin-bottom:0;
+
+}
+
+/* ----------------------------------------------------------
+   Three steps
+---------------------------------------------------------- */
+
+.hv2-steps{
+
+    list-style:none;
+
+    margin:0;
+
+    padding:0;
+
+    display:grid;
+
+    grid-template-columns:repeat(3,1fr);
+
+    gap:16px;
+
+    counter-reset:hv2step;
+
+}
+
+.hv2-steps li{
+
+    display:flex;
+
+    align-items:flex-start;
+
+    gap:12px;
+
+    background:var(--surface);
+
+    border:1px solid var(--border);
+
+    border-radius:16px;
+
+    padding:18px;
+
+}
+
+.hv2-step-n{
+
+    flex:0 0 auto;
+
+    width:28px;
+
+    height:28px;
+
+    border-radius:50%;
+
+    display:grid;
+
+    place-items:center;
+
+    background:var(--primary);
+
+    color:var(--primary-contrast);
+
+    font-size:13px;
+
+    font-weight:800;
+
+}
+
+.hv2-steps strong{
+
+    display:block;
+
+    font-size:15px;
+
+    color:var(--text);
+
+}
+
+.hv2-steps p{
+
+    margin:3px 0 0;
+
+    font-size:13.5px;
+
+    line-height:1.7;
+
+    color:var(--text-muted);
+
+}
+
+/* ----------------------------------------------------------
+   Closing band
+---------------------------------------------------------- */
+
+.hv2-end{
+
+    margin:34px 0 6px;
+
+    padding:34px 28px;
+
+    border-radius:20px;
+
+    text-align:center;
+
+    background:linear-gradient(135deg, var(--hero-from), var(--hero-to));
+
+    color:var(--hero-text);
+
+}
+
+.hv2-end h2{
+
+    margin:0 0 6px;
+
+    font-size:25px;
+
+    color:var(--hero-text);
+
+}
+
+.hv2-end p{
+
+    margin:0 0 18px;
+
+    opacity:.92;
+
+}
+
+.hv2-end .btn{
+
+    font-weight:800;
+
+}
+
+/* ----------------------------------------------------------
+   Right-to-left fixes (the layout flips by itself)
+---------------------------------------------------------- */
+
+html[dir="rtl"] .hv2-ghost i,
+
+html[dir="rtl"] .hv2-open i{
+
+    transform:scaleX(-1);
+
+}
+
+html[dir="rtl"] .hv2-line{
+
+    flex-direction:row;
+}
+
+/* ----------------------------------------------------------
+   Smaller screens
+---------------------------------------------------------- */
+
+@media (max-width:1100px){
+
+    .hv2-grid{
+
+        grid-template-columns:repeat(2,1fr);
+
+    }
+
+    .hv2-steps{
+
+        grid-template-columns:1fr;
+
+    }
+
+}
+
+@media (max-width:900px){
+
+    .hv2-hero{
+
+        grid-template-columns:1fr;
+
+        gap:22px;
+
+        padding:24px 18px 22px;
+
+    }
+
+    .hv2-hero h2{
+
+        font-size:25px;
+
+        line-height:1.4;
+
+    }
+
+    .hv2-sub{
+
+        font-size:15px;
+
+        margin-bottom:18px;
+
+    }
+
+    .hv2-signup{
+
+        grid-template-columns:1fr;
+
+        gap:18px;
+
+    }
+
+    .hv2-signup-copy h2{
+
+        font-size:22px;
+
+    }
+
+    .hv2-sec-head h2{
+
+        font-size:21px;
+
+    }
+
+    .hv2-end h2{
+
+        font-size:21px;
+
+    }
+
+}
+
+@media (max-width:600px){
+
+    .hv2-grid{
+
+        grid-template-columns:1fr;
+
+    }
+
+    .hv2-hero{
+
+        padding:20px 14px;
+
+    }
+
+    .hv2-hero h2{
+
+        font-size:22px;
+
+    }
+
+    .hv2-word b{
+
+        font-size:22px;
+
+    }
+
+    .hv2-input{
+
+        flex-wrap:wrap;
+
+        padding:10px;
+
+        padding-inline-start:10px;
+
+    }
+
+    .hv2-input input{
+
+        width:100%;
+
+        flex:1 1 100%;
+
+        font-size:14px;
+
+        padding:2px 4px;
+
+    }
+
+    .hv2-input .hv2-go{
+
+        width:100%;
+
+        justify-content:center;
+
+        padding:11px 16px;
+
+        font-size:14.5px;
+
+    }
+
+    .hv2-try{
+
+        padding:20px 16px;
+
+    }
+
+    .hv2-signup-card{
+
+        padding:20px 16px;
+
+    }
+
+    .hv2-end{
+
+        padding:26px 18px;
+
+    }
+
+}
+
+/* ----------------------------------------------------------
+   End of home.css
+---------------------------------------------------------- */

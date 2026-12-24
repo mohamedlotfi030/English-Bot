@@ -18,7 +18,7 @@
     </script>
 
     <meta name="description"
-          content="صحّح جملتك الإنجليزية في ثانية: تصحيح القواعد والإملاء مع شرح بالعربي، ونطق أمريكي وبريطاني، وقائمة 4,925 كلمة مصنّفة من A1 إلى C1 بمعانيها العربية.">
+          content="موقع مجاني لتعلم الإنجليزية: تصحيح قواعد مع شرح بالعربي، قاموس 4,925 كلمة من A1 إلى C1 بمعانيها العربية ونطقها، واختبار مستوى CEFR من A1 إلى C2.">
 
     <meta name="application-name" content="Consistency English">
 
@@ -249,6 +249,8 @@
 
     <link rel="stylesheet" href="./css/placement-focus.css?v=9.8.18">
 
+    <link rel="stylesheet" href="./css/home.css?v=9.9.0">
+
     <script type="application/ld+json">
     {
         "@context": "https://schema.org",
@@ -395,7 +397,7 @@
         </nav>
 
         <div class="sidebar-footer">
-            <small>Version 9.8.18 · 23 Dec 2026</small>
+            <small>Version 9.9.0 · 24 Dec 2026</small>
         </div>
 
     </aside>
@@ -450,47 +452,60 @@
 
         <main id="content">
 
-            <section class="card hero hero-a">
+            <!-- The plain-HTML home. js/ui.js redraws the same page when
+                 the app starts; this copy is what a search engine and a
+                 browser without JavaScript read. The links below go to
+                 the standalone pages, which work without the app shell. -->
 
-                <div class="ha-copy">
+            <section class="hero hv2-hero">
 
-                    <span class="hero-kicker"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i> موقع مجاني لتعلم الإنجليزي</span>
+                <div class="hv2-copy">
 
-                    <h2>اكتب جملة إنجليزي… واعرف غلطك في ثانية</h2>
+                    <span class="hero-kicker"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i> موقع مجاني لتعلم الإنجليزي · بدون إعلانات وبدون اشتراك</span>
 
-                    <p class="ha-sub">تصحيح قواعد فوري، وقاموس 4,925 كلمة بالمعنى والنطق، واختبار مستوى من A1 لـ C1.</p>
+                    <h2>إنجليزي كل يوم… مش مذاكرة أسبوع في السنة</h2>
 
-                    <div class="ha-input">
+                    <p class="hv2-sub">مكان واحد فيه اللي محتاجه عشان تكتب إنجليزي صح: تصحيح قواعد وشرح السبب بالعربي، قاموس 4,925 كلمة بمعناها ونطقها، اختبار مستوى يقولك تبدأ منين، وخمس كلمات كل يوم على مستواك.</p>
 
-                        <input type="text" dir="ltr" maxlength="1000" value="I has went to school yesterday." aria-label="اكتب جملة إنجليزي" placeholder="اكتب جملة إنجليزي">
+                    <div class="hv2-acct">
 
-                        <button class="ha-go" type="button"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> صحّح</button>
+                        <p class="hv2-acct-label">ابدأ بحساب مجاني</p>
+
+                        <div class="hv2-google" data-google><a class="hv2-gbtn" href="./books.html">سجّل بجوجل</a></div>
+
+                        <p class="hv2-acct-note">مجاني · ضغطة واحدة · مفيش إيميلات</p>
 
                     </div>
 
-                    <div class="ha-actions">
-
-                        <a class="ha-ghost" href="./books.html">أو سجّل بجوجل ونزّل ملزمة مستواك <i class="fa-solid fa-arrow-left" aria-hidden="true"></i></a>
-
-                    </div>
+                    <button class="hv2-ghost" type="button" data-scroll="hv2Inside">شوف الموقع جواه <i class="fa-solid fa-arrow-down" aria-hidden="true"></i></button>
 
                 </div>
 
-                <div class="ha-side">
+                <div class="hv2-preview">
 
-                    <div class="ha-word">
+                    <div class="hv2-fix">
 
-                        <span class="lvl">B1</span>
+                        <p class="hv2-line is-bad"><span class="hv2-mark" aria-hidden="true"><i class="fa-solid fa-xmark"></i></span> <span class="hv2-txt" dir="ltr" lang="en">I has went to school yesterday.</span></p>
 
-                        <b>consistent</b>
+                        <p class="hv2-line is-good"><span class="hv2-mark" aria-hidden="true"><i class="fa-solid fa-check"></i></span> <span class="hv2-txt" dir="ltr" lang="en">I went to school yesterday.</span></p>
 
-                        <span class="ipa">/kənˈsɪstənt/</span>
-
-                        <span class="ar">ثابت، منتظم</span>
+                        <p class="hv2-fix-note">has went ← went · الماضي البسيط</p>
 
                     </div>
 
-                    <ul class="ha-proof">
+                    <div class="hv2-word">
+
+                        <span class="hv2-lvl">B1</span>
+
+                        <b dir="ltr" lang="en">consistent</b>
+
+                        <span class="hv2-ipa" dir="ltr" lang="en">/kənˈsɪstənt/</span>
+
+                        <span class="hv2-ar">ثابت، منتظم</span>
+
+                    </div>
+
+                    <ul class="hv2-proof">
 
                         <li>4,925 كلمة</li>
 
@@ -504,83 +519,213 @@
 
             </section>
 
-            <section class="dashboard">
+            <section class="hv2-sec" id="hv2Inside">
 
-                <div class="card action-card" data-page="checker">
+                <div class="hv2-sec-head">
 
-                    <i class="fa-solid fa-spell-check"></i>
+                    <h2>اللي جوه الموقع</h2>
 
-                    <h3>Grammar Checker</h3>
-
-                    <p>Type a sentence, see the mistake and the corrected sentence, then listen to it.</p>
-
-                    <span class="action-link">Open <i class="fa-solid fa-arrow-right"></i></span>
+                    <p>مش مصحح جملة محطوط عليه لوجو: ست أدوات شغالة مع بعض.</p>
 
                 </div>
 
-                <div class="card action-card" data-page="vocabulary">
+                <div class="hv2-grid">
 
-                    <i class="fa-solid fa-graduation-cap"></i>
+                    <a class="card hv2-feat" href="./grammar-checker.html">
 
-                    <h3>Vocabulary</h3>
+                        <span class="hv2-fic"><i class="fa-solid fa-spell-check" aria-hidden="true"></i></span>
 
-                    <p>4,925 words from A1 to C1, with Arabic meaning and pronunciation.</p>
+                        <h3>تصحيح القواعد</h3>
 
-                    <span class="action-link">Open <i class="fa-solid fa-arrow-right"></i></span>
+                        <p>اكتب جملة، شوف الغلط متعلّم جواها، اقرا السبب بالعربي، واسمع الجملة الصح بنطق أمريكي وبريطاني.</p>
+
+                        <span class="hv2-open">افتح <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+
+                    </a>
+
+                    <a class="card hv2-feat" href="./english-words.html">
+
+                        <span class="hv2-fic"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i></span>
+
+                        <h3>4,925 كلمة بمعناها العربي</h3>
+
+                        <p>كل كلمة مرتّبة من A1 لـ C1، بمعناها بالعربي، ومثال عليها، ونطقها.</p>
+
+                        <span class="hv2-open">افتح <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+
+                    </a>
+
+                    <a class="card hv2-feat" href="./phonetics.html">
+
+                        <span class="hv2-fic"><i class="fa-solid fa-ear-listen" aria-hidden="true"></i></span>
+
+                        <h3>النطق والصوتيات</h3>
+
+                        <p>53 صوت في الإنجليزي، وكل صوت مع الكلمات اللي بتستعمله، عشان الكلمة الجديدة تنطقها صح من أول مرة.</p>
+
+                        <span class="hv2-open">افتح <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+
+                    </a>
+
+                    <a class="card hv2-feat" href="./english-level-test.html">
+
+                        <span class="hv2-fic"><i class="fa-solid fa-ranking-star" aria-hidden="true"></i></span>
+
+                        <h3>اختبار المستوى</h3>
+
+                        <p>74 سؤال في 4 أقسام — مفردات، قواعد، قراءة، استماع — ومستوى CEFR من A1 لـ C2 في حوالي 47 دقيقة.</p>
+
+                        <span class="hv2-open">افتح <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+
+                    </a>
+
+                    <a class="card hv2-feat" href="./learn-english.html">
+
+                        <span class="hv2-fic"><i class="fa-solid fa-calendar-day" aria-hidden="true"></i></span>
+
+                        <h3>خمس كلمات كل يوم</h3>
+
+                        <p>خمس كلمات من مستواك، وسلسلة أيام بتحسب اللي حضرتها، وكويز من الكلمات اللي حفظتها.</p>
+
+                        <span class="hv2-open">افتح <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+
+                    </a>
+
+                    <a class="card hv2-feat" href="./books.html">
+
+                        <span class="hv2-fic"><i class="fa-solid fa-book-open" aria-hidden="true"></i></span>
+
+                        <h3>خمس ملازم</h3>
+
+                        <p>ملزمة لكل مستوى من A1 لـ C1، بالعربي أو بالإنجليزي، تقراها بعيد عن الشاشة.</p>
+
+                        <span class="hv2-open">افتح <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+
+                    </a>
 
                 </div>
 
             </section>
 
-            <section class="stats-grid">
+            <section class="hv2-signup" id="hv2Signup">
 
-                <div class="stat-card">
+                <div class="hv2-signup-copy">
 
-                    <i class="fa-solid fa-book-open"></i>
+                    <h2>ليه تعمل حساب؟</h2>
 
-                    <p class="stat-number">4,925</p>
+                    <p class="hv2-lead">الموقع شغال من غير حساب — التصحيح والقاموس مفتوحين للكل. الحساب بيحفظ الشغل اللي بتعمله.</p>
 
-                    <p>words in the list</p>
+                    <ul class="hv2-reasons">
+
+                        <li>
+
+                            <span class="hv2-ric" aria-hidden="true"><i class="fa-solid fa-ranking-star"></i></span>
+
+                            <div><strong>مستواك بيتحفظ على حسابك</strong><p>اعمل الاختبار مرة واحدة، والنتيجة تفتح على أي جهاز، موبايل أو لابتوب.</p></div>
+
+                        </li>
+
+                        <li>
+
+                            <span class="hv2-ric" aria-hidden="true"><i class="fa-solid fa-calendar-day"></i></span>
+
+                            <div><strong>كلمات اليوم بتمشي على مستواك</strong><p>خمس كلمات وكويز يومي على المستوى اللي وصلته، مش كلمات A1 لحد بقى B2.</p></div>
+
+                        </li>
+
+                        <li>
+
+                            <span class="hv2-ric" aria-hidden="true"><i class="fa-solid fa-book-open"></i></span>
+
+                            <div><strong>الملازم الخمسة تنزّلها</strong><p>ملزمة لكل مستوى، جاهزة للطباعة أو للقراءة أوفلاين.</p></div>
+
+                        </li>
+
+                    </ul>
+
+                    <p class="hv2-fine">المفضلة والسجل بيفضلوا على جهازك، بحساب أو من غيره. مفيش إعلانات، مفيش اشتراك، ومفيش حاجة بتتدفع.</p>
 
                 </div>
 
-                <div class="stat-card">
+                <div class="card hv2-signup-card">
 
-                    <i class="fa-solid fa-heart"></i>
+                    <h3>اعمل حسابك</h3>
 
-                    <p class="stat-number">0</p>
+                    <p class="hint">ضغطة واحدة بجوجل. بنحفظ اسمك وإيميلك بس عشان نعرف مين بيتعلم ومين بينزّل الملازم.</p>
 
-                    <p>saved words</p>
+                    <div class="hv2-acct">
 
-                </div>
+                        <p class="hv2-acct-label">ابدأ بحساب مجاني</p>
 
-                <div class="stat-card">
+                        <div class="hv2-google" data-google><a class="hv2-gbtn" href="./books.html">سجّل بجوجل</a></div>
 
-                    <i class="fa-solid fa-clock-rotate-left"></i>
+                        <p class="hv2-acct-note">مجاني · ضغطة واحدة · مفيش إيميلات</p>
 
-                    <p class="stat-number">0</p>
+                    </div>
 
-                    <p>checked sentences</p>
+                    <p class="hv2-or">أو</p>
+
+                    <button class="hv2-link" type="button" data-scroll="hv2Try">جرّب الموقع الأول من غير حساب</button>
 
                 </div>
 
             </section>
 
-            <section class="card">
+            <section class="card hv2-try" id="hv2Try">
 
-                <h2>How to use <span lang="en">Consistency English</span></h2>
+                <h2>جرّبه قبل ما تسجّل</h2>
 
-                <ol class="howto-list">
+                <p class="hv2-try-sub">اكتب جملة غلط وشوفها راجعة مصحّحة — من غير حساب.</p>
 
-                    <li><strong>Check a sentence.</strong> Type English in Grammar and press Check grammar. You get the corrected sentence, the reason in English and in Arabic, and the pronunciation in US and UK English.</li>
+                <div class="hv2-input">
 
-                    <li><strong>Learn words by level.</strong> Vocabulary lists 4,925 words from A1 (beginner) to C1 (advanced). Tap any word for its Arabic meaning, an English explanation, an example sentence and its pronunciation.</li>
+                    <input type="text" dir="ltr" maxlength="1000" value="I has went to school yesterday." aria-label="اكتب جملة إنجليزي" placeholder="اكتب جملة إنجليزي">
 
-                    <li><strong>Keep what matters.</strong> The heart on any word saves it to Favorites, and every sentence you check is kept in History on your own device.</li>
+                    <button class="hv2-go" type="button"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> صحّحها</button>
+
+                </div>
+
+                <p class="hint">كل جملة تصححها بتتحفظ في سجلك على الجهاز ده.</p>
+
+            </section>
+
+            <section class="card hv2-story">
+
+                <h2>الموقع ده موجود ليه</h2>
+
+                <p>أغلب اللي بيتعلم إنجليزي هنا بيمشي على نفس الطريق: كورس، أسبوعين مذاكرة، وبعدها شهور مفيش حاجة. المشكلة غالبًا مش في الكورس. المشكلة في الوقفة.</p>
+
+                <p>عشان كده الموقع كله مبني على فكرة واحدة: شوية كل يوم. جملة تتصحح، خمس كلمات تتحفظ، وكويز قصير. مجاني، مفيش إعلانات ولا اشتراك، وهو مشروع شخصي مش منتج شركة.</p>
+
+            </section>
+
+            <section class="hv2-sec">
+
+                <div class="hv2-sec-head">
+
+                    <h2>ابدأ في ثلاث خطوات</h2>
+
+                </div>
+
+                <ol class="hv2-steps">
+
+                    <li><span class="hv2-step-n" aria-hidden="true">1</span><div><strong>سجّل بجوجل.</strong><p>ضغطة واحدة، بلا فورم وبلا باسورد.</p></div></li>
+
+                    <li><span class="hv2-step-n" aria-hidden="true">2</span><div><strong>اعمل اختبار المستوى، أو سيبه لبعدين.</strong><p>الاختبار بيديك مستوى CEFR وبعدها بيحدد الكلمات اللي تجيلك. تقدر تبدأ تصحح جمل على طول وتعمله بعدين.</p></div></li>
+
+                    <li><span class="hv2-step-n" aria-hidden="true">3</span><div><strong>خمس دقايق كل يوم.</strong><p>خمس كلمات، جملة واحدة تتصحح، وسلسلة الأيام بتحسب الأيام اللي حضرت فيها.</p></div></li>
 
                 </ol>
 
-                <p class="hint">No account and no sign-up. Your words and history stay on this device; a sentence you check is sent to the correction service.</p>
+            </section>
+
+            <section class="hv2-end">
+
+                <h2>جملة واحدة وخمس كلمات. النهاردة.</h2>
+
+                <p>دي الطريقة كلها.</p>
+
+                <button class="btn btn-primary" type="button" data-scroll="hv2Signup">اعمل حساب مجاني</button>
 
             </section>
 
@@ -866,8 +1011,28 @@
                 });
                 var closeX = note.querySelector(".wn-x");
                 if (closeX) closeX.setAttribute("aria-label", lang === "en" ? "Close" : "إغلاق");
-                note.removeAttribute("hidden");
-                document.body.classList.add("has-welcome-note");
+
+                // The hero above already carries the sign-in button, so this
+                // note waits until the visitor has scrolled past it instead of
+                // asking twice on the first screen. Still once per browser.
+                var shown = false;
+
+                function show() {
+                    if (shown || !note.parentNode) return;
+                    shown = true;
+                    note.removeAttribute("hidden");
+                    document.body.classList.add("has-welcome-note");
+                }
+
+                function onScroll() {
+                    if (window.scrollY > 640) {
+                        show();
+                        window.removeEventListener("scroll", onScroll);
+                    }
+                }
+
+                window.addEventListener("scroll", onScroll, { passive: true });
+                onScroll();
             };
 
             Array.prototype.forEach.call(note.querySelectorAll("[data-wn-close]"), function (button) {

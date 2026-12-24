@@ -24,7 +24,7 @@ const UI = (() => {
 
     ];
 
-    const VERSION = "9.8.18";
+    const VERSION = "9.9.0";
 
     let currentPage = "home";
 
@@ -251,7 +251,7 @@ const UI = (() => {
         // Keep the version stamp honest even when index.html is older.
         const stamp = document.querySelector(".sidebar-footer small");
 
-        if (stamp && typeof VERSION !== "undefined") stamp.textContent = "Version " + VERSION + " · 23 Dec 2026";
+        if (stamp && typeof VERSION !== "undefined") stamp.textContent = "Version " + VERSION + " · 24 Dec 2026";
 
     }
 
@@ -885,67 +885,242 @@ const UI = (() => {
 
     }
 
+    /* Home, 9.9.0 — a landing page, not a tool page.
+
+       The old home opened with a sentence box, so the site read as a
+       grammar checker with some pages hidden behind it, and nothing on
+       the page asked for an account. This one answers the three
+       questions a first visit actually asks — what is this, what is
+       inside it, why should I make an account — and puts the real
+       Google button in two places: the hero and the account section.
+
+       Nothing here is decoration: every card opens a page that already
+       exists, the sentence box runs the same check as the Grammar tab,
+       and the daily card is the same card the learner sees on their own
+       page. The plain-HTML copy in index.html mirrors this for a
+       crawler or a browser without JavaScript. */
+
+    let homeAuthBound = false;
+
+    /* The account the home page was last drawn for, so a repeated sign-in
+       event cannot redraw it in a loop. */
+    let homeAuthState = "";
+
+    /** The sign-in block: the Google button, or who is already signed in. */
+    function homeAccountHtml() {
+
+        const who = (window.Auth && Auth.current) ? Auth.current() : null;
+
+        if (who) {
+
+            const first = String(who.name || "").trim().split(/\s+/)[0] || "";
+
+            // The level the learner already has: the account's copy first,
+            // then the one this device saved from the test.
+            const account = (typeof AccountLevel !== "undefined" && AccountLevel && AccountLevel.local)
+                ? AccountLevel.local()
+                : null;
+
+            const device = (typeof getLevelResult === "function") ? getLevelResult() : null;
+
+            const level = (account && account.level) || (device && device.level) || "";
+
+            return `
+
+                <div class="hv2-acct is-in">
+
+                    <p class="hv2-acct-label">${escapeHtml(t("home.v2.signed.welcome", { name: first }))}</p>
+
+                    <p class="hv2-acct-note">${level
+                        ? escapeHtml(t("home.v2.signed.level", { level: level }))
+                        : escapeHtml(t("home.v2.signed.nolevel"))}</p>
+
+                    <div class="hv2-acct-actions">
+
+                        ${level
+                            ? `<button class="btn btn-primary" type="button" data-scroll="dailyCard">${escapeHtml(t("home.v2.signed.continue"))}</button>`
+                            : `<button class="btn btn-primary" type="button" data-page="placement">${escapeHtml(t("home.v2.signed.take"))}</button>`}
+
+                        <button class="btn btn-secondary" type="button" data-page="profile">${escapeHtml(t("home.v2.signed.profile"))}</button>
+
+                    </div>
+
+                    <p class="hv2-acct-note">${escapeHtml(t("home.v2.signed.note"))}</p>
+
+                </div>
+
+            `;
+        }
+
+        return `
+
+            <div class="hv2-acct">
+
+                <p class="hv2-acct-label">${escapeHtml(t("home.v2.signupLabel"))}</p>
+
+                <div class="hv2-google" data-google></div>
+
+                <p class="hv2-acct-note">${escapeHtml(t("home.v2.signupNote"))}</p>
+
+            </div>
+
+        `;
+    }
+
+    /** Draws the official Google button into every slot on the page. */
+    function mountHomeSignIn(content) {
+
+        const slots = content.querySelectorAll("[data-google]");
+
+        if (!slots.length) return;
+
+        if (!window.Auth || !Auth.renderButton) {
+
+            slots.forEach(slot => { slot.innerHTML = ""; });
+
+            return;
+        }
+
+        slots.forEach(slot => {
+
+            Auth.renderButton(slot).catch(() => {
+
+                // Google's script did not load. Leave a real way in instead of
+                // a hole: the Books page mounts the same button and retries.
+                slot.innerHTML = `<a class="hv2-gbtn" href="./books.html">${escapeHtml(t("home.v2.googleFallback"))}</a>`;
+            });
+        });
+    }
+
     function renderHome(content) {
 
         const totalWords = Object.keys((window.VOCAB_DATA && window.VOCAB_DATA.levels) || {})
 
             .reduce((sum, key) => sum + window.VOCAB_DATA.levels[key].length, 0);
 
-        const favorites = (typeof getFavorites === "function" ? getFavorites() : []) || [];
-
-        const history = (typeof getHistory === "function" ? getHistory() : []) || [];
-
         const totalLabel = totalWords.toLocaleString("en-US");
 
-        content.innerHTML = `
+        /* The six tools, in the order a learner meets them. A card either
+           opens a page, scrolls to the daily card, or links to the books. */
+        const features = [
 
-            <section class="card hero hero-a">
+            { go: "page", value: "checker", icon: "fa-spell-check", key: "grammar" },
 
-                <div class="ha-copy">
+            { go: "page", value: "vocabulary", icon: "fa-graduation-cap", key: "vocab" },
 
-                    <span class="hero-kicker"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i> ${escapeHtml(t("home.hero.kicker"))}</span>
+            { go: "page", value: "phonetics", icon: "fa-ear-listen", key: "sound" },
 
-                    <h2>${escapeHtml(t("home.hero.headline"))}</h2>
+            { go: "page", value: "placement", icon: "fa-ranking-star", key: "level" },
 
-                    <p class="ha-sub">${escapeHtml(t("home.hero.sub", { total: totalLabel }))}</p>
+            { go: "scroll", value: "dailyCard", icon: "fa-calendar-day", key: "daily" },
 
-                    <div class="ha-input">
+            { go: "link", value: "./books.html", icon: "fa-book-open", key: "books" }
+        ];
 
-                        <input type="text" dir="ltr" maxlength="1000" value="${escapeHtml(t("home.hero.demoValue"))}" aria-label="${escapeHtml(t("home.hero.demoPlaceholder"))}" placeholder="${escapeHtml(t("home.hero.demoPlaceholder"))}">
+        const featuresHtml = features.map(item => {
 
-                        <button class="ha-go" type="button"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> ${escapeHtml(t("home.hero.go"))}</button>
+            const inner = `
 
-                    </div>
+                <span class="hv2-fic"><i class="fa-solid ${item.icon}" aria-hidden="true"></i></span>
 
-                    <div class="ha-actions">
+                <h3>${escapeHtml(t("home.v2.feat." + item.key + ".title"))}</h3>
 
-                        <a class="ha-ghost" href="./books.html">${escapeHtml(t("home.hero.ghost"))} <i class="fa-solid fa-arrow-left" aria-hidden="true"></i></a>
+                <p>${escapeHtml(t("home.v2.feat." + item.key + ".text"))}</p>
 
-                    </div>
+                <span class="hv2-open">${escapeHtml(t("home.v2.open"))} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+
+            `;
+
+            if (item.go === "link") return `<a class="card hv2-feat" href="${item.value}">${inner}</a>`;
+
+            const target = item.go === "scroll" ? `data-scroll="${item.value}"` : `data-page="${item.value}"`;
+
+            return `<div class="card hv2-feat" role="button" tabindex="0" ${target}>${inner}</div>`;
+        }).join("");
+
+        const steps = [1, 2, 3].map(number => `
+
+            <li>
+
+                <span class="hv2-step-n" aria-hidden="true">${number}</span>
+
+                <div>
+
+                    <strong>${escapeHtml(t("home.v2.steps." + number + ".title"))}</strong>
+
+                    <p>${escapeHtml(t("home.v2.steps." + number + ".text"))}</p>
 
                 </div>
 
-                <div class="ha-side">
+            </li>
 
-                    <div class="ha-word">
+        `).join("");
 
-                        <span class="lvl">B1</span>
+        content.innerHTML = `
 
-                        <b>consistent</b>
+            <section class="hero hv2-hero">
 
-                        <span class="ipa">/kənˈsɪstənt/</span>
+                <div class="hv2-copy">
 
-                        <span class="ar">${escapeHtml(t("home.hero.sampleGloss"))}</span>
+                    <span class="hero-kicker"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i> ${escapeHtml(t("home.v2.kicker"))}</span>
+
+                    <h2>${escapeHtml(t("home.v2.title"))}</h2>
+
+                    <p class="hv2-sub">${escapeHtml(t("home.v2.sub"))}</p>
+
+                    ${homeAccountHtml()}
+
+                    <button class="hv2-ghost" type="button" data-scroll="hv2Inside">
+
+                        ${escapeHtml(t("home.v2.ghost"))} <i class="fa-solid fa-arrow-down" aria-hidden="true"></i>
+
+                    </button>
+
+                </div>
+
+                <div class="hv2-preview">
+
+                    <div class="hv2-fix">
+
+                        <p class="hv2-line is-bad">
+
+                            <span class="hv2-mark" aria-hidden="true"><i class="fa-solid fa-xmark"></i></span>
+
+                            <span class="hv2-txt" dir="ltr" lang="en">${escapeHtml(t("home.v2.preview.bad"))}</span>
+
+                        </p>
+
+                        <p class="hv2-line is-good">
+
+                            <span class="hv2-mark" aria-hidden="true"><i class="fa-solid fa-check"></i></span>
+
+                            <span class="hv2-txt" dir="ltr" lang="en">${escapeHtml(t("home.v2.preview.good"))}</span>
+
+                        </p>
+
+                        <p class="hv2-fix-note">${escapeHtml(t("home.v2.preview.note"))}</p>
 
                     </div>
 
-                    <ul class="ha-proof">
+                    <div class="hv2-word">
 
-                        <li>${escapeHtml(t("home.hero.chipWords", { total: totalLabel }))}</li>
+                        <span class="hv2-lvl">B1</span>
 
-                        <li>${escapeHtml(t("home.hero.chipAudio"))}</li>
+                        <b dir="ltr" lang="en">consistent</b>
 
-                        <li>${escapeHtml(t("home.hero.chipBooks"))}</li>
+                        <span class="hv2-ipa" dir="ltr" lang="en">/kənˈsɪstənt/</span>
+
+                        <span class="hv2-ar">${escapeHtml(t("home.hero.sampleGloss"))}</span>
+
+                    </div>
+
+                    <ul class="hv2-proof">
+
+                        <li>${escapeHtml(t("home.v2.proof.words", { total: totalLabel }))}</li>
+
+                        <li>${escapeHtml(t("home.v2.proof.audio"))}</li>
+
+                        <li>${escapeHtml(t("home.v2.proof.books"))}</li>
 
                     </ul>
 
@@ -953,101 +1128,149 @@ const UI = (() => {
 
             </section>
 
+            <section class="hv2-sec" id="hv2Inside">
+
+                <div class="hv2-sec-head">
+
+                    <h2>${escapeHtml(t("home.v2.inside.title"))}</h2>
+
+                    <p>${escapeHtml(t("home.v2.inside.sub"))}</p>
+
+                </div>
+
+                <div class="hv2-grid">${featuresHtml}</div>
+
+            </section>
+
+            <section class="hv2-signup" id="hv2Signup">
+
+                <div class="hv2-signup-copy">
+
+                    <h2>${escapeHtml(t("home.v2.why.title"))}</h2>
+
+                    <p class="hv2-lead">${escapeHtml(t("home.v2.why.sub"))}</p>
+
+                    <ul class="hv2-reasons">
+
+                        <li>
+
+                            <span class="hv2-ric" aria-hidden="true"><i class="fa-solid fa-ranking-star"></i></span>
+
+                            <div>
+
+                                <strong>${escapeHtml(t("home.v2.why.1.title"))}</strong>
+
+                                <p>${escapeHtml(t("home.v2.why.1.text"))}</p>
+
+                            </div>
+
+                        </li>
+
+                        <li>
+
+                            <span class="hv2-ric" aria-hidden="true"><i class="fa-solid fa-calendar-day"></i></span>
+
+                            <div>
+
+                                <strong>${escapeHtml(t("home.v2.why.2.title"))}</strong>
+
+                                <p>${escapeHtml(t("home.v2.why.2.text"))}</p>
+
+                            </div>
+
+                        </li>
+
+                        <li>
+
+                            <span class="hv2-ric" aria-hidden="true"><i class="fa-solid fa-book-open"></i></span>
+
+                            <div>
+
+                                <strong>${escapeHtml(t("home.v2.why.3.title"))}</strong>
+
+                                <p>${escapeHtml(t("home.v2.why.3.text"))}</p>
+
+                            </div>
+
+                        </li>
+
+                    </ul>
+
+                    <p class="hv2-fine">${escapeHtml(t("home.v2.why.note"))}</p>
+
+                </div>
+
+                <div class="card hv2-signup-card">
+
+                    <h3>${escapeHtml(t("home.v2.signup.title"))}</h3>
+
+                    <p class="hint">${escapeHtml(t("home.v2.signup.sub"))}</p>
+
+                    ${homeAccountHtml()}
+
+                    <p class="hv2-or">${escapeHtml(t("home.v2.signup.or"))}</p>
+
+                    <button class="hv2-link" type="button" data-scroll="hv2Try">${escapeHtml(t("home.v2.signup.try"))}</button>
+
+                </div>
+
+            </section>
+
+            <section class="card hv2-try" id="hv2Try">
+
+                <h2>${escapeHtml(t("home.v2.try.title"))}</h2>
+
+                <p class="hv2-try-sub">${escapeHtml(t("home.v2.try.sub"))}</p>
+
+                <div class="hv2-input">
+
+                    <input type="text" dir="ltr" maxlength="1000" value="${escapeHtml(t("home.hero.demoValue"))}" aria-label="${escapeHtml(t("home.v2.try.placeholder"))}" placeholder="${escapeHtml(t("home.v2.try.placeholder"))}">
+
+                    <button class="hv2-go" type="button"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> ${escapeHtml(t("home.v2.try.go"))}</button>
+
+                </div>
+
+                <p class="hint">${escapeHtml(t("home.v2.try.hint"))}</p>
+
+            </section>
+
             ${dailyCardHtml()}
 
-            <section class="dashboard">
+            <section class="card hv2-story">
 
-                <div class="card action-card" data-page="checker">
+                <h2>${escapeHtml(t("home.v2.story.title"))}</h2>
 
-                    <i class="fa-solid fa-spell-check" aria-hidden="true"></i>
+                <p>${escapeHtml(t("home.v2.story.p1"))}</p>
 
-                    <h3>${escapeHtml(t("home.grammar.title"))}</h3>
-
-                    <p>${escapeHtml(t("home.grammar.text"))}</p>
-
-                    <span class="action-link">${escapeHtml(t("home.open"))} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
-
-                </div>
-
-                <div class="card action-card" data-page="vocabulary">
-
-                    <i class="fa-solid fa-graduation-cap" aria-hidden="true"></i>
-
-                    <h3>${escapeHtml(t("home.vocab.title"))}</h3>
-
-                    <p>${escapeHtml(t("home.vocab.text", { total: totalLabel }))}</p>
-
-                    <span class="action-link">${escapeHtml(t("home.open"))} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
-
-                </div>
-
-                <div class="card action-card" data-page="placement">
-
-                    <i class="fa-solid fa-ranking-star" aria-hidden="true"></i>
-
-                    <h3>${escapeHtml(t("nav.placement"))}</h3>
-
-                    <p>${escapeHtml(t("home.placement.text"))}</p>
-
-                    <span class="action-link">${escapeHtml(t("home.open"))} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
-
-                </div>
+                <p>${escapeHtml(t("home.v2.story.p2"))}</p>
 
             </section>
 
-            <section class="stats-grid">
+            <section class="hv2-sec">
 
-                <div class="stat-card">
+                <div class="hv2-sec-head">
 
-                    <i class="fa-solid fa-book-open" aria-hidden="true"></i>
-
-                    <p class="stat-number">${totalLabel}</p>
-
-                    <p>${escapeHtml(t("home.stat.words"))}</p>
+                    <h2>${escapeHtml(t("home.v2.steps.title"))}</h2>
 
                 </div>
 
-                <div class="stat-card">
-
-                    <i class="fa-solid fa-heart" aria-hidden="true"></i>
-
-                    <p class="stat-number">${favorites.length}</p>
-
-                    <p>${escapeHtml(t("home.stat.saved"))}</p>
-
-                </div>
-
-                <div class="stat-card">
-
-                    <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i>
-
-                    <p class="stat-number">${history.length}</p>
-
-                    <p>${escapeHtml(t("home.stat.checked"))}</p>
-
-                </div>
+                <ol class="hv2-steps">${steps}</ol>
 
             </section>
 
-            <section class="card">
+            <section class="hv2-end">
 
-                <h2>${escapeHtml(t("home.how.title"))} <span lang="en">Consistency English</span></h2>
+                <h2>${escapeHtml(t("home.v2.end.title"))}</h2>
 
-                <ol class="howto-list">
+                <p>${escapeHtml(t("home.v2.end.sub"))}</p>
 
-                    <li><strong>${escapeHtml(t("home.how.1.title"))}</strong> ${escapeHtml(t("home.how.1.text"))}</li>
-
-                    <li><strong>${escapeHtml(t("home.how.2.title"))}</strong> ${escapeHtml(t("home.how.2.text", { total: totalLabel }))}</li>
-
-                    <li><strong>${escapeHtml(t("home.how.3.title"))}</strong> ${escapeHtml(t("home.how.3.text"))}</li>
-
-                </ol>
-
-                <p class="hint">${escapeHtml(t("home.hint"))}</p>
+                <button class="btn btn-primary" type="button" data-scroll="hv2Signup">${escapeHtml(t("home.v2.end.cta"))}</button>
 
             </section>
 
         `;
+
+        homeAuthState = ((window.Auth && Auth.current) ? (Auth.current() || {}) : {}).email || "";
 
         content.querySelectorAll("[data-page]").forEach(card => {
 
@@ -1055,19 +1278,53 @@ const UI = (() => {
 
         });
 
-        // The hero demo sends the sentence to the grammar tab and runs the
+        // Cards that only move the eye down the page. Anchors are not used
+        // because the hash is the app's router.
+        content.querySelectorAll("[data-scroll]").forEach(button => {
+
+            button.addEventListener("click", () => {
+
+                const target = document.getElementById(button.dataset.scroll);
+
+                if (!target) return;
+
+                // Smooth only when the visitor has not asked their system to
+                // reduce motion; otherwise the jump is instant.
+                const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+                try { target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }); }
+
+                catch (error) { target.scrollIntoView(); }
+            });
+        });
+
+        // A card that behaves like a button has to answer the keyboard too.
+        content.querySelectorAll('.hv2-feat[role="button"]').forEach(card => {
+
+            card.addEventListener("keydown", event => {
+
+                if (event.key === "Enter" || event.key === " ") {
+
+                    event.preventDefault();
+
+                    card.click();
+                }
+            });
+        });
+
+        // The try-out box sends the sentence to the grammar tab and runs the
         // check there, so the button on the home page is real, not a picture.
-        const heroInput = content.querySelector(".ha-input input");
+        const tryInput = content.querySelector(".hv2-input input");
 
-        const heroGo = content.querySelector(".ha-go");
+        const tryGo = content.querySelector(".hv2-go");
 
-        if (heroGo) {
+        if (tryGo) {
 
-            const runHeroCheck = () => {
+            const runHomeCheck = () => {
 
-                const sentence = heroInput ? String(heroInput.value || "").trim() : "";
+                const sentence = tryInput ? String(tryInput.value || "").trim() : "";
 
-                if (!sentence) { if (heroInput) heroInput.focus(); return; }
+                if (!sentence) { if (tryInput) tryInput.focus(); return; }
 
                 typedSentence = sentence.slice(0, 1000);
 
@@ -1079,13 +1336,13 @@ const UI = (() => {
 
             };
 
-            heroGo.addEventListener("click", runHeroCheck);
+            tryGo.addEventListener("click", runHomeCheck);
 
-            if (heroInput) {
+            if (tryInput) {
 
-                heroInput.addEventListener("keydown", event => {
+                tryInput.addEventListener("keydown", event => {
 
-                    if (event.key === "Enter") { event.preventDefault(); runHeroCheck(); }
+                    if (event.key === "Enter") { event.preventDefault(); runHomeCheck(); }
 
                 });
 
@@ -1093,11 +1350,43 @@ const UI = (() => {
 
         }
 
+        mountHomeSignIn(content);
+
         bindDaily();
 
-        // The one-time welcome note lives in index.html and is shown here,
-        // so it only ever appears on the home page and never over a page
-        // the visitor came back to.
+        // Signing in on this page redraws it, so the hero stops asking for an
+        // account and the daily words pick up the account's level.
+        if (!homeAuthBound) {
+
+            homeAuthBound = true;
+
+            document.addEventListener("eb:auth", () => {
+
+                if (currentPage !== "home") return;
+
+                const email = ((window.Auth && Auth.current) ? (Auth.current() || {}) : {}).email || "";
+
+                // Already drawn for this account: nothing to change.
+                if (email === homeAuthState) return;
+
+                const pull = (typeof AccountLevel !== "undefined" && AccountLevel && AccountLevel.fetchLevel)
+                    ? AccountLevel.fetchLevel().catch(() => null)
+                    : Promise.resolve(null);
+
+                pull.then(() => {
+
+                    if (currentPage !== "home") return;
+
+                    const page = el("content");
+
+                    if (page) renderHome(page);
+                });
+            });
+        }
+
+        // The one-time welcome note lives in index.html. It waits until the
+        // visitor has scrolled past the hero, so it never competes with the
+        // sign-in button that is already on the first screen.
         if (typeof window.EBWelcomeNote === "function") window.EBWelcomeNote();
 
     }
