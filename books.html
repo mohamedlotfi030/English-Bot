@@ -154,6 +154,7 @@ var COPY = {
     unavailable: "التحميل مش متاح دلوقتي. جرّب تاني بعد شوية.",
     notAvailable: "الملزمة دي لسه مش متاحة.",
     ready: "التحميل بدأ.",
+    noteTest: "اختبر نفسك في الملزمة",
     levels: [
       { code: "A1", name: "مبتدئ", text: "أساسيات: الحروف، الأزمنة البسيطة، وجُمل الحياة اليومية." },
       { code: "A2", name: "ما قبل المتوسط", text: "الماضي والمستقبل، حوارات أطول، ومفردات أكتر." },
@@ -174,6 +175,7 @@ var COPY = {
     unavailable: "The download is not available right now. Try again shortly.",
     notAvailable: "This book is not available yet.",
     ready: "Download started.",
+    noteTest: "Test yourself on this book",
     levels: [
       { code: "A1", name: "Beginner", text: "The basics: tenses, simple sentences and everyday phrases." },
       { code: "A2", name: "Elementary", text: "Past and future, longer conversations, more vocabulary." },
@@ -210,6 +212,7 @@ function paint() {
       '<button class="btn dl" type="button" data-level="' + esc(level.code) + '" data-edition="ar" disabled>' + esc(c.editionAr) + "</button>" +
       '<button class="btn dl alt" type="button" data-level="' + esc(level.code) + '" data-edition="en" disabled>' + esc(c.editionEn) + "</button>" +
       "</div>" +
+      '<a class="btn book-test" href="./lesson-test.html?book=' + esc(level.code) + '">' + esc(c.noteTest) + "</a>" +
       '<div class="msg" data-msg="' + esc(level.code) + '"></div>' +
       "</article>";
   }).join("");
@@ -219,6 +222,7 @@ function paint() {
       download(key, button);
     });
   });
+
   paintAuth();
 }
 
@@ -296,10 +300,12 @@ async function download(level, button) {
     var data = await response.json();
     if (data && data.ok && data.data) {
       if (msg) { msg.className = "msg ok"; msg.textContent = c.ready; }
+      claimNote("note", level);
       saveBook(data, level);
     }
     else if (data && data.ok && data.url) {
       if (msg) { msg.className = "msg ok"; msg.textContent = c.ready; }
+      claimNote("note", level);
       window.location.href = data.url;
     }
     else if (msg) {
@@ -311,6 +317,24 @@ async function download(level, button) {
     if (msg) { msg.className = "msg err"; msg.textContent = c.unavailable; }
   }
   finally { busy = false; paintAuth(); }
+}
+
+document.querySelectorAll("a.interactive-open").forEach(function (link) {
+  link.addEventListener("click", function () { claimNote("note-live", link.dataset.level); });
+});
+
+/* عملات الملازم: فتح ملزمة ٥، فتح الملزمة التفاعلية ٢٠، والاختبار بيكافئ من صفحة الاختبار */
+function claimNote(kind, level) {
+  try {
+    var url = String((window.EB_CONFIG || {}).adminApiUrl || "");
+    var cred = (window.Auth && Auth.credential) ? (Auth.credential() || "") : "";
+    if (!url || !cred || !level) return;
+    fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "lessonReward", lessonId: String(level), kind: kind, credential: cred })
+    }).catch(function () {});
+  } catch (e) {}
 }
 
 $("langBtn").addEventListener("click", function () {

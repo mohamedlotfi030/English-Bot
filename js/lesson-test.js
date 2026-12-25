@@ -12,8 +12,13 @@
   var REWARD_TEST = 20;  /* عملات على اختبار الدرس */
 
   var params = new URLSearchParams(location.search);
-  var unitId = params.get('unit') || 'a1-01';
-  var bookName = unitId.split('-')[0];
+  /* وضع الملزمة: ?book=A1&track=pdf|live — ٥ أسئلة من كل وحدات الملزمة */
+  var bookParam = params.get('book');
+  var track = params.get('track') || 'pdf';
+  var unitId = bookParam ? (String(bookParam).toUpperCase() + '-book') : (params.get('unit') || 'a1-01');
+  var bookName = bookParam ? String(bookParam).toLowerCase() : unitId.split('-')[0];
+  var rewardKind = bookParam ? (track === 'live' ? 'note-live-test' : 'note-test') : 'test';
+  var REWARD_AMOUNT = bookParam ? (track === 'live' ? 25 : 15) : 20;
   var unit = null;
   var questions = [];
   var answers = [];
@@ -145,7 +150,7 @@
   }
 
   function renderHead() {
-    el('ltTitle').textContent = L('اختبار الدرس', 'Lesson test');
+    el('ltTitle').textContent = bookParam ? L('اختبار الملزمة', 'Book test') : L('اختبار الدرس', 'Lesson test');
     el('ltBack').textContent = L('← الموقع', '← Back to the site');
     el('ltLang').textContent = en() ? 'ع' : 'EN';
     el('ltCoins').textContent = num(coins);
@@ -253,13 +258,15 @@
     box.innerHTML = '<h2>' + (passed ? L('عدّيت', 'Passed') : L('قرّبت', 'Close')) + '</h2>' +
       '<div class="score" dir="ltr">' + num(score) + ' / ' + num(questions.length) + '</div>' +
       '<p>' + (passed
-        ? L('نجحت في اختبار الدرس. المكافأة ' + num(REWARD_TEST) + ' ' + unitWord(REWARD_TEST) + ' مرة واحدة لكل درس.',
+        ? L('نجحت في اختبار الدرس. المكافأة ' + num(REWARD_AMOUNT) + ' ' + unitWord(REWARD_AMOUNT) + ' مرة واحدة لكل درس.',
             'You passed the lesson test. The reward is ' + REWARD_TEST + ' coins, once per lesson.')
         : L('محتاج ' + num(PASS) + ' من ' + num(questions.length) + '. جرّب تاني — الأسئلة بتتغيّر.',
             'You need ' + PASS + ' of ' + questions.length + '. Try again — the questions change.')) + '</p>' +
       '<div class="lt-actions">' +
         '<button type="button" class="lt-btn" id="ltAgain">' + L('جرّب تاني', 'Try again') + '</button>' +
-        '<a class="lt-btn is-ghost" href="./' + bookName + '/' + (unit ? unit.slug : 'index.html') + '">' + L('ارجع للدرس', 'Back to the lesson') + '</a>' +
+        (bookParam
+          ? '<a class="lt-btn is-ghost" href="./books.html">' + L('ارجع للملازم', 'Back to the notes') + '</a>'
+          : '<a class="lt-btn is-ghost" href="./' + bookName + '/' + (unit ? unit.slug : 'index.html') + '">' + L('ارجع للدرس', 'Back to the lesson') + '</a>') +
         '<a class="lt-btn is-ghost" href="./points.html">' + L('نقطي', 'My points') + '</a>' +
       '</div>' +
       '<div id="ltReward"></div>';
@@ -270,7 +277,7 @@
     if (rewardDone) return;
     rewardDone = true;
     var local = (passMap()[accountKey()] || {})[unitId] || {};
-    call({ action: 'lessonReward', lessonId: unitId, kind: 'test', score: score, total: questions.length }).then(function (d) {
+    call({ action: 'lessonReward', lessonId: unitId, kind: rewardKind, score: score, total: questions.length }).then(function (d) {
       var out = el('ltReward');
       if (!out) return;
       if (d && d.ok) {
@@ -340,7 +347,23 @@
       var book = null;
       try { book = (typeof BOOK !== 'undefined') ? BOOK : window.BOOK; } catch (e) { book = window.BOOK; }
       if (!book || !book.units) return;
-      unit = book.units.filter(function (u) { return u.id === unitId; })[0] || book.units[0];
+      if (bookParam) {
+        /* ملزمة كاملة: بنجمع أسئلة كل الوحدات في بنك واحد */
+        var allChoose = [], allComplete = [];
+        book.units.forEach(function (u) {
+          (u.choose || []).forEach(function (c) { if (c && c.q && c.a && c.opts && c.opts.length > 1) allChoose.push(c); });
+          (u.complete || []).forEach(function (c) { if (c && c.q && c.accept && c.accept.length) allComplete.push(c); });
+        });
+        unit = {
+          id: unitId,
+          slug: 'index.html',
+          title: { en: String(bookParam).toUpperCase() + ' book', ar: 'ملزمة ' + String(bookParam).toUpperCase() },
+          choose: allChoose,
+          complete: allComplete
+        };
+      } else {
+        unit = book.units.filter(function (u) { return u.id === unitId; })[0] || book.units[0];
+      }
       start(false);
       loadCoins();
     });
