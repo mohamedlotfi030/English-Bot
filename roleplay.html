@@ -29,6 +29,10 @@ h1 i{color:var(--primary);font-size:1.25rem}
 .scenes{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 4px;padding:0;list-style:none}
 .scenes li{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--border);background:var(--surface-2);border-radius:999px;padding:6px 13px;font-size:.88rem;color:var(--text-muted)}
 .scenes li i{color:var(--primary);font-size:.8rem;opacity:.9}
+.price{margin-top:18px;display:flex;gap:9px;align-items:center;font-size:.95rem;color:var(--text);
+  background:rgba(242,199,92,.10);border:1px solid rgba(242,199,92,.4);border-radius:12px;padding:10px 14px}
+.price i{color:#F2C75C}
+.price b{font-size:1.05rem}
 .note{margin-top:22px;padding-top:18px;border-top:1px solid var(--border);color:var(--text-muted);font-size:.92rem;display:flex;gap:10px;align-items:flex-start}
 .note i{color:var(--mint,#5FD3A6);margin-top:5px}
 footer{border-top:1px solid var(--border);padding:18px 5%;text-align:center;color:var(--text-muted);font-size:.85rem}
@@ -68,6 +72,10 @@ footer{border-top:1px solid var(--border);padding:18px 5%;text-align:center;colo
       <li><i class="fa-solid fa-comment-medical" aria-hidden="true"></i> عند الدكتور</li>
     </ul>
 
+    <p class="price"><i class="fa-solid fa-coins" aria-hidden="true"></i>
+      <span>كل سيشن روليبلاي بـ<b id="rpPrice">20</b> عملة من رصيدك في الموقع.</span>
+    </p>
+
     <p class="note"><i class="fa-solid fa-circle-info" aria-hidden="true"></i>
       <span>الصفحة دي لسه بتتبني، ومفيش هنا محادثة شغالة دلوقتي. أول ما الروليبلاي يشتغل هتلاقيه على الموقع ده، وهنعلن عنه في الرئيسية.</span>
     </p>
@@ -75,5 +83,24 @@ footer{border-top:1px solid var(--border);padding:18px 5%;text-align:center;colo
 </main>
 
 <footer>Consistency English · <a href="./privacy.html">Privacy</a> · <a href="./cookies.html">Cookies</a></footer>
+
+<script src="./js/config.js"></script>
+<script>
+/* السعر جاي من السيرفر (CE_ROLEPLAY_PRICE) عشان الرقم في الصفحة ما يختلفش عنه */
+(function () {
+  var url = String((window.EB_CONFIG || {}).adminApiUrl || "");
+  if (!url) return;
+  fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({ action: "roleplayInfo" })
+  }).then(function (r) { return r.json(); }).then(function (d) {
+    if (d && d.ok && typeof d.price === "number") {
+      var el = document.getElementById("rpPrice");
+      if (el) el.textContent = String(d.price);
+    }
+  }).catch(function () {});
+})();
+</script>
 </body>
 </html>

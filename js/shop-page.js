@@ -13,7 +13,8 @@
     { id: 'theme-sand', price: 90, name: ['ثيم ساند', 'Sand'], desc: ['رملي دافي وذهبي هادي', 'Warm sand and soft gold'], swatch: ['#14100A', '#201A11', '#E0B36A'] }
   ];
   var ITEMS = [
-    { id: 'banner', price: 40, kind: 'banner', name: ['اسمك على البانر', 'Your name on the banner'], desc: ['يومين على بانر الرئيسية، وكل شرا بيضيف يومين.', 'Two days on the home banner. Buying again extends it.'] }
+    { id: 'banner', price: 40, kind: 'banner', name: ['اسمك على البانر', 'Your name on the banner'], desc: ['يومين على بانر الرئيسية، وكل شرا بيضيف يومين.', 'Two days on the home banner. Buying again extends it.'] },
+    { id: 'logo', price: 200, kind: 'logo', name: ['لوجو الموقع بشعارك', 'Your own site logo'], desc: ['بتحط شعارك مكان شعار الموقع: بيظهر لكل الزوار ٣ أيام، وبعدها بيفضل على حسابك انت لوحدك.', 'Your logo replaces the site mark: everyone sees it for 3 days, then it stays on your account only.'] }
   ].concat(THEMES.map(function (t) { return { id: t.id, price: t.price, kind: 'theme', theme: t, name: t.name, desc: t.desc }; }))
    .concat([{ id: 'session', price: 500, kind: 'session', name: ['سيشن في وقتك', 'A session at your time'], desc: ['سيشن مباشر مع المدرّس، وانت بتختار الوقت بعد الشراء.', 'A live session with the teacher, at a time you choose after buying.'] }]);
 
@@ -25,7 +26,7 @@
     ['تشارك نتيجتك', 'Sharing your result']
   ];
 
-  var state = { coins: 0, owned: [], banner: null, entries: [], busy: false };
+  var state = { coins: 0, owned: [], banner: null, entries: [], busy: false, logo: null, ref: null };
 
   function en() { try { return I18N.get() !== 'ar'; } catch (e) { return true; } }
   function L(pair) { return en() ? pair[1] : pair[0]; }
@@ -105,7 +106,10 @@
     var mine = owned[item.id];
     var local = readLocal();
     var active = item.kind === 'theme' && local.themeActive === item.id;
-    var can = state.coins >= item.price && Boolean(credential());
+    var hasLogo = item.kind === 'logo' && state.logo && state.logo.owned;
+    /* اللي دفع اللوجو مرة، تغيير الصورة مش بيكلفه تاني */
+    var price = hasLogo ? 0 : item.price;
+    var can = state.coins >= price && Boolean(credential());
     var media = '';
     if (item.kind === 'theme') {
       var s = item.theme.swatch;
@@ -115,6 +119,11 @@
         '<span class="pv-btn"></span></div>';
     } else if (item.kind === 'banner') {
       media = '<div class="shop-preview pv-banner"><span class="pv-chip">' + esc(L(['على البانر', 'On the banner'])) + '</span><span class="pv-name">' + esc(nameOf()) + '</span></div>';
+    } else if (item.kind === 'logo') {
+      var lu = (state.logo && state.logo.url) || '';
+      media = '<div class="shop-preview pv-logo">' + (lu
+        ? '<img src="' + esc(lu) + '" alt="">'
+        : '<span class="pv-logo-mark">' + esc(L(['شعارك هنا', 'Your mark here'])) + '</span>') + '</div>';
     } else {
       media = '<div class="shop-preview pv-session"><span class="pv-cal"></span><span class="pv-clock"></span></div>';
     }
@@ -126,6 +135,11 @@
     } else if (item.kind === 'session' && mine) {
       btn = '<button type="button" class="shop-btn is-ghost" disabled>' +
         (String(mine.status) === 'requested' ? L(['الوقت اتطلب', 'Time requested']) : L(['اختر وقتك تحت', 'Pick your time below'])) + '</button>';
+    } else if (item.kind === 'logo') {
+      btn = '<button type="button" class="shop-btn" data-buy="' + item.id + '"' + (can ? '' : ' disabled') + '>' +
+        (can
+          ? L(hasLogo ? ['غيّر اللوجو', 'Change logo'] : ['اشتري', 'Buy'])
+          : (credential() ? L(['محتاج ' + num(price - state.coins) + ' كمان', num(price - state.coins) + ' more']) : L(['سجّل الدخول', 'Sign in']))) + '</button>';
     } else if (item.kind === 'banner') {
       btn = '<button type="button" class="shop-btn" data-buy="' + item.id + '"' + (can ? '' : ' disabled') + '>' +
         (can ? L(['اشتري', 'Buy']) : (credential() ? L(['محتاج ' + num(item.price - state.coins) + ' كمان', num(item.price - state.coins) + ' more']) : L(['سجّل الدخول', 'Sign in']))) + '</button>';
@@ -137,6 +151,16 @@
     }
 
     var extra = '';
+    if (item.kind === 'logo') {
+      extra = '<div class="shop-logo-up">' +
+        '<input type="file" id="shopLogoFile" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml">' +
+        '<p class="shop-card-note" id="shopLogoHint">' +
+          esc(hasLogo
+            ? L(['معاك — اختار صورة تانية لو عايز تغيّره.', 'Owned — choose another image to replace it.'])
+            : L(['صورة مربعة تقريبًا وأقل من ٢ ميجا.', 'A roughly square image under 2 MB.'])) +
+        '</p>' +
+      '</div>';
+    }
     if (item.kind === 'banner' && state.banner && state.banner.until) {
       extra = '<p class="shop-card-note">' + esc(L(['على البانر لحد ', 'On the banner until ']) + when(state.banner.until)) + '</p>';
     }
@@ -149,7 +173,7 @@
       '<h3 class="shop-card-title">' + esc(L(item.name)) + (mine ? '<span class="shop-owned">' + L(['معاك', 'Owned']) + '</span>' : '') + '</h3>' +
       '<p class="shop-card-desc">' + esc(L(item.desc)) + '</p>' +
       extra +
-      '<div class="shop-card-foot"><span class="shop-price" dir="ltr">' + num(item.price) + ' <small>' + unit(item.price) + '</small></span>' + btn + '</div>' +
+      '<div class="shop-card-foot"><span class="shop-price" dir="ltr">' + (hasLogo ? L(['مدفوع', 'Paid']) : num(price) + ' <small>' + unit(price) + '</small>') + '</span>' + btn + '</div>' +
     '</article>';
   }
 
@@ -182,6 +206,8 @@
     else note = L(['معاك ' + num(state.coins) + ' ' + unit(state.coins) + ' تصرفهم.', 'You have ' + num(state.coins) + ' ' + unit(state.coins) + ' to spend.']);
     el('shopNote').textContent = note;
 
+    renderInvite();
+    renderChars();
     el('shopGrid').innerHTML = ITEMS.map(card).join('');
     el('shopGrid').querySelectorAll('[data-buy]').forEach(function (b) {
       b.addEventListener('click', function () { buy(this.getAttribute('data-buy')); });
@@ -198,6 +224,62 @@
           return '<li class="shop-hist-row"><span>' + esc(reason(e.reason)) + '</span><span class="shop-hist-when">' + esc(when(e.at)) + '</span><span class="shop-hist-amt' + (d < 0 ? ' is-out' : '') + '" dir="ltr">' + (d > 0 ? '+' : '') + num(d) + '</span></li>';
         }).join('')
       : '<li class="shop-hist-empty">' + esc(L(['مفيش حركات لسه.', 'Nothing yet.'])) + '</li>';
+  }
+
+  /* ادعي صاحبك: اللينك بيشيل كود الحساب، والاتنين بياخدوا عملات. */
+  function renderInvite() {
+    var host = el('shopInvite');
+    if (!host) return;
+    var title = L(['ادعي صاحبك', 'Invite a friend']);
+    if (!credential()) {
+      host.innerHTML = '<h2 class="shop-sec-title">' + esc(title) + '</h2>' +
+        '<p class="shop-card-note">' + esc(L(['سجّل الدخول عشان يبقى ليك لينك دعوة.', 'Sign in to get your invite link.'])) + '</p>';
+      return;
+    }
+    if (!state.ref) {
+      host.innerHTML = '<h2 class="shop-sec-title">' + esc(title) + '</h2>' +
+        '<p class="shop-card-note">' + esc(L(['بنجهز اللينك…', 'Preparing your link…'])) + '</p>';
+      return;
+    }
+    var link = CERef.link(state.ref.code);
+    var msg = L([
+      'جرّب Consistency English معايا: موقع مجاني لتعلم الإنجليزي. سجّل من اللينك ده وخد ' + num(state.ref.newcomer) + ' عملة تبدأ بيها: ' + link,
+      'Join me on Consistency English, a free English-learning site. Sign up with my link and start with ' + state.ref.newcomer + ' coins: ' + link
+    ]);
+    host.innerHTML = '<h2 class="shop-sec-title">' + esc(title) + '</h2>' +
+      '<p class="shop-sec-sub">' + esc(L([
+        'كل واحد بيسجل من لينكك بياخد ' + num(state.ref.newcomer) + ' عملة، وانت بتاخد ' + num(state.ref.sharer) + ' بعد أول نشاط ليه.',
+        'Each friend who joins from your link starts with ' + state.ref.newcomer + ' coins, and you get ' + state.ref.sharer + ' once they actually use the site.'
+      ])) + '</p>' +
+      '<div class="shop-invite-box"><input id="shopRefLink" class="shop-ref-input" type="text" readonly value="' + esc(link) + '" dir="ltr">' +
+        '<button type="button" class="shop-btn" id="shopRefCopy">' + esc(L(['انسخ', 'Copy'])) + '</button>' +
+        '<a class="shop-btn is-ghost" id="shopRefWa" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(msg) + '">' +
+          esc(L(['ابعتها واتساب', 'Share on WhatsApp'])) + '</a>' +
+      '</div>' +
+      '<ul class="shop-ref-stats">' +
+        '<li><b>' + num(state.ref.invited) + '</b> ' + esc(L(['دعوة', 'invited'])) + '</li>' +
+        '<li><b>' + num(state.ref.pending) + '</b> ' + esc(L(['مستنية نشاط', 'pending'])) + '</li>' +
+        '<li><b>' + num(state.ref.earned) + '</b> ' + esc(L(['عملة كسبتها', 'coins earned'])) + '</li>' +
+      '</ul>';
+    var copy = el('shopRefCopy');
+    if (copy) copy.addEventListener('click', function () {
+      var input = el('shopRefLink');
+      try { input.select(); input.setSelectionRange(0, 999); } catch (e) {}
+      try {
+        navigator.clipboard.writeText(link).then(function () { copy.textContent = L(['اتنسخ ✓', 'Copied ✓']); });
+      } catch (e) {
+        try { document.execCommand('copy'); copy.textContent = L(['اتنسخ ✓', 'Copied ✓']); } catch (e2) {}
+      }
+    });
+  }
+
+  function renderChars() {
+    var host = el('shopChars');
+    if (!host || !window.CECharacters) return;
+    CECharacters.load().then(function (st) {
+      st.coins = typeof st.coins === 'number' ? st.coins : state.coins;
+      CECharacters.render(host, st);
+    });
   }
 
   function reason(r) {
@@ -219,6 +301,7 @@
   /* ---------- actions ---------- */
   function buy(id) {
     if (state.busy || !credential()) return;
+    if (id === 'logo') { buyLogo(); return; }
     state.busy = true;
     call({ action: 'buy', item: id }).then(function (d) {
       state.busy = false;
@@ -235,6 +318,43 @@
       }
       if (d && d.error === 'no_coins') { state.coins = d.coins; render(); }
     });
+  }
+
+  /* اللوجو محتاج صورة، فبيروح للسيرفر مع الصورة نفسها في نفس الطلب. */
+  function buyLogo() {
+    var input = el('shopLogoFile');
+    var hint = el('shopLogoHint');
+    var file = input && input.files && input.files[0];
+    if (!file) { if (hint) hint.textContent = L(['اختار صورة الأول.', 'Choose an image first.']); return; }
+    if (file.size > 2 * 1024 * 1024) { if (hint) hint.textContent = L(['الصورة كبيرة — خليها أقل من ٢ ميجا.', 'Too big — keep it under 2 MB.']); return; }
+    if (hint) hint.textContent = L(['برفع الصورة…', 'Uploading…']);
+    var reader = new FileReader();
+    reader.onload = function () {
+      var raw = String(reader.result || '');
+      var data = raw.indexOf(',') > -1 ? raw.split(',')[1] : '';
+      if (!data) { if (hint) hint.textContent = L(['مش قادر أقرا الصورة.', 'Could not read the image.']); return; }
+      state.busy = true;
+      call({ action: 'logoBuy', file: { data: data, mime: file.type || 'image/png', name: file.name || 'logo' } }).then(function (d) {
+        state.busy = false;
+        if (d && d.ok) {
+          state.coins = typeof d.coins === 'number' ? d.coins : state.coins;
+          state.logo = { owned: true, url: d.url || '' };
+          try { if (window.CELogo && CELogo.refresh) CELogo.refresh(); } catch (e) {}
+          render(); load();
+          return;
+        }
+        if (d && d.error === 'no_coins') {
+          state.coins = d.coins;
+          render();
+          if (hint) hint.textContent = L(['الرصيد مش كافي.', 'Not enough coins.']);
+          return;
+        }
+        render();
+        var now = el('shopLogoHint');
+        if (now) now.textContent = L(['مش عارف أرفع الصورة دلوقتي. جرّب تاني.', 'Could not upload right now. Try again.']);
+      });
+    };
+    reader.readAsDataURL(file);
   }
 
   function applyOwned(id) {
@@ -267,6 +387,22 @@
     });
     call({ action: 'ledger', limit: 12 }).then(function (d) {
       if (d && d.ok) { state.entries = d.entries || []; render(); }
+    });
+    call({ action: 'logoState' }).then(function (d) {
+      if (d && d.ok) { state.logo = { owned: !!d.owned, url: d.url || '' }; render(); }
+    });
+    call({ action: 'refInfo' }).then(function (d) {
+      if (d && d.ok) {
+        state.ref = {
+          code: d.code,
+          invited: d.invited || 0,
+          earned: d.earned || 0,
+          pending: d.pending || 0,
+          newcomer: d.newcomer || 30,
+          sharer: d.sharer || 50
+        };
+        render();
+      }
     });
   }
 

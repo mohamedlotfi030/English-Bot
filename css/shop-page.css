@@ -116,3 +116,38 @@ body { margin: 0 !important; min-height: 100vh; }
 .shop-earn-link:hover { color: #FFC64B; border-bottom-color: #FFC64B; }
 a.shop-balance { text-decoration: none; color: inherit; }
 a.shop-balance:hover { border-color: #FFC64B; }
+
+/* ---------- اللوجو الخاص ---------- */
+.pv-logo { background: linear-gradient(120deg, #12263A, #1B3B5A); display: flex; align-items: center; justify-content: center; }
+.pv-logo img { max-width: 96px; max-height: 96px; object-fit: contain; background: #fff; border-radius: 10px; padding: 6px; }
+.pv-logo .pv-logo-mark { color: #9FB6CC; font-weight: 800; font-size: 13px; border: 1px dashed rgba(159,182,204,.5); border-radius: 10px; padding: 10px 16px; }
+.shop-logo-up { margin: 0 14px 10px; }
+.shop-logo-up input[type=file] { width: 100%; font: inherit; font-size: 12px; color: var(--text-muted); }
+.shop-logo-up input[type=file]::file-selector-button {
+  font: inherit; font-size: 12px; font-weight: 700; margin-inline-end: 8px; cursor: pointer;
+  background: var(--surface-3); color: var(--text); border: 1px solid var(--border-strong); border-radius: 8px; padding: 6px 10px;
+}
+
+/* ---------- ادعي صاحبك ---------- */
+.shop-invite {
+  margin-top: 28px; background: var(--surface-2); border: 1px solid var(--border);
+  border-radius: 16px; padding: 16px 18px 18px;
+}
+.shop-sec-title { margin: 0 0 6px; font-size: 16px; font-weight: 900; color: var(--text); }
+.shop-sec-sub { margin: 0 0 12px; font-size: 12.5px; color: var(--text-muted); line-height: 1.7; }
+.shop-invite-box { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.shop-ref-input {
+  flex: 1 1 240px; min-width: 0; font: inherit; font-size: 12.5px; padding: 9px 11px;
+  background: var(--surface-3); color: var(--text); border: 1px solid var(--border-strong); border-radius: 10px;
+}
+.shop-ref-stats { list-style: none; display: flex; flex-wrap: wrap; gap: 16px; margin: 14px 0 0; padding: 0; font-size: 12.5px; color: var(--text-muted); }
+.shop-ref-stats b { color: var(--text); font-size: 15px; margin-inline-end: 4px; }
+
+/* ---------- الشخصيات ---------- */
+.shop-chars-wrap { margin-top: 28px; }
+.shop-chars { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; margin-top: 12px; }
+.shop-char-art {
+  height: 128px; background: linear-gradient(120deg, #12263A, #1B3B5A); background-size: cover; background-position: center;
+  display: flex; align-items: center; justify-content: center;
+}
+.shop-char-initial { font-size: 44px; font-weight: 900; color: #5FD3A6; opacity: .85; }

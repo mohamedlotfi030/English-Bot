@@ -67,7 +67,7 @@
       }
       if (typeof raw.enabled === 'boolean') out.enabled = raw.enabled;
       if (raw.gender === 'girl' || raw.gender === 'boy') out.gender = raw.gender;
-      if (raw.character === 'nour' || raw.character === 'girl' || raw.character === 'boy') out.character = raw.character;
+      if (raw.character && /^[a-z0-9_-]{1,24}$/.test(String(raw.character))) out.character = String(raw.character);
       if (!raw.character && (raw.gender === 'girl' || raw.gender === 'boy')) out.character = raw.gender;
       if (typeof raw.style === 'string' && raw.style) out.style = raw.style;
       if (typeof raw.voice === 'boolean') out.voice = raw.voice;
@@ -273,7 +273,7 @@
   function paint() {
     if (!mounted) return;
     paintAudioBtn();
-    if (state.character === 'nour') { setupNour(); return; }
+    if (state.character !== 'girl' && state.character !== 'boy') { setupNour(); return; }
     el.body.src = asset(state.gender, 'body');
     el.eyes.src = asset(state.gender, 'eyes_' + state.eye);
     el.mouth.src = asset(state.gender, 'mouth_' + state.mouth);
@@ -446,6 +446,37 @@
     return text;
   }
 
+  /* الاسم الأول من الحساب: مش من خانة بيكتبها الزائر، ولا اللقب. */
+  function firstName() {
+    try {
+      var w = (typeof Auth !== 'undefined' && Auth && Auth.current) ? Auth.current() : null;
+      if (w && w.name) {
+        var first = String(w.name).trim().split(/\s+/)[0];
+        if (first && first.length <= 24) return first;
+      }
+    } catch (e) {}
+    return '';
+  }
+
+  function characterName() {
+    try {
+      if (global.CECharacters && CECharacters.name) return CECharacters.name(state.character) || '';
+    } catch (e) {}
+    return '';
+  }
+
+  /* ترحيب بالاسم عند الدخول، وكل مرة تتغيّر الشخصية. */
+  function greetCharacter() {
+    if (!mounted) return;
+    var who = firstName();
+    var whoName = characterName() || (isEN() ? 'Nour' : 'نور');
+    var text;
+    if (isEN()) text = (who ? 'Welcome, ' + who + '! I am ' + whoName + '.' : 'Welcome! I am ' + whoName + '.');
+    else text = (who ? 'أهلاً يا ' + who + '، أنا ' + whoName + '.' : 'أهلاً بيك، أنا ' + whoName + '.');
+    wave();
+    showBubble(text, 4600);
+  }
+
   function welcome() {
     if (!mounted) return '';
     /* على شاشات القراية (تقرير/اختبار) هي مسنودة في الحرف: بتحيّي بحركة
@@ -454,12 +485,17 @@
     /* عربي: سطر التسجيل اللي ليه صوت. إنجليزي: سطر من بنك الرسايل الإنجليزي
        (مفيش تسجيل إنجليزي، فالنص بس). */
     var text = '';
+    var who = firstName();
     if (isEN()) {
       text = resolveLine('hello') || '';
+      if (text && who) text = 'Welcome, ' + who + '! ' + text;
     } else {
       var map = global.CE_VOICE_TEXT || {};
-      text = map['enc-welcome-01'] || '';
-      if (text) playEncouragement(text);
+      var line = map['enc-welcome-01'] || '';
+      /* المقطع المسجّل بيتشغّل بنصه الأصلي، والبالونة بتعرض الاسم */
+      if (line) playEncouragement(line);
+      text = line;
+      if (line && who) text = line.replace('أهلاً بيك', 'أهلاً يا ' + who);
     }
     if (!text) return '';
     showBubble(text, 4600);
@@ -2766,10 +2802,22 @@
     var next = writeSettings(patch || {});
     if (next.enabled) {
       if (!mounted) mount();
-      else if (next.gender !== state.gender) {
-        state.gender = next.gender;
-        el.root.setAttribute('data-gender', next.gender);
-        paint();
+      else {
+        var changed = false;
+        if (next.gender !== state.gender) {
+          state.gender = next.gender;
+          el.root.setAttribute('data-gender', next.gender);
+          changed = true;
+        }
+        if (next.character !== state.character) {
+          state.character = next.character;
+          el.root.setAttribute('data-character', next.character);
+          changed = true;
+        }
+        if (changed) {
+          paint();
+          greetCharacter();
+        }
       }
     } else {
       unmount();
