@@ -1135,11 +1135,18 @@
      فالحاجة المشتراة بتفضل مع الحساب على أي جهاز. */
   var SHOP_KEY = 'ce.shop';
   var SHOP_ITEMS = [
-    { id: 'logo', price: 40 },
-    { id: 'theme', price: 60 },
+    { id: 'banner', price: 40 },
+    { id: 'theme-royal', price: 60 },
+    { id: 'theme-emerald', price: 70 },
+    { id: 'theme-rose', price: 80 },
+    { id: 'theme-sand', price: 90 },
     { id: 'session', price: 500 }
   ];
   var shop = { open: false, state: null, busy: false };
+
+  /* بانر الرئيسية: الاسم بيقعد ٣ أيام بعد الشراء. النسخة التلقائية
+     للمتعلمين المميزين جاهزة ومقفولة: on=false، وبتتفتح بعلامة واحدة. */
+  var BANNER_AUTO = { on: false, streak: 7, total: 25, days: 3 };
 
   function readShop() {
     var all = {};
@@ -1151,7 +1158,9 @@
       key: key,
       owned: (s.owned && typeof s.owned === 'object') ? s.owned : {},
       initials: typeof s.initials === 'string' ? s.initials : '',
-      royal: Boolean(s.royal)
+      bannerUntil: typeof s.bannerUntil === 'string' ? s.bannerUntil : '',
+      royal: Boolean(s.royal),
+      themeActive: typeof s.themeActive === 'string' ? s.themeActive : ''
     };
   }
 
@@ -1164,14 +1173,22 @@
 
   function itemText(id) {
     var en = isEN();
-    if (id === 'logo') return {
-      title: en ? 'Your own logo' : 'لوجو باسمك',
-      desc: en ? 'Your initials beside the site name, in place of the plain mark.' : 'حروفك الأولى جنب اسم الموقع بدل العلامة العادية.'
+    if (id === 'banner') return {
+      title: en ? 'Your name on the banner' : 'اسمك على البانر',
+      desc: en ? 'Three days on the home banner. Buying it again while it is active extends it.' : '٣ أيام على بانر الرئيسية، ولو اشتريته تاني وهو شغال بيتمد.'
     };
-    if (id === 'theme') return {
-      title: en ? 'Royal theme' : 'ثيم رويال',
-      desc: en ? 'A new palette for the whole site: deep indigo and gold.' : 'ألوان جديدة للموقع كله: كحلي غامق وذهبي.'
-    };
+    if (id.indexOf('theme-') === 0) {
+      var pal = {
+        'theme-royal': ['ثيم رويال', 'Royal theme', 'كحلي غامق وذهبي.', 'Deep indigo and gold.'],
+        'theme-emerald': ['ثيم إميرالد', 'Emerald theme', 'أخضر غامق ونعناعي.', 'Deep green and mint.'],
+        'theme-rose': ['ثيم روز', 'Rose theme', 'بنفسجي غامق ووردي.', 'Deep plum and rose.'],
+        'theme-sand': ['ثيم ساند', 'Sand theme', 'رملي دافي وذهبي هادي.', 'Warm sand and soft gold.']
+      }[id] || ['ثيم', 'Theme', '', ''];
+      return {
+        title: en ? pal[1] : pal[0],
+        desc: (en ? pal[3] : pal[2]) + (en ? ' Yours for good.' : ' ليك على طول.')
+      };
+    }
     return {
       title: en ? 'A session at your time' : 'سيشن في وقتك',
       desc: en ? 'A live session with the teacher, at a time you choose after buying.' : 'سيشن مباشر مع المدرّس، وانت بتختار الوقت بعد الشراء.'
@@ -1186,6 +1203,7 @@
       list.forEach(function (o) {
         if (!o || !o.item) return;
         if (String(o.status || '') === 'refunded') return;
+        if (String(o.item) === 'banner') return;   /* البانر بيتجدد مش بيتقفل */
         out[o.item] = { status: String(o.status || 'owned'), note: String(o.note || '') };
       });
       return out;
@@ -1214,7 +1232,7 @@
         el.walletNote.textContent = en
           ? 'Sign in to buy: the balance and what you own live on your account.'
           : 'سجّل الدخول عشان تشتري: الرصيد واللي بتملكه على حسابك.';
-      } else if (owned.theme && owned.logo && owned.session) {
+      } else if (owned.theme && owned.session) {
         el.walletNote.textContent = en
           ? 'You own everything in the shop.'
           : 'عندك كل حاجة في المتجر.';
@@ -1249,16 +1267,23 @@
           : 'محتاج ' + num(it.price - coins) + ' كمان') + '</span>';
       }
       var extra = '';
+      if (it.id === 'banner') {
+        var until = bannerUntil();
+        extra = '<span class="ce-shop-desc">' + (until
+          ? (en ? 'On the banner until ' : 'على البانر لحد ') + escHtml(whenLabel(until))
+          : (en ? 'Not on the banner right now.' : 'مش على البانر دلوقتي.')) + '</span>';
+      }
       if (own && it.id === 'logo') {
         extra = '<div class="ce-shop-inline">' +
           '<input type="text" id="ce-logo-initials" maxlength="3" value="' + escHtml(readShop().initials) + '" placeholder="' + (en ? 'AB' : 'م.ش') + '">' +
           '<button type="button" class="ce-shop-send" id="ce-logo-save">' + (en ? 'Save' : 'احفظ') + '</button>' +
         '</div>';
       }
-      if (own && it.id === 'theme') {
+      if (own && it.id.indexOf('theme-') === 0) {
+        var active = document.body.classList.contains('ce-theme-' + it.id.slice(6));
         extra = '<div class="ce-shop-inline">' +
-          '<button type="button" class="ce-shop-send" id="ce-theme-toggle">' +
-          (document.body.classList.contains('ce-theme-royal') ? (en ? 'Turn it off' : 'اقفله') : (en ? 'Use it' : 'استخدمه')) +
+          '<button type="button" class="ce-shop-send" data-theme="' + it.id + '">' +
+          (active ? (en ? 'In use' : 'شغال دلوقتي') : (en ? 'Use it' : 'استخدمه')) +
           '</button></div>';
       }
       return '<li class="ce-shop-item' + (own ? ' is-owned' : '') + '">' +
@@ -1300,8 +1325,10 @@
     }
     var logoBtn = el.shopList.querySelector('#ce-logo-save');
     if (logoBtn) logoBtn.addEventListener('click', saveInitials);
-    var themeBtn = el.shopList.querySelector('#ce-theme-toggle');
-    if (themeBtn) themeBtn.addEventListener('click', toggleRoyal);
+    var themeBtns = el.shopList.querySelectorAll('[data-theme]');
+    for (var j = 0; j < themeBtns.length; j++) {
+      themeBtns[j].addEventListener('click', function () { useTheme(this.getAttribute('data-theme')); });
+    }
   }
 
   function applyPurchases(state) {
@@ -1309,9 +1336,11 @@
     var local = readShop();
     local.owned = {};
     for (var k in owned) local.owned[k] = true;
-    if (local.royal) document.body.classList.add('ce-theme-royal');
+    applyThemeClass(local);
+    if (state && state.banner && state.banner.until) local.bannerUntil = state.banner.until;
     writeShop(local);
     paintLogo();
+    paintBanner();
   }
 
   function buyItem(id) {
@@ -1329,8 +1358,9 @@
         walletLedger().then(function (rows) { if (wallet.open) paintWallet(rows); });
         var local = readShop();
         local.owned[id] = true;
-        if (id === 'theme') { local.royal = true; document.body.classList.add('ce-theme-royal'); }
+        if (id.indexOf('theme-') === 0) local.themeActive = id;
         writeShop(local);
+        applyThemeClass(local);
         paintShop({ coins: d.coins, owned: d.owned });
         return;
       }
@@ -1351,11 +1381,22 @@
     paintLogo();
   }
 
-  function toggleRoyal() {
+  var THEME_IDS = ['theme-royal', 'theme-emerald', 'theme-rose', 'theme-sand'];
+
+  function applyThemeClass(local) {
+    THEME_IDS.forEach(function (t) { document.body.classList.remove('ce-theme-' + t.slice(6)); });
+    var on = local && local.themeActive;
+    if (on && THEME_IDS.indexOf(on) > -1 && local.owned && local.owned[on]) {
+      document.body.classList.add('ce-theme-' + on.slice(6));
+    }
+  }
+
+  function useTheme(id) {
     var local = readShop();
-    local.royal = !local.royal;
+    if (!local.owned || !local.owned[id]) return;
+    local.themeActive = (local.themeActive === id) ? '' : id;
     writeShop(local);
-    document.body.classList.toggle('ce-theme-royal', local.royal);
+    applyThemeClass(local);
     paintShop(shop.state);
   }
 
@@ -1376,6 +1417,51 @@
       brand.appendChild(mark);
     }
     mark.textContent = local.initials;
+  }
+
+  /* ---- اسم على بانر الرئيسية ---- */
+  function bannerUntil() {
+    var u = readShop().bannerUntil;
+    if (!u) return '';
+    var t = new Date(u).getTime();
+    return (isFinite(t) && t > Date.now()) ? u : '';
+  }
+
+  function bannerName() {
+    var who = null;
+    try { who = (typeof Auth !== 'undefined' && Auth.current) ? Auth.current() : null; } catch (e) { who = null; }
+    var name = (who && (who.name || who.given_name)) || '';
+    name = String(name).trim().split(/\s+/)[0] || '';
+    if (name) return name;
+    var st = readShop();
+    return String(st.initials || '').trim();
+  }
+
+  /* القاعدة التلقائية: مقفولة لحد ما تتفتح بالعلامة */
+  function autoBannerOn() {
+    if (!BANNER_AUTO.on) return false;
+    var p = readProgress();
+    return (p.streak >= BANNER_AUTO.streak) || (p.total >= BANNER_AUTO.total);
+  }
+
+  function paintBanner() {
+    var host = document.querySelector('.hv2-copy') || document.querySelector('.hero');
+    if (!host) return;
+    var mark = document.getElementById('ce-banner-name');
+    var name = bannerName();
+    var until = bannerUntil();
+    var show = Boolean(name) && (Boolean(until) || autoBannerOn());
+    if (!show) { if (mark) mark.remove(); return; }
+    if (!mark) {
+      mark = document.createElement('p');
+      mark.id = 'ce-banner-name';
+      mark.className = 'ce-banner-name';
+      host.insertBefore(mark, host.firstChild);
+    }
+    var en = isEN();
+    mark.innerHTML = '<span class="ce-bn-label">' + (en ? 'On the banner' : 'على البانر') + '</span>' +
+      '<b class="ce-bn-name">' + escHtml(name) + '</b>' +
+      (until ? '<span class="ce-bn-until">' + (en ? 'until ' : 'لحد ') + escHtml(whenLabel(until)) + '</span>' : '');
   }
 
   function sendSessionRequest() {
@@ -2375,10 +2461,8 @@
     if (el.walletX) el.walletX.addEventListener('click', function (e) { e.preventDefault(); closeWallet(); });
     if (el.shopSend) el.shopSend.addEventListener('click', function (e) { e.preventDefault(); sendSessionRequest(); });
     paintLogo();
-    try {
-      var shopLocal = readShop();
-      if (shopLocal.owned && shopLocal.owned.theme && shopLocal.royal) document.body.classList.add('ce-theme-royal');
-    } catch (e) {}
+    paintBanner();
+    try { applyThemeClass(readShop()); } catch (e) {}
 
     el.stage.addEventListener('pointerenter', function () { roam.hold = true; roamStop(); });
     el.stage.addEventListener('pointerleave', function () { roam.hold = false; roamStep(); });

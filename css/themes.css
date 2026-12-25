@@ -645,3 +645,34 @@ body.ce-theme-royal {
 body.ce-theme-royal .sidebar,
 body.ce-theme-royal .header { background: #14122B; }
 body.ce-theme-royal .btn-primary { background: #D9B45C; color: #1A1305; }
+
+/* ثيمات المتجر: دائم لكل حساب، والفاتح والغامق مجانيين زي ما هم. */
+body.ce-theme-emerald {
+    --bg: #07130F; --surface: #0D1F18; --surface-2: #12291F; --surface-3: #17362A;
+    --border: #1F4433; --border-strong: #2C5C46;
+    --text: #EAF7F0; --text-muted: #9DBBAC;
+    --primary: #4FD3A0; --primary-hover: #6FE4B6; --primary-contrast: #04170F;
+    --info: #7FD4C8;
+}
+body.ce-theme-emerald .sidebar, body.ce-theme-emerald .header { background: #0D1F18; }
+body.ce-theme-emerald .btn-primary { background: #4FD3A0; color: #04170F; }
+
+body.ce-theme-rose {
+    --bg: #140A12; --surface: #22101D; --surface-2: #2C1526; --surface-3: #3A1C31;
+    --border: #47243B; --border-strong: #5E3050;
+    --text: #FBEFF6; --text-muted: #CBA9BE;
+    --primary: #F08BB8; --primary-hover: #F7A6C9; --primary-contrast: #1F0713;
+    --info: #C79BF0;
+}
+body.ce-theme-rose .sidebar, body.ce-theme-rose .header { background: #22101D; }
+body.ce-theme-rose .btn-primary { background: #F08BB8; color: #1F0713; }
+
+body.ce-theme-sand {
+    --bg: #14100A; --surface: #201A11; --surface-2: #2A2217; --surface-3: #362C1E;
+    --border: #453926; --border-strong: #5C4C33;
+    --text: #FBF3E5; --text-muted: #C8B79A;
+    --primary: #E0B36A; --primary-hover: #EDC98A; --primary-contrast: #1A1205;
+    --info: #C9A9E0;
+}
+body.ce-theme-sand .sidebar, body.ce-theme-sand .header { background: #201A11; }
+body.ce-theme-sand .btn-primary { background: #E0B36A; color: #1A1205; }
