@@ -272,6 +272,73 @@
 #ce-companion .ce-next:focus-visible { outline: 2px solid rgba(95, 211, 166, .7); outline-offset: 1px; }
 #ce-companion .ce-next[hidden] { display: none; }
 
+/* ---- شريط النقاط والعملات والمؤقت ---- */
+#ce-companion .ce-hud {
+  display: flex; align-items: center; gap: 8px;
+  margin: 0 0 4px; font-size: 10.5px; font-weight: 700;
+  color: #9FB6CC;
+}
+#ce-companion .ce-coins { color: #F2C75C; }
+#ce-companion .ce-points { color: #6FE3B4; }
+#ce-companion .ce-timer { margin-inline-start: auto; color: #9FB6CC; }
+#ce-companion .ce-timerbar {
+  height: 3px; border-radius: 3px; overflow: hidden;
+  background: rgba(255, 255, 255, .08); margin: 0 0 8px;
+}
+#ce-companion .ce-timerbar i {
+  display: block; height: 100%; width: 100%;
+  background: linear-gradient(90deg, #5AA9F0, #5FD3A6);
+  transition: width .9s linear, background .3s ease;
+}
+#ce-companion .ce-timerbar i[data-low="1"] { background: linear-gradient(90deg, #F5A0A8, #E2635F); }
+
+/* ---- منطقة اللعب: اختيار / ترتيب / توصيل ---- */
+#ce-companion .ce-play { margin: 0 0 6px; }
+#ce-companion .ce-play:empty { display: none; }
+#ce-companion .ce-options { display: flex; flex-direction: column; gap: 5px; }
+#ce-companion .ce-option {
+  text-align: left; unicode-bidi: plaintext;
+  background: #0B1622; border: 1px solid rgba(90, 169, 240, .28);
+  border-radius: 9px; padding: 7px 9px;
+  color: #EAF4FF; font: inherit; font-size: 12px; line-height: 1.5;
+  cursor: pointer;
+}
+#ce-companion .ce-option:hover { border-color: rgba(95, 211, 166, .5); }
+#ce-companion .ce-option[data-ok="1"] { border-color: #5FD3A6; background: rgba(95, 211, 166, .14); }
+#ce-companion .ce-option[data-bad="1"] { border-color: #E2635F; background: rgba(226, 99, 95, .12); opacity: .7; }
+
+#ce-companion .ce-answer {
+  min-height: 34px; display: flex; flex-wrap: wrap; gap: 4px; align-items: center;
+  padding: 5px 7px; margin-bottom: 6px;
+  background: #0B1622; border: 1px dashed rgba(95, 211, 166, .4); border-radius: 9px;
+}
+#ce-companion .ce-answer:empty::after {
+  content: "رتّب الكلمات هنا"; color: #6E8398; font-size: 11px;
+}
+#ce-companion .ce-words { display: flex; flex-wrap: wrap; gap: 5px; }
+#ce-companion .ce-word {
+  background: #10202F; border: 1px solid rgba(90, 169, 240, .3);
+  border-radius: 999px; padding: 4px 10px;
+  color: #EAF4FF; font: inherit; font-size: 12px; cursor: pointer;
+  direction: ltr;
+}
+#ce-companion .ce-word:hover { border-color: rgba(95, 211, 166, .55); }
+#ce-companion .ce-answer .ce-word { background: rgba(95, 211, 166, .16); border-color: rgba(95, 211, 166, .5); }
+
+#ce-companion .ce-match { display: flex; gap: 6px; }
+#ce-companion .ce-col { flex: 1 1 0; display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+#ce-companion .ce-pair {
+  background: #0B1622; border: 1px solid rgba(90, 169, 240, .28);
+  border-radius: 8px; padding: 6px 8px;
+  color: #EAF4FF; font: inherit; font-size: 11.5px; line-height: 1.4;
+  cursor: pointer; text-align: center;
+}
+#ce-companion .ce-pair[data-side="w"] { direction: ltr; }
+#ce-companion .ce-pair:hover { border-color: rgba(95, 211, 166, .5); }
+#ce-companion .ce-pair[data-pick="1"] { border-color: #5AA9F0; background: rgba(90, 169, 240, .16); }
+#ce-companion .ce-pair[data-done="1"] { border-color: rgba(95, 211, 166, .6); background: rgba(95, 211, 166, .16); color: #8FEBC6; cursor: default; }
+#ce-companion .ce-pair[data-bad="1"] { border-color: #E2635F; background: rgba(226, 99, 95, .14); }
+
 #ce-companion .ce-feedback { margin: 7px 0 0; font-size: 11.5px; line-height: 1.6; color: #9FB3C6; }
 #ce-companion .ce-feedback:empty { display: none; }
 #ce-companion .ce-feedback[data-kind="ok"],

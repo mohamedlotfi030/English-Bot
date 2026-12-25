@@ -1769,6 +1769,9 @@ const Placement = (() => {
         // daily words follow the learner onto another device.
         if (window.AccountLevel) AccountLevel.saveLevel(score.level, score.right);
 
+        // The companion pays out for finishing the placement test, once.
+        if (window.CECompanion && CECompanion.awardPlacement) CECompanion.awardPlacement();
+
         renderResult(score);
 
     }

@@ -102,8 +102,15 @@
           '<span class="ce-lv" id="ce-lv">A2</span>' +
         '</div>' +
         '<p class="ce-sub" id="ce-sub"></p>' +
+        '<div class="ce-hud">' +
+          '<span class="ce-coins" id="ce-coins">٠</span>' +
+          '<span class="ce-points" id="ce-points"></span>' +
+          '<span class="ce-timer" id="ce-timer"></span>' +
+        '</div>' +
+        '<div class="ce-timerbar"><i id="ce-timerfill"></i></div>' +
         '<p class="ce-sent" id="ce-sent" dir="ltr"></p>' +
-        '<p class="ce-write">اكتب التصحيح في البطاقة وابعت</p>' +
+        '<div class="ce-play" id="ce-play"></div>' +
+        '<p class="ce-write" id="ce-write">اكتب التصحيح في البطاقة وابعت</p>' +
         '<form class="ce-form" id="ce-form" autocomplete="off">' +
           '<input id="ce-input" type="text" dir="ltr" spellcheck="false" ' +
                  'placeholder="اكتب الجملة الصح…" aria-label="تصحيح الجملة">' +
@@ -163,6 +170,12 @@
     el.input = root.querySelector('#ce-input');
     el.sub = root.querySelector('#ce-sub');
     el.sent = root.querySelector('#ce-sent');
+    el.play = root.querySelector('#ce-play');
+    el.write = root.querySelector('#ce-write');
+    el.coins = root.querySelector('#ce-coins');
+    el.points = root.querySelector('#ce-points');
+    el.timer = root.querySelector('#ce-timer');
+    el.timerFill = root.querySelector('#ce-timerfill');
     el.lv = root.querySelector('#ce-lv');
     el.title = root.querySelector('#ce-title');
     el.next = root.querySelector('#ce-next');
@@ -731,6 +744,7 @@
       total: typeof p.total === 'number' ? p.total : 0,
       day: typeof p.day === 'number' ? p.day : -1,
       extra: typeof p.extra === 'number' ? p.extra : 0,
+      rounds: typeof p.rounds === 'number' ? p.rounds : 0,
       done: Array.isArray(p.done) ? p.done.slice(0) : []
     };
   }
@@ -740,7 +754,7 @@
     var key = p.key || accountKey();
     all[key] = {
       lastDay: p.lastDay, streak: p.streak, best: p.best,
-      total: p.total, day: p.day, extra: p.extra, done: p.done
+      total: p.total, day: p.day, extra: p.extra, rounds: p.rounds, done: p.done
     };
     try { global.localStorage.setItem(PROGRESS_KEY, JSON.stringify(all)); } catch (e) {}
     return p;
@@ -821,6 +835,419 @@
     return currentIndex();
   }
 
+  /* ------------------------------------------------------------------ wallet
+     العملات بتتسجل لكل حساب لوحده. المصدر على الجهاز، وفيه مكان واحد
+     جاهز لمزامنة السيرفر لما يبقى فيه أكشن wallet على الباك-إند. */
+  var WALLET_KEY = 'ce.companion.wallet.v1';
+
+  var COIN_RULES = {
+    placement: 100,     /* أول مرة يخلّص اختبار المستوى */
+    daily: 10,          /* أول تحدي في اليوم */
+    perStreakDay: 2,    /* زيادة على طول الاستريك */
+    extra: 3            /* كل تحدي زيادة بعد الأول */
+  };
+
+  function readWallet() {
+    var all = {};
+    try { all = JSON.parse(global.localStorage.getItem(WALLET_KEY) || '{}') || {}; } catch (e) { all = {}; }
+    var key = accountKey();
+    var w = all[key];
+    if (!w || typeof w !== 'object') w = {};
+    return {
+      key: key,
+      coins: typeof w.coins === 'number' ? w.coins : 0,
+      earned: typeof w.earned === 'number' ? w.earned : 0,
+      placementPaid: Boolean(w.placementPaid)
+    };
+  }
+
+  function writeWallet(w) {
+    var all = {};
+    try { all = JSON.parse(global.localStorage.getItem(WALLET_KEY) || '{}') || {}; } catch (e) { all = {}; }
+    all[w.key || accountKey()] = { coins: w.coins, earned: w.earned, placementPaid: w.placementPaid };
+    try { global.localStorage.setItem(WALLET_KEY, JSON.stringify(all)); } catch (e) {}
+    return w;
+  }
+
+  function awardCoins(n) {
+    if (!n) return readWallet();
+    var w = readWallet();
+    w.coins = w.coins + n;
+    w.earned = w.earned + n;
+    return writeWallet(w);
+  }
+
+  /* ١٠٠ عملة مرة واحدة لما يخلّص اختبار تحديد المستوى */
+  function awardPlacement() {
+    var w = readWallet();
+    if (w.placementPaid) return { ok: false, reason: 'already', coins: w.coins };
+    w.placementPaid = true;
+    w.coins = w.coins + COIN_RULES.placement;
+    w.earned = w.earned + COIN_RULES.placement;
+    writeWallet(w);
+    paintCoins();
+    showBubble('١٠٠ عملة على اختبار المستوى، مبروك.', 5200);
+    if (el.points) el.points.textContent = '+١٠٠ عملة';
+    return { ok: true, coins: w.coins, added: COIN_RULES.placement };
+  }
+
+  function paintCoins() {
+    if (!mounted || !el.coins) return;
+    el.coins.textContent = 'عملات: ' + arDigits(readWallet().coins);
+  }
+
+  /* ------------------------------------------------------------------- games
+     أربع أنواع من التمارين بتتبدّل: اختيار من متعدد، توصيل كلمة بمعناها،
+     ترتيب جملة، وتصحيح سريع. مؤقت ونقاط على كل واحدة. */
+  var MODES = ['choice', 'fix', 'order', 'match'];
+
+  var game = {
+    mode: 'fix', timer: 0, left: 0, total: 0, points: 0,
+    mistakes: 0, locked: false, order: [], answer: [], picked: '', pairs: []
+  };
+
+  function roundSeconds(mode) {
+    if (mode === 'fix') return 60;
+    if (mode === 'order') return 45;
+    return 40;
+  }
+
+  function levelOfWord(word) {
+    var data = (global.VOCAB_DATA && global.VOCAB_DATA.levels) || {};
+    var lv, list, i;
+    for (lv in data) {
+      if (!Object.prototype.hasOwnProperty.call(data, lv)) continue;
+      list = data[lv];
+      for (i = 0; i < list.length; i++) {
+        if (String(list[i][0]).toLowerCase() === String(word).toLowerCase()) return lv;
+      }
+    }
+    return '';
+  }
+
+  /* كلمات ومعانيها من الجدول اللي الموقع شايله أصلاً (CORE_WORDS). */
+  function meaningPairs() {
+    var core = global.CORE_WORDS || {};
+    var want = learnerLevel() || 'A2';
+    var out = [], outOther = [], w, row;
+    for (w in core) {
+      if (!Object.prototype.hasOwnProperty.call(core, w)) continue;
+      row = core[w];
+      if (!row || !row[0]) continue;
+      var item = { word: w, meaning: String(row[0]) };
+      if (levelOfWord(w) === want) out.push(item); else outOther.push(item);
+    }
+    return out.length >= 6 ? out : out.concat(outOther);
+  }
+
+  function shuffle(list) {
+    var a = list.slice(0), i, j, t;
+    for (i = a.length - 1; i > 0; i--) {
+      j = Math.floor(Math.random() * (i + 1));
+      t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  function sameLevelPool() {
+    var b = bank(), lv = ch.item ? String(ch.item.lv || '').toUpperCase() : '';
+    var out = [], i;
+    for (i = 0; i < b.length; i++) if (String(b[i].lv || '').toUpperCase() === lv) out.push(b[i]);
+    return out.length >= 4 ? out : b;
+  }
+
+  function pickMode() {
+    /* عدّاد الجولات على الحساب هو اللي بيلف الأنواع، عشان الأنواع الأربعة
+       تتبادل كلها بدل ما نوعين بس يلفوا ورا بعض. */
+    var mode = MODES[readProgress().rounds % MODES.length];
+    if (mode === 'match' && meaningPairs().length < 6) mode = 'choice';
+    return mode;
+  }
+
+  /* ------------------------------------------------------------------ timer */
+  function stopTimer() {
+    clearInterval(game.timer);
+    game.timer = 0;
+  }
+
+  function paintTimer() {
+    if (!mounted) return;
+    var pct = game.total ? Math.max(0, Math.round((game.left / game.total) * 100)) : 0;
+    if (el.timer) el.timer.textContent = game.left > 0 ? arDigits(game.left) + ' ث' : '';
+    if (el.timerFill) {
+      el.timerFill.style.width = pct + '%';
+      el.timerFill.setAttribute('data-low', game.left <= 10 ? '1' : '0');
+    }
+    if (el.points) el.points.textContent = game.points > 0 ? '+' + arDigits(game.points) : '';
+  }
+
+  function startTimer() {
+    stopTimer();
+    game.total = roundSeconds(game.mode);
+    game.left = game.total;
+    paintTimer();
+    game.timer = setInterval(function () {
+      if (!mounted || !ch.open || ch.solved) { stopTimer(); return; }
+      game.left -= 1;
+      paintTimer();
+      if (game.left <= 0) {
+        stopTimer();
+        roundOutOfTime();
+      }
+    }, 1000);
+  }
+
+  /* --------------------------------------------------------------- feedback */
+  function roundOutOfTime() {
+    if (game.locked || ch.solved) return;
+    game.locked = true;
+    var item = ch.item;
+    express('oops');
+    setSub('الوقت خلص. شوف التصحيح وجرب اللي بعده.');
+    setFeedback('bad', 'الوقت خلص — التصحيح:', item ? item.good[0] : '');
+    if (item && item.tip) el.feedback.appendChild(document.createTextNode(' ' + item.tip));
+    ch.solved = true;
+    if (el.next) el.next.hidden = false;
+    el.card.setAttribute('data-solved', '1');
+    if (el.input) el.input.setAttribute('disabled', 'disabled');
+  }
+
+  function roundWin(kind, extraMsg) {
+    if (ch.solved) return;
+    stopTimer();
+    game.locked = true;
+    var item = ch.item;
+    var speed = Math.max(0, Math.round(game.left / 6));
+    game.points = Math.max(5, 10 + speed - game.mistakes * 2);
+    var st = readProgress(), d = dayIndex();
+    var firstToday = st.lastDay !== d;
+    var coins = 0;
+    if (ch.idx >= 0 && st.done.indexOf(ch.idx) === -1) { st.done.push(ch.idx); st.total = st.total + 1; }
+    if (firstToday) {
+      st.streak = (st.lastDay === d - 1) ? st.streak + 1 : 1;
+      st.lastDay = d; st.day = d; st.extra = 0;
+      st.best = Math.max(st.best, st.streak);
+      coins = COIN_RULES.daily + COIN_RULES.perStreakDay * st.streak;
+    } else {
+      st.extra = (st.day === d ? st.extra : 0) + 1;
+      st.day = d;
+      coins = COIN_RULES.extra;
+    }
+    writeProgress(st);
+    awardCoins(coins);
+    paintCoins();
+    ch.solved = true;
+    express('done');
+    happy();
+    setSub(resolveLine('challenge-done', { n: arDays(st.streak) }));
+    setFeedback('ok', (kind === 'typo' ? 'صح ✓ (سبتلك غلطة كتابة صغيرة):' : 'صح ✓'),
+      item ? item.good[0] : '');
+    el.card.setAttribute('data-solved', '1');
+    if (el.input) { el.input.value = ''; el.input.setAttribute('disabled', 'disabled'); }
+    if (el.next) el.next.hidden = false;
+    el.streak.textContent = streakLabel(st.streak) + (st.day === d && st.extra > 0 ? ' · +' + arDigits(st.extra) + ' كمان' : '');
+    paintTimer();
+    if (el.points) el.points.textContent = '+' + arDigits(game.points) + ' نقطة · +' + arCoins(coins);
+    updateChip();
+    if (extraMsg) setSub(extraMsg);
+  }
+
+  function roundLose(msg, en) {
+    game.mistakes = game.mistakes + 1;
+    express('oops');
+    shakeHead();
+    setSub(resolveLine('challenge-oops'));
+    setFeedback('bad', msg, en || '');
+    if (ch.item && ch.item.tip) el.feedback.appendChild(document.createTextNode(' ' + ch.item.tip));
+  }
+
+  /* ------------------------------------------------------------ the rounds */
+  function buildPlay() {
+    if (!el.play) return;
+    el.play.innerHTML = '';
+    el.play.setAttribute('data-mode', game.mode);
+    var showForm = game.mode === 'fix';
+    if (el.form) el.form.hidden = !showForm;
+    if (el.write) el.write.hidden = !showForm;
+
+    if (game.mode === 'choice') buildChoice();
+    else if (game.mode === 'order') buildOrder();
+    else if (game.mode === 'match') buildMatch();
+  }
+
+  function buildChoice() {
+    var item = ch.item;
+    var pool = shuffle(sameLevelPool().filter(function (x) { return x !== item; })).slice(0, 3);
+    var options = shuffle([item.good[0]].concat(pool.map(function (x) { return x.good[0]; })));
+    var wrap = document.createElement('div');
+    wrap.className = 'ce-options';
+    options.forEach(function (text) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ce-option';
+      b.setAttribute('dir', 'ltr');
+      b.textContent = text;
+      b.addEventListener('click', function () {
+        if (ch.solved || game.locked) return;
+        if (text === item.good[0]) { b.setAttribute('data-ok', '1'); roundWin('exact'); }
+        else { b.setAttribute('data-bad', '1'); b.disabled = true; roundLose('مش دي. بص على زمن الجملة تاني.'); }
+      });
+      wrap.appendChild(b);
+    });
+    el.play.appendChild(wrap);
+  }
+
+  function buildOrder() {
+    var item = ch.item;
+    var words = String(item.good[0]).replace(/[.!?]+$/, '').split(/\s+/);
+    game.order = shuffle(words);
+    game.answer = [];
+    var bank2 = document.createElement('div');
+    bank2.className = 'ce-words';
+    var line = document.createElement('div');
+    line.className = 'ce-answer';
+    line.setAttribute('dir', 'ltr');
+    line.id = 'ce-answer';
+
+    function paint() {
+      line.innerHTML = '';
+      game.answer.forEach(function (w, i) {
+        var chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'ce-word';
+        chip.textContent = w;
+        chip.addEventListener('click', function () {
+          if (ch.solved) return;
+          game.answer.splice(i, 1);
+          paint();
+        });
+        line.appendChild(chip);
+      });
+      bank2.innerHTML = '';
+      game.order.forEach(function (w, i) {
+        if (game.answer.indexOf(w) > -1) return;
+        var chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'ce-word';
+        chip.textContent = w;
+        chip.addEventListener('click', function () {
+          if (ch.solved) return;
+          game.answer.push(w);
+          paint();
+          if (game.answer.length === game.order.length) check();
+        });
+        bank2.appendChild(chip);
+      });
+    }
+
+    function check() {
+      var got = norm(game.answer.join(' '));
+      var want = norm(words.join(' '));
+      if (got === want) { roundWin('exact'); return; }
+      var d = lev(got, want);
+      if (d <= (want.length >= 30 ? 2 : 1)) { roundWin('typo'); return; }
+      roundLose('الترتيب لسه مش مظبوط. شيل كلمة وجرب تاني.', '');
+      game.answer = [];
+      paint();
+    }
+
+    el.play.appendChild(line);
+    el.play.appendChild(bank2);
+    paint();
+  }
+
+  function buildMatch() {
+    var pairs = shuffle(meaningPairs()).slice(0, 4);
+    game.pairs = pairs;
+    game.picked = '';
+    var words = shuffle(pairs), means = shuffle(pairs);
+    var grid = document.createElement('div');
+    grid.className = 'ce-match';
+    var colW = document.createElement('div'), colM = document.createElement('div');
+    colW.className = 'ce-col'; colM.className = 'ce-col';
+    var matched = 0;
+
+    words.forEach(function (p) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'ce-pair'; b.setAttribute('data-side', 'w');
+      b.textContent = p.word;
+      b.addEventListener('click', function () {
+        if (ch.solved || b.getAttribute('data-done') === '1') return;
+        Array.prototype.forEach.call(colW.children, function (n) { n.removeAttribute('data-pick'); });
+        b.setAttribute('data-pick', '1');
+        game.picked = p.word;
+      });
+      colW.appendChild(b);
+    });
+
+    means.forEach(function (p) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'ce-pair'; b.setAttribute('data-side', 'm');
+      b.textContent = p.meaning;
+      b.addEventListener('click', function () {
+        if (ch.solved || b.getAttribute('data-done') === '1' || !game.picked) return;
+        if (game.picked === p.word) {
+          b.setAttribute('data-done', '1');
+          Array.prototype.forEach.call(colW.children, function (n) {
+            if (n.textContent === p.word) n.setAttribute('data-done', '1');
+            n.removeAttribute('data-pick');
+          });
+          game.picked = '';
+          matched += 1;
+          if (matched === 4) roundWin('exact');
+        } else {
+          b.setAttribute('data-bad', '1');
+          setTimeout(function () { b.removeAttribute('data-bad'); }, 600);
+          game.mistakes = game.mistakes + 1;
+        }
+      });
+      colM.appendChild(b);
+    });
+
+    grid.appendChild(colW); grid.appendChild(colM);
+    el.play.appendChild(grid);
+  }
+
+  function startRound(idx) {
+    stopTimer();
+    var pr = readProgress();
+    pr.rounds = pr.rounds + 1;
+    writeProgress(pr);
+    ch.idx = idx;
+    ch.item = idx < 0 ? null : bank()[idx];
+    ch.solved = false;
+    ch.bonus = readProgress().lastDay === dayIndex();
+    game.mode = pickMode();
+    game.points = 0;
+    game.mistakes = 0;
+    game.locked = false;
+    paintCoins();
+    renderRound();
+    if (ch.item) startTimer();
+  }
+
+  function renderRound() {
+    if (!mounted) return;
+    var item = ch.item;
+    if (el.title) el.title.textContent = ch.bonus ? 'تحدي كمان' : 'تحدي اليوم';
+    if (el.lv) el.lv.textContent = item ? item.lv : '';
+    if (el.sent) el.sent.textContent = item ? (game.mode === 'match' ? 'وصّل كل كلمة بمعناها.' : item.bad) : 'مفيش تحديات متاحة دلوقتي.';
+    if (el.input) {
+      el.input.value = '';
+      el.input.removeAttribute('disabled');
+      el.input.setAttribute('placeholder', 'اكتب الجملة الصح…');
+    }
+    setFeedback('', '', '');
+    if (el.next) el.next.hidden = true;
+    el.card.setAttribute('data-solved', '0');
+    el.streak.textContent = streakLabel(readProgress().streak) +
+      (function () { var p = readProgress(); return (p.day === dayIndex() && p.extra > 0) ? ' · +' + arDigits(p.extra) + ' كمان' : ''; })();
+    if (el.points) el.points.textContent = '';
+    if (!item) { if (el.play) el.play.innerHTML = ''; return; }
+    buildPlay();
+    paintTimer();
+  }
+
   /* --- evaluation: tolerant, not a literal string compare --- */
   function norm(s) {
     return String(s == null ? '' : s)
@@ -898,33 +1325,6 @@
     return 'استريك: ' + arDays(n);
   }
 
-  function renderCard() {
-    if (!mounted) return;
-    var item = ch.item;
-    var st = readProgress();
-    if (el.title) el.title.textContent = ch.bonus ? 'تحدي كمان' : 'تحدي اليوم';
-    if (!item) {
-      el.sent.textContent = 'مفيش تحديات متاحة دلوقتي.';
-      el.lv.textContent = '';
-    } else {
-      el.sent.textContent = item.bad;
-      el.lv.textContent = item.lv;
-    }
-    el.streak.textContent = streakLabel(st.streak) + (st.day === dayIndex() && st.extra > 0 ? ' · +' + arDigits(st.extra) + ' كمان' : '');
-    el.card.setAttribute('data-solved', ch.solved ? '1' : '0');
-    if (ch.solved && item) {
-      setFeedback('solved', 'صح ✓ التصحيح:', item.good[0]);
-      el.input.value = '';
-      el.input.setAttribute('disabled', 'disabled');
-      el.input.setAttribute('placeholder', 'خد تحدي تاني من تحت');
-    } else {
-      setFeedback('', '', '');
-      el.input.removeAttribute('disabled');
-      el.input.setAttribute('placeholder', 'اكتب الجملة الصح…');
-    }
-    if (el.next) el.next.hidden = !(ch.solved && item);
-  }
-
   /* التحدي اللي بعده في سلسلة الحساب: أول واحد لسه ما اتحلش. */
   function nextChallenge() {
     var b = bank();
@@ -941,15 +1341,13 @@
   function openNextChallenge() {
     if (!mounted) return;
     if (!nextChallenge()) return;
-    el.input.value = '';        /* مفيش إجابة قديمة بتفضل في الخانة */
-    renderCard();
-    el.card.setAttribute('data-solved', '0');
+    startRound(ch.idx);
     express('thinking');
     var p = pickLine('challenge-open');
     var line = p ? fillLine(p.t, {}) : '';
-    setSub(line || 'واحدة كمان، على نفس مستواك.');
+    if (line) setSub(line);
     if (line) speakLine('challenge-open', p.i, line);
-    setTimeout(function () { if (ch.open) el.input.focus(); }, 120);
+    setTimeout(function () { if (ch.open && game.mode === 'fix') el.input.focus(); }, 120);
   }
 
   function setSub(t) {
@@ -964,13 +1362,8 @@
     peekIn();
     roamStop();          /* البطاقة بتفتح مكان ما هي واقفة */
 
-    ch.idx = currentIndex();
-    ch.item = ch.idx < 0 ? null : bank()[ch.idx];
-    ch.solved = false;
-    ch.bonus = readProgress().lastDay === dayIndex();
     ch.open = true;
-    if (!ch.solved) el.input.value = '';
-    renderCard();
+    startRound(currentIndex());
     var p = pickLine('challenge-open');
     var line = p ? fillLine(p.t, {}) : '';
     setSub(line);
@@ -980,7 +1373,7 @@
     el.bubble.removeAttribute('data-show');
     stopTalking();
     express(ch.solved ? 'done' : 'thinking');
-    setTimeout(function () { if (ch.open && !ch.solved) el.input.focus(); }, 260);
+    setTimeout(function () { if (ch.open && !ch.solved && game.mode === 'fix') el.input.focus(); }, 260);
   }
 
   function closeCard() {
@@ -1006,63 +1399,22 @@
   }
 
   function submitAnswer(text) {
+    if (ch.solved || game.locked) return null;
     var item = ch.item || (ch.idx >= 0 ? bank()[ch.idx] : null);
     if (!item) return null;
     var r = judge(text, item);
-
     if (r.ok) {
-      var st = readProgress(), d = dayIndex();
-      /* التحدي بيتسجل على الحساب: مش هيجيله تاني. */
-      if (ch.idx >= 0 && st.done.indexOf(ch.idx) === -1) {
-        st.done.push(ch.idx);
-        st.total = st.total + 1;
-      }
-      if (st.lastDay !== d) {
-        /* أول تحدي في اليوم: الاستريك بيزيد مرة واحدة بس */
-        st.streak = (st.lastDay === d - 1) ? st.streak + 1 : 1;
-        st.lastDay = d;
-        st.day = d;
-        st.extra = 0;
-        st.best = Math.max(st.best, st.streak);
-      } else {
-        /* زيادة على نفس اليوم: بتتعد لوحدها ومش بتزوّد الاستريك */
-        st.extra = (st.day === d ? st.extra : 0) + 1;
-        st.day = d;
-      }
-      writeProgress(st);
-      ch.solved = true;
-      express('done');
-      happy();
-      setSub(resolveLine('challenge-done', { n: arDays(st.streak) }));
-      setFeedback('ok',
-        r.kind === 'typo' ? 'صح ✓ (سبتلك غلطة كتابة صغيرة):' : 'صح ✓',
-        item.good[0]);
-      setTimeout(function () {
-        if (!mounted) return;
-        el.card.setAttribute('data-solved', '1');
-        el.input.setAttribute('disabled', 'disabled');
-        el.input.setAttribute('placeholder', 'خد تحدي تاني من تحت');
-        var after = readProgress();
-        el.streak.textContent = streakLabel(after.streak) +
-          (after.day === dayIndex() && after.extra > 0 ? ' · +' + arDigits(after.extra) + ' كمان' : '');
-        if (el.next) el.next.hidden = false;
-        updateChip();
-      }, 700);
+      roundWin(r.kind);
     } else {
-      express('oops');
-      shakeHead();
-      setSub(resolveLine('challenge-oops'));
       var msg;
-      if (r.kind === 'empty') msg = 'اكتب تصحيحك الأول 🙂';
+      if (r.kind === 'empty') msg = 'اكتب تصحيحك الأول.';
       else if (r.kind === 'same') msg = 'دي نفس الجملة اللي فيها الغلطة — فين التصحيح؟';
       else if (r.kind === 'close') msg = 'قربت أوي… راجع حاجة صغيرة كمان.';
       else msg = 'لسه مش هي.';
-      setFeedback('bad', msg, '');
-      if (item.tip) el.feedback.appendChild(document.createTextNode(' ' + item.tip));
+      roundLose(msg, '');
     }
     return r;
   }
-
 
   /* ======================================================================
      النصوص: say(key) بيقرا من CE_MESSAGES، ولو المفتاح مش موجود بيبقى نص حر
@@ -1078,6 +1430,14 @@
     if (n === 2) return 'يومين';
     if (n <= 10) return arDigits(n) + ' أيام';
     return arDigits(n) + ' يوم';
+  }
+  /* ١ عملة واحدة · ٢ عملتين · ٣–١٠ عملات · ١١+ عملة */
+  function arCoins(n) {
+    n = Math.max(0, Math.round(+n || 0));
+    if (n === 1) return 'عملة واحدة';
+    if (n === 2) return 'عملتين';
+    if (n <= 10) return arDigits(n) + ' عملات';
+    return arDigits(n) + ' عملة';
   }
   function arQuestions(n) {
     n = Math.max(0, Math.round(+n || 0));
@@ -1549,6 +1909,8 @@
       };
     },
     enable: function () { return setSettings({ enabled: true }); },
+    coins: function () { return readWallet().coins; },
+    awardPlacement: awardPlacement,
     peek: function (on) { if (on) peekIn(); else peekOutSoon(0); },
     motion: function (name) {
       if (name === 'wave') wave();
@@ -1562,6 +1924,8 @@
       open: openCard,
       close: closeCard,
       today: function () { var i = currentIndex(); return i < 0 ? null : bank()[i]; },
+      mode: function () { return game.mode; },
+      coins: function () { return readWallet().coins; },
       next: function () { return nextChallenge(); },
       submit: submitAnswer,
       judge: judge,
@@ -1596,12 +1960,7 @@
     /* تبديل الحساب بيغيّر التقدم اللي على الكارت */
     if (mounted) {
       updateChip();
-      if (ch.open) {
-        ch.idx = currentIndex();
-        ch.item = ch.idx < 0 ? null : bank()[ch.idx];
-        ch.solved = false;
-        renderCard();
-      }
+      if (ch.open) startRound(currentIndex());
     }
   });
 
