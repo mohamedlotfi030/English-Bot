@@ -24,7 +24,9 @@ const Auth = (() => {
        that asking Google for a silent credential is worth doing. */
     const SEEN_KEY = "eb.google.seen";
 
-    const SCRIPT_URL = "https://accounts.google.com/gsi/client";
+    /* hl=en مقفول: الموقع لتعليم الإنجليزي، وزرار جوجل كان بيتعرّب على
+       متصفح المستخدم وبيطلع كلماته مقلوبة. */
+    const SCRIPT_URL = "https://accounts.google.com/gsi/client?hl=en";
 
     let token = null;
 
@@ -167,6 +169,8 @@ const Auth = (() => {
         if (initPromise) return initPromise;
         initPromise = loadScript().then(function () {
             window.google.accounts.id.initialize({
+                /* اللغة من هنا، مش من رابط السكربت */
+                locale: "en",
                 client_id: clientId(),
                 callback: handleCredential,
                 // Silent only: a learner who signed in before is handed a
