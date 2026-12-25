@@ -374,5 +374,10 @@ async function boot() {
   else window.addEventListener('load', later, { once: true });
 }
 
+/* العقد مع companion.js: الودجت بيدوّر على window.CE_VRM.models عشان
+   يعرف في موديل للشخصية دي. من غير السطر ده بيفضل فاضي. بنحترم أي
+   override حطّته الصفحة قبلنا. */
+if (!window.CE_VRM || !window.CE_VRM.models) window.CE_VRM = DEFAULT_VRM;
+
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
 else boot();
