@@ -874,7 +874,7 @@ body.light .ce-banner-name .ce-bn-name { color: #4A3502; }
 .ce-dock{ display: none; }
 @media (max-width: 640px){
   /* النور جوه الشريط نفسه، مش فوق النص */
-  #ce-companion{ bottom: 10px; --ce-w: 64px; }
+  #ce-companion{ bottom: -28px; --ce-w: 64px; }
   .ce-dock{
     display: block;
     position: fixed;
