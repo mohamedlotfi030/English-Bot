@@ -507,9 +507,11 @@
   }
 
   function showBubble(text, ms) {
-    /* على شاشات القراية (تقرير/اختبار) مفيش بالونة كلام فوق النص */
+    /* على شاشات القراية (تقرير/اختبار) مفيش بالونة كلام فوق النص،
+       والكارت المفتوح بياخد سطره جواه فمفيش بالونة تغطيه */
     if (roam.parked) return;
     if (!mounted) return;
+    if (ch.open) { clearTimeout(timers.bubble); el.bubble.textContent = ''; el.bubble.removeAttribute('data-show'); return; }
     clearTimeout(timers.bubble);
     if (!text) { el.bubble.textContent = ''; el.bubble.removeAttribute('data-show'); return; }
     peekIn();
@@ -1144,7 +1146,7 @@
   ];
   var shop = { open: false, state: null, busy: false };
 
-  /* بانر الرئيسية: الاسم بيقعد ٣ أيام بعد الشراء. النسخة التلقائية
+  /* بانر الرئيسية: الاسم بيقعد يومين بعد الشراء. النسخة التلقائية
      للمتعلمين المميزين جاهزة ومقفولة: on=false، وبتتفتح بعلامة واحدة. */
   var BANNER_AUTO = { on: false, streak: 7, total: 25, days: 3 };
 
@@ -1175,7 +1177,7 @@
     var en = isEN();
     if (id === 'banner') return {
       title: en ? 'Your name on the banner' : 'اسمك على البانر',
-      desc: en ? 'Three days on the home banner. Buying it again while it is active extends it.' : '٣ أيام على بانر الرئيسية، ولو اشتريته تاني وهو شغال بيتمد.'
+      desc: en ? 'Two days on the home banner. Buying it again while it is active extends it.' : 'يومين على بانر الرئيسية، ولو اشتريته تاني وهو شغال بيتمد.'
     };
     if (id.indexOf('theme-') === 0) {
       var pal = {
