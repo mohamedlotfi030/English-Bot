@@ -880,8 +880,9 @@ body.light .ce-banner-name .ce-bn-name { color: #4A3502; }
     height: calc(104px + env(safe-area-inset-bottom, 0px));
     background: var(--bg, #0A1119);
     border-top: 1px solid rgba(255,255,255,.06);
-    z-index: 1;
+    z-index: 9998;
     pointer-events: none;
   }
-  #ce-companion .ce-stage, #ce-companion .ce-audio, #ce-companion .ce-chip{ z-index: 3; }
+  #ce-companion{ z-index: 9999; }
+  #ce-companion .ce-stage, #ce-companion .ce-audio, #ce-companion .ce-chip, #ce-companion .ce-bubble{ z-index: 10000; }
 }
