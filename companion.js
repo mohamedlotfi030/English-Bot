@@ -146,7 +146,6 @@
         '<p class="ce-wallet-sub" id="ce-wallet-sub">السجل</p>' +
         '<ul class="ce-wallet-list" id="ce-wallet-list"></ul>' +
       '</div>' +
-      '<div class="ce-dock" aria-hidden="true"></div>' +
       '<button type="button" class="ce-chip" id="ce-chip">تحدي اليوم</button>' +
       '<button type="button" class="ce-audio" id="ce-audio" aria-label="الصوت" aria-pressed="true" data-on="1">' +
         '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
@@ -177,6 +176,12 @@
         '<div class="ce-3d"></div>' +
       '</div>';
 
+    /* الشريط بره الويدجت: الويدجت عليه transform، فأي عنصر fixed جواه بيتحسب
+       على مقاسه هو مش على الشاشة. */
+    var dock = document.createElement('div');
+    dock.className = 'ce-dock';
+    dock.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(dock);
     document.body.appendChild(root);
     el.root = root;
     el.body = root.querySelector('.ce-body');
