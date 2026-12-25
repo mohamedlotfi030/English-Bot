@@ -868,11 +868,19 @@
      الحساب اللي قبله. */
   var LEVEL_ORDER = ['A2', 'B1', 'B2', 'C1', 'A1'];
 
+  /* التحدي محتاج حساب، والأسئلة من مستوى التلميذ أو أعلى — مش أقل. */
+  function hasAccount() {
+    try {
+      var who = (typeof Auth !== 'undefined' && Auth && Auth.current) ? Auth.current() : null;
+      return Boolean(who && who.email);
+    } catch (e) { return false; }
+  }
+
   function sequence() {
     var b = bank(), lv = learnerLevel() || 'A2', order = [], levels, i, k, L;
     var start = LEVEL_ORDER.indexOf(lv);
     if (start < 0) start = 0;
-    levels = LEVEL_ORDER.slice(start).concat(LEVEL_ORDER.slice(0, start));
+    levels = LEVEL_ORDER.slice(start);
     for (k = 0; k < levels.length; k++) {
       L = levels[k];
       for (i = 0; i < b.length; i++) {
@@ -1978,6 +1986,7 @@
 
   function openCard() {
     if (!mounted) return;
+    if (!hasAccount()) { showBubble(tr('سجّل دخولك عشان يفتحلك تحدي اليوم.')); return; }
     wake();
     peekIn();
     roamStop();          /* البطاقة بتفتح مكان ما هي واقفة */
@@ -2014,6 +2023,7 @@
 
   function updateChip() {
     if (!mounted) return;
+    if (!hasAccount()) { el.chip.setAttribute('data-show', '0'); return; }
     var st = readProgress();
     var extra = (st.day === dayIndex() && st.extra > 0) ? ' · +' + num(st.extra) + tr(' كمان') : '';
     if (st.lastDay === dayIndex()) {
