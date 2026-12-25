@@ -45,6 +45,7 @@
   text-align: right;
   overflow-wrap: anywhere;
   box-shadow: 0 10px 26px rgba(0, 0, 0, .45);
+  z-index: 3;
   opacity: 0;
   transform: translateY(6px) scale(.97);
   transition: opacity .28s ease, transform .28s ease;
@@ -62,6 +63,7 @@
   margin-right: 0;
   filter: drop-shadow(0 12px 18px rgba(0, 0, 0, .45));
   transform-origin: 50% 100%;
+  z-index: 1;
 }
 #ce-companion[data-gender="girl"] .ce-stage { aspect-ratio: 320 / 757; }
 #ce-companion[data-gender="boy"]  .ce-stage { aspect-ratio: 360 / 721; }
@@ -208,6 +210,7 @@
   border: 1px solid rgba(95, 211, 166, .45);
   border-radius: 16px 16px 4px 16px;
   padding: 11px 13px 9px;
+  z-index: 2;
   box-shadow: 0 14px 32px rgba(0, 0, 0, .55);
   pointer-events: auto;
   opacity: 0;
@@ -281,7 +284,7 @@
 
 /* الشريحة اللي بتفتح التحدي لما البطاقة مقفولة */
 #ce-companion .ce-chip {
-  position: absolute; right: 0; bottom: calc(100% - 2px);
+  position: absolute; right: 0; bottom: calc(100% - 2px); z-index: 2;
   pointer-events: auto; cursor: pointer;
   background: #10202F; color: #DDEBF7;
   border: 1px solid rgba(95, 211, 166, .45); border-radius: 999px;
