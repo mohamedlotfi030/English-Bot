@@ -280,7 +280,6 @@ async function show(host, model) {
     camera.updateProjectionMatrix();
   }
   resize();
-  setTimeout(function () { try { resize(); renderer.render(scene, camera); console.log('[force] ' + model.id + ' ' + renderer.info.render.frame); } catch (e) {} }, 3000);
   const ro = (window.ResizeObserver) ? new ResizeObserver(resize) : null;
   if (ro) ro.observe(host); else window.addEventListener('resize', resize);
 
