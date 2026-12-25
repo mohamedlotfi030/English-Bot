@@ -668,6 +668,66 @@
     };
   }
 
+
+  /* ------------------------------------------------------------------ quiet
+     مكانها المختار لازم يكون فاضي: مش فوق كلام ومش فوق شخصية. السحب ممكن
+     يوصلها فوق أي حاجة، لكن هي بنفسها ما تختارش تقعد على حاجة تتقرا. */
+  function textyNode(px, py) {
+    try {
+      var node = document.elementFromPoint(px, py);
+      if (!node) return false;
+      if (el.root && el.root.contains(node)) return true;
+      var tag = String(node.tagName || '').toUpperCase();
+      if (tag === 'CANVAS' || tag === 'IMG' || tag === 'VIDEO') return true;
+      if (node.closest && node.closest('.hv2-stage, [data-model], .ce-card')) return true;
+      if (/^(P|H1|H2|H3|H4|H5|H6|LI|A|BUTTON|INPUT|TEXTAREA|LABEL|SMALL|SPAN|STRONG|B|EM|I)$/.test(tag)) {
+        return !!(node.textContent && node.textContent.trim().length > 2);
+      }
+      var txt = node.textContent ? node.textContent.trim() : '';
+      return txt.length > 40;
+    } catch (e) { return false; }
+  }
+
+  function spotIsQuiet(x, y) {
+    var vw = global.innerWidth || 1280, vh = global.innerHeight || 800;
+    var w = (el.root && el.root.offsetWidth) || 92;
+    var h = (el.root && el.root.offsetHeight) || 160;
+    var cx = vw - w + x + w / 2, cy = vh - h + y + h / 2;
+    if (textyNode(cx, cy)) return false;
+    if (textyNode(cx, cy - h * 0.32)) return false;
+    if (textyNode(cx, cy + h * 0.28)) return false;
+    return true;
+  }
+
+  function quietSpot() {
+    var vw = global.innerWidth || 1280, vh = global.innerHeight || 800;
+    var w = (el.root && el.root.offsetWidth) || 92;
+    var h = (el.root && el.root.offsetHeight) || 160;
+    var phone = vw <= 640;
+    var tries = phone
+      ? [[-(w + 12), -(h + 10)], [-(w + 12), -(h + 90)], [-(w + 12), -Math.round(vh * 0.28)], [-Math.round(vw * 0.5), -(h + 10)]]
+      : [[-(w + 18), -(h + 12)], [-(w + 18), -Math.round(vh * 0.52)], [-Math.round(vw * 0.55), -(h + 12)], [-(w + 18), -Math.round(vh * 0.28)]];
+    for (var i = 0; i < tries.length; i++) if (spotIsQuiet(tries[i][0], tries[i][1])) return tries[i];
+    return tries[0];
+  }
+
+  function rehome() {
+    var q = quietSpot();
+    grab.homeX0 = q[0]; grab.homeY0 = q[1];
+    if (!grab.active) roamPlace(q[0], q[1]);
+  }
+
+  function watchQuiet() {
+    var t = 0;
+    function again() { clearTimeout(t); t = setTimeout(rehome, 400); }
+    global.addEventListener('resize', again);
+    try {
+      if (global.MutationObserver && document.body) {
+        new MutationObserver(again).observe(document.body, { childList: true, subtree: true, characterData: true });
+      }
+    } catch (e) {}
+  }
+
   function roamPlace(x, y) {
     if (!el.root) return;
     if (!grab.active) { roam.homeX = Math.round(x); roam.homeY = Math.round(y); }
@@ -690,8 +750,12 @@
       return;
     }
     var b = roamBounds();
-    var x = b.minX + Math.random() * (b.maxX - b.minX);
-    var y = b.top + Math.random() * (b.bottom - b.top);
+    var x = b.minX, y = b.top;
+    for (var i = 0; i < 8; i++) {
+      x = b.minX + Math.random() * (b.maxX - b.minX);
+      y = b.top + Math.random() * (b.bottom - b.top);
+      if (spotIsQuiet(x, y)) break;
+    }
     roamPlace(x, y);
     roam.timer = setTimeout(roamStep, 6500 + Math.random() * 6500);
   }
@@ -704,7 +768,10 @@
       roam.placed = true;
       var b = roamBounds();
       /* أول ما تظهر: في النص الشمال شوية وفوق الأرضية، يعني باينة وقريبة */
-      roamPlace(Math.round(b.minX * 0.55), Math.round(b.top * 0.55));
+      var q0 = quietSpot();
+      grab.homeX0 = q0[0]; grab.homeY0 = q0[1];
+      roamPlace(q0[0], q0[1]);
+      watchQuiet();
     }
     roam.timer = setTimeout(roamStep, 5200);
   }
@@ -866,9 +933,7 @@
       if (ev.button != null && ev.button > 0) return;
       grab.pending = ev;
       grab.dx = 0; grab.dy = 0;
-      if (ev.pointerType === 'mouse' || ev.pointerType === 'pen') { beginGrab(ev); return; }
-      clearTimeout(grab.holdTimer);
-      grab.holdTimer = setTimeout(function () { if (grab.pending) beginGrab(grab.pending); }, 200);
+      beginGrab(ev);
     });
     el.stage.addEventListener('pointermove', function (ev) {
       if (grab.active) { moveGrab(ev); return; }
@@ -1862,20 +1927,12 @@
     if (el.points) el.points.textContent = game.points > 0 ? '+' + num(game.points) : '';
   }
 
+  /* مفيش وقت في التحدي: العدّاد اللي كان بيطلّع اللاعب بره الوقت اتشال */
   function startTimer() {
     stopTimer();
-    game.total = roundSeconds(game.mode);
-    game.left = game.total;
-    paintTimer();
-    game.timer = setInterval(function () {
-      if (!mounted || !ch.open || ch.solved) { stopTimer(); return; }
-      game.left -= 1;
-      paintTimer();
-      if (game.left <= 0) {
-        stopTimer();
-        roundOutOfTime();
-      }
-    }, 1000);
+    game.total = 0; game.left = 0;
+    if (el.timer) el.timer.textContent = '';
+    if (el.timerFill) el.timerFill.style.width = '0%';
   }
 
   /* --------------------------------------------------------------- feedback */
@@ -1898,8 +1955,7 @@
     stopTimer();
     game.locked = true;
     var item = ch.item;
-    var speed = Math.max(0, Math.round(game.left / 6));
-    game.points = Math.max(5, 10 + speed - game.mistakes * 2);
+    game.points = Math.max(5, 10 - game.mistakes * 2);
     var st = readProgress(), d = dayIndex();
     var firstToday = st.lastDay !== d;
     var coins = 0;
@@ -2326,6 +2382,22 @@
     } else {
       el.chip.textContent = tr('تحدي اليوم') + (st.streak > 0 ? tr(' · استريك ') + days(st.streak) : '');
     }
+    placeChip();
+  }
+
+  /* الشيب ما يقعدش على كلام: فوقها لو فاضي، تحتها لو فوقها كلام، ومخفي لو
+     الاتنين مشغولين. */
+  function placeChip() {
+    if (!el.chip || !el.stage) return;
+    try {
+      var r = el.stage.getBoundingClientRect();
+      var x = r.right - 24;
+      var above = textyNode(x, r.top - 14);
+      var below = textyNode(x, r.bottom + 14);
+      if (!above) el.root.removeAttribute('data-chip');
+      else if (!below) el.root.setAttribute('data-chip', 'below');
+      else el.root.setAttribute('data-chip', 'hide');
+    } catch (e) { el.root.removeAttribute('data-chip'); }
   }
 
   function submitAnswer(text) {

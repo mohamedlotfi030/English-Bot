@@ -251,7 +251,15 @@
 
     <link rel="stylesheet" href="./css/home.css?v=9.9.31">
 
-    <link rel="stylesheet" href="./companion.css?v=9.9.46">
+    <link rel="stylesheet" href="./companion.css?v=9.9.49">
+<link rel="stylesheet" href="./css/hero-vrm.css?v=9.9.3">
+<script type="importmap">
+{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.161.0/examples/jsm/",
+  "@pixiv/three-vrm":"https://cdn.jsdelivr.net/npm/@pixiv/three-vrm@3.0.0/lib/three-vrm.module.js"
+}}
+</script>
 
     <script type="application/ld+json">
     {
@@ -465,6 +473,11 @@
                  the standalone pages, which work without the app shell. -->
 
             <section class="hero hv2-hero">
+
+                <div class="hv2-stage" id="hv2Stage" aria-hidden="true">
+                    <div class="hv2-model hv2-model--omar" data-model="omar"></div>
+                    <div class="hv2-model hv2-model--yara" data-model="yara"></div>
+                </div>
 
                 <div class="hv2-copy">
 
@@ -823,7 +836,7 @@
 <script src="./js/config.js?v=9.9.14"></script>
 <script src="./js/auth.js?v=9.9.31"></script>
 <script src="./js/sessions.js?v=9.9.14"></script>
-<script src="./js/ui.js?v=9.9.23"></script>
+<script src="./js/ui.js?v=9.9.24"></script>
 <script src="./js/app.js?v=9.9.14"></script>
 <script src="./js/characters.js?v=9.9.1"></script>
 <script src="./js/referral.js?v=9.9.1"></script>
@@ -840,7 +853,9 @@
 <script src="./voice-texts.js?v=9.9.15"></script>
 <script src="./companion-en.js?v=9.9.14"></script>
 <script src="./audio-manifest-en.js?v=9.9.14"></script>
-<script src="./companion.js?v=9.9.46"></script>
+<script src="./companion.js?v=9.9.49"></script>
+<script src="./js/vrm-config.js?v=9.9.1"></script>
+<script type="module" src="./js/vrm-hero.js?v=9.9.1"></script>
 
 <!-- ==================================================
      INSTALLABLE APP

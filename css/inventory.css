@@ -1,0 +1,85 @@
+/* مقتنياتك — الشخصيات والأطقم في صفحة واحدة. */
+body { margin: 0; }
+
+.inv-head {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  padding: 14px 20px; border-bottom: 1px solid var(--border);
+  background: var(--surface); position: sticky; top: 0; z-index: 5;
+}
+.inv-back { color: var(--text-muted); text-decoration: none; font-size: 13px; font-weight: 700; }
+.inv-back:hover { color: var(--primary); }
+.inv-title { margin: 0; font-size: 20px; font-weight: 900; color: var(--text); }
+.inv-head-right { margin-inline-start: auto; display: flex; align-items: center; gap: 10px; }
+.inv-lang {
+  border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--text);
+  border-radius: 9px; padding: 6px 10px; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer;
+}
+.inv-balance {
+  display: inline-flex; align-items: center; gap: 7px;
+  background: rgba(242, 199, 92, .12); border: 1px solid rgba(242, 199, 92, .45);
+  color: #FFE9AE; border-radius: 999px; padding: 6px 13px; font-size: 14px; font-weight: 800;
+  text-decoration: none;
+}
+.inv-coin { width: 12px; height: 12px; border-radius: 50%; background: #F2C75C; display: inline-block; }
+
+.inv-wrap { max-width: 1080px; margin: 0 auto; padding: 20px 20px 60px; }
+.inv-note { margin: 0 0 18px; color: var(--text-muted); font-size: 13.5px; min-height: 1em; }
+
+.inv-sec { margin-bottom: 30px; }
+.inv-sec-title { margin: 0 0 12px; font-size: 15px; letter-spacing: .03em; text-transform: uppercase; color: var(--text-muted); }
+
+.inv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+
+.inv-card {
+  display: flex; flex-direction: column;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden;
+}
+.inv-card.is-on { border-color: rgba(95, 211, 166, .55); box-shadow: 0 0 0 1px rgba(95, 211, 166, .18) inset; }
+.inv-card.is-locked .inv-art, .inv-card.is-locked .inv-swatch { filter: saturate(.55) brightness(.8); }
+
+.inv-art {
+  height: 150px; background: linear-gradient(120deg, #12263A, #1B3B5A) center/cover no-repeat;
+  display: flex; align-items: center; justify-content: center; position: relative;
+}
+.inv-art[style*="url("] { background-color: #0B1622; }
+.inv-initial { font-size: 46px; font-weight: 900; color: #5FD3A6; opacity: .9; }
+.inv-badge {
+  position: absolute; inset-block-start: 10px; inset-inline-start: 10px;
+  background: rgba(95, 211, 166, .18); border: 1px solid rgba(95, 211, 166, .6); color: #A9F0D3;
+  border-radius: 999px; padding: 3px 9px; font-size: 11px; font-weight: 800;
+}
+
+.inv-swatch { height: 150px; position: relative; overflow: hidden; background: var(--p1, #0B0A1A); }
+.inv-swatch .sw-head {
+  position: absolute; left: 50%; top: 18px; width: 40px; height: 40px; margin-left: -20px;
+  border-radius: 50%; background: var(--p2, #5FD3A6); opacity: .9;
+}
+.inv-swatch .sw-body {
+  position: absolute; left: 50%; top: 60px; width: 64px; height: 56px; margin-left: -32px;
+  border-radius: 14px 14px 10px 10px; background: var(--p2, #5FD3A6); opacity: .75;
+}
+.inv-swatch .sw-legs {
+  position: absolute; left: 50%; top: 116px; width: 52px; height: 34px; margin-left: -26px;
+  border-radius: 8px; background: var(--p3, #123); opacity: .9;
+}
+.inv-lock { position: absolute; inset-block-start: 10px; inset-inline-end: 10px; font-size: 15px; opacity: .9; }
+
+.inv-name { margin: 12px 14px 4px; font-size: 15px; font-weight: 800; color: var(--text); }
+.inv-desc { margin: 0 14px 10px; font-size: 12px; line-height: 1.65; color: var(--text-muted); }
+.inv-foot { margin: auto 14px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.inv-price { font-size: 13px; font-weight: 800; color: #FFE9AE; }
+.inv-price small { font-size: 11px; opacity: .85; }
+
+.inv-btn {
+  border: 1px solid var(--border-strong); background: var(--primary); color: #06231A;
+  border-radius: 10px; padding: 8px 14px; font: inherit; font-size: 12.5px; font-weight: 800;
+  cursor: pointer; min-height: 36px;
+}
+.inv-btn:disabled { opacity: .55; cursor: default; }
+.inv-btn.is-ghost { background: var(--surface-3); color: var(--text); }
+
+@media (max-width: 560px) {
+  .inv-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+  .inv-art, .inv-swatch { height: 118px; }
+  .inv-name { font-size: 14px; }
+}

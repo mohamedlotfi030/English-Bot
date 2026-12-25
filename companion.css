@@ -50,7 +50,7 @@
 #ce-companion[data-gender="boy"]  .ce-stage { aspect-ratio: 360 / 721; }
 #ce-companion[data-peek="0"] .ce-stage { transform: translateX(0); }
 #ce-companion[data-asleep="1"] .ce-stage {
-  transform: translateY(3%) scale(.97);
+  transform: translateY(3%);
   filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .4)) saturate(.8) brightness(.9);
 }
 #ce-companion .ce-stage:focus-visible { outline: 2px solid var(--ce-mint); outline-offset: 3px; }
@@ -423,6 +423,11 @@
   white-space: nowrap;
 }
 #ce-companion .ce-chip[data-show="1"] { opacity: 1; visibility: visible; transform: none; }
+/* مفيش عدّاد وقت في التحدي */
+#ce-companion .ce-timerbar { display: none; }
+/* لو فوقها كلام، الشيب بينزل تحتها */
+#ce-companion[data-chip="below"] .ce-chip { bottom: auto; top: calc(100% + 4px); }
+#ce-companion[data-chip="hide"] .ce-chip { display: none; }
 
 /* phone: the board becomes a sheet from the bottom, the width of the screen */
 @media (max-width: 640px) {
@@ -632,6 +637,8 @@ body.has-welcome-note #ce-companion {
 #ce-companion[data-character="nour"] .ce-zzz,
 #ce-companion[data-character="nour"] .ce-dots { display: none; }
 
+/* الحركة على الغلاف عشان الصورة ما تترسمش مرة وتتكبر */
+#ce-companion .ce-nour-drift { animation: ce-bob-y 6.6s ease-in-out infinite; will-change: transform; }
 #ce-companion .ce-nour { position: absolute; inset: 0; display: none; }
 #ce-companion[data-character="nour"] .ce-nour { display: block; }
 
@@ -654,8 +661,8 @@ body.has-welcome-note #ce-companion {
   position: absolute; inset: 0; width: 100%; height: 100%;
   object-fit: contain; display: block; pointer-events: none;
   -webkit-user-select: none; user-select: none;
-  animation: ce-bob-y 6.6s ease-in-out infinite;
-  will-change: transform;
+  /* ظل خفيف بيقرا كأرضية على الثيم الفاتح وبيختفي على الغامق */
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, .35));
   /* الصورة بقت بـ alpha حقيقي، فمفيش ماسك بيقصّ الجناحين */
 }
 #ce-companion .ce-nour-glow {
@@ -873,22 +880,16 @@ body.light .ce-banner-name .ce-bn-name { color: #4A3502; }
 }
 
 
-/* Phone: النور قاعد في شريط سفلي معتم ليه مساحته، فالنص بيمر تحته مش فوقه */
+/* الموبايل: مفيش أي شريط ثابت تحت الصفحة — النور عايمة على المحتوى */
 .ce-dock{ display: none; }
+@media (max-width: 900px){
+  #ce-companion{ bottom: 0; --ce-w: 64px; }
+  #ce-companion .ce-bubble{ max-width: 118px; font-size: 10.5px; padding: 6px 8px; }
+  #ce-companion .ce-chip{ font-size: 10px; padding: 3px 9px; }
+}
 @media (max-width: 640px){
-  /* النور جوه الشريط نفسه، مش فوق النص */
-  #ce-companion{ bottom: -28px; --ce-w: 64px; }
-  .ce-dock{
-    display: block;
-    position: fixed;
-    left: 0; right: 0; bottom: 0;
-    height: calc(104px + env(safe-area-inset-bottom, 0px));
-    background: var(--bg, #0A1119);
-    border-top: 1px solid rgba(255,255,255,.06);
-    z-index: 9998;
-    pointer-events: none;
-  }
-  #ce-companion{ z-index: 9999; }
+  #ce-companion{ bottom: 0; --ce-w: 64px; }
+  #ce-companion .ce-bubble{ max-width: 118px; font-size: 10.5px; }
   #ce-companion .ce-stage, #ce-companion .ce-audio, #ce-companion .ce-chip, #ce-companion .ce-bubble{ z-index: 10000; }
 }
 
@@ -906,7 +907,7 @@ body.light .ce-banner-name .ce-bn-name { color: #4A3502; }
 /* ==========================================================================
    المسك — بتتشال بالإيد، وترجع لمكانها بنطة صغيرة مش بقطعة واحدة
    ========================================================================== */
-#ce-companion .ce-stage { touch-action: pan-y; }
+#ce-companion .ce-stage { touch-action: none; }
 #ce-companion[data-drag="1"] {
   transition: opacity .2s ease, transform .05s linear;
   z-index: 2147482001;

@@ -1,0 +1,304 @@
+/* ==========================================================================
+   Consistency English — VRM في الصفحة
+   بيحمّل شخصية VRM ويعرضها بحركة idle، وبيسيب المكان فاضي لو أي حاجة فشلت
+   (مفيش WebGL، الملف مش موجود، أو الشبكة وقعت) — الصفحة ما تتكسرش أبدًا.
+
+   الاستخدام:
+     <div id="hero-vrm" data-model="yara"></div>
+     <script type="importmap"> ... three + addons ... </script>
+     <script type="module" src="./js/vrm-hero.js"></script>
+
+   الموديلات في window.CE_VRM (js/vrm-config.js): كل صف فيه id والملف
+   والمقاس والكاميرا. صف جديد = شخصية جديدة، من غير كود.
+   ========================================================================== */
+
+
+function cfg() { return window.CE_VRM || {}; }
+
+function pickModel(id) {
+  const list = (cfg().models || []);
+  for (const m of list) if (m.id === id) return m;
+  return list[0] || null;
+}
+
+function reduced() {
+  return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+}
+
+/* WebGL قبل أي تحميل: لو مش موجود، مفيش داعي نحمّل 5 ميجا */
+function hasWebGL() {
+  try {
+    const c = document.createElement('canvas');
+    return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl')));
+  } catch (e) { return false; }
+}
+
+const REG = new Map();
+
+/* الأطقم = مواد جوه نفس الملف: بنبدّل خريطة اللون بس، وإعدادات التوون
+   بتفضل زي ما هي عشان الشكل ما يتغيّرش. ولو الطقم فيه مجسمات زيادة
+   (سيلويت) بنخفي/نظهر المجسمات بالاسم. */
+window.CEVrm = {
+  ready: (id) => REG.has(id),
+  slots(id) {
+    const rec = REG.get(id);
+    if (!rec) return [];
+    return Object.keys(rec.mats).filter((n) => /TOPS|BOTTOMS|SHOES/i.test(n));
+  },
+  /* slotMap: { tops: 'url', bottoms: 'url', shoes: 'url' } */
+  swap(id, slotMap) {
+    const rec = REG.get(id);
+    if (!rec || !slotMap) return false;
+    const T = rec.THREE;
+    const loader = new T.TextureLoader();
+    Object.keys(slotMap).forEach((slot) => {
+      const url = slotMap[slot];
+      const key = Object.keys(rec.mats).find((n) => n.toUpperCase().indexOf(slot.toUpperCase()) > -1);
+      const mat = key ? rec.mats[key] : null;
+      if (!mat || !url) return;
+      loader.load(url, (tex) => {
+        tex.colorSpace = T.SRGBColorSpace;
+        tex.flipY = false;
+        mat.map = tex;
+        mat.needsUpdate = true;
+      });
+    });
+    return true;
+  },
+  /* مجسمات زيادة في نفس الملف (سيلويت): اسمها وبتظهر أو تختفي */
+  setMeshes(id, names, visible) {
+    const rec = REG.get(id);
+    if (!rec) return false;
+    const want = (names || []).map((n) => String(n).toLowerCase());
+    rec.vrm.scene.traverse((o) => {
+      if (!o.isMesh) return;
+      const name = String(o.name || '').toLowerCase();
+      const mat = o.material && o.material.name ? String(o.material.name).toLowerCase() : '';
+      if (want.indexOf(name) > -1 || want.indexOf(mat) > -1) o.visible = visible !== false;
+    });
+    return true;
+  }
+};
+
+async function show(host, model) {
+  /* أسماء مجردة، والـimport map في الصفحة هو اللي بيحدد النسخ — كده three
+     واحدة بس في الصفحة، وthree-vrm بيستخدم نفس النسخة. */
+  const THREE = await import('three');
+  const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
+  const { VRMLoaderPlugin, VRMUtils } = await import('@pixiv/three-vrm');
+
+  const scene = new THREE.Scene();
+  /* كاميرا أورثوغرافيك: الإطار هو طول الشخصية بالظبط، فالقدمين على
+     حد الصورة السفلي والراس على حدها العلوي — من غير تخمين مسافة. */
+  const FOV = 30;
+  const camera = new THREE.PerspectiveCamera(FOV, 1, 0.05, 50);
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.setClearAlpha(0);
+  host.appendChild(renderer.domElement);
+
+  const hemi = new THREE.HemisphereLight(0xffffff, 0x223344, 2.1);
+  scene.add(hemi);
+  const key = new THREE.DirectionalLight(0xffffff, 1.5);
+  key.position.set(1.2, 2.4, 2.0);
+  scene.add(key);
+  const rim = new THREE.DirectionalLight(0x9ec9ff, 0.7);
+  rim.position.set(-1.6, 1.2, -1.4);
+  scene.add(rim);
+
+  const loader = new GLTFLoader();
+  loader.register((parser) => new VRMLoaderPlugin(parser));
+
+  const gltf = await loader.loadAsync(model.file);
+  const vrm = gltf.userData.vrm;
+  if (!vrm) throw new Error('not a VRM');
+
+  if (VRMUtils && VRMUtils.removeUnnecessaryVertices) VRMUtils.removeUnnecessaryVertices(gltf.scene);
+  if (VRMUtils && VRMUtils.combineSkeletons) VRMUtils.combineSkeletons(gltf.scene);
+  vrm.scene.rotation.y = Math.PI;   /* VRM بيبص للكاميرا من ضهره */
+
+  scene.add(vrm.scene);
+
+  const mats = {};
+  vrm.scene.traverse((o) => {
+    if (!o.isMesh || !o.material) return;
+    const list = Array.isArray(o.material) ? o.material : [o.material];
+    list.forEach((m) => { if (m && m.name) mats[m.name] = m; });
+  });
+  REG.set(model.id, { vrm, THREE, mats });
+
+  /* الملفات ملهاش أنيميشن، ووضعها الأصلي T-pose. بننزّل الإيدين لوضع
+     طبيعي (A-pose) مرة واحدة، والـidle بعد كده بيتنفّس حواليه. */
+  if (vrm.humanoid && vrm.humanoid.getNormalizedBoneNode) {
+    const bone = (n) => vrm.humanoid.getNormalizedBoneNode(n);
+    const lua = bone('leftUpperArm'), rua = bone('rightUpperArm');
+    const lla = bone('leftLowerArm'), rla = bone('rightLowerArm');
+    const lh = bone('leftHand'), rh = bone('rightHand');
+    if (lua) { lua.rotation.set(0.06, 0.10, 1.12); }
+    if (rua) { rua.rotation.set(0.06, -0.10, -1.12); }
+    if (lla) { lla.rotation.set(0, 0, 0.16); }
+    if (rla) { rla.rotation.set(0, 0, -0.16); }
+    if (lh) { lh.rotation.set(0, 0, 0.06); }
+    if (rh) { rh.rotation.set(0, 0, -0.06); }
+  }
+
+  /* المقاس من الصندوق الحقيقي بعد ما الوضع اتظبط: بنطبّع الطول لوحدة
+     واحدة، والقدمين على y=0، والكاميرا بتغطي 0..1 بالظبط. */
+  vrm.scene.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(vrm.scene);
+  const rawH = Math.max(0.2, box.max.y - box.min.y);
+  const scale = 1 / rawH;
+  vrm.scene.scale.setScalar(scale);
+  vrm.scene.position.y = -box.min.y * scale;
+  vrm.scene.position.x = -((box.min.x + box.max.x) / 2) * scale;
+  vrm.scene.updateMatrixWorld(true);
+
+  /* عرض الشخصية بعد التطبيع — الكاميرا بتتحسب منه، مش بالتخمين */
+  const modelW = Math.max(0.2, box.max.x - box.min.x) * scale;
+
+  function resize() {
+    const w = host.clientWidth || 1;
+    const h = host.clientHeight || 1;
+    renderer.setSize(w, h, false);
+    const aspect = w / h;
+    /* مسافة الكاميرا من هندسة مش من أرقام: الطول 1 (من y=0 لـ y=1)،
+       والمسافة اللي تخلي الطول ده يغطي الشاشة كلها + 6% هامش. ولو العرض
+       أضيق من الطول بنبعد لحد ما العرض كله يبان. */
+    const t = Math.tan((FOV / 2) * Math.PI / 180);
+    const dH = (0.5 * 1.06) / t;
+    const dW = (0.5 * modelW * 1.06) / (t * aspect);
+    const d = Math.max(dH, dW);
+    camera.aspect = aspect;
+    camera.position.set(0, 0.5, d);
+    camera.lookAt(0, 0.5, 0);
+    camera.updateProjectionMatrix();
+  }
+  resize();
+  const ro = (window.ResizeObserver) ? new ResizeObserver(resize) : null;
+  if (ro) ro.observe(host); else window.addEventListener('resize', resize);
+
+  /* idle: تنفّس هادي + ميل بسيط + الـspring bones بتتحدّث كل فريم */
+  const clock = new THREE.Clock();
+  let alive = true;
+  let visible = true;
+  const sway = model.sway == null ? 0.03 : model.sway;
+
+  function frame() {
+    if (!alive) return;
+    /* الصفحة بتغيّر مقاس المكان بعد الرسم الأول، فبنطابق كل فريم */
+    const w = host.clientWidth || 1, h = host.clientHeight || 1;
+    if (Math.abs(renderer.domElement.width / (renderer.getPixelRatio() || 1) - w) > 1 ||
+        Math.abs(renderer.domElement.height / (renderer.getPixelRatio() || 1) - h) > 1) {
+      resize();
+    }
+    const dt = Math.min(clock.getDelta(), 0.05);
+    const t = clock.elapsedTime;
+    if (visible && !reduced()) {
+      if (vrm.humanoid && vrm.humanoid.getNormalizedBoneNode) {
+        const hips = vrm.humanoid.getNormalizedBoneNode('hips');
+        const spine = vrm.humanoid.getNormalizedBoneNode('spine');
+        if (hips) {
+          hips.rotation.y = Math.sin(t * 0.35) * sway * 0.6;
+          hips.position.y = Math.sin(t * 0.9) * 0.006;
+        }
+        if (spine) {
+          spine.rotation.x = Math.sin(t * 0.9 + 0.6) * 0.012;
+          spine.rotation.z = Math.sin(t * 0.35) * sway * 0.4;
+        }
+      }
+      if (vrm.update) vrm.update(dt);
+      renderer.render(scene, camera);
+    }
+    requestAnimationFrame(frame);
+  }
+  frame();
+
+  /* بلاش شغل وانت مش شايف */
+  if (window.IntersectionObserver) {
+    new IntersectionObserver((entries) => {
+      visible = entries.some((e) => e.isIntersecting);
+    }, { threshold: 0.05 }).observe(host);
+  }
+  document.addEventListener('visibilitychange', () => {
+    visible = document.visibilityState === 'visible';
+  });
+
+  host.setAttribute('data-vrm', 'ready');
+  host.setAttribute('data-model', model.id);
+
+  return function dispose() {
+    alive = false;
+    if (ro) ro.disconnect();
+    try { renderer.dispose(); } catch (e) {}
+    try { host.removeChild(renderer.domElement); } catch (e) {}
+  };
+}
+
+/* مفيش تحميل قبل أول رسم: بنستنى load + وقت فاضي، وبعدها بنحمّل
+   الشخصية لما مكانها يقرّب من الشاشة. */
+function whenIdle(fn) {
+  /* مؤقت عادي مش requestIdleCallback: الوقت الفاضي مش مضمون ييجي،
+     والمهم إن التحميل يبدأ بعد أول رسم. */
+  setTimeout(fn, 1200);
+}
+
+function whenVisible(host, cb) {
+  if (!('IntersectionObserver' in window)) return cb();
+  const io = new IntersectionObserver((entries) => {
+    if (entries.some((e) => e.isIntersecting)) { io.disconnect(); cb(); }
+  }, { rootMargin: '240px' });
+  io.observe(host);
+}
+
+async function loadOne(host) {
+  const model = pickModel(host.getAttribute('data-model'));
+  if (!model || !model.file) { host.setAttribute('data-vrm', 'none'); return; }
+  host.setAttribute('data-vrm', 'loading');
+  try {
+    await show(host, model);
+  } catch (err) {
+    /* أي فشل: بنسيب المكان فاضي والموقع شغال زي ما هو */
+    host.setAttribute('data-vrm', 'failed');
+    try { console.warn('VRM failed:', model.id, err && err.message ? err.message : err); } catch (e) {}
+  }
+}
+
+async function boot() {
+  document.documentElement.setAttribute('data-vrm-boot', '1');
+  const hosts = Array.from(document.querySelectorAll('[data-model]'));
+  document.documentElement.setAttribute('data-vrm-hosts', String(hosts.length));
+  if (!hosts.length) return;
+  if (!hasWebGL()) {
+    hosts.forEach((h) => h.setAttribute('data-vrm', 'no-webgl'));
+    return;
+  }
+  /* الصفحة بتعيد رسم الهيرو أكتر من مرة (بعد تسجيل الدخول مثلًا)،
+     فاللي بيبدأ التحميل لازم يشتغل على العناصر الجديدة كمان. */
+  const pick = () => {
+    Array.from(document.querySelectorAll('[data-model]')).forEach((host) => {
+      const st = host.getAttribute('data-vrm');
+      if (st === 'loading' || st === 'ready' || st === 'failed' || st === 'none') return;
+      let started = false;
+      const go = () => { if (started) return; started = true; loadOne(host); };
+      host.setAttribute('data-vrm', 'wait');
+      whenVisible(host, go);
+      setTimeout(() => { if (host.getAttribute('data-vrm') === 'wait') go(); }, 2000);
+    });
+  };
+  const start = () => {
+    pick();
+    if (!window.MutationObserver) return;
+    let t = 0;
+    new MutationObserver(() => {
+      clearTimeout(t);
+      t = setTimeout(pick, 400);
+    }).observe(document.body, { childList: true, subtree: true });
+  };
+  const later = () => whenIdle(() => setTimeout(start, 300));
+  if (document.readyState === 'complete') later();
+  else window.addEventListener('load', later, { once: true });
+}
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+else boot();

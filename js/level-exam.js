@@ -12,7 +12,7 @@
   var FEE = 100;          /* أول محاولة */
   var RETRY_FEE = 50;     /* كل محاولة بعدها */
   var PRIZE = 300;
-  var MINUTES = 40;
+  /* مفيش وقت في أي امتحان: الطول مش فخ */
   var ATTEMPTS_PER_DAY = 2;
 
   var params = new URLSearchParams(location.search);
@@ -25,7 +25,6 @@
   var coins = 0;
   var fee = 100;          /* بييجي من السيرفر: ١٠٠ أول مرة، ٥٠ بعد كده */
   var startedAt = 0;
-  var timerId = 0;
   var running = false;
 
   function en() { try { return I18N.get() !== 'ar'; } catch (e) { return false; } }
@@ -186,8 +185,8 @@
       '<div class="ex-intro">' +
         '<h2>' + L('امتحان ' + level, level + ' level-up exam') + '</h2>' +
         '<p>' + L(
-          num(QUESTIONS) + ' سؤال مختلط (اختيار، إكمال، سماع) من كل وحدات المستوى، بوقت ' + num(MINUTES) + ' دقيقة، والنجاح ' + num(PASS_RATE * 100) + '٪. أول محاولة بـ' + num(FEE) + ' ' + coinWord(FEE) + '، وكل محاولة بعدها بـ' + num(RETRY_FEE) + '، مش بترجع. والنجاح بـ' + num(PRIZE) + ' ' + coinWord(PRIZE) + '.',
-          QUESTIONS + ' mixed questions (choice, completion, listening) from every unit of the level, ' + MINUTES + ' minutes, pass at ' + (PASS_RATE * 100) + '%. The first attempt costs ' + FEE + ' coins, each retry ' + RETRY_FEE + ', non-refundable. Passing pays ' + PRIZE + ' coins.'
+          num(QUESTIONS) + ' سؤال مختلط (اختيار، إكمال، سماع) من كل وحدات المستوى، والنجاح ' + num(PASS_RATE * 100) + '٪. أول محاولة بـ' + num(FEE) + ' ' + coinWord(FEE) + '، وكل محاولة بعدها بـ' + num(RETRY_FEE) + '، مش بترجع. والنجاح بـ' + num(PRIZE) + ' ' + coinWord(PRIZE) + '.',
+          QUESTIONS + ' mixed questions (choice, completion, listening) from every unit of the level, pass at ' + (PASS_RATE * 100) + '%. The first attempt costs ' + FEE + ' coins, each retry ' + RETRY_FEE + ', non-refundable. Passing pays ' + PRIZE + ' coins.'
         ) + '</p>' +
         '<ul class="ex-check">' + rows.map(function (r) {
           return '<li class="' + (r.ok ? 'is-done' : 'is-missing') + '"><span class="tick"></span><span>' + esc(r.label) + '</span><span class="num">' + esc(r.value) + '</span></li>';
@@ -238,23 +237,7 @@
     el('exIntro').hidden = true;
     el('exDots').hidden = false;
     el('exCard').hidden = false;
-    el('exTimer').hidden = false;
-    startTimer();
     renderCard();
-  }
-
-  function startTimer() {
-    var end = startedAt + MINUTES * 60 * 1000;
-    clearInterval(timerId);
-    timerId = setInterval(function () {
-      var left = Math.max(0, end - Date.now());
-      var m = Math.floor(left / 60000);
-      var s = Math.floor((left % 60000) / 1000);
-      var box = el('exTimer');
-      box.textContent = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
-      box.classList.toggle('is-low', left < 5 * 60000);
-      if (left <= 0) { clearInterval(timerId); finish(); }
-    }, 500);
   }
 
   function dots() {
@@ -352,8 +335,6 @@
   function finish() {
     if (!running) return;
     running = false;
-    clearInterval(timerId);
-    el('exTimer').hidden = true;
     el('exDots').hidden = true;
     el('exCard').hidden = true;
     var total = picked.length;

@@ -1069,6 +1069,11 @@ const UI = (() => {
 
             <section class="hero hv2-hero">
 
+                <div class="hv2-stage" id="hv2Stage" aria-hidden="true">
+                    <div class="hv2-model hv2-model--omar" data-model="omar"></div>
+                    <div class="hv2-model hv2-model--yara" data-model="yara"></div>
+                </div>
+
                 <div class="hv2-copy">
 
                     <h2>${escapeHtml(t("home.v2.title"))}</h2>

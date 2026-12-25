@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مقتنياتك — Consistency English</title>
+<link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./css/style.css?v=9.9.15">
+<link rel="stylesheet" href="./css/themes.css?v=9.9.15">
+<link rel="stylesheet" href="./css/rtl.css?v=9.9.15">
+<link rel="stylesheet" href="./css/inventory.css?v=9.9.1">
+</head>
+<body>
+<div class="inv-head">
+  <a class="inv-back" href="./index.html" id="invBack">← الموقع</a>
+  <h1 class="inv-title" id="invTitle">مقتنياتك</h1>
+  <div class="inv-head-right">
+    <button type="button" class="inv-lang" id="invLang" aria-label="تغيير اللغة">EN</button>
+    <a class="inv-balance" href="./points.html" title="نقطي"><span class="inv-coin" aria-hidden="true"></span><b id="invCoins">0</b> <span id="invUnit">عملة</span></a>
+  </div>
+</div>
+
+<main class="inv-wrap">
+  <p class="inv-note" id="invNote"></p>
+
+  <section class="inv-sec" aria-labelledby="invCharsTitle">
+    <h2 class="inv-sec-title" id="invCharsTitle">الشخصيات</h2>
+    <div class="inv-grid" id="invChars"></div>
+  </section>
+
+  <section class="inv-sec" aria-labelledby="invOutfitsTitle">
+    <h2 class="inv-sec-title" id="invOutfitsTitle">الأطقم</h2>
+    <div class="inv-grid" id="invOutfits"></div>
+  </section>
+</main>
+
+<script src="./js/utils.js?v=9.9.15"></script>
+<script src="./js/i18n.js?v=9.9.15"></script>
+<script src="./js/storage.js?v=9.9.15"></script>
+<script src="./js/config.js?v=9.9.15"></script>
+<script src="./js/auth.js?v=9.9.15"></script>
+<script src="./js/characters.js?v=9.9.1"></script>
+<script src="./js/inventory-data.js?v=9.9.1"></script>
+<script src="./js/inventory.js?v=9.9.1"></script>
+</body>
+</html>
