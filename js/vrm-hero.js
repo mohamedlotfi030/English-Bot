@@ -12,14 +12,13 @@
    والمقاس والكاميرا. صف جديد = شخصية جديدة، من غير كود.
    ========================================================================== */
 
-
 /* الموديلات الافتراضية: الصفحة مش مضطرة تعرّفها. window.CE_VRM لو موجود
    بيغلب، وإلا دي اللي بتشتغل. */
 const DEFAULT_VRM = {
   models: [
     { id: 'omar', file: './assets/vrm/omar.vrm' },
     { id: 'yara', file: './assets/vrm/yara.vrm' },
-    { id: 'nour', file: './assets/nour/nour.vrm' }
+    { id: 'nour', file: './assets/nour/nour.vrm', framing: 'bust', unlit: true }
   ]
 };
 
@@ -169,6 +168,11 @@ async function show(host, model) {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.setClearAlpha(0);
+  if (model.unlit) {
+    /* موادها unlit: مفيش لمبة بتأثر فيها، فالتون هو اللي بيتحكم في اللون */
+    renderer.toneMapping = THREE.NoToneMapping;
+    renderer.toneMappingExposure = 1;
+  }
   host.appendChild(renderer.domElement);
 
   const hemi = new THREE.HemisphereLight(0xffffff, 0x223344, 2.1);
@@ -220,16 +224,35 @@ async function show(host, model) {
   /* المقاس من الصندوق الحقيقي بعد ما الوضع اتظبط: بنطبّع الطول لوحدة
      واحدة، والقدمين على y=0، والكاميرا بتغطي 0..1 بالظبط. */
   vrm.scene.updateMatrixWorld(true);
+  /* الصندوق الهندسي مش هو الجسم المرسوم: الـskinned mesh بيترسم من عظام
+     السكلتون بعد ما بتتحوّل بمصفوفة الميش نفسه، وsetFromObject بيقيس
+     الجيومتري في وضع الـbind. النتيجة: الجسم المرسوم بيطلع واطي عن
+     الصندوق بحوالي نص طول، فالشخصية بتترسم في نص الكادر السفلي ومقطوعة.
+     الحل: SkinnedMesh.computeBoundingBox بيقيس الوضع الحالي بعد الـskin. */
+  vrm.scene.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(vrm.scene);
-  const rawH = Math.max(0.2, box.max.y - box.min.y);
+  const drawn = new THREE.Box3();
+  let anyDrawn = false;
+  vrm.scene.traverse((o) => {
+    if (!o.isSkinnedMesh || typeof o.computeBoundingBox !== 'function') return;
+    o.computeBoundingBox();
+    if (!o.boundingBox) return;
+    const b = o.boundingBox.clone().applyMatrix4(o.matrixWorld);
+    if (anyDrawn) drawn.union(b); else { drawn.copy(b); anyDrawn = true; }
+  });
+  const useDrawn = anyDrawn && isFinite(drawn.min.y) && isFinite(drawn.max.y) && (drawn.max.y - drawn.min.y) > 0.2;
+  const src = useDrawn ? drawn : box;
+  const rawH = Math.max(0.2, src.max.y - src.min.y);
   const scale = 1 / rawH;
   vrm.scene.scale.setScalar(scale);
-  vrm.scene.position.y = -box.min.y * scale;
-  vrm.scene.position.x = -((box.min.x + box.max.x) / 2) * scale;
+  vrm.scene.position.y = -src.min.y * scale;
+  vrm.scene.position.x = -((src.min.x + src.max.x) / 2) * scale;
   vrm.scene.updateMatrixWorld(true);
 
-  /* عرض الشخصية بعد التطبيع — الكاميرا بتتحسب منه، مش بالتخمين */
-  const modelW = Math.max(0.2, box.max.x - box.min.x) * scale;
+  /* عرض الشخصية بعد التطبيع. ممنوع نستخدم صندوق الموديل كله: الإيدين في
+     وضع A مفرودة، فالعرض بيطلع أكبر من الجسم بكتير والكاميرا بتبعد
+     والشخصية بتطلع صغيرة في نص الكادر. بنستخدم عرض الكتفين التقريبي. */
+  const modelW = 0.62;
 
   function resize() {
     const w = host.clientWidth || 1;
@@ -240,15 +263,24 @@ async function show(host, model) {
        والمسافة اللي تخلي الطول ده يغطي الشاشة كلها + 6% هامش. ولو العرض
        أضيق من الطول بنبعد لحد ما العرض كله يبان. */
     const t = Math.tan((FOV / 2) * Math.PI / 180);
-    const dH = (0.5 * 1.06) / t;
-    const dW = (0.5 * modelW * 1.06) / (t * aspect);
+    /* bust: من الوسط لفوق عشان الوش يملأ الصندوق والإيدين تفضل في الكادر */
+    const bust = model.framing === 'bust';
+    const frac = bust ? 0.58 : 0.94;
+    /* الكادر الحقيقي = ضعف (0.5*frac*margin) حوالي 1.03، فمركزه لازم
+       يبقى 0.5 عشان الجسم (0..1) يقع جواه بالكامل. الـmid القديم 0.47
+       كان بيقص 3% من فوق (قمة الراس) ويسيب فراغ تحت. */
+    const mid = bust ? 0.74 : 0.5;
+    const margin = bust ? 1.06 : 1.10;
+    const dH = (0.5 * frac * margin) / t;
+    const dW = (0.5 * modelW * margin * (bust ? 1.35 : 1)) / (t * aspect);
     const d = Math.max(dH, dW);
     camera.aspect = aspect;
-    camera.position.set(0, 0.5, d);
-    camera.lookAt(0, 0.5, 0);
+    camera.position.set(0, mid, d);
+    camera.lookAt(0, mid, 0);
     camera.updateProjectionMatrix();
   }
   resize();
+  setTimeout(function () { try { resize(); renderer.render(scene, camera); console.log('[force] ' + model.id + ' ' + renderer.info.render.frame); } catch (e) {} }, 3000);
   const ro = (window.ResizeObserver) ? new ResizeObserver(resize) : null;
   if (ro) ro.observe(host); else window.addEventListener('resize', resize);
 
@@ -300,6 +332,9 @@ async function show(host, model) {
 
   host.setAttribute('data-vrm', 'ready');
   host.setAttribute('data-model', model.id);
+  try {
+    document.dispatchEvent(new CustomEvent('ce:vrm-ready', { detail: { id: model.id } }));
+  } catch (e) {}
 
   return function dispose() {
     alive = false;
@@ -340,6 +375,24 @@ async function loadOne(host) {
 
 async function boot() {
   document.documentElement.setAttribute('data-vrm-boot', '1');
+  /* الويدجت بتضيف عنصر [data-model] بعد ما اللودر بيبدأ (وبتضيفه في
+     .ce-3d)، فمن غير المراقبة دي الموديل بيتحط في عنصر مش موجود والصور
+     المسطحة تفضل ظاهرة. بنراقب أي عنصر جديد وبنحمّله زي أي عنصر تاني. */
+  try {
+    const mo = new MutationObserver((muts) => {
+      muts.forEach((mu) => {
+        Array.prototype.forEach.call(mu.addedNodes || [], (n) => {
+          if (!n || n.nodeType !== 1) return;
+          const list = [];
+          if (n.matches && n.matches('[data-model]')) list.push(n);
+          if (n.querySelectorAll) Array.prototype.forEach.call(n.querySelectorAll('[data-model]'), (h) => list.push(h));
+          list.forEach((h) => { if (!h.getAttribute('data-vrm')) loadOne(h); });
+        });
+      });
+    });
+    mo.observe(document.body, { childList: true, subtree: true });
+  } catch (e) { /* متصفح قديم: العناصر الموجودة بس */ }
+
   const hosts = Array.from(document.querySelectorAll('[data-model]'));
   document.documentElement.setAttribute('data-vrm-hosts', String(hosts.length));
   if (!hosts.length) return;
@@ -373,11 +426,6 @@ async function boot() {
   if (document.readyState === 'complete') later();
   else window.addEventListener('load', later, { once: true });
 }
-
-/* العقد مع companion.js: الودجت بيدوّر على window.CE_VRM.models عشان
-   يعرف في موديل للشخصية دي. من غير السطر ده بيفضل فاضي. بنحترم أي
-   override حطّته الصفحة قبلنا. */
-if (!window.CE_VRM || !window.CE_VRM.models) window.CE_VRM = DEFAULT_VRM;
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
 else boot();
