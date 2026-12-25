@@ -1066,19 +1066,19 @@ const UI = (() => {
 
                 <div class="hv2-copy">
 
-                    <span class="hero-kicker"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i> ${escapeHtml(t("home.v2.kicker"))}</span>
-
                     <h2>${escapeHtml(t("home.v2.title"))}</h2>
 
-                    <p class="hv2-sub">${escapeHtml(t("home.v2.sub"))}</p>
+                    <p class="hv2-sub">${escapeHtml(t("home.v2.sub2"))}</p>
 
                     ${homeAccountHtml()}
 
-                    <button class="hv2-ghost" type="button" data-scroll="hv2Inside">
+                    <p class="hv2-testnote">
 
-                        ${escapeHtml(t("home.v2.ghost"))} <i class="fa-solid fa-arrow-down" aria-hidden="true"></i>
+                        <span>${escapeHtml(t("home.v2.test.line1"))}</span>
 
-                    </button>
+                        <span>${escapeHtml(t("home.v2.test.line2"))}</span>
+
+                    </p>
 
                 </div>
 
@@ -1105,6 +1105,16 @@ const UI = (() => {
                         <p class="hv2-fix-note">${escapeHtml(t("home.v2.preview.note"))}</p>
 
                     </div>
+
+                </div>
+
+            </section>
+
+            <section class="hv2-below">
+
+                <span class="hero-kicker"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i> ${escapeHtml(t("home.v2.kicker"))}</span>
+
+                <div class="hv2-below-row">
 
                     <div class="hv2-word">
 
