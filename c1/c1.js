@@ -439,7 +439,9 @@ function advance(stepId) {
   const i = state.cursor[stepId] || 0;
   const last = i >= step.items.length - 1;
   state.cursor[stepId] = i + 1;
+  const wasFinished = state.finished;
   if (steps.every(isDone)) state.finished = true;
+  if (state.finished && !wasFinished) claimUnitReward(/-r\d+$/.test(KEY) ? "unit" : "lesson", KEY);
   save(state);
   if (last) { goNext(stepId); return; }
   render();
@@ -602,3 +604,27 @@ function reset() {
 }
 
 render();
+
+/* ---------- عملات: خلصت الدرس +١٠، خلصت المراجعة +٣٠ (مرة واحدة لكل وحدة) ---------- */
+function claimUnitReward(kind, unitId) {
+  try {
+    const url = String((window.EB_CONFIG || {}).adminApiUrl || "");
+    const cred = (window.Auth && Auth.credential) ? (Auth.credential() || "") : "";
+    if (!url || !cred) return;
+    fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "lessonReward", lessonId: unitId, kind: kind, credential: cred })
+    }).then(r => r.json()).then(d => {
+      if (d && d.ok && d.awarded) toastCoins(d.awarded, d.coins);
+    }).catch(() => {});
+  } catch (e) { /* offline */ }
+}
+function toastCoins(n, coins) {
+  const el = document.createElement("div");
+  el.className = "coin-toast";
+  el.innerHTML = '<bdi>+' + n + '</bdi> <span class="ar-only">عملة</span><span class="en-only">coins</span>';
+  el.style.cssText = "position:fixed;inset-inline-end:16px;bottom:24px;z-index:9999;background:#1b2430;color:#f5c86a;border:1px solid #f5c86a55;border-radius:999px;padding:10px 16px;font:600 14px/1 system-ui;box-shadow:0 8px 24px #0008";
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 2600);
+}
