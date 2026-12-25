@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>امتحان الترقية — Consistency English</title>
+<link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./css/style.css?v=9.9.15">
+<link rel="stylesheet" href="./css/themes.css?v=9.9.15">
+<link rel="stylesheet" href="./css/rtl.css?v=9.9.15">
+<link rel="stylesheet" href="./css/shop-page.css?v=9.9.16">
+<link rel="stylesheet" href="./css/lesson-test.css?v=9.9.19">
+<link rel="stylesheet" href="./css/level-exam.css?v=9.9.20">
+</head>
+<body>
+<div class="shop-head">
+  <a class="shop-back" href="./index.html" id="exBack">← الموقع</a>
+  <h1 class="shop-title" id="exTitle">امتحان الترقية</h1>
+  <div class="shop-head-right">
+    <span class="ex-timer" id="exTimer" hidden>00:00</span>
+    <button type="button" class="shop-lang" id="exLang" aria-label="تغيير اللغة">EN</button>
+    <a class="shop-balance" href="./points.html" title="نقطي"><span class="shop-coin" aria-hidden="true"></span><b id="exCoins">0</b> <span id="exUnitLbl">عملة</span></a>
+  </div>
+</div>
+
+<main class="lt-wrap ex-wrap">
+  <section id="exIntro"></section>
+  <div class="lt-dots" id="exDots" hidden></div>
+  <section class="lt-card" id="exCard" hidden aria-live="polite"></section>
+  <section class="lt-result" id="exResult" hidden></section>
+</main>
+
+<script src="./js/utils.js?v=9.9.15"></script>
+<script src="./js/i18n.js?v=9.9.15"></script>
+<script src="./js/storage.js?v=9.9.15"></script>
+<script src="./js/config.js?v=9.9.15"></script>
+<script src="./js/auth.js?v=9.9.15"></script>
+<script src="./js/level-exam.js?v=9.9.20"></script>
+</body>
+</html>

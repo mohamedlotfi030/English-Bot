@@ -1,0 +1,27 @@
+/* ===== امتحان الترقية ===== */
+.ex-wrap { max-width: 760px; }
+.ex-timer {
+  font-variant-numeric: tabular-nums; font-weight: 700; font-size: 14px;
+  color: #FFC64B; background: #1d1a12; border: 1px solid #6b4d15;
+  padding: 6px 10px; border-radius: 10px;
+}
+.ex-timer.is-low { color: #F08BB8; border-color: #7a2f47; background: #241318; }
+
+.ex-intro { background: #11151d; border: 1px solid #222836; border-radius: 18px; padding: 22px 20px; }
+.ex-intro h2 { margin: 0 0 8px; font-size: 20px; color: #fff; }
+.ex-intro p { margin: 0 0 14px; color: #b8c1d1; font-size: 14px; line-height: 1.75; }
+.ex-check { list-style: none; margin: 0 0 16px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.ex-check li {
+  display: flex; align-items: center; gap: 10px;
+  background: #161b25; border: 1px solid #212836; border-radius: 12px;
+  padding: 10px 12px; font-size: 13px; color: #cfd6e4;
+}
+.ex-check .tick { width: 18px; height: 18px; border-radius: 50%; background: #2a3140; flex: 0 0 auto; }
+.ex-check li.is-done .tick { background: #2f7a58; }
+.ex-check li.is-missing .tick { background: #7a2f47; }
+.ex-check .num { margin-inline-start: auto; color: #8b95a8; font-size: 12px; }
+.ex-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.ex-price { font-size: 13px; color: #9aa4b8; }
+.ex-weak { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; text-align: start; }
+.ex-weak li { display: flex; justify-content: space-between; gap: 10px; background: #161b25; border: 1px solid #212836; border-radius: 10px; padding: 8px 12px; font-size: 13px; color: #cfd6e4; }
+.ex-weak b { color: #F08BB8; }
