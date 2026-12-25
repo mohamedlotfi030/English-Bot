@@ -858,14 +858,13 @@ body.light .ce-banner-name .ce-bn-name { color: #4A3502; }
    dismisses it, so it never buries the paragraph behind it. */
 @media (max-width: 640px){
   #ce-companion .ce-bubble{
-    position: fixed;
-    left: 12px; right: 12px;
-    bottom: calc(88px + env(safe-area-inset-bottom, 0px));
-    width: auto; max-width: none;
-    font-size: 12.5px;
-    line-height: 1.6;
+    width: 196px;
+    max-width: 56vw;
+    font-size: 12px;
+    line-height: 1.55;
     border-radius: 14px;
     pointer-events: auto;
     cursor: pointer;
+    z-index: 4;
   }
 }
