@@ -146,6 +146,7 @@
         '<p class="ce-wallet-sub" id="ce-wallet-sub">السجل</p>' +
         '<ul class="ce-wallet-list" id="ce-wallet-list"></ul>' +
       '</div>' +
+      '<div class="ce-dock" aria-hidden="true"></div>' +
       '<button type="button" class="ce-chip" id="ce-chip">تحدي اليوم</button>' +
       '<button type="button" class="ce-audio" id="ce-audio" aria-label="الصوت" aria-pressed="true" data-on="1">' +
         '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +

@@ -868,3 +868,20 @@ body.light .ce-banner-name .ce-bn-name { color: #4A3502; }
     z-index: 4;
   }
 }
+
+
+/* Phone: النور قاعد في شريط سفلي معتم ليه مساحته، فالنص بيمر تحته مش فوقه */
+#ce-companion .ce-dock{ display: none; }
+@media (max-width: 640px){
+  #ce-companion .ce-dock{
+    display: block;
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    height: calc(104px + env(safe-area-inset-bottom, 0px));
+    background: var(--bg, #0A1119);
+    border-top: 1px solid rgba(255,255,255,.06);
+    z-index: 1;
+    pointer-events: none;
+  }
+  #ce-companion .ce-stage, #ce-companion .ce-audio, #ce-companion .ce-chip{ z-index: 3; }
+}
