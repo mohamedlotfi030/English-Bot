@@ -820,3 +820,21 @@ body.has-welcome-note #ce-companion {
 .ce-banner-name .ce-bn-until { font-size: 10.5px; font-weight: 600; color: #D9C79A; }
 body.light .ce-banner-name { background: rgba(180, 132, 20, .12); color: #6B4E05; }
 body.light .ce-banner-name .ce-bn-name { color: #4A3502; }
+
+
+/* الوضعين: التوصيل مالوش خانة كتابة، والتصحيح ليه */
+#ce-companion .ce-card[data-mode="match"] .ce-write,
+#ce-companion .ce-card[data-mode="match"] .ce-form { display: none !important; }
+
+/* زرار الإغلاق × في رأس البطاقة — بيظهر على الموبايل بس */
+#ce-companion .ce-x {
+  margin-inline-start: auto; background: none; border: 0; color: #9FB3C6;
+  font-size: 20px; line-height: 1; cursor: pointer; padding: 0 2px;
+  display: none;
+}
+@media (max-width: 640px) {
+  #ce-companion .ce-x { display: block; }
+  #ce-companion .ce-card .ce-foot { flex-wrap: wrap; row-gap: 6px; }
+  #ce-companion .ce-card .ce-foot-btns { margin-inline-start: auto; }
+  #ce-companion .ce-card .ce-close { display: none; }
+}

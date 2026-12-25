@@ -919,7 +919,9 @@ const UI = (() => {
 
         if (who) {
 
-            const first = String(who.name || "").trim().split(/\s+/)[0] || "";
+            const rawFirst = String(who.name || "").trim().split(/\s+/)[0] || "";
+            // "mariam" -> "Mariam": the greeting always shows a capital first letter.
+            const first = rawFirst ? rawFirst.charAt(0).toLocaleUpperCase() + rawFirst.slice(1) : "";
 
             // The level the learner already has: the account's copy first,
             // then the one this device saved from the test.

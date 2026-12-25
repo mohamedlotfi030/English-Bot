@@ -100,6 +100,7 @@
         '<div class="ce-card-head">' +
           '<span class="ce-card-title" id="ce-title">تحدي اليوم</span>' +
           '<span class="ce-lv" id="ce-lv">A2</span>' +
+          '<button type="button" class="ce-x" id="ce-x" aria-label="إغلاق">×</button>' +
         '</div>' +
         '<p class="ce-sub" id="ce-sub"></p>' +
         '<div class="ce-hud">' +
@@ -214,6 +215,7 @@
     el.next = root.querySelector('#ce-next');
     el.feedback = root.querySelector('#ce-feedback');
     el.streak = root.querySelector('#ce-streak');
+    el.x = root.querySelector('#ce-x');
     el.replay = root.querySelector('#ce-replay');
     el.dots = root.querySelector('.ce-dots');
     el.zzz = root.querySelector('.ce-zzz');
@@ -237,6 +239,8 @@
       submitAnswer(el.input.value);
     });
     root.querySelector('#ce-close').addEventListener('click', function () { closeCard(); });
+    var xb = root.querySelector('#ce-x');
+    if (xb) xb.addEventListener('click', function () { closeCard(); });
     el.chip.addEventListener('click', function () { openCard(); });
     if (el.audioBtn) {
       el.audioBtn.addEventListener('click', function () {
@@ -1839,7 +1843,15 @@
     var item = ch.item;
     if (el.title) el.title.textContent = tr(ch.bonus ? 'تحدي كمان' : 'تحدي اليوم');
     if (el.lv) el.lv.textContent = item ? item.lv : '';
-    if (el.sent) el.sent.textContent = item ? (game.mode === 'match' ? tr('وصّل كل كلمة بمعناها.') : item.bad) : tr('مفيش تحديات متاحة دلوقتي.');
+    if (el.sent) el.sent.textContent = item ? (game.mode === 'match' ? tr('اختار معنى كل كلمة.') : item.bad) : tr('مفيش تحديات متاحة دلوقتي.');
+    /* في وضع التوصيل مفيش جملة نصحّحها، فبنشيل خانة الكتابة وبنغيّر تعليمة البطاقة */
+    var matching = !!(item && game.mode === 'match');
+    if (el.card) el.card.setAttribute('data-mode', matching ? 'match' : 'fix');
+    var writeP = document.getElementById('ce-write');
+    var form = document.getElementById('ce-form');
+    if (writeP) writeP.hidden = matching;
+    if (form) form.hidden = matching;
+    setSub(matching ? tr('وصّل كل كلمة بمعناها من العمودين.') : tr('فين الغلطة في الجملة دي؟ صلّحها واكتبها.'));
     if (el.input) {
       el.input.value = '';
       el.input.removeAttribute('disabled');
@@ -1978,6 +1990,7 @@
     setSub(line);
     if (line) speakLine('challenge-open', p.i, line);
     el.card.setAttribute('data-open', '1');
+    try { if (window.innerWidth <= 640) document.body.style.paddingBottom = '330px'; } catch (e) {}
     el.chip.setAttribute('data-show', '0');
     el.bubble.removeAttribute('data-show');
     stopTalking();
@@ -1989,6 +2002,7 @@
     if (!mounted) return;
     ch.open = false;
     if (el.root) el.root.removeAttribute('data-card');
+    try { document.body.style.paddingBottom = ''; } catch (e) {}
     el.card.setAttribute('data-open', '0');
     el.chip.setAttribute('data-show', '1');
     updateChip();
