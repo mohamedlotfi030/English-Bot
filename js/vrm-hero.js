@@ -207,6 +207,19 @@ async function show(host, model) {
     list.forEach((m) => { if (m && m.name) mats[m.name] = m; });
   });
   REG.set(model.id, { vrm, THREE, mats });
+  /* مؤشر تشخيصي صغير: أرقام الموديل والكاميرا من غير ما نفتح الـconsole. */
+  try {
+    window.__ceVrmDebug = window.__ceVrmDebug || {};
+    window.__ceVrmDebug[model.id] = () => {
+      const b = new THREE.Box3().setFromObject(vrm.scene);
+      return { frames: renderer.info.render.frame,
+        cam: [+camera.position.x.toFixed(3), +camera.position.y.toFixed(3), +camera.position.z.toFixed(3)],
+        fov: camera.fov, minY: +b.min.y.toFixed(3), maxY: +b.max.y.toFixed(3),
+        minX: +b.min.x.toFixed(3), maxX: +b.max.x.toFixed(3),
+        rotY: +vrm.scene.rotation.y.toFixed(3), scale: +vrm.scene.scale.x.toFixed(4),
+        posY: +vrm.scene.position.y.toFixed(3), host: [host.clientWidth, host.clientHeight] };
+    };
+  } catch (e) {}
 
   /* الملفات ملهاش أنيميشن، ووضعها الأصلي T-pose. بننزّل الإيدين لوضع
      طبيعي (A-pose) مرة واحدة، والـidle بعد كده بيتنفّس حواليه. */
