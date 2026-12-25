@@ -291,6 +291,10 @@
   margin: 0 0 5px; font-size: 10.5px; color: #6FE3B4; font-weight: 700;
 }
 #ce-companion .ce-form { display: flex; gap: 5px; margin: 0; }
+/* hidden لازم يغلب display:flex، وإلا خانة الكتابة تفضل ظاهرة في
+   وضع الاختيار والترتيب والتوصيل وتوحي إن فيه حاجة تتحل بغير مكانها */
+#ce-companion .ce-form[hidden],
+#ce-companion .ce-write[hidden] { display: none !important; }
 #ce-companion .ce-form input {
   flex: 1 1 auto; min-width: 0;
   background: #0B1622; border: 1px solid rgba(90, 169, 240, .3);

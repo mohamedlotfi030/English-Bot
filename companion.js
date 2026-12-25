@@ -1574,7 +1574,7 @@
 
   var game = {
     mode: 'fix', timer: 0, left: 0, total: 0, points: 0,
-    mistakes: 0, locked: false, order: [], answer: [], picked: '', pairs: []
+    mistakes: 0, locked: false, order: [], answer: [], target: 0, picked: '', pairs: []
   };
 
   function roundSeconds(mode) {
@@ -1748,8 +1748,17 @@
 
   function buildChoice() {
     var item = ch.item;
-    var pool = shuffle(sameLevelPool().filter(function (x) { return x !== item; })).slice(0, 3);
-    var options = shuffle([item.good[0]].concat(pool.map(function (x) { return x.good[0]; })));
+    /* الجملة الغلط نفسها بتتحط مع الاختيارات كفخ: التلميذ لازم يختار النسخة
+       الصح من بينها، مش يستنتجها من إنها الوحيدة اللي ليها معنى. */
+    var pool = shuffle(sameLevelPool().filter(function (x) { return x !== item; })).slice(0, 2);
+    var list = [item.good[0], item.bad].concat(pool.map(function (x) { return x.good[0]; }));
+    var seen = {};
+    var options = shuffle(list.filter(function (text) {
+      var k = norm(text);
+      if (!k || seen[k]) return false;
+      seen[k] = 1;
+      return true;
+    }));
     var wrap = document.createElement('div');
     wrap.className = 'ce-options';
     options.forEach(function (text) {
@@ -1768,10 +1777,31 @@
     el.play.appendChild(wrap);
   }
 
+  /* الكلمات اللي في الجملة الغلط وبس: بتتحط في البنك كفخ، عشان اختيار الكلمة
+     يبقى جزء من التحدي مش الترتيب لوحده. */
+  function decoyWords(bad, good) {
+    var need = {}, out = [], i, w;
+    for (i = 0; i < good.length; i++) {
+      w = norm(good[i]);
+      if (w) need[w] = (need[w] || 0) + 1;
+    }
+    var badWords = String(bad || '').replace(/[.!?]+$/, '').split(/\s+/);
+    for (i = 0; i < badWords.length; i++) {
+      w = norm(badWords[i]);
+      if (!w) continue;
+      if (need[w]) { need[w] -= 1; continue; }
+      if (out.indexOf(badWords[i]) === -1) out.push(badWords[i]);
+    }
+    return out.slice(0, 3);
+  }
+
   function buildOrder() {
     var item = ch.item;
     var words = String(item.good[0]).replace(/[.!?]+$/, '').split(/\s+/);
-    game.order = shuffle(words);
+    /* البنك: كلمات الجملة الصح مخلوطة + الكلمة الغلط من الجملة الأصلية.
+       مفيش حاجة في البطاقة بتقول الكلمة الصح غير إن التلميذ يقرأ ويختار. */
+    game.target = words.length;
+    game.order = shuffle(words.concat(decoyWords(item.bad, words)));
     game.answer = [];
     var bank2 = document.createElement('div');
     bank2.className = 'ce-words';
@@ -1782,13 +1812,15 @@
     /* تعليمة النوع بلغة الصفحة: الـCSS بيقراها من data-ph */
     line.setAttribute('data-ph', isEN() ? 'Put the words in order here' : 'رتّب الكلمات هنا');
 
+    /* الخانات بتشيل رقم الكلمة في البنك مش نصها: كلمة متكررة زي "the"
+       لازم تتسحب مرتين، والكلمة الغلط تفضل فخ. */
     function paint() {
       line.innerHTML = '';
-      game.answer.forEach(function (w, i) {
+      game.answer.forEach(function (slot, i) {
         var chip = document.createElement('button');
         chip.type = 'button';
         chip.className = 'ce-word';
-        chip.textContent = w;
+        chip.textContent = game.order[slot];
         chip.addEventListener('click', function () {
           if (ch.solved) return;
           game.answer.splice(i, 1);
@@ -1798,27 +1830,27 @@
       });
       bank2.innerHTML = '';
       game.order.forEach(function (w, i) {
-        if (game.answer.indexOf(w) > -1) return;
+        if (game.answer.indexOf(i) > -1) return;
         var chip = document.createElement('button');
         chip.type = 'button';
         chip.className = 'ce-word';
         chip.textContent = w;
         chip.addEventListener('click', function () {
           if (ch.solved) return;
-          game.answer.push(w);
+          game.answer.push(i);
           paint();
-          if (game.answer.length === game.order.length) check();
+          if (game.answer.length >= game.target) check();
         });
         bank2.appendChild(chip);
       });
     }
 
+    /* الترتيب بيتقارن بالحرف: الكلمات بتتسحب من البنك، فمفيش غلطة كتابة
+       تتسامح، والكلمة الغلط لازم تترفض مش تتقبل كأنها تصحيح. */
     function check() {
-      var got = norm(game.answer.join(' '));
+      var got = norm(game.answer.map(function (slot) { return game.order[slot]; }).join(' '));
       var want = norm(words.join(' '));
       if (got === want) { roundWin('exact'); return; }
-      var d = lev(got, want);
-      if (d <= (want.length >= 30 ? 2 : 1)) { roundWin('typo'); return; }
       roundLose(tr('الترتيب لسه مش مظبوط. شيل كلمة وجرب تاني.'), '');
       game.answer = [];
       paint();

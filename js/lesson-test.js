@@ -77,6 +77,12 @@
     }
     return a;
   }
+  /* خلط الاختيارات لازم يبقى عشوائي كل محاولة. الترتيب المبني على بذرة
+     ثابتة كان بيرجّع نفس ترتيب الاختيارات كل مرة، فالإجابة بتقعد في نفس
+     المكان مهما حاول التلميذ تاني. */
+  function fresh() {
+    return rng((Date.now() ^ Math.floor(Math.random() * 0xFFFFFFFF)) >>> 0);
+  }
 
   /* ---------- بناء الأسئلة من الدرس ---------- */
   function build(u, attempt) {
@@ -89,7 +95,7 @@
       out.push({
         kind: 'choose',
         stem: c.q,
-        opts: shuffle(c.opts, rand),
+        opts: shuffle(c.opts, fresh()),
         answer: c.a,
         why: (c.why && (en() ? null : c.why[c.a === c.opts[0] ? c.opts[1] : c.opts[0]])) || '',
         whyMap: c.why || {},
@@ -108,7 +114,7 @@
     /* لو الدرس قصير، نكمّل من الاختيار المتبقي */
     while (out.length < TOTAL && choose.length > out.length) {
       var c2 = choose[out.length];
-      out.push({ kind: 'choose', stem: c2.q, opts: shuffle(c2.opts, rand), answer: c2.a, whyMap: c2.why || {}, whyEn: c2.whyEn || {} });
+      out.push({ kind: 'choose', stem: c2.q, opts: shuffle(c2.opts, fresh()), answer: c2.a, whyMap: c2.why || {}, whyEn: c2.whyEn || {} });
     }
     return shuffle(out, rand);
   }

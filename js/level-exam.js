@@ -82,6 +82,17 @@
     return out;
   }
 
+  /* خلط الاختيارات: ترتيب الاختيارات في الملف ثابت، فلو ما خلطناهوش
+     الإجابة بتقعد في نفس المكان في كل محاولة لكل الناس. */
+  function shuffled(list) {
+    var a = list.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
   function draw(n, attempt) {
     /* خلط عشوائي حقيقي كل محاولة، مع محاولة توزيع الأسئلة على كل الوحدات */
     var pool = bank.slice();
@@ -101,7 +112,13 @@
       }
       round += 1;
     }
-    return out.slice(0, n);
+    return out.slice(0, n).map(function (q) {
+      if (q.kind !== 'choose') return q;
+      var copy = {};
+      for (var k in q) if (Object.prototype.hasOwnProperty.call(q, k)) copy[k] = q[k];
+      copy.opts = shuffled(q.opts);
+      return copy;
+    });
   }
 
   /* ---------- التقدّم والبوابة ---------- */
