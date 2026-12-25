@@ -15,7 +15,6 @@
 
   var KEY = 'ce.companion';
   var GATE_KEY = 'ce.companion.gate';
-  var CH_KEY = 'ce.companion.challenge';
   /* Off until the visitor switches her on from Settings (and is signed in
      with Google). The banner on the home page explains who she is. */
   /* نور ظاهرة للكل من أول فتحة، من غير تسجيل دخول ولا خطوة إعدادات.
@@ -99,7 +98,7 @@
     root.innerHTML =
       '<div class="ce-card" id="ce-card" data-open="0" role="dialog" aria-label="تحدي اليوم">' +
         '<div class="ce-card-head">' +
-          '<span class="ce-card-title">تحدي اليوم</span>' +
+          '<span class="ce-card-title" id="ce-title">تحدي اليوم</span>' +
           '<span class="ce-lv" id="ce-lv">A2</span>' +
         '</div>' +
         '<p class="ce-sub" id="ce-sub"></p>' +
@@ -111,6 +110,7 @@
           '<button type="submit" id="ce-send">صحّح</button>' +
         '</form>' +
         '<p class="ce-feedback" id="ce-feedback" data-kind=""></p>' +
+        '<button type="button" class="ce-next" id="ce-next" hidden>هات تحدي تاني</button>' +
         '<div class="ce-foot">' +
           '<span class="ce-streak" id="ce-streak">استريك: 0</span>' +
           '<span class="ce-foot-btns">' +
@@ -164,6 +164,8 @@
     el.sub = root.querySelector('#ce-sub');
     el.sent = root.querySelector('#ce-sent');
     el.lv = root.querySelector('#ce-lv');
+    el.title = root.querySelector('#ce-title');
+    el.next = root.querySelector('#ce-next');
     el.feedback = root.querySelector('#ce-feedback');
     el.streak = root.querySelector('#ce-streak');
     el.replay = root.querySelector('#ce-replay');
@@ -182,6 +184,7 @@
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCard(); }
     });
     if (el.replay) el.replay.addEventListener('click', function () { replayLine(); });
+    if (el.next) el.next.addEventListener('click', function () { openNextChallenge(); });
 
     el.form.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -490,9 +493,82 @@
     clearTimeout(anim.peekTimer);
     anim.peekTimer = setTimeout(function () {
       if (!mounted || ch.open || document.hidden || anim.asleep) return;
-      anim.peek = 1;
-      setAttr('data-peek', '1');
+      anim.peek = 0;            /* ظاهرة، فعينها تتابع المؤشر برضه */
+      setAttr('data-peek', '0');
+      roamStep();
     }, (ms == null ? 2600 : ms));
+  }
+
+  /* ------------------------------------------------------------------ roam
+     نور مش قاعدة في الركن: بتطفو في مساحة واسعة تحت الصفحة، بعيدة عن
+     السايدبار وعن أزرار الهيدر، وبتفضل صغيرة. البطاقة بتفتح مكانها بس. */
+  var roam = { timer: 0, hold: false, placed: false };
+
+  function roamBounds() {
+
+    var vw = global.innerWidth || 1280;
+    var vh = global.innerHeight || 800;
+    var w = (el.root && el.root.offsetWidth) || 92;
+    var phone = vw <= 640;
+
+    /* السايدبار ثابت على الشمال في الديسكتوب: مش بنخليها تدخل فوقه. */
+    var leftLimit = 0;
+    try {
+      var side = document.querySelector('.sidebar');
+      if (side && global.getComputedStyle(side).position === 'fixed') {
+        leftLimit = side.getBoundingClientRect().width;
+      }
+    } catch (e) { leftLimit = 0; }
+
+    /* يمين نص الشاشة: مساحة واسعة تبان فيها، وبعيدة عن كلام الهيرو
+       وزرار تسجيل الدخول اللي على الشمال. */
+    var minX = phone ? -Math.round(vw * 0.45) : -Math.round(Math.min(vw * 0.45, 620));
+    var floorX = Math.round(leftLimit + 24 - vw);
+    if (minX < floorX) minX = floorX;
+    if (minX > -24) minX = -24;
+
+    return {
+      minX: minX,
+      maxX: 0,
+      top: phone ? -Math.round(vh * 0.16) : -Math.round(vh * 0.34),
+      bottom: phone ? -Math.round(w * 0.4) : -Math.round(vh * 0.07)
+    };
+  }
+
+  function roamPlace(x, y) {
+    if (!el.root) return;
+    el.root.style.setProperty('--ce-x', Math.round(x) + 'px');
+    el.root.style.setProperty('--ce-y', Math.round(y) + 'px');
+  }
+
+  function roamStep() {
+    clearTimeout(roam.timer);
+    if (!mounted || !el.root) return;
+    if (reduced() || document.hidden || ch.open || roam.hold || anim.asleep) {
+      roam.timer = setTimeout(roamStep, 2500);
+      return;
+    }
+    var b = roamBounds();
+    var x = b.minX + Math.random() * (b.maxX - b.minX);
+    var y = b.top + Math.random() * (b.bottom - b.top);
+    roamPlace(x, y);
+    roam.timer = setTimeout(roamStep, 6500 + Math.random() * 6500);
+  }
+
+  function roamStart() {
+    clearTimeout(roam.timer);
+    if (reduced()) { roamPlace(-40, -60); return; }
+    if (!roam.placed) {
+      roam.placed = true;
+      var b = roamBounds();
+      /* أول ما تظهر: في النص الشمال شوية وفوق الأرضية، يعني باينة وقريبة */
+      roamPlace(Math.round(b.minX * 0.55), Math.round(b.top * 0.55));
+    }
+    roam.timer = setTimeout(roamStep, 5200);
+  }
+
+  function roamStop() {
+    clearTimeout(roam.timer);
   }
   function mood(name, ms) {
     if (!mounted) return;
@@ -533,7 +609,7 @@
     el.eyes.src = asset(state.gender, 'eyes_closed');
     el.mouth.src = asset(state.gender, 'mouth_small');
     setAttr('data-asleep', '1');
-    setAttr('data-peek', '1');
+    setAttr('data-peek', '0');
   }
   function wake() {
     if (!anim.asleep) return;
@@ -615,7 +691,80 @@
   /* ======================================================================
      التحدي اليومي
      ====================================================================== */
-  var ch = { item: null, solved: false, open: false };
+  var ch = { item: null, idx: -1, solved: false, open: false, bonus: false };
+
+  /* التقدم بيتحفظ لكل حساب لوحده، مش سطر واحد مشترك للكل.
+     كل حساب عنده سلسلة تحديات، وكل تحدي بيخلصه بيتسجل عليه، فمش بيرجع
+     له تاني، والحساب الجديد بيبدأ من مكان مختلف. */
+  var PROGRESS_KEY = 'ce.companion.progress.v1';
+
+  function accountKey() {
+    try {
+      var who = (typeof Auth !== 'undefined' && Auth && Auth.current) ? Auth.current() : null;
+      if (who && who.email) return String(who.email).toLowerCase();
+    } catch (e) { /* مش مسجل دخول: التقدم لصاحب الجهاز */ }
+    return 'guest';
+  }
+
+  function hashStr(v) {
+    var h = 0, i, s2 = String(v || '');
+    for (i = 0; i < s2.length; i++) h = (h * 31 + s2.charCodeAt(i)) >>> 0;
+    return h;
+  }
+
+  function readAllProgress() {
+    var all = null;
+    try { all = JSON.parse(global.localStorage.getItem(PROGRESS_KEY) || '{}'); } catch (e) { all = null; }
+    return (all && typeof all === 'object') ? all : {};
+  }
+
+  function readProgress() {
+    var all = readAllProgress();
+    var key = accountKey();
+    var p = all[key];
+    if (!p || typeof p !== 'object') p = {};
+    return {
+      key: key,
+      lastDay: typeof p.lastDay === 'number' ? p.lastDay : -1,
+      streak: typeof p.streak === 'number' ? p.streak : 0,
+      best: typeof p.best === 'number' ? p.best : 0,
+      total: typeof p.total === 'number' ? p.total : 0,
+      day: typeof p.day === 'number' ? p.day : -1,
+      extra: typeof p.extra === 'number' ? p.extra : 0,
+      done: Array.isArray(p.done) ? p.done.slice(0) : []
+    };
+  }
+
+  function writeProgress(p) {
+    var all = readAllProgress();
+    var key = p.key || accountKey();
+    all[key] = {
+      lastDay: p.lastDay, streak: p.streak, best: p.best,
+      total: p.total, day: p.day, extra: p.extra, done: p.done
+    };
+    try { global.localStorage.setItem(PROGRESS_KEY, JSON.stringify(all)); } catch (e) {}
+    return p;
+  }
+
+  /* المستوى اللي التلميذ عليه: من حسابه الأول، وبعدين من الاختبار على الجهاز. */
+  function learnerLevel() {
+    var lv = '';
+    try {
+      if (typeof AccountLevel !== 'undefined' && AccountLevel && AccountLevel.local) {
+        var a = AccountLevel.local();
+        lv = (a && a.level) || '';
+      }
+    } catch (e) { lv = ''; }
+    if (!lv) {
+      try {
+        if (typeof getLevelResult === 'function') {
+          var d = getLevelResult();
+          lv = (d && d.level) || '';
+        }
+      } catch (e) { lv = ''; }
+    }
+    return String(lv || '').toUpperCase();
+  }
 
   function dayIndex() {
     var d = new Date();
@@ -627,26 +776,49 @@
   }
   function bank() { return global.CE_CHALLENGES || []; }
 
-  function readStreak() {
-    var s = null;
-    try { s = JSON.parse(global.localStorage.getItem(CH_KEY) || 'null'); } catch (e) { s = null; }
-    if (!s || typeof s !== 'object') s = {};
-    return {
-      lastDay: typeof s.lastDay === 'number' ? s.lastDay : -1,
-      streak: typeof s.streak === 'number' ? s.streak : 0,
-      best: typeof s.best === 'number' ? s.best : 0,
-      total: typeof s.total === 'number' ? s.total : 0
-    };
-  }
-  function writeStreak(s) {
-    try { global.localStorage.setItem(CH_KEY, JSON.stringify(s)); } catch (e) {}
-    return s;
+  /* ترتيب السلسلة: مستوى التلميذ الأول، وبعده الأصعب، وفي الآخر الأسهل.
+     وكل حساب بيبدأ من مكان مختلف فيها، فالحساب الجديد مش بيلاقي نفس تحدي
+     الحساب اللي قبله. */
+  var LEVEL_ORDER = ['A2', 'B1', 'B2', 'C1', 'A1'];
+
+  function sequence() {
+    var b = bank(), lv = learnerLevel() || 'A2', order = [], levels, i, k, L;
+    var start = LEVEL_ORDER.indexOf(lv);
+    if (start < 0) start = 0;
+    levels = LEVEL_ORDER.slice(start).concat(LEVEL_ORDER.slice(0, start));
+    for (k = 0; k < levels.length; k++) {
+      L = levels[k];
+      for (i = 0; i < b.length; i++) {
+        if (order.indexOf(i) === -1 && String(b[i].lv || '').toUpperCase() === L) order.push(i);
+      }
+    }
+    for (i = 0; i < b.length; i++) if (order.indexOf(i) === -1) order.push(i);
+    if (!order.length) return order;
+    var off = hashStr(accountKey()) % order.length;
+    return order.slice(off).concat(order.slice(0, off));
   }
 
-  function todayItem() {
-    var b = bank();
-    if (!b.length) return null;
-    return b[((dayIndex() % b.length) + b.length) % b.length];
+  /* أول تحدي لسه ما اتحلش على الحساب ده. لو خلص البنك كله، الدورة تبدأ تاني. */
+  function currentIndex() {
+    var seq = sequence();
+    if (!seq.length) return -1;
+    var p = readProgress(), i;
+    for (i = 0; i < seq.length; i++) if (p.done.indexOf(seq[i]) === -1) return seq[i];
+    p.done = [];
+    writeProgress(p);
+    return seq[0];
+  }
+
+  function nextIndexAfter(idx) {
+    var seq = sequence();
+    if (!seq.length) return -1;
+    var p = readProgress(), pos = seq.indexOf(idx), k, i;
+    if (pos < 0) pos = 0;
+    for (k = 1; k <= seq.length; k++) {
+      i = seq[(pos + k) % seq.length];
+      if (p.done.indexOf(i) === -1) return i;
+    }
+    return currentIndex();
   }
 
   /* --- evaluation: tolerant, not a literal string compare --- */
@@ -719,15 +891,18 @@
     }
   }
 
+  /* أعداد عربية صح: ١ و٢ مفرد، ٣–١٠ جمع، ١١+ مفرد (زي باقي الموقع) */
   function streakLabel(n) {
-    if (n <= 0) return 'استريك: 0';
-    return 'استريك: ' + n + ' يوم';
+    n = Math.max(0, Math.round(+n || 0));
+    if (!n) return 'استريك: ٠';
+    return 'استريك: ' + arDays(n);
   }
 
   function renderCard() {
     if (!mounted) return;
     var item = ch.item;
-    var st = readStreak();
+    var st = readProgress();
+    if (el.title) el.title.textContent = ch.bonus ? 'تحدي كمان' : 'تحدي اليوم';
     if (!item) {
       el.sent.textContent = 'مفيش تحديات متاحة دلوقتي.';
       el.lv.textContent = '';
@@ -735,18 +910,46 @@
       el.sent.textContent = item.bad;
       el.lv.textContent = item.lv;
     }
-    el.streak.textContent = streakLabel(st.streak);
+    el.streak.textContent = streakLabel(st.streak) + (st.day === dayIndex() && st.extra > 0 ? ' · +' + arDigits(st.extra) + ' كمان' : '');
     el.card.setAttribute('data-solved', ch.solved ? '1' : '0');
     if (ch.solved && item) {
-      setFeedback('solved', 'خلصت تحدي النهاردة ✓ التصحيح:', item.good[0]);
+      setFeedback('solved', 'صح ✓ التصحيح:', item.good[0]);
       el.input.value = '';
       el.input.setAttribute('disabled', 'disabled');
-      el.input.setAttribute('placeholder', 'نرجع بكرة بتحدي جديد');
+      el.input.setAttribute('placeholder', 'خد تحدي تاني من تحت');
     } else {
       setFeedback('', '', '');
       el.input.removeAttribute('disabled');
       el.input.setAttribute('placeholder', 'اكتب الجملة الصح…');
     }
+    if (el.next) el.next.hidden = !(ch.solved && item);
+  }
+
+  /* التحدي اللي بعده في سلسلة الحساب: أول واحد لسه ما اتحلش. */
+  function nextChallenge() {
+    var b = bank();
+    if (!b.length) return null;
+    var idx = nextIndexAfter(ch.idx);
+    if (idx < 0) return null;
+    ch.idx = idx;
+    ch.item = b[idx];
+    ch.solved = false;
+    ch.bonus = readProgress().lastDay === dayIndex();
+    return ch.item;
+  }
+
+  function openNextChallenge() {
+    if (!mounted) return;
+    if (!nextChallenge()) return;
+    el.input.value = '';        /* مفيش إجابة قديمة بتفضل في الخانة */
+    renderCard();
+    el.card.setAttribute('data-solved', '0');
+    express('thinking');
+    var p = pickLine('challenge-open');
+    var line = p ? fillLine(p.t, {}) : '';
+    setSub(line || 'واحدة كمان، على نفس مستواك.');
+    if (line) speakLine('challenge-open', p.i, line);
+    setTimeout(function () { if (ch.open) el.input.focus(); }, 120);
   }
 
   function setSub(t) {
@@ -759,9 +962,14 @@
     if (!mounted) return;
     wake();
     peekIn();
-    ch.item = todayItem();
-    ch.solved = readStreak().lastDay === dayIndex();
+    roamStop();          /* البطاقة بتفتح مكان ما هي واقفة */
+
+    ch.idx = currentIndex();
+    ch.item = ch.idx < 0 ? null : bank()[ch.idx];
+    ch.solved = false;
+    ch.bonus = readProgress().lastDay === dayIndex();
     ch.open = true;
+    if (!ch.solved) el.input.value = '';
     renderCard();
     var p = pickLine('challenge-open');
     var line = p ? fillLine(p.t, {}) : '';
@@ -783,32 +991,45 @@
     updateChip();
     if (!ch.solved) express('welcome');
     peekOutSoon(1400);
+    roamStep();
   }
 
   function updateChip() {
     if (!mounted) return;
-    var st = readStreak();
+    var st = readProgress();
+    var extra = (st.day === dayIndex() && st.extra > 0) ? ' · +' + arDigits(st.extra) + ' كمان' : '';
     if (st.lastDay === dayIndex()) {
-      el.chip.textContent = 'تحدي النهاردة تم ✓' + (st.streak > 0 ? ' · استريك ' + st.streak : '');
+      el.chip.textContent = 'تحدي النهاردة تم ✓' + (st.streak > 0 ? ' · استريك ' + arDays(st.streak) : '') + extra;
     } else {
-      el.chip.textContent = 'تحدي اليوم' + (st.streak > 0 ? ' · استريك ' + st.streak : '');
+      el.chip.textContent = 'تحدي اليوم' + (st.streak > 0 ? ' · استريك ' + arDays(st.streak) : '');
     }
   }
 
   function submitAnswer(text) {
-    var item = ch.item || todayItem();
+    var item = ch.item || (ch.idx >= 0 ? bank()[ch.idx] : null);
     if (!item) return null;
     var r = judge(text, item);
 
     if (r.ok) {
-      var st = readStreak(), d = dayIndex();
+      var st = readProgress(), d = dayIndex();
+      /* التحدي بيتسجل على الحساب: مش هيجيله تاني. */
+      if (ch.idx >= 0 && st.done.indexOf(ch.idx) === -1) {
+        st.done.push(ch.idx);
+        st.total = st.total + 1;
+      }
       if (st.lastDay !== d) {
+        /* أول تحدي في اليوم: الاستريك بيزيد مرة واحدة بس */
         st.streak = (st.lastDay === d - 1) ? st.streak + 1 : 1;
         st.lastDay = d;
-        st.total = st.total + 1;
+        st.day = d;
+        st.extra = 0;
         st.best = Math.max(st.best, st.streak);
-        writeStreak(st);
+      } else {
+        /* زيادة على نفس اليوم: بتتعد لوحدها ومش بتزوّد الاستريك */
+        st.extra = (st.day === d ? st.extra : 0) + 1;
+        st.day = d;
       }
+      writeProgress(st);
       ch.solved = true;
       express('done');
       happy();
@@ -820,8 +1041,11 @@
         if (!mounted) return;
         el.card.setAttribute('data-solved', '1');
         el.input.setAttribute('disabled', 'disabled');
-        el.input.setAttribute('placeholder', 'نرجع بكرة بتحدي جديد');
-        el.streak.textContent = streakLabel(readStreak().streak);
+        el.input.setAttribute('placeholder', 'خد تحدي تاني من تحت');
+        var after = readProgress();
+        el.streak.textContent = streakLabel(after.streak) +
+          (after.day === dayIndex() && after.extra > 0 ? ' · +' + arDigits(after.extra) + ' كمان' : '');
+        if (el.next) el.next.hidden = false;
         updateChip();
       }, 700);
     } else {
@@ -1192,7 +1416,7 @@
 
     startEngine();
     (function () {
-      var st = readStreak();
+      var st = readProgress();
       if (st.streak > 0 && st.lastDay < dayIndex() - 1) {
         setTimeout(function () { fire('sig-streak-end', { streak: arDigits(st.streak) }); }, 9000);
       }
@@ -1203,6 +1427,13 @@
     peekCycle();
     document.addEventListener('pointermove', eyesFollow, { passive: true });
     document.addEventListener('touchstart', eyesFollow, { passive: true });
+
+    /* البطاقة بتتفتح في مكانها: بنوقف الطفو وهي مفتوحة أو ما حدش لامسها. */
+    el.stage.addEventListener('pointerenter', function () { roam.hold = true; roamStop(); });
+    el.stage.addEventListener('pointerleave', function () { roam.hold = false; roamStep(); });
+    el.stage.addEventListener('focus', function () { roam.hold = true; roamStop(); });
+    el.stage.addEventListener('blur', function () { roam.hold = false; roamStep(); });
+    roamStart();
     ['pointerdown', 'keydown', 'touchstart', 'scroll', 'mousemove'].forEach(function (n) {
       document.addEventListener(n, onActivity, { passive: true });
     });
@@ -1223,6 +1454,7 @@
     stopEngine();
     clearTimeout(timers.blink); clearTimeout(timers.talk);
     clearTimeout(timers.bubble); clearTimeout(timers.intro);
+    roamStop(); roam.placed = false;
     clearTimeout(anim.peekTimer); clearTimeout(anim.idleTimer);
     clearTimeout(anim.hairTimer); clearTimeout(anim.moodTimer);
     try { document.removeEventListener('pointermove', eyesFollow); } catch (e) {}
@@ -1329,10 +1561,11 @@
     challenge: {
       open: openCard,
       close: closeCard,
-      today: function () { return todayItem(); },
+      today: function () { var i = currentIndex(); return i < 0 ? null : bank()[i]; },
+      next: function () { return nextChallenge(); },
       submit: submitAnswer,
       judge: judge,
-      streak: readStreak,
+      streak: readProgress,
       dayKey: dayKey,
       bankSize: function () { return bank().length; }
     }
@@ -1360,6 +1593,16 @@
   document.addEventListener('eb:auth', function (e) {
     var on = !!(e && e.detail && e.detail.signedIn);
     if (on && readSettings().enabled) refresh();
+    /* تبديل الحساب بيغيّر التقدم اللي على الكارت */
+    if (mounted) {
+      updateChip();
+      if (ch.open) {
+        ch.idx = currentIndex();
+        ch.item = ch.idx < 0 ? null : bank()[ch.idx];
+        ch.solved = false;
+        renderCard();
+      }
+    }
   });
 
   function boot() {
