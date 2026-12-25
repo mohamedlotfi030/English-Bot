@@ -160,10 +160,10 @@
     var ready = lessons.total > 0 && lessons.done >= lessons.total;
     var canPay = coins >= fee;
     var left = Math.max(0, ATTEMPTS_PER_DAY - attempts.used);
+    /* البوابة الحقيقية دلوقتي: دروس المستوى. الملازم والكلمات لسه مش متتبَّعة،
+       فمش بنحطها كشرط ولا بنقول إن الامتحان مقفول عليها. */
     var rows = [
-      { label: L('دروس المستوى', 'Lessons of this level'), value: num(lessons.done) + ' / ' + num(lessons.total), ok: ready },
-      { label: L('الملازم', 'Notes'), value: L('لسه مش متتبَّعة', 'not tracked yet'), ok: true, soft: true },
-      { label: L('كلمات المستوى', 'Level words'), value: L('لسه مش متتبَّعة', 'not tracked yet'), ok: true, soft: true }
+      { label: L('دروس المستوى', 'Lessons of this level'), value: num(lessons.done) + ' / ' + num(lessons.total), ok: ready }
     ];
     el('exIntro').innerHTML =
       '<div class="ex-intro">' +

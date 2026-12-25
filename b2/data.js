@@ -5892,9 +5892,9 @@ const BOOK = {
     {
      "q": "They asked when the delivery ___ arrive.",
      "opts": [
-      "will",
       "would",
-      "did"
+      "will",
+      "are"
      ],
      "a": "would",
      "why": {

@@ -3332,8 +3332,8 @@ const BOOK = {
      "q": "If you don't study, you ___ pass.",
      "opts": [
       "won't",
-      "don't",
-      "aren't"
+      "aren't",
+      "wasn't"
      ],
      "a": "won't",
      "why": {
@@ -3532,8 +3532,8 @@ const BOOK = {
      "q": "What ___ you do if you won the lottery?",
      "opts": [
       "would",
-      "will",
-      "do"
+      "are",
+      "did"
      ],
      "a": "would",
      "why": {

@@ -6467,8 +6467,8 @@ const BOOK = {
      "q": "___ you play tennis?",
      "opts": [
       "Can",
-      "Do",
-      "Are"
+      "Are",
+      "Is"
      ],
      "a": "Can",
      "why": {
@@ -6653,7 +6653,7 @@ const BOOK = {
      "opts": [
       "must",
       "mustn't",
-      "don't"
+      "aren't"
      ],
      "a": "must",
      "why": {
@@ -6887,9 +6887,9 @@ const BOOK = {
     {
      "q": "You ___ smoke here. It's bad for you.",
      "opts": [
-      "should",
       "shouldn't",
-      "don't"
+      "should",
+      "aren't"
      ],
      "a": "shouldn't",
      "why": {
@@ -6902,16 +6902,16 @@ const BOOK = {
      }
     },
     {
-     "q": "___ I call her?",
+     "q": "You look tired. You ___ take a rest.",
      "opts": [
-      "Should",
-      "Do",
-      "Am"
+      "should",
+      "should to",
+      "are should"
      ],
-     "a": "Should",
+     "a": "should",
      "why": {
-      "Do": "مع {{should}} السؤال بتبدأ بـ{{Should}}.",
-      "Am": "{{Am}} مع {{be}}، وهنا الفعل {{call}}."
+      "should to": "بعد {{should}} بنستخدم الفعل من غير to.",
+      "are should": "{{should}} فعل مساعد، مش بنحط قبله {{are}}."
      },
      "whyEn": {
       "Do": "With should the question starts with Should.",
