@@ -656,8 +656,7 @@ body.has-welcome-note #ce-companion {
   -webkit-user-select: none; user-select: none;
   animation: ce-bob-y 6.6s ease-in-out infinite;
   will-change: transform;
-  -webkit-mask-image: radial-gradient(closest-side, #000 58%, transparent 97%);
-  mask-image: radial-gradient(closest-side, #000 58%, transparent 97%);
+  /* الصورة بقت بـ alpha حقيقي، فمفيش ماسك بيقصّ الجناحين */
 }
 #ce-companion .ce-nour-glow {
   position: absolute; display: block; pointer-events: none;

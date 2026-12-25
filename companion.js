@@ -566,6 +566,7 @@
     peekIn();
     el.bubble.textContent = text;
     el.bubble.setAttribute('data-show', '1');
+    try { touchSettle(); } catch (e) {}
     reserveBubbleSpace(true);
     startTalking();
     /* على الموبايل: دوسة على البالونة بتقفلها */
@@ -634,7 +635,7 @@
   /* ------------------------------------------------------------------ roam
      نور مش قاعدة في الركن: بتطفو في مساحة واسعة تحت الصفحة، بعيدة عن
      السايدبار وعن أزرار الهيدر، وبتفضل صغيرة. البطاقة بتفتح مكانها بس. */
-  var roam = { timer: 0, hold: false, placed: false, parked: false, parkX: 56, parkY: 0, homeX: 0, homeY: 0 };
+  var roam = { timer: 0, hold: false, placed: false, parked: false, parkX: 56, parkY: 0, homeX: 0, homeY: 0, calmUntil: 0 };
 
   function roamBounds() {
 
@@ -678,6 +679,12 @@
     clearTimeout(roam.timer);
     if (!mounted || !el.root) return;
     if (roam.parked) { roamPlace(roam.parkX, roam.parkY); return; }
+    if (grab.placedByUser) { roam.timer = setTimeout(roamStep, 4000); return; }
+    /* بعد نطة الرجوع بنسيبها تستقر شوية قبل ما تطفو تاني */
+    if (roam.calmUntil && Date.now() < roam.calmUntil) {
+      roam.timer = setTimeout(roamStep, Math.max(400, roam.calmUntil - Date.now()));
+      return;
+    }
     if (reduced() || document.hidden || ch.open || roam.hold || anim.asleep) {
       roam.timer = setTimeout(roamStep, 2500);
       return;
@@ -732,7 +739,7 @@
     pointerId: null, startX: 0, startY: 0, px: 0, py: 0,
     startLeft: 0, startTop: 0, startRight: 0, startBottom: 0,
     dx: 0, dy: 0, holdTimer: 0, heldTimer: 0, holdFired: false,
-    lastX: 0, lastY: 0, lastT: 0, speed: 0, pokes: []
+    lastX: 0, lastY: 0, lastT: 0, speed: 0, pokes: [], placedByUser: false
   };
   var ANNOY = {
     poke: ['annoy-poke-01', 'annoy-poke-02'],
@@ -740,6 +747,29 @@
     hold: ['annoy-hold-01', 'annoy-hold-02'],
     drop: ['annoy-drop-01', 'annoy-drop-02']
   };
+  /* بتفضل مكان ما سيبتها. وبعد هدوء ٥٢ ثانية ترجع لمكانها بنطة صغيرة. */
+  var settle = { timer: 0, quietMs: 52000 };
+  function touchSettle() {
+    clearTimeout(settle.timer);
+    settle.timer = setTimeout(function () {
+      if (!mounted) return;
+      if (grab.active || ch.open || document.hidden) { touchSettle(); return; }
+      hopHome();
+    }, settle.quietMs);
+  }
+  function hopHome() {
+    if (!mounted || !el.root) return;
+    grab.placedByUser = false;
+    setAttr('data-settle', '1');
+    roamPlace(roam.homeX, roam.homeY);
+    setTimeout(function () { setAttr('data-settle', null); }, 720);
+    roam.hold = false;
+    /* نطة الرجوع تخلص الأول، وبعدها ترجع تطفو */
+    roam.calmUntil = Date.now() + 6000;
+    clearTimeout(roam.timer);
+    roam.timer = setTimeout(roamStep, 6000);
+  }
+
   var ANNOY_EN = {
     poke: 'Hey, easy with the poking.',
     far:  'Where are you taking me? Put me back.',
@@ -784,7 +814,9 @@
     grab.lastX = ev.clientX; grab.lastY = ev.clientY; grab.lastT = Date.now(); grab.speed = 0;
     grab.dx = 0; grab.dy = 0;
     setAttr('data-drag', '1');
+    grab.placedByUser = false;
     roam.hold = true; roamStop();
+    touchSettle();
     try { el.stage.setPointerCapture(ev.pointerId); } catch (e) {}
     clearTimeout(grab.heldTimer);
     grab.heldTimer = setTimeout(function () {
@@ -815,17 +847,18 @@
     setAttr('data-drag', null);
     try { el.stage.releasePointerCapture(grab.pointerId); } catch (e) {}
     var dist = Math.sqrt(grab.dx * grab.dx + grab.dy * grab.dy);
-    setAttr('data-settle', '1');
-    roamPlace(roam.homeX, roam.homeY);
-    setTimeout(function () { setAttr('data-settle', null); }, 720);
     if (grab.moved) {
+      /* مكان ما سيبتها: مفيش رجوع فوري، ومفيش طفو يمشيها من مكانها */
+      grab.placedByUser = true;
+      roam.hold = true;
+      roamStop();
       grab.suppress = true;
       if (grab.speed > 0.55) annoy('drop');
       else if (dist > 130) annoy('far');
       else if (grab.holdFired) annoy('hold');
     }
     grab.dx = 0; grab.dy = 0;
-    roam.hold = false;
+    touchSettle();
   }
 
   function wireGrab() {
@@ -851,6 +884,7 @@
       var now = Date.now();
       grab.pokes.push(now);
       grab.pokes = grab.pokes.filter(function (t) { return now - t < 3200; });
+      touchSettle();
       if (grab.pokes.length >= 3) { annoy('poke'); grab.suppress = true; }
     });
     el.stage.addEventListener('pointercancel', function (ev) {
@@ -2758,7 +2792,10 @@
 
     wireGrab();
     el.stage.addEventListener('pointerenter', function () { roam.hold = true; roamStop(); });
-    el.stage.addEventListener('pointerleave', function () { roam.hold = false; roamStep(); });
+    el.stage.addEventListener('pointerleave', function () {
+      if (grab.placedByUser) return;
+      roam.hold = false; roamStep();
+    });
     el.stage.addEventListener('focus', function () { roam.hold = true; roamStop(); });
     el.stage.addEventListener('blur', function () { roam.hold = false; roamStep(); });
     roamStart();
@@ -2892,6 +2929,8 @@
     },
     enable: function () { return setSettings({ enabled: true }); },
     annoy: function (kind) { return annoy(kind || 'poke'); },
+    hopHome: function () { hopHome(); },
+    settleState: function () { return { placedByUser: grab.placedByUser, quietMs: settle.quietMs, pending: !!settle.timer, home: { x: roam.homeX, y: roam.homeY } }; },
     grabState: function () { return { active: grab.active, moved: grab.moved, dx: grab.dx, dy: grab.dy, pokes: grab.pokes.length, home: { x: roam.homeX, y: roam.homeY } }; },
     coins: function () { return readWallet().coins; },
     refreshCoins: walletRefresh,
