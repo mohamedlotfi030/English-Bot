@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الروليبلاي — Consistency English</title>
+<meta name="description" content="الروليبلاي: تتكلم مواقف حقيقية بالإنجليزي، والمساعد يرد عليك ويصحّح لك. قريبًا على Consistency English.">
+<link rel="stylesheet" href="./css/themes.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:16px/1.75 Tahoma,Arial,sans-serif;min-height:100vh;display:flex;flex-direction:column}
+a{color:var(--primary)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 5%;border-bottom:1px solid var(--border);background:var(--surface);position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;color:inherit;text-decoration:none}
+.brand i{color:var(--mint, #5FD3A6)}
+.btn{background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:8px 14px;color:inherit;font:inherit;cursor:pointer;text-decoration:none;font-size:.9rem;display:inline-flex;align-items:center;gap:8px;min-height:44px}
+.btn:hover{border-color:var(--primary)}
+main{max-width:760px;margin:0 auto;padding:34px 5% 70px;width:100%;flex:1}
+.hero{position:relative;background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:30px 26px 28px;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:auto -60px -120px auto;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle, rgba(95,211,166,.16), rgba(90,169,240,.06) 60%, transparent 72%);pointer-events:none}
+.badge{display:inline-flex;align-items:center;gap:8px;background:rgba(95,211,166,.12);border:1px solid rgba(95,211,166,.45);color:var(--mint,#5FD3A6);border-radius:999px;padding:5px 14px;font-size:.82rem;font-weight:700;letter-spacing:.02em}
+h1{font-size:1.7rem;margin:16px 0 8px;display:flex;align-items:center;gap:12px}
+h1 i{color:var(--primary);font-size:1.25rem}
+.lead{font-size:1.05rem;color:var(--text);margin-bottom:10px}
+.hero p.sub{color:var(--text-muted);font-size:.95rem}
+.scenes{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 4px;padding:0;list-style:none}
+.scenes li{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--border);background:var(--surface-2);border-radius:999px;padding:6px 13px;font-size:.88rem;color:var(--text-muted)}
+.scenes li i{color:var(--primary);font-size:.8rem;opacity:.9}
+.note{margin-top:22px;padding-top:18px;border-top:1px solid var(--border);color:var(--text-muted);font-size:.92rem;display:flex;gap:10px;align-items:flex-start}
+.note i{color:var(--mint,#5FD3A6);margin-top:5px}
+footer{border-top:1px solid var(--border);padding:18px 5%;text-align:center;color:var(--text-muted);font-size:.85rem}
+@media(max-width:640px){body{font-size:15px}h1{font-size:1.4rem}.hero{padding:24px 18px}}
+</style>
+</head>
+<body>
+<script>
+/* Theme: follow the light/dark and accent choice saved by the main app. */
+(function () {
+  try {
+    var saved = JSON.parse(localStorage.getItem("englishbot_settings") || "{}");
+    if (saved && saved.theme === "light") document.body.classList.add("light");
+    if (saved && saved.accent && saved.accent !== "blue") {
+      document.documentElement.setAttribute("data-accent", saved.accent);
+    }
+  } catch (e) {}
+})();
+</script>
+
+<div class="top">
+  <a class="brand" href="./" aria-label="Consistency English home"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i><span>Consistency English</span></a>
+  <a class="btn" href="./"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i> رجوع للموقع</a>
+</div>
+
+<main>
+  <section class="hero" aria-labelledby="rpTitle">
+    <span class="badge"><i class="fa-solid fa-hourglass-half" aria-hidden="true"></i> قريبًا</span>
+    <h1 id="rpTitle"><i class="fa-solid fa-comments" aria-hidden="true"></i> الروليبلاي</h1>
+    <p class="lead">هتتكلم مواقف حقيقية بالإنجليزي، والمساعد يرد عليك ويصحّح لك في نفس اللحظة.</p>
+    <p class="sub">بدل ما تحلّ جملة لوحدك، هتلاقي نفسك في موقف وتتصرف فيه بالكلام — وانت بتسمع الرد وتشوف التصحيح.</p>
+
+    <ul class="scenes" aria-label="أمثلة على المواقف اللي هتكون موجودة">
+      <li><i class="fa-solid fa-utensils" aria-hidden="true"></i> في مطعم</li>
+      <li><i class="fa-solid fa-briefcase" aria-hidden="true"></i> مقابلة شغل</li>
+      <li><i class="fa-solid fa-plane" aria-hidden="true"></i> في المطار</li>
+      <li><i class="fa-solid fa-comment-medical" aria-hidden="true"></i> عند الدكتور</li>
+    </ul>
+
+    <p class="note"><i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+      <span>الصفحة دي لسه بتتبني، ومفيش هنا محادثة شغالة دلوقتي. أول ما الروليبلاي يشتغل هتلاقيه على الموقع ده، وهنعلن عنه في الرئيسية.</span>
+    </p>
+  </section>
+</main>
+
+<footer>Consistency English · <a href="./privacy.html">Privacy</a> · <a href="./cookies.html">Cookies</a></footer>
+</body>
+</html>

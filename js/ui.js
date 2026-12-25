@@ -269,6 +269,9 @@ const UI = (() => {
 
                 if (item.dataset.page === "phonetics") { location.href = "./phonetics.html"; return; }
 
+                // The roleplay page is its own document too.
+                if (item.dataset.page === "roleplay") { location.href = "./roleplay.html"; return; }
+
                 loadPage(item.dataset.page);
             });
 
