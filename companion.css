@@ -375,4 +375,8 @@ body.has-welcome-note #ce-companion {
     transform: translateY(16px);
   }
   #ce-companion .ce-card[data-open="1"] { transform: none; }
+
+  /* The sheet covers the character on a phone; hiding it keeps the rounded
+     corner from showing a slice of the head. */
+  #ce-companion:has(.ce-card[data-open="1"]) .ce-stage { visibility: hidden; }
 }
