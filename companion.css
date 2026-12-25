@@ -465,3 +465,120 @@ body.has-welcome-note #ce-companion {
   text-decoration: underline;
 }
 .ce-settings .ce-auth-slot { margin-top: 8px; }
+
+/* ==========================================================================
+   نور (Nour) — المساعد الجديد. طبقات حية: الصورة بتطفو بـCSS والشرر الذهبي
+   بيتساقط على canvas وراها. مفيش فيديو، فمفيش لوب ظاهر ولا وقفة.
+   ========================================================================== */
+#ce-companion[data-character="nour"] .ce-stage { aspect-ratio: 1 / 1; }
+#ce-companion[data-character="nour"] .ce-sway,
+#ce-companion[data-character="nour"] .ce-breathe,
+#ce-companion[data-character="nour"] .ce-hair,
+#ce-companion[data-character="nour"] .ce-sparkles,
+#ce-companion[data-character="nour"] .ce-zzz,
+#ce-companion[data-character="nour"] .ce-dots { display: none; }
+
+#ce-companion .ce-nour { position: absolute; inset: 0; display: none; }
+#ce-companion[data-character="nour"] .ce-nour { display: block; }
+
+#ce-companion .ce-nour-sparks {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  display: block; pointer-events: none; z-index: 0;
+}
+#ce-companion .ce-nour-drift {
+  position: absolute; inset: 0; z-index: 1;
+  animation: ce-drift-x 9.4s ease-in-out infinite;
+  will-change: transform;
+}
+#ce-companion .ce-nour-rot {
+  position: absolute; inset: 0;
+  animation: ce-sway-r 12.7s ease-in-out infinite;
+  transform-origin: 50% 78%;
+  will-change: transform;
+}
+#ce-companion .ce-nour-still {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: contain; display: block; pointer-events: none;
+  -webkit-user-select: none; user-select: none;
+  animation: ce-bob-y 6.6s ease-in-out infinite;
+  will-change: transform;
+  -webkit-mask-image: radial-gradient(closest-side, #000 58%, transparent 97%);
+  mask-image: radial-gradient(closest-side, #000 58%, transparent 97%);
+}
+#ce-companion .ce-nour-glow {
+  position: absolute; display: block; pointer-events: none;
+  mix-blend-mode: screen; border-radius: 50%;
+}
+#ce-companion .ce-glow-belly {
+  left: 34%; top: 50%; width: 30%; height: 26%;
+  background: radial-gradient(closest-side, rgba(255,226,150,.55), rgba(255,200,90,.16) 62%, rgba(255,190,70,0) 100%);
+  animation: ce-pulse 3.7s ease-in-out infinite;
+}
+#ce-companion .ce-glow-orb {
+  left: 54%; top: 16%; width: 16%; height: 16%;
+  background: radial-gradient(closest-side, rgba(255,240,190,.75), rgba(255,205,110,.25) 60%, rgba(255,190,70,0) 100%);
+  animation: ce-pulse 2.3s ease-in-out infinite;
+}
+
+@keyframes ce-bob-y {
+  0%   { transform: translate3d(0, 1.8%, 0); }
+  50%  { transform: translate3d(0, -2.2%, 0); }
+  100% { transform: translate3d(0, 1.8%, 0); }
+}
+@keyframes ce-drift-x {
+  0%   { transform: translate3d(-1.7%, 0, 0); }
+  50%  { transform: translate3d(1.7%, 0, 0); }
+  100% { transform: translate3d(-1.7%, 0, 0); }
+}
+@keyframes ce-sway-r {
+  0%   { transform: rotate(-1.1deg); }
+  50%  { transform: rotate(1.1deg); }
+  100% { transform: rotate(-1.1deg); }
+}
+@keyframes ce-pulse {
+  0%   { opacity: .55; transform: scale(.96); }
+  50%  { opacity: 1;   transform: scale(1.05); }
+  100% { opacity: .55; transform: scale(.96); }
+}
+
+#ce-companion .ce-nour[data-mode="still"] .ce-nour-drift,
+#ce-companion .ce-nour[data-mode="still"] .ce-nour-rot,
+#ce-companion .ce-nour[data-mode="still"] .ce-nour-still,
+#ce-companion .ce-nour[data-mode="still"] .ce-nour-glow { animation-play-state: paused; }
+#ce-companion .ce-nour[data-mode="still"] .ce-nour-sparks { opacity: 0; }
+
+/* زرار الصوت — بيتحفظ في ce.companion.voice */
+#ce-companion .ce-audio {
+  position: absolute;
+  right: calc(var(--ce-w) * -.55);
+  bottom: 2px;
+  width: 26px; height: 26px; padding: 0;
+  display: none; align-items: center; justify-content: center;
+  border-radius: 50%;
+  border: 1px solid rgba(120, 170, 220, .35);
+  background: rgba(10, 17, 25, .72);
+  color: #cfe3f5;
+  cursor: pointer; z-index: 4;
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  transition: background .18s ease, border-color .18s ease, transform .18s ease;
+}
+#ce-companion[data-character="nour"] .ce-audio { display: flex; }
+#ce-companion .ce-audio:hover { background: rgba(16, 28, 40, .92); border-color: rgba(120, 170, 220, .6); }
+#ce-companion .ce-audio:active { transform: scale(.94); }
+#ce-companion .ce-audio:focus-visible { outline: 2px solid var(--ce-primary); outline-offset: 2px; }
+#ce-companion .ce-audio svg { width: 15px; height: 15px; display: block; }
+#ce-companion .ce-audio path { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+#ce-companion .ce-audio .ce-audio-wave { fill: currentColor; stroke: none; }
+#ce-companion .ce-audio .ce-audio-slash { display: none; }
+#ce-companion .ce-audio[data-on="0"] { color: #7c8fa3; }
+#ce-companion .ce-audio[data-on="0"] .ce-audio-arc,
+#ce-companion .ce-audio[data-on="0"] .ce-audio-arc2 { display: none; }
+#ce-companion .ce-audio[data-on="0"] .ce-audio-slash { display: inline; }
+
+@media (prefers-reduced-motion: reduce) {
+  #ce-companion .ce-nour-sparks { display: none; }
+  #ce-companion .ce-nour-drift,
+  #ce-companion .ce-nour-rot,
+  #ce-companion .ce-nour-still,
+  #ce-companion .ce-nour-glow { animation: none !important; }
+}

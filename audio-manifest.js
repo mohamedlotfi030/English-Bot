@@ -58,3 +58,42 @@ window.CE_AUDIO = {
 /* سطرين مش مسجّلين صوتيًا عن قصد لأن فيهم {n} بيتحققن وقت التشغيل:
    challenge-done-04 · test-progress-04
    دول بيرجعوا لـ speechSynthesis دايمًا. */
+
+/* مقاطع صوت نور (Puck) — ٣٥ مقطع. الملف الناقص = نص بس، مفيش صوت بديل. */
+Object.assign(window.CE_AUDIO, {
+  "enc-correct-01": "enc-correct-01.opus",
+  "enc-correct-02": "enc-correct-02.opus",
+  "enc-correct-03": "enc-correct-03.opus",
+  "enc-correct-04": "enc-correct-04.opus",
+  "enc-correct-05": "enc-correct-05.opus",
+  "enc-wrong-01": "enc-wrong-01.opus",
+  "enc-wrong-02": "enc-wrong-02.opus",
+  "enc-wrong-03": "enc-wrong-03.opus",
+  "enc-wrong-04": "enc-wrong-04.opus",
+  "enc-wrong-05": "enc-wrong-05.opus",
+  "enc-streak-01": "enc-streak-01.opus",
+  "enc-streak-02": "enc-streak-02.opus",
+  "enc-streak-03": "enc-streak-03.opus",
+  "enc-streak-04": "enc-streak-04.opus",
+  "enc-newword-01": "enc-newword-01.opus",
+  "enc-newword-02": "enc-newword-02.opus",
+  "enc-newword-03": "enc-newword-03.opus",
+  "enc-newword-04": "enc-newword-04.opus",
+  "enc-newword-05": "enc-newword-05.opus",
+  "enc-comeback-01": "enc-comeback-01.opus",
+  "enc-comeback-02": "enc-comeback-02.opus",
+  "enc-comeback-03": "enc-comeback-03.opus",
+  "enc-comeback-04": "enc-comeback-04.opus",
+  "enc-comeback-05": "enc-comeback-05.opus",
+  "enc-lessondone-01": "enc-lessondone-01.opus",
+  "enc-lessondone-02": "enc-lessondone-02.opus",
+  "enc-lessondone-03": "enc-lessondone-03.opus",
+  "enc-lessondone-04": "enc-lessondone-04.opus",
+  "enc-lessondone-05": "enc-lessondone-05.opus",
+  "enc-hello-01": "enc-hello-01.opus",
+  "enc-hello-02": "enc-hello-02.opus",
+  "enc-hello-03": "enc-hello-03.opus",
+  "enc-hello-04": "enc-hello-04.opus",
+  "enc-hello-05": "enc-hello-05.opus",
+  "enc-welcome-01": "enc-welcome-01.opus"
+});

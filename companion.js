@@ -17,7 +17,7 @@
   var CH_KEY = 'ce.companion.challenge';
   /* Off until the visitor switches her on from Settings (and is signed in
      with Google). The banner on the home page explains who she is. */
-  var DEFAULTS = { enabled: false, gender: 'girl', style: 'anime', voice: true };
+  var DEFAULTS = { enabled: false, character: 'nour', gender: 'girl', style: 'anime', voice: true };
 
   var STATES = {
     welcome:  { eyes: 'open',   mouth: 'orig',  bubble: 'أهلاً! أنا مساعدك في Consistency English' },
@@ -32,7 +32,7 @@
   var BASE = detectBase();
 
   var el = {};
-  var state = { name: 'welcome', gender: 'girl', eye: 'open', mouth: 'orig' };
+  var state = { name: 'welcome', character: 'nour', gender: 'girl', eye: 'open', mouth: 'orig' };
   var timers = { blink: 0, talk: 0, bubble: 0, intro: 0 };
   var talking = false, mounted = false, preloaded = {};
 
@@ -43,16 +43,20 @@
     return '';
   }
   function asset(g, n) { return BASE + 'assets/' + g + '/' + n + '.webp'; }
+  function nourAsset(n) { return BASE + 'assets/nour/nour-' + n + '.png'; }
   function rand(a, b) { return a + Math.random() * (b - a); }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
 
   function readSettings() {
     var raw = null;
     try { raw = JSON.parse(global.localStorage.getItem(KEY) || 'null'); } catch (e) { raw = null; }
-    var out = { enabled: DEFAULTS.enabled, gender: DEFAULTS.gender, style: DEFAULTS.style, voice: DEFAULTS.voice };
+    var out = { enabled: DEFAULTS.enabled, character: DEFAULTS.character,
+                gender: DEFAULTS.gender, style: DEFAULTS.style, voice: DEFAULTS.voice };
     if (raw && typeof raw === 'object') {
       if (typeof raw.enabled === 'boolean') out.enabled = raw.enabled;
       if (raw.gender === 'girl' || raw.gender === 'boy') out.gender = raw.gender;
+      if (raw.character === 'nour' || raw.character === 'girl' || raw.character === 'boy') out.character = raw.character;
+      if (!raw.character && (raw.gender === 'girl' || raw.gender === 'boy')) out.character = raw.gender;
       if (typeof raw.style === 'string' && raw.style) out.style = raw.style;
       if (typeof raw.voice === 'boolean') out.voice = raw.voice;
     }
@@ -76,6 +80,7 @@
     var root = document.createElement('div');
     root.id = 'ce-companion';
     root.setAttribute('data-gender', state.gender);
+    root.setAttribute('data-character', state.character);
     root.setAttribute('aria-hidden', 'true');
     root.innerHTML =
       '<div class="ce-card" id="ce-card" data-open="0" role="dialog" aria-label="تحدي اليوم">' +
@@ -101,6 +106,14 @@
         '</div>' +
       '</div>' +
       '<button type="button" class="ce-chip" id="ce-chip">تحدي اليوم</button>' +
+      '<button type="button" class="ce-audio" id="ce-audio" aria-label="الصوت" aria-pressed="true" data-on="1">' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+          '<path class="ce-audio-wave" d="M4 9h3l4-3v12l-4-3H4z"/>' +
+          '<path class="ce-audio-arc" d="M15.5 8.5a5 5 0 0 1 0 7"/>' +
+          '<path class="ce-audio-arc2" d="M18 6a8.5 8.5 0 0 1 0 12"/>' +
+          '<path class="ce-audio-slash" d="M15.9 9.6l4.2 4.8M20.1 9.6l-4.2 4.8"/>' +
+        '</svg>' +
+      '</button>' +
       '<div class="ce-bubble" id="ce-bubble"></div>' +
       '<div class="ce-dots" aria-hidden="true"><i></i><i></i><i></i></div>' +
       '<div class="ce-zzz" aria-hidden="true">z z z</div>' +
@@ -111,6 +124,14 @@
           '<img class="ce-mouth" alt="">' +
         '</div></div></div>' +
         '<div class="ce-sparkles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>' +
+        '<div class="ce-nour" id="ce-nour" data-mode="live">' +
+          '<canvas class="ce-nour-sparks" aria-hidden="true"></canvas>' +
+          '<div class="ce-nour-drift"><div class="ce-nour-rot">' +
+            '<img class="ce-nour-still" alt="" src="' + nourAsset('poster') + '">' +
+            '<span class="ce-nour-glow ce-glow-belly" aria-hidden="true"></span>' +
+            '<span class="ce-nour-glow ce-glow-orb" aria-hidden="true"></span>' +
+          '</div></div>' +
+        '</div>' +
         '<div class="ce-3d"></div>' +
       '</div>';
 
@@ -135,6 +156,10 @@
     el.dots = root.querySelector('.ce-dots');
     el.zzz = root.querySelector('.ce-zzz');
     el.sparkles = root.querySelector('.ce-sparkles');
+    el.nour = root.querySelector('#ce-nour');
+    el.nourStill = root.querySelector('.ce-nour-still');
+    el.sparks = root.querySelector('.ce-nour-sparks');
+    el.audioBtn = root.querySelector('#ce-audio');
     el.stage.setAttribute('role', 'button');
     el.stage.setAttribute('tabindex', '0');
     el.stage.setAttribute('aria-label', 'المساعد — افتح تحدي اليوم');
@@ -150,13 +175,209 @@
     });
     root.querySelector('#ce-close').addEventListener('click', function () { closeCard(); });
     el.chip.addEventListener('click', function () { openCard(); });
+    if (el.audioBtn) {
+      el.audioBtn.addEventListener('click', function () {
+        var on = readSettings().voice !== false;
+        writeSettings({ voice: !on });
+        paintAudioBtn();
+        if (on) { try { if (audioEl) audioEl.pause(); } catch (e) {} }
+      });
+      paintAudioBtn();
+    }
+  }
+
+  function paintAudioBtn() {
+    if (!mounted || !el.audioBtn) return;
+    var on = readSettings().voice !== false;
+    el.audioBtn.setAttribute('data-on', on ? '1' : '0');
+    el.audioBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    el.audioBtn.setAttribute('aria-label', on ? 'إيقاف الصوت' : 'تشغيل الصوت');
   }
 
   function paint() {
     if (!mounted) return;
+    paintAudioBtn();
+    if (state.character === 'nour') { setupNour(); return; }
     el.body.src = asset(state.gender, 'body');
     el.eyes.src = asset(state.gender, 'eyes_' + state.eye);
     el.mouth.src = asset(state.gender, 'mouth_' + state.mouth);
+  }
+
+
+  /* ======================================================================
+     نور — طبقات حية: الصورة بتطفو بـCSS والشرر بيتساقط على canvas وراها.
+     مفيش فيديو، فمفيش لوب ظاهر ولا وقفة. ولو «تقليل الحركة» مفعّل: صورة ثابتة.
+     ====================================================================== */
+  var nourWired = false, nourIO = null, nourMq = null, sparks = null;
+
+  function nourReduced() {
+    return !!(global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+  function nourStill() {
+    if (el.nour) el.nour.setAttribute('data-mode', 'still');
+    if (sparks) sparks.pause();
+  }
+  function nourPlay() {
+    if (!el.nour) return;
+    if (nourReduced() || document.hidden) { nourStill(); return; }
+    el.nour.setAttribute('data-mode', 'live');
+    if (sparks) sparks.start();
+  }
+
+  function setupSparks() {
+    var cv = el.sparks;
+    if (!cv || !cv.getContext) return null;
+    var ctx = cv.getContext('2d');
+    var dpr = Math.min(global.devicePixelRatio || 1, 2);
+    var W = 0, H = 0, raf = 0, last = 0, running = false, parts = [];
+
+    function size() {
+      var r = cv.getBoundingClientRect();
+      W = Math.max(1, Math.round(r.width || 92));
+      H = Math.max(1, Math.round(r.height || 92));
+      cv.width = Math.round(W * dpr);
+      cv.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    function seed() {
+      parts = [];
+      var n = W < 120 ? 12 : 18, i;
+      for (i = 0; i < n; i++) {
+        parts.push({ x: Math.random(), y: Math.random(), r: rand(0.6, 1.7),
+          vy: rand(0.018, 0.050), sway: rand(0.25, 0.9), ph: rand(0, Math.PI * 2),
+          amp: rand(0.004, 0.017), a: rand(0.42, 0.95) });
+      }
+    }
+    function frame(t) {
+      if (!running) return;
+      var dt = last ? Math.min((t - last) / 1000, 0.05) : 0.016;
+      last = t;
+      ctx.clearRect(0, 0, W, H);
+      ctx.globalCompositeOperation = 'lighter';
+      for (var i = 0; i < parts.length; i++) {
+        var p = parts[i];
+        p.y += p.vy * dt;
+        p.ph += p.sway * Math.PI * 2 * dt;
+        if (p.y > 1.06) { p.y = -0.06; p.x = Math.random(); p.r = rand(0.6, 1.7); p.vy = rand(0.018, 0.050); }
+        var px = (p.x + Math.sin(p.ph) * p.amp) * W;
+        var py = p.y * H;
+        var fade = Math.min(1, p.y / 0.16) * Math.min(1, (1.04 - p.y) / 0.20);
+        if (fade <= 0) continue;
+        var rad = Math.max(p.r * (W / 92) * 2.4, 0.7);
+        var g = ctx.createRadialGradient(px, py, 0, px, py, rad);
+        g.addColorStop(0, 'rgba(255,226,150,' + (p.a * fade).toFixed(3) + ')');
+        g.addColorStop(0.45, 'rgba(255,196,92,' + (p.a * fade * 0.45).toFixed(3) + ')');
+        g.addColorStop(1, 'rgba(255,180,60,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(px, py, rad, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalCompositeOperation = 'source-over';
+      raf = global.requestAnimationFrame(frame);
+    }
+    function start() {
+      if (running) return;
+      if (!W || !H) size();
+      if (!parts.length) seed();
+      running = true; last = 0;
+      raf = global.requestAnimationFrame(frame);
+    }
+    function pause() {
+      running = false;
+      if (raf) global.cancelAnimationFrame(raf);
+      raf = 0;
+      if (ctx) ctx.clearRect(0, 0, W, H);
+    }
+    size(); seed();
+    if (global.ResizeObserver) { try { new global.ResizeObserver(function () { size(); }).observe(cv); } catch (e) {} }
+    else { global.addEventListener('resize', function () { size(); }); }
+    return { start: start, pause: pause };
+  }
+
+  function setupNour() {
+    if (!el.nour) return;
+    if (!sparks) sparks = setupSparks();
+    if (!nourWired) {
+      nourWired = true;
+      if (global.matchMedia) {
+        nourMq = global.matchMedia('(prefers-reduced-motion: reduce)');
+        var onMq = function () { if (nourReduced()) nourStill(); else nourPlay(); };
+        if (nourMq.addEventListener) nourMq.addEventListener('change', onMq);
+        else if (nourMq.addListener) nourMq.addListener(onMq);
+      }
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) nourStill(); else nourPlay();
+      });
+    }
+    if (!nourIO && 'IntersectionObserver' in global) {
+      nourIO = new global.IntersectionObserver(function (rows) {
+        for (var i = 0; i < rows.length; i++) {
+          if (rows[i].isIntersecting && rows[i].intersectionRatio > 0) nourPlay();
+          else nourStill();
+        }
+      }, { threshold: [0, 0.05] });
+      nourIO.observe(el.root);
+    }
+    nourPlay();
+  }
+
+  /* ======================================================================
+     صوت نور: الربط بالنص نفسه مش بالرقم، عشان مستحيل يتشغّل مقطع غلط.
+     ملف ناقص أو صوت مقفول أو لسه مفيش تفاعل = النص بس، من غير أي صوت بديل.
+     ====================================================================== */
+  var lastAudioStatus = '';
+
+  function playEncFile(id) {
+    var m = global.CE_AUDIO, f = m && m[id];
+    if (!f) return 'missing';
+    var url = AUDIO_BASE + f;
+    if (audioDead[url]) return 'missing';
+    try {
+      if (audioEl) { try { audioEl.pause(); } catch (e0) {} }
+      var a = audioCache[url];
+      if (!a) {
+        a = new global.Audio(url);
+        a.preload = 'auto';
+        a.onerror = function () { audioDead[url] = true; };
+        audioCache[url] = a;
+      }
+      audioEl = a;
+      try { a.currentTime = 0; } catch (e1) {}
+      var pr = a.play();
+      if (pr && pr.catch) pr.catch(function () { audioDead[url] = true; });
+      return 'played';
+    } catch (e) { return 'missing'; }
+  }
+
+  function playEncouragement(text) {
+    var map = global.CE_VOICE_TEXT || {}, id = '', k;
+    for (k in map) { if (map[k] === text) { id = k; break; } }
+    if (!id) { lastAudioStatus = 'no-clip'; return; }
+    if (!voiceOn()) { lastAudioStatus = id + ' :: muted'; return; }
+    if (!audioUnlocked) { lastAudioStatus = id + ' :: blocked'; return; }
+    lastAudioStatus = id + ' :: ' + playEncFile(id);
+  }
+
+  function encourage(stateName, opts) {
+    opts = opts || {};
+    if (!mounted) return '';
+    var api = global.CEEncouragement;
+    var p = api && api.pickLine ? api.pickLine(stateName, opts.n) : null;
+    var text = p ? p.text : '';
+    if (!text) return '';
+    eng.lastSpoke = Date.now();
+    playEncouragement(text);
+    showBubble(text, opts.ms || 4200);
+    return text;
+  }
+
+  function welcome() {
+    if (!mounted) return '';
+    var map = global.CE_VOICE_TEXT || {};
+    var text = map['enc-welcome-01'] || '';
+    if (!text) return '';
+    playEncouragement(text);
+    showBubble(text, 4600);
+    return text;
   }
 
   function preload() {
@@ -977,7 +1198,7 @@
     timers.intro = setTimeout(function () {
       if (!mounted || ch.open) return;
       wave();
-      say('hello', { ms: 5200 });
+      if (state.character === 'nour') welcome(); else say('hello', { ms: 5200 });
     }, 1200);
 
     setTimeout(function () { maybeUpgrade3D(); }, 1200);
@@ -1063,6 +1284,12 @@
     mount: mount,
     unmount: unmount,
     setState: setState,
+    encourage: encourage,
+    welcome: welcome,
+    audioState: function () {
+      return { unlocked: audioUnlocked, last: lastAudioStatus, dead: Object.keys(audioDead),
+               voice: readSettings().voice !== false, character: state.character };
+    },
     say: say,
     think: think,
     hookThink: hookThink,
