@@ -1,7 +1,7 @@
 /* صفحة المتجر — كروت، معاينة للثيمات، وشريط كسب العملات. */
 body { margin: 0; }
 
-.shop-top {
+.shop-head {
   display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
   padding: 14px 20px; border-bottom: 1px solid var(--border);
   background: var(--surface); position: sticky; top: 0; z-index: 5;
@@ -9,7 +9,7 @@ body { margin: 0; }
 .shop-back { color: var(--text-muted); text-decoration: none; font-size: 13px; font-weight: 700; }
 .shop-back:hover { color: var(--primary); }
 .shop-title { margin: 0; font-size: 20px; font-weight: 900; color: var(--text); }
-.shop-top-right { margin-inline-start: auto; display: flex; align-items: center; gap: 10px; }
+.shop-head-right { margin-inline-start: auto; display: flex; align-items: center; gap: 10px; }
 .shop-lang {
   border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--text);
   border-radius: 9px; padding: 6px 10px; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer;
