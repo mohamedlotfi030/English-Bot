@@ -1450,6 +1450,7 @@ html[dir="rtl"] .hv2-line{
    Google renders and centre it. */
 @media (max-width: 640px){
   .hv2-google{ direction: ltr; justify-content: center; }
-  .hv2-google iframe{ width: 240px !important; height: 44px !important; margin: 0 !important; }
-  .hv2-google > div{ width: 240px !important; margin: 0 auto !important; }
+  .hv2-google{ min-height: 46px; }
+  .hv2-google iframe{ width: 320px !important; max-width: 100% !important; height: 46px !important; margin: 0 !important; }
+  .hv2-google > div{ width: 320px !important; max-width: 100% !important; margin: 0 auto !important; }
 }
