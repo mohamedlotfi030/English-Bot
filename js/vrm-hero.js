@@ -360,6 +360,8 @@ function whenVisible(host, cb) {
 }
 
 async function loadOne(host) {
+  /* .ce-3d بيبقى مخفي وهو فاضي (:empty)، فبنظهره عشان يبقى ليه مقاس */
+  if (!host.clientWidth || !host.clientHeight) { try { host.style.display = 'block'; } catch (e) {} }
   const wanted = host.getAttribute('data-model') ||
     ((document.getElementById('ce-companion') || {}).dataset || {}).character || 'nour';
   const model = pickModel(wanted);
@@ -406,7 +408,7 @@ async function boot() {
   /* الصفحة بتعيد رسم الهيرو أكتر من مرة (بعد تسجيل الدخول مثلًا)،
      فاللي بيبدأ التحميل لازم يشتغل على العناصر الجديدة كمان. */
   const pick = () => {
-    Array.from(document.querySelectorAll('[data-model]')).forEach((host) => {
+    Array.from(document.querySelectorAll('[data-model], .ce-3d')).forEach((host) => {
       const st = host.getAttribute('data-vrm');
       if (st === 'loading' || st === 'ready' || st === 'failed' || st === 'none') return;
       let started = false;
