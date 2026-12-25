@@ -147,9 +147,10 @@
     list.innerHTML = rows.map(function (r, i) {
       var days = Math.round(Number(r.days) || 0);
       var flame = days >= BOARD_DAYS ? '<span class="streak-flag" title="' + esc(L(['مميز', 'Featured'])) + '"></span>' : '';
+      var lvChip = r.level ? '<span class="streak-lvl" dir="ltr">' + esc(r.level) + '</span>' : '';
       return '<li class="streak-row' + (r.me ? ' is-me' : '') + '">' +
         '<span class="streak-rank">' + num(i + 1) + '</span>' +
-        '<span class="streak-name">' + esc(r.name || '') + '</span>' + flame +
+        '<span class="streak-name">' + esc(r.name || '') + '</span>' + lvChip + flame +
         '<span class="streak-days" dir="ltr">' + num(days) + '</span>' +
         '</li>';
     }).join('');

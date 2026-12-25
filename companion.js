@@ -1540,6 +1540,30 @@
       try { global.location.href = BASE + 'shop.html'; } catch (e) { openWallet(); }
     });
     right.insertBefore(box, right.firstChild);
+
+    /* شارة المستوى جنب عدّاد العملات: مستوى الحساب من الاختبار */
+    try {
+      var lv = '';
+      if (typeof AccountLevel !== 'undefined' && AccountLevel && AccountLevel.local) {
+        var a = AccountLevel.local();
+        lv = (a && a.level) || '';
+      }
+      if (!lv) {
+        var dev = (typeof getLevelResult === 'function') ? getLevelResult() : null;
+        lv = (dev && dev.level) || '';
+      }
+      if (lv && !document.getElementById('ce-level-top')) {
+        var chip = document.createElement('a');
+        chip.id = 'ce-level-top';
+        chip.className = 'ce-level-top';
+        chip.href = BASE + 'level-exam.html?level=' + encodeURIComponent(lv);
+        chip.setAttribute('dir', 'ltr');
+        chip.textContent = String(lv).toUpperCase();
+        chip.title = tr('مستواك');
+        right.insertBefore(chip, box);
+      }
+    } catch (e) { /* مش مسجل دخول */ }
+
     paintCoins();
   }
 

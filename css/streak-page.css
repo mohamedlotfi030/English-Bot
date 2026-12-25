@@ -148,3 +148,10 @@ body { margin: 0 !important; min-height: 100vh; }
   .streak-hero { flex-direction: column; text-align: center; }
   .streak-flame { width: 84px; height: 112px; }
 }
+
+/* مستوى الحساب جنب الاسم في لوحة الستريك */
+.streak-lvl{
+  font-size: 11px; font-weight: 700; color: #9FB3C6;
+  border: 1px solid rgba(159,179,198,.35); border-radius: 999px;
+  padding: 1px 7px; margin-inline-start: 6px;
+}
