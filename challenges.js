@@ -56,7 +56,7 @@ window.CE_CHALLENGES = [
 
   { lv:'A2', bad:'He don’t have any brothers.',
     good:["He doesn't have any brothers."],
-    tip:'he ← doesn’t.' },
+    tip:'مع he بنقول doesn’t، مش don’t.' },
 
   { lv:'A2', bad:'This book is more interesting that the other one.',
     good:['This book is more interesting than the other one.'],
@@ -85,7 +85,7 @@ window.CE_CHALLENGES = [
 
   { lv:'B1', bad:'I look forward to hear from you.',
     good:['I look forward to hearing from you.'],
-    tip:'look forward to + ing.' },
+    tip:'بعد look forward to الفعل بيبقى + ing: hearing.' },
 
   { lv:'B1', bad:'The film was so boring that I felt asleep.',
     good:['The film was so boring that I fell asleep.'],
@@ -113,7 +113,7 @@ window.CE_CHALLENGES = [
 
   { lv:'B1', bad:'He denied to steal the money.',
     good:['He denied stealing the money.'],
-    tip:'deny + ing.' },
+    tip:'بعد deny الفعل بيبقى + ing: stealing.' },
 
   { lv:'B1', bad:'I am boring in this class.',
     good:['I am bored in this class.'],
@@ -162,7 +162,7 @@ window.CE_CHALLENGES = [
 
   { lv:'B2', bad:'He is capable to run the team.',
     good:['He is capable of running the team.'],
-    tip:'capable of + ing.' },
+    tip:'capable of + الفعل + ing: of running.' },
 
   { lv:'B2', bad:'No sooner I had left than the phone rang.',
     good:['No sooner had I left than the phone rang.'],
