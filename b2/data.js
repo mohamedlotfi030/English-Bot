@@ -478,7 +478,7 @@ const BOOK = {
     {
      "prompt": "Write how long you have done your job.",
      "ar": "اكتب بقالك قد إيه في شغلك.",
-     "model": "I have worked at Fekrah since last year."
+     "model": "I have worked at a marketing agency since last year."
     },
     {
      "prompt": "Write a question with ever.",
@@ -914,7 +914,7 @@ const BOOK = {
     {
      "prompt": "Write how long you have been doing something.",
      "ar": "اكتب بقالك قد إيه بتعمل حاجة.",
-     "model": "I have been working at Fekrah for eight months."
+     "model": "I have been working at a marketing agency for eight months."
     },
     {
      "prompt": "Write a sentence with a result you can see now.",
