@@ -20,6 +20,7 @@
   var index = 0;
   var coins = 0;
   var busy = false;
+  var rewardDone = false;   /* المكافأة بتتطلب مرة واحدة لكل محاولة ناجحة */
 
   function en() { try { return I18N.get() !== 'ar'; } catch (e) { return false; } }
   function L(a, b) { return en() ? b : a; }
@@ -266,6 +267,8 @@
     renderHead();
 
     if (!passed) return;
+    if (rewardDone) return;
+    rewardDone = true;
     var local = (passMap()[accountKey()] || {})[unitId] || {};
     call({ action: 'lessonReward', lessonId: unitId, kind: 'test', score: score, total: questions.length }).then(function (d) {
       var out = el('ltReward');
@@ -292,6 +295,7 @@
     questions = build(unit, attempt);
     answers = [];
     index = 0;
+    rewardDone = false;
     renderCard();
   }
 
