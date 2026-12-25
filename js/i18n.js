@@ -443,7 +443,9 @@ const I18N = (() => {
 
             "nav.placement": "Level test",
             "page.placement.title": "English level test",
-            "page.placement.sub": "Four sections: vocabulary, grammar, reading and listening. About 47 minutes.",
+            "page.placement.sub": "Two papers: the full test (74 questions, about 47 minutes) and the short test (35 questions, about 15 minutes).",
+            "exam.header.full": "Full test: 30 vocabulary, 20 grammar, 12 reading and 12 listening. About 47 minutes.",
+            "exam.header.short": "Short test: 15 vocabulary, 10 grammar, 6 reading and 4 listening. About 15 minutes.",
             "placement.desc": "74 questions in four sections. At the end you get your CEFR level, a section breakdown and what to work on next.",
             "placement.fact.count": "{n} questions",
             "placement.fact.time": "{n} minutes",
@@ -649,6 +651,20 @@ const I18N = (() => {
             "settings.data": "Saved data",
             "settings.data_hint": "History, favorites, phrases, the day streak and cached definitions.",
             "settings.clear": "Clear everything",
+            "settings.ce_title": "The helper",
+            "settings.ce_sub": "A small helper inside the site. It explains, encourages, and moves while it talks.",
+            "settings.ce_enabled": "Helper on",
+            "settings.ce_voice": "Helper voice",
+            "settings.ce_look": "Helper look",
+            "settings.ce_girl": "Girl",
+            "settings.ce_boy": "Boy",
+            "exam.full.title": "The full test",
+            "exam.short.title": "The short test",
+            "exam.card.count": "Questions: {n} · about {m} minutes",
+            "exam.full.why": "This is the one that sets your level. <b>The report and the plan are built from it.</b>",
+            "exam.short.why": "A first idea only. <b>It does not set your level.</b> Take the full test when you have the time and the focus for it.",
+            "exam.short.start": "Start the short test",
+            "exam.short.preliminary": "This is a preliminary level from the 35-question test. Take the full test to settle it.",
             "settings.about": "About",
             "settings.about_text": "Grammar: AI check (Cloudflare Workers AI) with LanguageTool as the fallback. Dictionary and IPA: Open Dictionary API (Wiktionary data). Recorded audio: Wikimedia Commons. Arabic meaning: Google Translate, then MyMemory.",
             "settings.version": "Version {version}",
@@ -1186,7 +1202,9 @@ const I18N = (() => {
 
             "nav.placement": "اختبار المستوى",
             "page.placement.title": "اختبار تحديد المستوى",
-            "page.placement.sub": "أربعة أقسام: المفردات، القواعد، القراءة، الاستماع. نحو 47 دقيقة.",
+            "page.placement.sub": "اختبارين: الكامل (74 سؤال، نحو 47 دقيقة) والقصير (35 سؤال، نحو 15 دقيقة).",
+            "exam.header.full": "الاختبار الكامل: 30 مفردات، 20 قواعد، 12 قراءة، 12 استماع. نحو 47 دقيقة.",
+            "exam.header.short": "الاختبار القصير: 15 مفردات، 10 قواعد، 6 قراءة، 4 استماع. نحو 15 دقيقة.",
             "placement.desc": "74 سؤالاً في أربعة أقسام. في النهاية تحصل على مستواك حسب CEFR وتفصيل الأقسام وما تعمل عليه بعد ذلك.",
             "placement.fact.count": "{n} سؤالاً",
             "placement.fact.time": "{n} دقيقة",
@@ -1391,6 +1409,20 @@ const I18N = (() => {
             "settings.data": "البيانات المحفوظة",
             "settings.data_hint": "السجل والمفضلة وعباراتي وسلسلة الأيام والتعريفات المخزّنة.",
             "settings.clear": "امسح كل شيء",
+            "settings.ce_title": "المساعد",
+            "settings.ce_sub": "مساعد صغير بيظهر جوه الموقع، بيشرح ويشجّع وبيتحرك وهو بيتكلم.",
+            "settings.ce_enabled": "تشغيل المساعد",
+            "settings.ce_voice": "صوت المساعد",
+            "settings.ce_look": "شكل المساعد",
+            "settings.ce_girl": "بنت",
+            "settings.ce_boy": "ولد",
+            "exam.full.title": "الاختبار الكامل",
+            "exam.short.title": "الاختبار القصير",
+            "exam.card.count": "عدد الأسئلة: {n} · حوالي {m} دقيقة",
+            "exam.full.why": "ده اللي <b>بيحدد مستواك</b> فعلًا، ونتيجته هي اللي بتبني عليها التقرير والخطة.",
+            "exam.short.why": "فكرة مبدئية بس — <b>مش هو اللي بيحدد مستواك</b>. لازم تعمل الاختبار الكامل لما تكون جاهز وعندك وقت وتركيز.",
+            "exam.short.start": "ابدأ الاختبار القصير",
+            "exam.short.preliminary": "المستوى ده مبدئي من اختبار ٣٥ سؤال. اعمل الاختبار الكامل عشان يتثبت.",
             "settings.about": "عن التطبيق",
             "settings.about_text": "القواعد: فحص بالذكاء الاصطناعي (Cloudflare Workers AI) مع LanguageTool كبديل. القاموس ورموز النطق: Open Dictionary API (بيانات ويكاموس). الصوت المسجّل: ويكيميديا كومنز. المعنى العربي: Google Translate ثم MyMemory.",
             "settings.version": "الإصدار {version}",
@@ -1618,6 +1650,13 @@ const I18N = (() => {
         try {
 
             apply();
+
+            /* الويدجت بيتكلم لغة الصفحة: بعد أي تغيير لغة بنعيد تركيب نصوصه */
+            try {
+                if (typeof window !== "undefined" && window.CECompanion && window.CECompanion.langChanged) {
+                    window.CECompanion.langChanged();
+                }
+            } catch (error) { /* الويدجت مش محمّل على الصفحة دي */ }
 
             if (!options || options.redraw !== false) {
 

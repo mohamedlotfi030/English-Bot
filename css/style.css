@@ -6027,6 +6027,22 @@ body.light .logo .logo-mark--light{ display:block; }
     font-size:20px;
 }
 
+/* الموبايل: الاسم والمستوى سطر، وزرار جوجل تحتهم بعرض الكارت */
+.profile-who h2{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    flex-wrap:wrap;
+}
+
+@media (max-width:640px){
+    .profile-head{flex-wrap:wrap;gap:12px}
+    .profile-who{flex:1 1 calc(100% - 96px);min-width:0}
+    .profile-head > .btn,
+    .profile-head > #profileGoogle{flex:1 1 100%;order:3}
+    .profile-head > #profileGoogle > *{width:100%}
+}
+
 .profile-tabs{
     display:flex;
     flex-wrap:wrap;
@@ -6535,3 +6551,62 @@ body.has-welcome-note{padding-bottom:330px}
 .welcome-note .wn-google{display:flex;align-items:center;min-height:40px}
 .welcome-note .wn-foot{margin:8px 0 0;font-size:11.5px;color:var(--text-muted);opacity:.85}
 @media (max-width:600px){.welcome-note{inset-inline:10px;bottom:10px;width:auto;padding:14px 14px 12px;border-radius:14px}.welcome-note .wn-lead{font-size:13px;line-height:1.7;margin-bottom:8px}.welcome-note .wn-list li{font-size:12.5px;line-height:1.65}.welcome-note .wn-foot{display:none}}
+
+/* ---- المستوى جنب الاسم + خطة الشهر ---- */
+.level-chip.is-preliminary{ outline:2px dashed rgba(240,200,120,.75); outline-offset:2px; }
+.level-preliminary-note{ color:#F0C87A; }
+.level-chip{
+    display:inline-block;
+    margin-inline-start:10px;
+    padding:2px 10px;
+    border-radius:999px;
+    font-size:13px;
+    font-weight:800;
+    letter-spacing:.5px;
+    direction:ltr;
+    color:#06121C;
+    background:linear-gradient(120deg,#5AA9F0,#5FD3A6);
+    vertical-align:middle;
+}
+.plan-week{
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:14px 16px;
+    margin:12px 0;
+    background:var(--surface);
+}
+.plan-week h4{ margin:0 0 4px; font-size:15px; }
+.plan-week ul{ margin:8px 0 0; padding-inline-start:20px; }
+.plan-week li{ margin:4px 0; font-size:14px; line-height:1.7; }
+.plan-week a{ font-weight:700; }
+
+/* ---- اختيار الاختبار: كامل / قصير ---- */
+.exam-choice{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:16px;
+    margin:18px 0 8px;
+}
+.exam-card{
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:18px 18px 16px;
+    background:var(--surface);
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+}
+.exam-card.is-full{ border-color:rgba(95,211,166,.55); }
+.exam-card h4{ margin:0; font-size:17px; }
+.exam-card .btn{ margin-top:auto; }
+.plan-days{ list-style:none; padding:0; margin:10px 0 0; }
+.plan-day{
+    padding:8px 0;
+    border-top:1px dashed var(--border);
+    font-size:13.5px;
+    line-height:1.8;
+}
+.plan-day:first-child{ border-top:0; }
+@media (max-width:760px){
+    .exam-choice{ grid-template-columns:1fr; }
+}

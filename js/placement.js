@@ -50,9 +50,24 @@ const Placement = (() => {
 
     const MODES = {
 
-        full: ["vocabulary", "grammar", "reading", "listening"]
+        full: ["vocabulary", "grammar", "reading", "listening"],
+
+        short: ["vocabulary", "grammar", "reading", "listening"]
 
     };
+
+    /* الورقة القصيرة: ٣٥ سؤال في حوالي ربع ساعة */
+    const SECTIONS_SHORT = [
+
+        { key: "vocabulary", minutes: 4, count: 15 },
+
+        { key: "grammar", minutes: 4, count: 10 },
+
+        { key: "reading", minutes: 4, count: 6 },
+
+        { key: "listening", minutes: 3, count: 4 }
+
+    ];
 
     /* How many items each section draws from each level. Keeping
        the mix fixed is what keeps the level mapping valid from one
@@ -240,6 +255,161 @@ const Placement = (() => {
        Building a paper
     ====================================================== */
 
+    /* عنصر واحد جاهز للعرض، من عنصر في البنك. الاتنين (الكامل والقصير)
+       بيستخدموا نفس البناة، فالسلوك واحد والفرق في عدد الأسئلة بس. */
+    function vocabItem(item) {
+
+        const pairs = item.options.map((text, index) => ({ text, correct: index === item.answer }));
+
+        const mixed = shuffle(pairs);
+
+        return {
+
+            uid: "v:" + item.id,
+
+            id: item.id,
+
+            kind: "vocabulary",
+
+            level: item.level,
+
+            prompt: item.def,
+
+            options: mixed.map(pair => pair.text),
+
+            answer: mixed.findIndex(pair => pair.correct)
+
+        };
+
+    }
+
+    /* الفقرة كاملة زي ما هي، والفراغات اللي مش بتتحسب في الورقة دي بتتحل
+       بكلمتها الصح جوه النص، فالنص يفضل مقروء والورقة تفضل ١٠ فراغات. */
+    function grammarPassage(passage, picks) {
+
+        const wanted = (picks && picks.length ? picks : passage.blanks.map((blank, index) => index))
+            .filter(index => index >= 0 && index < passage.blanks.length);
+
+        const position = {};
+
+        wanted.forEach((blankIndex, order) => { position[blankIndex] = order + 1; });
+
+        let blankIndex = 0;
+
+        const text = passage.text.replace(/\{\{(\d)\}\}/g, (match) => {
+
+            const index = blankIndex;
+
+            blankIndex += 1;
+
+            const blank = passage.blanks[index];
+
+            if (!blank) return match;
+
+            if (position[index]) return "{{" + position[index] + "}}";
+
+            return blank.options[blank.answer];
+
+        });
+
+        const blanks = wanted.map(index => {
+
+            const blank = passage.blanks[index];
+
+            const pairs = blank.options.map((text, i) => ({ text, correct: i === blank.answer }));
+
+            const mixed = shuffle(pairs);
+
+            return { options: mixed.map(pair => pair.text), answer: mixed.findIndex(pair => pair.correct) };
+
+        });
+
+        return {
+
+            uid: "g:" + passage.id,
+
+            id: passage.id,
+
+            kind: "grammar",
+
+            level: passage.level,
+
+            title: passage.title,
+
+            text: text,
+
+            blanks: blanks,
+
+            chosen: blanks.map(() => -1)
+
+        };
+
+    }
+
+    function readingItem(passage, question, index, part) {
+
+        const pairs = question.options.map((text, i) => ({ text, correct: i === question.answer }));
+
+        const mixed = shuffle(pairs);
+
+        return {
+
+            uid: "r:" + passage.id + ":" + index,
+
+            id: passage.id + ":" + index,
+
+            passageId: passage.id,
+
+            kind: "reading",
+
+            level: passage.level,
+
+            passage: { title: passage.title, text: passage.text },
+
+            prompt: question.q,
+
+            options: mixed.map(pair => pair.text),
+
+            answer: mixed.findIndex(pair => pair.correct),
+
+            part: part || 1
+
+        };
+
+    }
+
+    function listeningItem(item) {
+
+        const pairs = item.options.map((text, index) => ({ text, correct: index === item.answer }));
+
+        const mixed = shuffle(pairs);
+
+        return {
+
+            uid: "l:" + item.id,
+
+            id: item.id,
+
+            kind: "listening",
+
+            level: item.level,
+
+            say: item.say || "",
+
+            lines: item.lines || [],
+
+            plays: 2,
+
+            prompt: item.q,
+
+            options: mixed.map(pair => pair.text),
+
+            answer: mixed.findIndex(pair => pair.correct)
+
+        };
+
+    }
+
     function drawVocabulary(source) {
 
         const items = [];
@@ -248,30 +418,7 @@ const Placement = (() => {
 
             pick(byLevel(source.vocabulary, level), MIX.vocabulary[level], "vocabulary")
 
-                .forEach(item => {
-
-                    const pairs = item.options.map((text, index) => ({ text, correct: index === item.answer }));
-
-                    const mixed = shuffle(pairs);
-
-                    items.push({
-
-                        uid: "v:" + item.id,
-
-                        id: item.id,
-
-                        kind: "vocabulary",
-
-                        level: item.level,
-
-                        prompt: item.def,
-
-                        options: mixed.map(pair => pair.text),
-
-                        answer: mixed.findIndex(pair => pair.correct)
-
-                    });
-                });
+                .forEach(item => items.push(vocabItem(item)));
 
         });
 
@@ -287,43 +434,7 @@ const Placement = (() => {
 
             const pool = source.grammar.filter(item => tier.indexOf(item.level) > -1);
 
-            pick(pool, 1, "grammar").forEach(passage => {
-
-                passages.push({
-
-                    uid: "g:" + passage.id,
-
-                    id: passage.id,
-
-                    kind: "grammar",
-
-                    level: passage.level,
-
-                    title: passage.title,
-
-                    text: passage.text,
-
-                    blanks: passage.blanks.map(blank => {
-
-                        const pairs = blank.options.map((text, index) => ({ text, correct: index === blank.answer }));
-
-                        const mixed = shuffle(pairs);
-
-                        return {
-
-                            options: mixed.map(pair => pair.text),
-
-                            answer: mixed.findIndex(pair => pair.correct)
-
-                        };
-
-                    }),
-
-                    chosen: passage.blanks.map(() => -1)
-
-                });
-
-            });
+            pick(pool, 1, "grammar").forEach(passage => passages.push(grammarPassage(passage)));
 
         });
 
@@ -333,7 +444,7 @@ const Placement = (() => {
 
     function drawReading(source) {
 
-        const passages = [];
+        const items = [];
 
         TIERS.forEach((tier, position) => {
 
@@ -343,43 +454,15 @@ const Placement = (() => {
 
                 const wanted = READING_QUESTIONS[position] || 3;
 
-                shuffle(passage.questions).slice(0, wanted).forEach((question, index) => {
+                shuffle(passage.questions).slice(0, wanted)
 
-                    const pairs = question.options.map((text, i) => ({ text, correct: i === question.answer }));
-
-                    const mixed = shuffle(pairs);
-
-                    passages.push({
-
-                        uid: "r:" + passage.id + ":" + index,
-
-                        id: passage.id + ":" + index,
-
-                        passageId: passage.id,
-
-                        kind: "reading",
-
-                        level: passage.level,
-
-                        passage: { title: passage.title, text: passage.text },
-
-                        prompt: question.q,
-
-                        options: mixed.map(pair => pair.text),
-
-                        answer: mixed.findIndex(pair => pair.correct),
-
-                        part: position + 1
-
-                    });
-
-                });
+                    .forEach((question, index) => items.push(readingItem(passage, question, index, position + 1)));
 
             });
 
         });
 
-        return passages;
+        return items;
 
     }
 
@@ -391,37 +474,7 @@ const Placement = (() => {
 
             pick(byLevel(source.listening, level), MIX.listening[level], "listening")
 
-                .forEach(item => {
-
-                    const pairs = item.options.map((text, index) => ({ text, correct: index === item.answer }));
-
-                    const mixed = shuffle(pairs);
-
-                    items.push({
-
-                        uid: "l:" + item.id,
-
-                        id: item.id,
-
-                        kind: "listening",
-
-                        level: item.level,
-
-                        say: item.say || "",
-
-                        lines: item.lines || [],
-
-                        plays: 2,
-
-                        prompt: item.q,
-
-                        options: mixed.map(pair => pair.text),
-
-                        answer: mixed.findIndex(pair => pair.correct)
-
-                    });
-
-                });
+                .forEach(item => items.push(listeningItem(item)));
 
         });
 
@@ -444,6 +497,78 @@ const Placement = (() => {
             listening: drawListening(source)
 
         };
+
+    }
+
+    /* ======================================================
+       الاختبار القصير: ورقة ثابتة من ٣٥ سؤال من نفس البنك.
+       مختارة بالقاعدة (٣ مفردات من كل مستوى، فراغات من فقرة كل
+       مستوى، أسئلة القراءة والاستماع لكل مستوى)، فإعادة الاختبار
+       بتدي نفس الورقة — وده اللي بيخلي المستوى اللي بيطلع منها
+       قابل للمقارنة.
+    ====================================================== */
+
+    const SHORT = {
+
+        vocabulary: { A1: 3, A2: 3, B1: 3, B2: 3, C1: 3 },
+
+        grammar: { A2: [0, 1], B1: [0, 1], B2: [0, 1, 2], C1: [0, 1, 2] },
+
+        reading: { A2: 2, B1: 2, B2: 1, C1: 1 },
+
+        listening: { A2: 1, B1: 1, B2: 1, C1: 1 }
+
+    };
+
+    function buildShortPaper() {
+
+        const source = bank();
+
+        const paper = { vocabulary: [], grammar: [], reading: [], listening: [] };
+
+        Object.keys(SHORT.vocabulary).forEach(level => {
+
+            byLevel(source.vocabulary, level).slice(0, SHORT.vocabulary[level])
+
+                .forEach(item => paper.vocabulary.push(vocabItem(item)));
+
+        });
+
+        Object.keys(SHORT.grammar).forEach(level => {
+
+            const passage = byLevel(source.grammar, level)[0];
+
+            if (passage) paper.grammar.push(grammarPassage(passage, SHORT.grammar[level]));
+
+        });
+
+        Object.keys(SHORT.reading).forEach((level, position) => {
+
+            const passage = byLevel(source.reading, level)[0];
+
+            if (!passage) return;
+
+            passage.questions.slice(0, SHORT.reading[level])
+
+                .forEach((question, index) => paper.reading.push(readingItem(passage, question, index, position + 1)));
+
+        });
+
+        Object.keys(SHORT.listening).forEach(level => {
+
+            const item = byLevel(source.listening, level)[0];
+
+            if (item) paper.listening.push(listeningItem(item));
+
+        });
+
+        paper.vocabulary = shuffle(paper.vocabulary);
+
+        paper.reading = shuffle(paper.reading);
+
+        paper.listening = shuffle(paper.listening);
+
+        return paper;
 
     }
 
@@ -555,7 +680,57 @@ const Placement = (() => {
 
         const minutes = SECTIONS.reduce((sum, section) => sum + section.minutes, 0);
 
+        /* ورقة الاختبار القصير: أرقامها هي، مش أرقام الكامل */
+        const shortCounts = {
+
+            vocabulary: SECTIONS_SHORT[0].count,
+
+            grammar: SECTIONS_SHORT[1].count,
+
+            reading: SECTIONS_SHORT[2].count,
+
+            listening: SECTIONS_SHORT[3].count
+
+        };
+
+        const shortTotal = shortCounts.vocabulary + shortCounts.grammar + shortCounts.reading + shortCounts.listening;
+
+        const shortMinutes = SECTIONS_SHORT.reduce((sum, section) => sum + section.minutes, 0);
+
         const voice = typeof Speech !== "undefined" && Speech.supportsSpeech();
+
+        setHeader(null);
+
+        /* قايمة الأقسام لكل ورقة بأرقامها هي: الكامل ٤٧ دقيقة، والقصير ١٥ */
+        const planList = (label, c, secs, sum) => `
+
+                <div class="p2-plan-block">
+
+                    <p class="p2-plan-title">${escapeHtml(label)}</p>
+
+                    <ul class="p2-plan">
+
+                        <li><span class="p2-plan-name">1. ${escapeHtml(t("p2.section.vocabulary"))}</span>
+
+                            <span class="p2-plan-detail">${escapeHtml(t("p2.plan.vocabulary", { n: c.vocabulary, m: secs[0] }))}</span></li>
+
+                        <li><span class="p2-plan-name">2. ${escapeHtml(t("p2.section.grammar"))}</span>
+
+                            <span class="p2-plan-detail">${escapeHtml(t("p2.plan.grammar", { n: c.grammar, p: 4, m: secs[1] }))}</span></li>
+
+                        <li><span class="p2-plan-name">3. ${escapeHtml(t("p2.section.reading"))}</span>
+
+                            <span class="p2-plan-detail">${escapeHtml(t("p2.plan.reading", { n: c.reading, p: 4, m: secs[2] }))}</span></li>
+
+                        <li><span class="p2-plan-name">4. ${escapeHtml(t("p2.section.listening"))}</span>
+
+                            <span class="p2-plan-detail">${escapeHtml(t("p2.plan.listening", { n: c.listening, m: secs[3] }))}</span></li>
+
+                    </ul>
+
+                    <p class="hint p2-plan-total">${escapeHtml(t("p2.intro.count", { n: sum.n }))} · ${escapeHtml(t("p2.intro.total", { n: sum.m }))}</p>
+
+                </div>`;
 
         target.innerHTML = `
 
@@ -563,35 +738,9 @@ const Placement = (() => {
 
                 <p class="placement-lead">${escapeHtml(t("p2.intro.lead"))}</p>
 
-                <ul class="p2-plan">
+                ${planList(t("exam.full.title"), counts, SECTIONS.map(x => x.minutes), { n: total, m: minutes })}
 
-                    <li><span class="p2-plan-name">1. ${escapeHtml(t("p2.section.vocabulary"))}</span>
-
-                        <span class="p2-plan-detail">${escapeHtml(t("p2.plan.vocabulary", { n: counts.vocabulary, m: 8 }))}</span></li>
-
-                    <li><span class="p2-plan-name">2. ${escapeHtml(t("p2.section.grammar"))}</span>
-
-                        <span class="p2-plan-detail">${escapeHtml(t("p2.plan.grammar", { n: counts.grammar, p: 4, m: 11 }))}</span></li>
-
-                    <li><span class="p2-plan-name">3. ${escapeHtml(t("p2.section.reading"))}</span>
-
-                        <span class="p2-plan-detail">${escapeHtml(t("p2.plan.reading", { n: counts.reading, p: 4, m: 19 }))}</span></li>
-
-                    <li><span class="p2-plan-name">4. ${escapeHtml(t("p2.section.listening"))}</span>
-
-                        <span class="p2-plan-detail">${escapeHtml(t("p2.plan.listening", { n: counts.listening, m: 9 }))}</span></li>
-
-                </ul>
-
-                <ul class="placement-facts">
-
-                    <li><i class="fa-solid fa-list-check" aria-hidden="true"></i> ${escapeHtml(t("p2.intro.count", { n: total }))}</li>
-
-                    <li><i class="fa-solid fa-clock" aria-hidden="true"></i> ${escapeHtml(t("p2.intro.total", { n: minutes }))}</li>
-
-                    <li><i class="fa-solid fa-wifi" aria-hidden="true"></i> ${escapeHtml(t("placement.fact.offline"))}</li>
-
-                </ul>
+                ${planList(t("exam.short.title"), shortCounts, SECTIONS_SHORT.map(x => x.minutes), { n: shortTotal, m: shortMinutes })}
 
                 <p class="hint">${escapeHtml(t("p2.intro.rules"))}</p>
 
@@ -599,11 +748,27 @@ const Placement = (() => {
 
                 ${voice ? "" : `<p class="p2-warn"><i class="fa-solid fa-volume-xmark" aria-hidden="true"></i> ${escapeHtml(t("p2.intro.novoice"))}</p>`}
 
-                <button class="btn btn-primary" id="placementStart">
+                <div class="exam-choice" dir="rtl" lang="ar">
 
-                    <i class="fa-solid fa-play" aria-hidden="true"></i> ${escapeHtml(t("placement.start"))}
+                    <div class="exam-card is-full">
+                        <h4>${escapeHtml(t("exam.full.title"))}</h4>
+                        <p class="hint">${escapeHtml(t("exam.card.count", { n: total, m: minutes }))}</p>
+                        <p class="hint">${t("exam.full.why")}</p>
+                        <button class="btn btn-primary" id="placementStart" type="button">
+                            <i class="fa-solid fa-play" aria-hidden="true"></i> ${escapeHtml(t("placement.start"))}
+                        </button>
+                    </div>
 
-                </button>
+                    <div class="exam-card is-short">
+                        <h4>${escapeHtml(t("exam.short.title"))}</h4>
+                        <p class="hint">${escapeHtml(t("exam.card.count", { n: 35, m: 15 }))}</p>
+                        <p class="hint">${t("exam.short.why")}</p>
+                        <button class="btn btn-secondary" id="placementShort" type="button">
+                            <i class="fa-solid fa-play" aria-hidden="true"></i> ${escapeHtml(t("exam.short.start"))}
+                        </button>
+                    </div>
+
+                </div>
 
                 <p class="hint p2-bank-note">${escapeHtml(t("p2.intro.bank", {
 
@@ -625,19 +790,49 @@ const Placement = (() => {
 
         if (start) start.addEventListener("click", () => begin("full"));
 
+        const short = document.getElementById("placementShort");
+
+        if (short) short.addEventListener("click", () => begin("short"));
+
+        /* نور بتقف في الحرف هنا: الشاشة دي قرار وقراية، مش مكان للطفو. */
+        if (typeof CECompanion !== "undefined" && CECompanion.park) CECompanion.park(true);
+
+    }
+
+    /* عنوان الصفحة بيتبع الورقة اللي شغالة: الكامل ٤٧ دقيقة،
+       والقصير ١٥ دقيقة وأرقامه هو. */
+    function setHeader(mode) {
+
+        const line = mode === "short" ? t("exam.header.short")
+            : (mode === "full" ? t("exam.header.full") : t("page.placement.sub"));
+
+        ["pageSubtitle", "placementSub"].forEach(id => {
+
+            const node = document.getElementById(id);
+
+            if (node) node.textContent = line;
+
+        });
+
     }
 
     function begin(mode) {
 
-        const paper = buildPaper();
+        const short = mode === "short";
 
-        const keys = MODES[mode] || MODES.core;
+        setHeader(short ? "short" : "full");
+
+        const paper = short ? buildShortPaper() : buildPaper();
+
+        const keys = MODES[mode] || MODES.full;
+
+        const spec = short ? SECTIONS_SHORT : SECTIONS;
 
         state = {
 
-            mode: mode || "core",
+            mode: mode || "full",
 
-            sections: SECTIONS.filter(config => keys.indexOf(config.key) > -1).map(config => ({
+            sections: spec.filter(config => keys.indexOf(config.key) > -1).map(config => ({
 
                 key: config.key,
 
@@ -671,6 +866,8 @@ const Placement = (() => {
         // the shell out of the way, and leaving the page noticed.
         // begin() runs inside the click on the start button, so the
         // full-screen request still counts as a user gesture.
+        if (typeof CECompanion !== "undefined" && CECompanion.park) CECompanion.park(true);
+
         if (typeof PlacementFocus !== "undefined") {
 
             PlacementFocus.start({ onCancel: cancelAttempt });
@@ -1732,7 +1929,7 @@ const Placement = (() => {
 
             : LEVELS[Math.min(candidate === null ? 0 : LEVELS.indexOf(candidate), LEVELS.indexOf(cap))];
 
-        return { sections, bands, total, right, percent, level, cap, candidate };
+        return { sections, bands, total, right, percent, level, cap, candidate, mode: state ? state.mode : "full" };
 
     }
 
@@ -1741,6 +1938,8 @@ const Placement = (() => {
         if (!state || state.done || state.cancelled) return;
 
         state.done = true;
+
+        setHeader(null);
 
         stopTimer();
 
@@ -1764,6 +1963,9 @@ const Placement = (() => {
         // The level is saved for the rest of the app: the daily five
         // words come from this level and the one above it.
         if (typeof saveLevelResult === "function") saveLevelResult(score.level);
+
+        /* التقرير والخطة بيتبنوا على نتيجة كل مهارة، مش على المستوى بس */
+        if (window.LevelReport) LevelReport.save(score);
 
         // The level belongs to the Google account, so the quiz and the
         // daily words follow the learner onto another device.
@@ -1884,6 +2086,8 @@ const Placement = (() => {
             <div class="placement-result p2-result">
 
                 <p class="p2-eyebrow">${escapeHtml(t("p2.result.title"))}</p>
+
+                ${score.mode === "short" ? `<p class="p2-preliminary"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> ${escapeHtml(t("exam.short.preliminary"))}</p>` : ""}
 
                 ${below ? `
 

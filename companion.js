@@ -126,6 +126,15 @@
           '</span>' +
         '</div>' +
       '</div>' +
+      '<div class="ce-wallet" id="ce-wallet" data-open="0" role="dialog" aria-label="عملاتك">' +
+        '<div class="ce-card-head">' +
+          '<span class="ce-card-title" id="ce-wallet-title">عملاتك</span>' +
+          '<button type="button" class="ce-wallet-x" id="ce-wallet-x" aria-label="إغلاق">إغلاق</button>' +
+        '</div>' +
+        '<p class="ce-wallet-balance"><b id="ce-wallet-n">0</b> <span id="ce-wallet-unit">عملة</span></p>' +
+        '<p class="ce-wallet-note" id="ce-wallet-note"></p>' +
+        '<ul class="ce-wallet-list" id="ce-wallet-list"></ul>' +
+      '</div>' +
       '<button type="button" class="ce-chip" id="ce-chip">تحدي اليوم</button>' +
       '<button type="button" class="ce-audio" id="ce-audio" aria-label="الصوت" aria-pressed="true" data-on="1">' +
         '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
@@ -178,6 +187,13 @@
     el.timerFill = root.querySelector('#ce-timerfill');
     el.lv = root.querySelector('#ce-lv');
     el.title = root.querySelector('#ce-title');
+    el.wallet = root.querySelector('#ce-wallet');
+    el.walletTitle = root.querySelector('#ce-wallet-title');
+    el.walletN = root.querySelector('#ce-wallet-n');
+    el.walletUnit = root.querySelector('#ce-wallet-unit');
+    el.walletNote = root.querySelector('#ce-wallet-note');
+    el.walletList = root.querySelector('#ce-wallet-list');
+    el.walletX = root.querySelector('#ce-wallet-x');
     el.next = root.querySelector('#ce-next');
     el.feedback = root.querySelector('#ce-feedback');
     el.streak = root.querySelector('#ce-streak');
@@ -191,7 +207,7 @@
     el.audioBtn = root.querySelector('#ce-audio');
     el.stage.setAttribute('role', 'button');
     el.stage.setAttribute('tabindex', '0');
-    el.stage.setAttribute('aria-label', 'المساعد — افتح تحدي اليوم');
+    el.stage.setAttribute('aria-label', tr('المساعد — افتح تحدي اليوم'));
     el.stage.addEventListener('click', function () { openCard(); });
     el.stage.addEventListener('keydown', function (e) {
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCard(); }
@@ -221,7 +237,7 @@
     var on = readSettings().voice !== false;
     el.audioBtn.setAttribute('data-on', on ? '1' : '0');
     el.audioBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
-    el.audioBtn.setAttribute('aria-label', on ? 'إيقاف الصوت' : 'تشغيل الصوت');
+    el.audioBtn.setAttribute('aria-label', on ? tr('إيقاف الصوت') : tr('تشغيل الصوت'));
   }
 
   function paint() {
@@ -402,10 +418,20 @@
 
   function welcome() {
     if (!mounted) return '';
-    var map = global.CE_VOICE_TEXT || {};
-    var text = map['enc-welcome-01'] || '';
+    /* على شاشات القراية (تقرير/اختبار) هي مسنودة في الحرف: بتحيّي بحركة
+       بس من غير بالونة كلام تغطي سطر من النص. */
+    if (roam.parked) { wave(); return ''; }
+    /* عربي: سطر التسجيل اللي ليه صوت. إنجليزي: سطر من بنك الرسايل الإنجليزي
+       (مفيش تسجيل إنجليزي، فالنص بس). */
+    var text = '';
+    if (isEN()) {
+      text = resolveLine('hello') || '';
+    } else {
+      var map = global.CE_VOICE_TEXT || {};
+      text = map['enc-welcome-01'] || '';
+      if (text) playEncouragement(text);
+    }
     if (!text) return '';
-    playEncouragement(text);
     showBubble(text, 4600);
     return text;
   }
@@ -464,6 +490,8 @@
   }
 
   function showBubble(text, ms) {
+    /* على شاشات القراية (تقرير/اختبار) مفيش بالونة كلام فوق النص */
+    if (roam.parked) return;
     if (!mounted) return;
     clearTimeout(timers.bubble);
     if (!text) { el.bubble.textContent = ''; el.bubble.removeAttribute('data-show'); return; }
@@ -515,7 +543,7 @@
   /* ------------------------------------------------------------------ roam
      نور مش قاعدة في الركن: بتطفو في مساحة واسعة تحت الصفحة، بعيدة عن
      السايدبار وعن أزرار الهيدر، وبتفضل صغيرة. البطاقة بتفتح مكانها بس. */
-  var roam = { timer: 0, hold: false, placed: false };
+  var roam = { timer: 0, hold: false, placed: false, parked: false, parkX: 56, parkY: 0 };
 
   function roamBounds() {
 
@@ -557,6 +585,7 @@
   function roamStep() {
     clearTimeout(roam.timer);
     if (!mounted || !el.root) return;
+    if (roam.parked) { roamPlace(roam.parkX, roam.parkY); return; }
     if (reduced() || document.hidden || ch.open || roam.hold || anim.asleep) {
       roam.timer = setTimeout(roamStep, 2500);
       return;
@@ -570,6 +599,7 @@
 
   function roamStart() {
     clearTimeout(roam.timer);
+    if (roam.parked) { roam.placed = true; roamPlace(roam.parkX, roam.parkY); return; }
     if (reduced()) { roamPlace(-40, -60); return; }
     if (!roam.placed) {
       roam.placed = true;
@@ -582,6 +612,25 @@
 
   function roamStop() {
     clearTimeout(roam.timer);
+  }
+
+  /* شاشات القراية (اختيار الاختبار، الاختبار، التقرير) بنسندها في الحرف
+     اليمين تحت بدل ما تلف فوق الكلام وتغطي الأسئلة أو نتيجة التقرير. */
+  function park(on, x, y) {
+    roam.parked = !!on;
+    if (typeof x === 'number') roam.parkX = x;
+    if (typeof y === 'number') roam.parkY = y;
+    if (!el.root) return;          /* لسه ما اتركّبتش: العلم بيتحفظ وتطبقه وقت التركيب */
+    if (on) {
+      roam.hold = true;
+      roamStop();
+      roamPlace(roam.parkX, roam.parkY);
+      /* بالونة كانت مفتوحة قبل ما نسند: تتشال عشان ما تغطيش النص */
+      try { if (el.bubble) el.bubble.removeAttribute('data-show'); } catch (e) {}
+    } else {
+      roam.hold = false;
+      roamStep();
+    }
   }
   function mood(name, ms) {
     if (!mounted) return;
@@ -677,9 +726,10 @@
     anim.peekTimer = setTimeout(function () {
       if (!mounted) return;
       if (document.hidden || ch.open || anim.asleep || reduced() || busy()) { peekCycle(); return; }
+      if (roam.parked) { peekCycle(); return; }
       peekIn();
       lookAround();
-      showBubble(resolveLine('idle') || 'عايز تحدي؟ دوس عليّا', 5200);
+      showBubble(resolveLine('idle') || tr('عايز تحدي؟ دوس عليّا'), 5200);
       setTimeout(peekCycle, 9000);
     }, rand(40000, 75000));
   }
@@ -934,18 +984,124 @@
     w.earned = w.earned + COIN_RULES.placement;
     writeWallet(w);
     paintCoins();
-    showBubble('١٠٠ عملة على اختبار المستوى، مبروك.', 5200);
-    if (el.points) el.points.textContent = '+١٠٠ عملة';
+    showBubble(tr('١٠٠ عملة على اختبار المستوى، مبروك.'), 5200);
+    if (el.points) el.points.textContent = tr('+١٠٠ عملة');
     /* السيرفر بيدفع الـ١٠٠ مرة واحدة للحساب، وردّه هو الرصيد النهائي */
     if (credential()) walletRequest({ action: "wallet", reason: "placement" });
     return { ok: true, coins: w.coins, added: COIN_RULES.placement };
   }
 
   function paintCoins() {
-    var n = arDigits(readWallet().coins);
-    if (mounted && el.coins) el.coins.textContent = 'عملات: ' + n;
+    var n = num(readWallet().coins);
+    if (mounted && el.coins) el.coins.textContent = tr('عملات: ') + n;
     var top = document.getElementById('ce-coins-top-n');
     if (top) top.textContent = n;
+  }
+
+  /* ------------------------------------------------------------------ panel
+     لوحة العملات: الرصيد، وكشف صغير (كام، وليه، وإمتى) من سجل السيرفر.
+     لو الزائر مش داخل: الرصيد من الكاش، والسجل مش متاح. */
+  var wallet = { open: false, busy: false };
+
+  function escHtml(v) {
+    return String(v === null || v === undefined ? '' : v)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function reasonLabel(reason) {
+    var r = String(reason || '').trim();
+    var map = {
+      placement: ['مكافأة اختبار المستوى', 'Level test bonus'],
+      daily: ['تحدي اليوم', 'Daily challenge'],
+      extra: ['تحدي زيادة', 'Extra challenge'],
+      spend: ['اتصرفت', 'Spent']
+    };
+    if (map[r]) return isEN() ? map[r][1] : map[r][0];
+    return r || (isEN() ? 'Coins' : 'عملات');
+  }
+
+  /* وحدة العملة جنب الرصيد: coins في الإنجليزي، وقاعدة العدد في العربي */
+  function unitLabel(n) {
+    n = Math.abs(Math.round(+n || 0));
+    if (isEN()) return n === 1 ? 'coin' : 'coins';
+    if (n === 1) return 'عملة';
+    if (n <= 10) return 'عملات';
+    return 'عملة';
+  }
+
+  function whenLabel(at) {
+    var d = new Date(at);
+    if (isNaN(d.getTime())) return '';
+    try {
+      return d.toLocaleString(isEN() ? 'en-GB' : 'ar-EG',
+        { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    } catch (e) { return d.toISOString().slice(0, 16).replace('T', ' '); }
+  }
+
+  function walletLedger() {
+    if (!credential()) return Promise.resolve(null);
+    return walletRequest({ action: 'ledger', limit: 12 }).then(function (d) {
+      return (d && d.ok && d.entries && d.entries.length) ? d.entries : null;
+    });
+  }
+
+  function paintWallet(entries) {
+    if (!el.wallet) return;
+    var w = readWallet();
+    if (el.walletTitle) el.walletTitle.textContent = tr('عملاتك');
+    if (el.walletN) el.walletN.textContent = num(w.coins);
+    if (el.walletUnit) el.walletUnit.textContent = unitLabel(w.coins);
+    if (el.walletNote) {
+      el.walletNote.textContent = credential()
+        ? (isEN() ? 'Every coin you earn is listed here.' : 'كل عملة كسبتها مكتوبة هنا.')
+        : (isEN() ? 'Sign in to see where every coin came from.' : 'سجّل الدخول عشان تشوف كل عملة جات منين.');
+    }
+    if (!el.walletList) return;
+    if (entries === null) {
+      el.walletList.innerHTML = '<li class="ce-w-empty">' +
+        (credential()
+          ? (isEN() ? 'Loading your history…' : 'بجيب سجلك…')
+          : (isEN() ? 'No history on this device yet.' : 'مفيش سجل على الجهاز ده لسه.')) + '</li>';
+      return;
+    }
+    if (!entries.length) {
+      el.walletList.innerHTML = '<li class="ce-w-empty">' +
+        (isEN() ? 'No coins yet. Take the challenge or the level test.' : 'لسه مفيش عملات. خد التحدي أو اختبار المستوى.') + '</li>';
+      return;
+    }
+    el.walletList.innerHTML = entries.map(function (e) {
+      var d = Number(e.delta) || 0;
+      var sign = d > 0 ? '+' : '';
+      return '<li class="ce-w-row">' +
+        '<span class="ce-w-why">' + escHtml(reasonLabel(e.reason)) + '</span>' +
+        '<span class="ce-w-when">' + escHtml(whenLabel(e.at)) + '</span>' +
+        '<span class="ce-w-amt' + (d < 0 ? ' is-out' : '') + '" dir="ltr">' + sign + num(d) + '</span>' +
+      '</li>';
+    }).join('');
+  }
+
+  function openWallet() {
+    if (!mounted || !el.wallet) return;
+    wake(); peekIn(); roamStop();
+    if (ch.open) closeCard();
+    wallet.open = true;
+    if (el.root) el.root.setAttribute('data-card', '1');
+    el.wallet.setAttribute('data-open', '1');
+    if (el.chip) el.chip.setAttribute('data-show', '0');
+    paintWallet(null);
+    walletLedger().then(function (rows) { if (wallet.open) paintWallet(rows); });
+  }
+
+  function closeWallet() {
+    if (!el.wallet) return;
+    wallet.open = false;
+    el.wallet.setAttribute('data-open', '0');
+    if (el.root) el.root.removeAttribute('data-card');
+    if (el.chip) el.chip.setAttribute('data-show', '1');
+    updateChip();
+    peekOutSoon(1200);
+    roamStep();
   }
 
   /* عدّاد العملات في الشريط العلوي، جنب أيقونات الحساب، ظاهر على طول */
@@ -957,10 +1113,10 @@
     box.type = 'button';
     box.id = 'ce-coins-top';
     box.className = 'ce-coins-top';
-    box.setAttribute('aria-label', 'عملاتك');
-    box.title = 'عملاتك';
-    box.innerHTML = '<span class="ce-coin-dot" aria-hidden="true"></span><span id="ce-coins-top-n">٠</span>';
-    box.addEventListener('click', function () { openCard(); });
+    box.setAttribute('aria-label', tr('عملاتك'));
+    box.title = tr('عملاتك');
+    box.innerHTML = '<span class="ce-coin-dot" aria-hidden="true"></span><span id="ce-coins-top-n">' + num(0) + '</span>';
+    box.addEventListener('click', function () { openWallet(); });
     right.insertBefore(box, right.firstChild);
     paintCoins();
   }
@@ -1042,12 +1198,12 @@
   function paintTimer() {
     if (!mounted) return;
     var pct = game.total ? Math.max(0, Math.round((game.left / game.total) * 100)) : 0;
-    if (el.timer) el.timer.textContent = game.left > 0 ? arDigits(game.left) + ' ث' : '';
+    if (el.timer) el.timer.textContent = game.left > 0 ? num(game.left) + tr(' ث') : '';
     if (el.timerFill) {
       el.timerFill.style.width = pct + '%';
       el.timerFill.setAttribute('data-low', game.left <= 10 ? '1' : '0');
     }
-    if (el.points) el.points.textContent = game.points > 0 ? '+' + arDigits(game.points) : '';
+    if (el.points) el.points.textContent = game.points > 0 ? '+' + num(game.points) : '';
   }
 
   function startTimer() {
@@ -1072,9 +1228,9 @@
     game.locked = true;
     var item = ch.item;
     express('oops');
-    setSub('الوقت خلص. شوف التصحيح وجرب اللي بعده.');
-    setFeedback('bad', 'الوقت خلص — التصحيح:', item ? item.good[0] : '');
-    if (item && item.tip) el.feedback.appendChild(document.createTextNode(' ' + item.tip));
+    setSub(tr('الوقت خلص. شوف التصحيح وجرب اللي بعده.'));
+    setFeedback('bad', tr('الوقت خلص — التصحيح:'), item ? item.good[0] : '');
+    if (item && item.tip) el.feedback.appendChild(document.createTextNode(' ' + tr(item.tip)));
     ch.solved = true;
     if (el.next) el.next.hidden = false;
     el.card.setAttribute('data-solved', '1');
@@ -1108,15 +1264,15 @@
     ch.solved = true;
     express('done');
     happy();
-    setSub(resolveLine('challenge-done', { n: arDays(st.streak) }));
-    setFeedback('ok', (kind === 'typo' ? 'صح ✓ (سبتلك غلطة كتابة صغيرة):' : 'صح ✓'),
+    setSub(resolveLine('challenge-done', { n: days(st.streak) }));
+    setFeedback('ok', (kind === 'typo' ? tr('صح ✓ (سبتلك غلطة كتابة صغيرة):') : tr('صح ✓')),
       item ? item.good[0] : '');
     el.card.setAttribute('data-solved', '1');
     if (el.input) { el.input.value = ''; el.input.setAttribute('disabled', 'disabled'); }
     if (el.next) el.next.hidden = false;
-    el.streak.textContent = streakLabel(st.streak) + (st.day === d && st.extra > 0 ? ' · +' + arDigits(st.extra) + ' كمان' : '');
+    el.streak.textContent = streakLabel(st.streak) + (st.day === d && st.extra > 0 ? ' · +' + num(st.extra) + tr(' كمان') : '');
     paintTimer();
-    if (el.points) el.points.textContent = '+' + arDigits(game.points) + ' نقطة · +' + arCoins(coins);
+    if (el.points) el.points.textContent = '+' + num(game.points) + tr(' نقطة · +') + coins(coins);
     updateChip();
     if (extraMsg) setSub(extraMsg);
   }
@@ -1127,7 +1283,7 @@
     shakeHead();
     setSub(resolveLine('challenge-oops'));
     setFeedback('bad', msg, en || '');
-    if (ch.item && ch.item.tip) el.feedback.appendChild(document.createTextNode(' ' + ch.item.tip));
+    if (ch.item && ch.item.tip) el.feedback.appendChild(document.createTextNode(' ' + tr(ch.item.tip)));
   }
 
   /* ------------------------------------------------------------ the rounds */
@@ -1159,7 +1315,7 @@
       b.addEventListener('click', function () {
         if (ch.solved || game.locked) return;
         if (text === item.good[0]) { b.setAttribute('data-ok', '1'); roundWin('exact'); }
-        else { b.setAttribute('data-bad', '1'); b.disabled = true; roundLose('مش دي. بص على زمن الجملة تاني.'); }
+        else { b.setAttribute('data-bad', '1'); b.disabled = true; roundLose(tr('مش دي. بص على زمن الجملة تاني.')); }
       });
       wrap.appendChild(b);
     });
@@ -1215,7 +1371,7 @@
       if (got === want) { roundWin('exact'); return; }
       var d = lev(got, want);
       if (d <= (want.length >= 30 ? 2 : 1)) { roundWin('typo'); return; }
-      roundLose('الترتيب لسه مش مظبوط. شيل كلمة وجرب تاني.', '');
+      roundLose(tr('الترتيب لسه مش مظبوط. شيل كلمة وجرب تاني.'), '');
       game.answer = [];
       paint();
     }
@@ -1298,19 +1454,19 @@
   function renderRound() {
     if (!mounted) return;
     var item = ch.item;
-    if (el.title) el.title.textContent = ch.bonus ? 'تحدي كمان' : 'تحدي اليوم';
+    if (el.title) el.title.textContent = tr(ch.bonus ? 'تحدي كمان' : 'تحدي اليوم');
     if (el.lv) el.lv.textContent = item ? item.lv : '';
-    if (el.sent) el.sent.textContent = item ? (game.mode === 'match' ? 'وصّل كل كلمة بمعناها.' : item.bad) : 'مفيش تحديات متاحة دلوقتي.';
+    if (el.sent) el.sent.textContent = item ? (game.mode === 'match' ? tr('وصّل كل كلمة بمعناها.') : item.bad) : tr('مفيش تحديات متاحة دلوقتي.');
     if (el.input) {
       el.input.value = '';
       el.input.removeAttribute('disabled');
-      el.input.setAttribute('placeholder', 'اكتب الجملة الصح…');
+      el.input.setAttribute('placeholder', tr('اكتب الجملة الصح…'));
     }
     setFeedback('', '', '');
     if (el.next) el.next.hidden = true;
     el.card.setAttribute('data-solved', '0');
     el.streak.textContent = streakLabel(readProgress().streak) +
-      (function () { var p = readProgress(); return (p.day === dayIndex() && p.extra > 0) ? ' · +' + arDigits(p.extra) + ' كمان' : ''; })();
+      (function () { var p = readProgress(); return (p.day === dayIndex() && p.extra > 0) ? ' · +' + num(p.extra) + tr(' كمان') : ''; })();
     if (el.points) el.points.textContent = '';
     if (!item) { if (el.play) el.play.innerHTML = ''; return; }
     buildPlay();
@@ -1390,8 +1546,8 @@
   /* أعداد عربية صح: ١ و٢ مفرد، ٣–١٠ جمع، ١١+ مفرد (زي باقي الموقع) */
   function streakLabel(n) {
     n = Math.max(0, Math.round(+n || 0));
-    if (!n) return 'استريك: ٠';
-    return 'استريك: ' + arDays(n);
+    if (!n) return tr('استريك: ٠');
+    return tr('استريك: ') + days(n);
   }
 
   /* التحدي اللي بعده في سلسلة الحساب: أول واحد لسه ما اتحلش. */
@@ -1432,6 +1588,7 @@
     roamStop();          /* البطاقة بتفتح مكان ما هي واقفة */
 
     ch.open = true;
+    if (el.root) el.root.setAttribute('data-card', '1');
     startRound(currentIndex());
     var p = pickLine('challenge-open');
     var line = p ? fillLine(p.t, {}) : '';
@@ -1448,6 +1605,7 @@
   function closeCard() {
     if (!mounted) return;
     ch.open = false;
+    if (el.root) el.root.removeAttribute('data-card');
     el.card.setAttribute('data-open', '0');
     el.chip.setAttribute('data-show', '1');
     updateChip();
@@ -1459,11 +1617,11 @@
   function updateChip() {
     if (!mounted) return;
     var st = readProgress();
-    var extra = (st.day === dayIndex() && st.extra > 0) ? ' · +' + arDigits(st.extra) + ' كمان' : '';
+    var extra = (st.day === dayIndex() && st.extra > 0) ? ' · +' + num(st.extra) + tr(' كمان') : '';
     if (st.lastDay === dayIndex()) {
-      el.chip.textContent = 'تحدي النهاردة تم ✓' + (st.streak > 0 ? ' · استريك ' + arDays(st.streak) : '') + extra;
+      el.chip.textContent = tr('تحدي النهاردة تم ✓') + (st.streak > 0 ? tr(' · استريك ') + days(st.streak) : '') + extra;
     } else {
-      el.chip.textContent = 'تحدي اليوم' + (st.streak > 0 ? ' · استريك ' + arDays(st.streak) : '');
+      el.chip.textContent = tr('تحدي اليوم') + (st.streak > 0 ? tr(' · استريك ') + days(st.streak) : '');
     }
   }
 
@@ -1476,10 +1634,10 @@
       roundWin(r.kind);
     } else {
       var msg;
-      if (r.kind === 'empty') msg = 'اكتب تصحيحك الأول.';
-      else if (r.kind === 'same') msg = 'دي نفس الجملة اللي فيها الغلطة — فين التصحيح؟';
-      else if (r.kind === 'close') msg = 'قربت أوي… راجع حاجة صغيرة كمان.';
-      else msg = 'لسه مش هي.';
+      if (r.kind === 'empty') msg = tr('اكتب تصحيحك الأول.');
+      else if (r.kind === 'same') msg = tr('دي نفس الجملة اللي فيها الغلطة — فين التصحيح؟');
+      else if (r.kind === 'close') msg = tr('قربت أوي… راجع حاجة صغيرة كمان.');
+      else msg = tr('لسه مش هي.');
       roundLose(msg, '');
     }
     return r;
@@ -1488,36 +1646,57 @@
   /* ======================================================================
      النصوص: say(key) بيقرا من CE_MESSAGES، ولو المفتاح مش موجود بيبقى نص حر
      ====================================================================== */
-  /* أعداد عربية: ١ و٢ مفرد، ٣–١٠ جمع، ١١+ مفرد منصوب */
+  /* ------------------------------------------------------------------ لغة
+     نور بتتكلم لغة الصفحة. القاموس الإنجليزي (companion-en.js) مفاتيحه
+     هي نفس النصوص العربية، فمفيش قاموس تاني يتزامن مع التغييرات. */
+  function isEN() {
+    /* I18N معرّفة بـconst، فمش على window: بنسأل عنها بالاسم مش بـglobal */
+    try { return !(typeof I18N !== 'undefined' && I18N.get && I18N.get() === 'ar'); }
+    catch (e) { return true; }
+  }
+  function tr(s) {
+    if (!isEN() || !s) return s;
+    var d = global.CE_EN || {};
+    return (typeof d[s] === 'string') ? d[s] : s;
+  }
+  function msgsBank() {
+    return (isEN() && global.CE_MESSAGES_EN) ? global.CE_MESSAGES_EN : (global.CE_MESSAGES || {});
+  }
+
+  /* أعداد عربية: ١ و٢ مفرد، ٣–١٠ جمع، ١١+ مفرد منصوب — وإنجليزي في وضع EN */
   var AR_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
   function arDigits(n) {
     return String(n).replace(/[0-9]/g, function (d) { return AR_DIGITS[+d]; });
   }
-  function arDays(n) {
+  function num(n) { return isEN() ? String(n) : arDigits(n); }
+  function days(n) {
     n = Math.max(0, Math.round(+n || 0));
+    if (isEN()) return n + (n === 1 ? ' day' : ' days');
     if (n === 1) return 'يوم واحد';
     if (n === 2) return 'يومين';
-    if (n <= 10) return arDigits(n) + ' أيام';
-    return arDigits(n) + ' يوم';
+    if (n <= 10) return num(n) + ' أيام';
+    return num(n) + ' يوم';
   }
   /* ١ عملة واحدة · ٢ عملتين · ٣–١٠ عملات · ١١+ عملة */
-  function arCoins(n) {
+  function coins(n) {
     n = Math.max(0, Math.round(+n || 0));
+    if (isEN()) return n + (n === 1 ? ' coin' : ' coins');
     if (n === 1) return 'عملة واحدة';
     if (n === 2) return 'عملتين';
-    if (n <= 10) return arDigits(n) + ' عملات';
-    return arDigits(n) + ' عملة';
+    if (n <= 10) return num(n) + ' عملات';
+    return num(n) + ' عملة';
   }
-  function arQuestions(n) {
+  function questions(n) {
     n = Math.max(0, Math.round(+n || 0));
+    if (isEN()) return n + (n === 1 ? ' question' : ' questions');
     if (n === 1) return 'سؤال واحد';
     if (n === 2) return 'سؤالين';
-    if (n <= 10) return arDigits(n) + ' أسئلة';
-    return arDigits(n) + ' سؤال';
+    if (n <= 10) return num(n) + ' أسئلة';
+    return num(n) + ' سؤال';
   }
 
   function pickLine(key) {
-    var bank = global.CE_MESSAGES || {};
+    var bank = msgsBank();
     var m = bank[key];
     if (!m || !m.lines || !m.lines.length) return null;
     var i = Math.floor(Math.random() * m.lines.length);
@@ -1655,7 +1834,7 @@
     var p = pickLine(key);
     var text = p ? fillLine(p.t, opts) : String(key);
     if (opts.tip) text += '\n' + opts.tip;
-    var m = (global.CE_MESSAGES || {})[key];
+    var m = msgsBank()[key];
     if (m && m.state) express(m.state);
     eng.lastSpoke = Date.now();
     speakLine(key, p ? p.i : -1, text);
@@ -1739,7 +1918,7 @@
       if (!mounted) return;
       var text = (typeof txt === 'string' && txt.trim()) ? txt.trim() : resolveLine(lineKey, opts);
       if (!text) return;
-      var m = (global.CE_MESSAGES || {})[lineKey];
+      var m = msgsBank()[lineKey];
       if (m && m.state) express(m.state);
       showBubble(text, 4800);
     }).catch(function () {
@@ -1822,11 +2001,42 @@
     v.count = (typeof v.count === 'number' ? v.count : 0) + 1;
     v.last = today;
     try { global.localStorage.setItem(VISIT_KEY, JSON.stringify(v)); } catch (e) {}
-    if (gap >= 2) fire('sig-return', { n: arDays(gap) });
+    if (gap >= 2) fire('sig-return', { n: days(gap) });
     else if (v.count === 3 || v.count === 7 || v.count === 15) fire('sig-visit');
   }
 
   /* ------------------------------------------------------------------- api */
+  /* نصوص البطاقة الثابتة (العناوين والأزرار) بتتترجم مرة واحدة بعد الرسم:
+     المفتاح هو النص العربي نفسه، فلو النص مش في القاموس بيفضل زي ما هو. */
+  function translateStatic() {
+    if (!el.root || !isEN()) return;
+    var d = global.CE_EN || {};
+    var walk = document.createTreeWalker(el.root, NodeFilter.SHOW_TEXT, null);
+    var n;
+    while ((n = walk.nextNode())) {
+      var raw = n.nodeValue || '';
+      var key = raw.trim();
+      if (!key) continue;
+      if (typeof d[key] === 'string') n.nodeValue = raw.replace(key, d[key]);
+    }
+    var attrs = ['placeholder', 'aria-label', 'title'];
+    var list = el.root.querySelectorAll('[placeholder],[aria-label],[title]');
+    for (var i = 0; i < list.length; i++) {
+      for (var j = 0; j < attrs.length; j++) {
+        var v = list[i].getAttribute(attrs[j]);
+        if (v && typeof d[v] === 'string') list[i].setAttribute(attrs[j], d[v]);
+      }
+    }
+    var w2 = document.createTreeWalker(el.root, NodeFilter.SHOW_TEXT, null), m;
+    while ((m = w2.nextNode())) {
+      if (/[\u0660-\u0669]/.test(m.nodeValue)) {
+        m.nodeValue = m.nodeValue.replace(/[\u0660-\u0669]/g, function (c) {
+          return String('٠١٢٣٤٥٦٧٨٩'.indexOf(c));
+        });
+      }
+    }
+  }
+
   function mount() {
     if (mounted) return;
     var s = readSettings();
@@ -1837,6 +2047,13 @@
     mounted = true;
     paint();
     preload();
+    /* اتجاه الويدجت يتبع لغة الصفحة: عربي RTL، إنجليزي LTR */
+    if (el.root) {
+      el.root.style.direction = isEN() ? 'ltr' : 'rtl';
+      el.root.setAttribute('data-lang', isEN() ? 'en' : 'ar');
+    }
+    translateStatic();
+
     requestAnimationFrame(function () { if (el.root) el.root.setAttribute('data-ready', '1'); });
     setTimeout(function () { if (mounted && el.root) el.root.setAttribute('data-ready', '1'); }, 90);
     scheduleBlink();
@@ -1847,7 +2064,7 @@
     (function () {
       var st = readProgress();
       if (st.streak > 0 && st.lastDay < dayIndex() - 1) {
-        setTimeout(function () { fire('sig-streak-end', { streak: arDigits(st.streak) }); }, 9000);
+        setTimeout(function () { fire('sig-streak-end', { streak: num(st.streak) }); }, 9000);
       }
     })();
 
@@ -1858,6 +2075,8 @@
     document.addEventListener('touchstart', eyesFollow, { passive: true });
 
     /* البطاقة بتتفتح في مكانها: بنوقف الطفو وهي مفتوحة أو ما حدش لامسها. */
+    if (el.walletX) el.walletX.addEventListener('click', function (e) { e.preventDefault(); closeWallet(); });
+
     el.stage.addEventListener('pointerenter', function () { roam.hold = true; roamStop(); });
     el.stage.addEventListener('pointerleave', function () { roam.hold = false; roamStep(); });
     el.stage.addEventListener('focus', function () { roam.hold = true; roamStop(); });
@@ -1984,6 +2203,18 @@
     refreshCoins: walletRefresh,
     awardPlacement: awardPlacement,
     peek: function (on) { if (on) peekIn(); else peekOutSoon(0); },
+    /* اللغة اتغيرت: بنعيد التركيب عشان البطاقة والشريحة يبقوا بلغة الصفحة */
+    langChanged: function () {
+      if (!mounted) return;
+      var wasOpen = ch.open;
+      unmount();
+      mount();
+      if (wasOpen) openCard();
+    },
+    park: park,
+    wallet: function () { return { open: wallet.open, coins: readWallet().coins }; },
+    openWallet: openWallet,
+    closeWallet: closeWallet,
     motion: function (name) {
       if (name === 'wave') wave();
       else if (name === 'happy') happy();
@@ -2018,7 +2249,7 @@
     document.addEventListener(name, function (e) {
       var opts = e.detail || {};
       if (name === 'ce:test-progress' && opts.n != null) {
-        opts = { n: arQuestions(opts.n) };
+        opts = { n: questions(opts.n) };
       }
       say(name.slice(3), opts);
     });

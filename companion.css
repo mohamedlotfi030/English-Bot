@@ -192,10 +192,12 @@
 
 /* ---- the daily challenge: a board she holds in her hands ---- */
 #ce-companion .ce-card {
-  position: absolute;
-  right: calc(var(--ce-w) * .82);
-  bottom: calc(var(--ce-w) * .26);
-  width: var(--ce-board-w);
+  /* البطاقة ثابتة في الشاشة مش مربوطة بمكان نور: مكانها كان بيتحرّك مع
+     الطفو فبتتقص من جنب الشاشة على الموبايل. */
+  position: fixed;
+  right: 108px;
+  bottom: 20px;
+  width: min(320px, calc(100vw - 140px));
   box-sizing: border-box;
   background: #10202F;
   border: 1px solid rgba(95, 211, 166, .45);
@@ -211,15 +213,63 @@
   transition: opacity .25s ease, transform .25s ease, visibility .25s;
 }
 #ce-companion .ce-card[data-open="1"] { opacity: 1; visibility: visible; transform: rotate(-2.2deg); }
+/* البطاقة مفتوحة: نور بتقف في الحرف، والجذر من غير إزاحة عشان
+   position:fixed تتحسب على الشاشة مش على مكان الطفو. */
+#ce-companion[data-card="1"] { transform: none !important; will-change: auto !important; transition: transform .25s ease; }
+/* البطاقة أو لوحة العملات مفتوحة: مفيش بالونة كلام فوق الكشف */
+#ce-companion[data-card="1"] .ce-bubble,
+#ce-companion[data-card="1"] .ce-chip { visibility: hidden !important; }
 /* the handle that puts the board in her hands */
-#ce-companion .ce-card::after {
-  content: "";
-  position: absolute; right: -20px; bottom: 6px;
-  width: 26px; height: 5px; border-radius: 3px;
-  background: linear-gradient(90deg, #8A6D3A, #D8B876);
-  transform: rotate(-16deg);
-  box-shadow: 0 2px 4px rgba(0, 0, 0, .4);
+#ce-companion .ce-card::after { display: none; }
+
+/* ---- لوحة العملات: نفس شكل البطاقة، بس كشف حساب صغير ---- */
+#ce-companion .ce-wallet {
+  position: fixed;
+  right: 108px;
+  bottom: 20px;
+  width: min(320px, calc(100vw - 140px));
+  box-sizing: border-box;
+  background: #10202F;
+  border: 1px solid rgba(95, 169, 240, .45);
+  border-radius: 14px;
+  padding: 12px 12px 10px;
+  z-index: 3;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, .55);
+  pointer-events: auto;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px);
+  transition: opacity .2s ease, transform .2s ease, visibility .2s;
 }
+#ce-companion .ce-wallet[data-open="1"] { opacity: 1; visibility: visible; transform: none; }
+#ce-companion .ce-wallet-x {
+  border: 1px solid rgba(255, 255, 255, .14);
+  background: transparent;
+  color: #9FB6CC;
+  font: inherit;
+  font-size: 11px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+#ce-companion .ce-wallet-balance { margin: 2px 0 2px; font-size: 26px; font-weight: 800; color: #EAF4FF; line-height: 1.1; }
+#ce-companion .ce-wallet-balance span { font-size: 12px; font-weight: 600; color: #9FB6CC; }
+#ce-companion .ce-wallet-note { margin: 0 0 8px; font-size: 11px; line-height: 1.5; color: #8FA6BC; }
+#ce-companion .ce-wallet-list { list-style: none; margin: 0; padding: 0; max-height: 168px; overflow-y: auto; }
+#ce-companion .ce-w-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 8px;
+  align-items: baseline;
+  padding: 6px 0;
+  border-top: 1px solid rgba(255, 255, 255, .07);
+  font-size: 11.5px;
+  color: #D6E4F0;
+}
+#ce-companion .ce-w-when { font-size: 10.5px; color: #7E93A8; }
+#ce-companion .ce-w-amt { font-weight: 800; color: #5FD3A6; }
+#ce-companion .ce-w-amt.is-out { color: #F0A35A; }
+#ce-companion .ce-w-empty { padding: 10px 0; font-size: 11.5px; color: #8FA6BC; line-height: 1.6; }
 
 #ce-companion .ce-card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
 #ce-companion .ce-card-title { font-size: 12px; font-weight: 700; color: #EAF4FF; }
@@ -375,18 +425,29 @@
   #ce-companion { --ce-w: 76px; }
   #ce-companion .ce-bubble { max-width: 132px; font-size: 11px; }
   #ce-companion .ce-card {
-    position: absolute;
-    right: 0; left: auto; bottom: 0;
-    width: 100vw; max-width: 100vw;
-    max-height: min(70vh, 460px);
+    position: fixed;
+    left: 10px; right: 10px; bottom: 10px;
+    width: auto; max-width: none;
+    max-height: min(72vh, 520px);
     overflow-y: auto;
-    border-radius: 18px 18px 0 0;
-    border-left: 0; border-right: 0; border-bottom: 0;
-    padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
+    border-radius: 16px;
+    padding: 14px 14px calc(14px + env(safe-area-inset-bottom));
     transform: translateY(16px);
   }
   #ce-companion .ce-card[data-open="1"] { transform: none; }
   #ce-companion .ce-card::after { display: none; }
+  #ce-companion .ce-wallet {
+    position: fixed;
+    left: 10px; right: 10px; bottom: 10px;
+    width: auto; max-width: none;
+    max-height: min(72vh, 520px);
+    overflow-y: auto;
+    border-radius: 16px;
+    padding: 14px 14px calc(14px + env(safe-area-inset-bottom));
+  }
+  #ce-companion:has(.ce-wallet[data-open="1"]) .ce-stage,
+  #ce-companion:has(.ce-wallet[data-open="1"]) .ce-bubble,
+  #ce-companion:has(.ce-wallet[data-open="1"]) .ce-chip { visibility: hidden; }
   #ce-companion:has(.ce-card[data-open="1"]) .ce-stage,
   #ce-companion:has(.ce-card[data-open="1"]) .ce-bubble,
   #ce-companion:has(.ce-card[data-open="1"]) .ce-chip { visibility: hidden; }

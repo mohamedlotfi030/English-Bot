@@ -518,6 +518,9 @@ const UI = (() => {
 
         if (PAGES.indexOf(page) === -1) page = "home";
 
+        /* أي صفحة جديدة: نور ترجع تطفو. تقرير الحساب بس هو اللي بيسندها. */
+        if (typeof CECompanion !== "undefined" && CECompanion.park) CECompanion.park(false);
+
         // Favourites, history, progress and the weekly report are the
         // learner's own record now: they open inside the profile, on the
         // matching section, so old links never dead-end.
@@ -2043,7 +2046,7 @@ const UI = (() => {
 
                         <h2>${escapeHtml(t("page.placement.title"))}</h2>
 
-                        <p class="hint">${escapeHtml(t("page.placement.sub"))}</p>
+                        <p class="hint" id="placementSub">${escapeHtml(t("page.placement.sub"))}</p>
 
                     </div>
 
@@ -3309,6 +3312,9 @@ const UI = (() => {
 
         if (!body) return;
 
+        /* تقرير المستوى والخطة كلام كتير: نور في الحرف لغاية ما نسيب التاب. */
+        if (typeof CECompanion !== "undefined" && CECompanion.park) CECompanion.park(profileSection === "report");
+
         if (profileSection === "favorites") { renderFavorites(body); return; }
 
         if (profileSection === "history") { renderHistory(body); return; }
@@ -3318,6 +3324,169 @@ const UI = (() => {
         if (profileSection === "report") { renderReport(body); return; }
 
         renderProfileOverview(body);
+    }
+
+    /* المستوى جنب الاسم، من نتيجة الاختبار أو من مستوى الحساب */
+    function levelChipHtml() {
+
+        let level = "";
+
+        try {
+
+            const r = (window.LevelReport && LevelReport.get) ? LevelReport.get() : null;
+
+            if (r && r.level) level = r.level;
+
+        }
+
+        catch (error) { level = ""; }
+
+        if (!level) {
+
+            try {
+
+                const acc = (window.AccountLevel && AccountLevel.local) ? AccountLevel.local() : null;
+
+                const dev = (typeof getLevelResult === "function") ? getLevelResult() : null;
+
+                level = (acc && acc.level) || (dev && dev.level) || "";
+
+            }
+
+            catch (error) { level = ""; }
+
+        }
+
+        let preliminary = false;
+
+        try {
+
+            const r = (window.LevelReport && LevelReport.get) ? LevelReport.get() : null;
+
+            preliminary = Boolean(r && r.mode === "short");
+
+        }
+
+        catch (error) { preliminary = false; }
+
+        if (!level) return "";
+
+        const label = preliminary ? "مستوى مبدئي من الاختبار القصير" : "مستواك";
+
+        return ` <span class="level-chip${preliminary ? " is-preliminary" : ""}" title="${label}">${escapeHtml(level)}${preliminary ? " *" : ""}</span>`;
+
+    }
+
+    /* التقرير والخطة: بيتبنوا من نتيجة الاختبار الحقيقية */
+    function levelReportHtml() {
+
+        if (!window.LevelReport) return "";
+
+        const r = LevelReport.get();
+
+        if (!r) return "";
+
+        const a = LevelReport.analyse(r);
+
+        if (!a) return "";
+
+        const plan = LevelReport.plan(r, a);
+
+        const preliminary = r.mode === "short";
+
+        /* التقرير والخطة بلغة الواجهة، زي باقي الصفحة */
+        const en = (typeof I18N !== "undefined" && I18N.get) ? I18N.get() !== "ar" : true;
+
+        const L = (ar, e) => (en ? e : ar);
+
+        const dateText = r.at
+            ? new Date(r.at).toLocaleDateString(en ? "en-GB" : "ar-EG")
+            : "";
+
+        const skills = a.rows.map(x => `
+            <div class="stat">
+                <span>${x.pct === null ? "—" : x.pct + "%"}</span>
+                <small>${escapeHtml(x.label)} · ${escapeHtml(x.verdict.label)}</small>
+            </div>`).join("");
+
+        const b = a.buckets;
+        const line = (label, arr) => arr.length
+            ? `<li><b>${label}:</b> ${arr.map(x => escapeHtml(x.label) + " (<bdi>" + x.pct + "%</bdi>)").join(" · ")}</li>`
+            : "";
+        const openLink = L("افتح الصفحة", "Open the page");
+        const buckets = `<ul class="hint">
+            ${line(L("محتاج يتطور", "Needs work"), b.improve)}
+            ${line(L("كويس", "Good"), b.good)}
+            ${line(L("قوي", "Strong"), b.solid)}
+            ${b.tighten ? `<li><b>${L("ينضبط أكتر", "Sharpen")}:</b> ${escapeHtml(b.tighten.label)} — ${L("أضعف نقطة عندك", "your weakest point")} (<bdi>${b.tighten.pct}%</bdi>)${en ? "." : "، ابدأ بيها."} <a href="${b.tighten.page}">${openLink}</a></li>` : ""}
+            <li><b>${L("الكلام", "Speaking")}:</b> ${L("مش مقاس في الاختبار، فمش بنحكم عليه.", "not measured by the test, so we do not judge it.")}</li>
+        </ul>`;
+        const weak = buckets + (a.weak.length
+            ? `<ul class="hint">${a.weak.map(x => en
+                ? `<li><b>${escapeHtml(x.label)}</b>: <bdi>${x.right}</bdi> of <bdi>${x.total}</bdi> right. Work on ${escapeHtml(x.tool)}. <a href="${x.page}">${openLink}</a></li>`
+                : `<li><b>${escapeHtml(x.label)}</b>: <bdi>${x.right}</bdi> من <bdi>${x.total}</bdi> صح. اشتغل على ${escapeHtml(x.tool)} <a href="${x.page}">${openLink}</a></li>`).join("")}</ul>`
+            : `<p class="hint">${L("مفيش مهارة ضعيفة في النتيجة دي. كمّل على نفس المستوى.", "No weak skill in this result. Keep going at the same level.")}</p>`);
+
+        /* أرقام عربية في نص عربي، لاتينية في الإنجليزي */
+        const arNum = (n) => en ? String(n) : String(n).replace(/[0-9]/g, c => "٠١٢٣٤٥٦٧٨٩"[+c]);
+
+        const weeks = [1, 2, 3, 4].map(w => {
+
+            const days = plan.filter(d => d.week === w);
+
+            const first = days[0] || { title: "", minutes: 0 };
+
+            const rows = days.map(d => `
+                <li class="plan-day">
+                    <b>${L("يوم", "Day")} <bdi>${arNum(d.day)}</bdi>:</b>
+                    ${d.items.map(i => `<a href="${i.page}">${escapeHtml(i.label)}</a>`).join(" · ")}
+                </li>`).join("");
+
+            return `
+                <div class="plan-week">
+                    <h4>${L("الأسبوع", "Week")} <bdi>${arNum(w)}</bdi>: ${escapeHtml(first.title)} · <bdi>${arNum(first.minutes)}</bdi> ${L("دقيقة في اليوم", "minutes a day")}</h4>
+                    <ul class="plan-days">${rows}</ul>
+                </div>`;
+
+        }).join("");
+
+        const levelText = escapeHtml(r.level || "—");
+        const heading = preliminary ? L("مستواك المبدئي", "Your preliminary level") : L("مستواك", "Your level");
+        const which = preliminary
+            ? L("الاختبار القصير (٣٥ سؤال)", "the short test (35 questions)")
+            : L("اختبار المستوى الكامل", "the full level test");
+        const scoreLine = en
+            ? `This result is from ${which} you finished${dateText ? " on " + dateText : ""}. Overall score ${r.percent}% (${r.right} of ${r.total}).`
+            : `النتيجة دي من ${which} اللي خلّصته${dateText ? " في " + dateText : ""}. النسبة الكلية ${r.percent}% (${r.right} من ${r.total}).`;
+        const prelimNote = L(
+            "المستوى ده مبدئي — الاختبار القصير بيدي فكرة، مش حكم نهائي. اعمل الاختبار الكامل عشان يتثبت.",
+            "This level is preliminary. The short test gives an idea, not a verdict. Take the full test to settle it."
+        );
+        const speakingNote = L(
+            "الكلام (speaking) مش مقاس في الاختبار ده، فمش بنحكم عليه. لو عايز تقيسه، جرب جلسة لايف أو الروليبلاي.",
+            "Speaking is not measured by this test, so we do not judge it. To measure it, try a live session or roleplay."
+        );
+        const lead = en
+            ? `Built from your result: ${escapeHtml(a.weak[0] ? a.weak[0].label : "Vocabulary")} first, then ${escapeHtml(a.weak[1] ? a.weak[1].label : "Grammar")}, ${plan[0].minutes} minutes a day.`
+            : `مبنية على نتيجتك: ${escapeHtml(a.weak[0] ? a.weak[0].label : "المفردات")} الأول، وبعدها ${escapeHtml(a.weak[1] ? a.weak[1].label : "القواعد")}، و${plan[0].minutes} دقيقة في اليوم.`;
+
+        return `
+            <div class="level-report" dir="${en ? "ltr" : "rtl"}" lang="${en ? "en" : "ar"}">
+            <section class="card">
+                <h2><i class="fa-solid fa-clipboard-check" aria-hidden="true"></i> ${heading}: <bdi>${levelText}</bdi></h2>
+                <p class="hint">${escapeHtml(scoreLine)}</p>
+                ${preliminary ? `<p class="hint level-preliminary-note"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> ${escapeHtml(prelimNote)}</p>` : ""}
+                <div class="profile-stats">${skills}</div>
+                <h3>${L("محتاج تقوّي إيه", "What to work on")}</h3>
+                ${weak}
+                <p class="hint">${escapeHtml(speakingNote)}</p>
+            </section>
+            <section class="card">
+                <h2><i class="fa-solid fa-calendar-days" aria-hidden="true"></i> ${L("خطة ٣٠ يوم", "30-day plan")}</h2>
+                <p class="hint">${lead}</p>
+                ${weeks}
+            </section>
+            </div>`;
     }
 
     function renderProfile(content) {
@@ -3348,7 +3517,7 @@ const UI = (() => {
 
                     <div class="profile-who">
 
-                        <h2>${escapeHtml(who.name || t("profile.no_name"))}</h2>
+                        <h2>${escapeHtml(who.name || t("profile.no_name"))}${levelChipHtml()}</h2>
 
                         <p class="hint">${who.email ? escapeHtml(who.email) : escapeHtml(t("profile.signin_hint"))}</p>
 
@@ -3436,7 +3605,7 @@ const UI = (() => {
 
         ];
 
-        content.innerHTML = `
+        content.innerHTML = levelReportHtml() + `
 
             <section class="card">
 
@@ -4114,17 +4283,17 @@ const UI = (() => {
 
                 <section class="ce-settings" id="ce-settings" data-enabled="1">
 
-                    <h3>المساعد</h3>
+                    <h3>${escapeHtml(t("settings.ce_title"))}</h3>
 
-                    <p class="ce-sub">مساعد صغير بيظهر جوه الموقع، بيشرح ويشجّع وبيتحرك وهو بيتكلم.</p>
+                    <p class="ce-sub">${escapeHtml(t("settings.ce_sub"))}</p>
 
                     <div class="ce-row">
 
-                        <span class="ce-label">تشغيل المساعد</span>
+                        <span class="ce-label">${escapeHtml(t("settings.ce_enabled"))}</span>
 
                         <label class="ce-switch">
 
-                            <input type="checkbox" id="ce-enabled" aria-label="تشغيل المساعد">
+                            <input type="checkbox" id="ce-enabled" aria-label="${escapeHtml(t("settings.ce_enabled"))}">
 
                             <span></span>
 
@@ -4134,11 +4303,11 @@ const UI = (() => {
 
                     <div class="ce-row">
 
-                        <span class="ce-label">صوت المساعد</span>
+                        <span class="ce-label">${escapeHtml(t("settings.ce_voice"))}</span>
 
                         <label class="ce-switch">
 
-                            <input type="checkbox" id="ce-voice" checked aria-label="صوت المساعد">
+                            <input type="checkbox" id="ce-voice" checked aria-label="${escapeHtml(t("settings.ce_voice"))}">
 
                             <span></span>
 
@@ -4148,13 +4317,13 @@ const UI = (() => {
 
                     <div class="ce-row">
 
-                        <span class="ce-label">شكل المساعد</span>
+                        <span class="ce-label">${escapeHtml(t("settings.ce_look"))}</span>
 
-                        <div class="ce-gender" role="radiogroup" aria-label="شكل المساعد">
+                        <div class="ce-gender" role="radiogroup" aria-label="${escapeHtml(t("settings.ce_look"))}">
 
-                            <label><input type="radio" name="ce-gender" value="girl" checked> بنت</label>
+                            <label><input type="radio" name="ce-gender" value="girl" checked> ${escapeHtml(t("settings.ce_girl"))}</label>
 
-                            <label><input type="radio" name="ce-gender" value="boy"> ولد</label>
+                            <label><input type="radio" name="ce-gender" value="boy"> ${escapeHtml(t("settings.ce_boy"))}</label>
 
                         </div>
 
