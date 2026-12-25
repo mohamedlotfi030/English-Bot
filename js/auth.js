@@ -7,11 +7,22 @@
    The page never decides "signed in" by itself: the ID token is
    checked by the Apps Script backend (action "auth"), and only a
    verified answer unlocks a download.
+
+   The token lives in localStorage, so a learner who signed in once
+   stays signed in on the next visit and in a new tab. An ID token is
+   only good for about an hour, so a stored one past its expiry is
+   never treated as a session: restore() asks Google for a fresh one
+   silently, and only if that fails does the learner see the button
+   again.
 ========================================================== */
 
 const Auth = (() => {
 
     const TOKEN_KEY = "eb.google.token";
+
+    /* Set once this device has signed in. It is what tells restore()
+       that asking Google for a silent credential is worth doing. */
+    const SEEN_KEY = "eb.google.seen";
 
     const SCRIPT_URL = "https://accounts.google.com/gsi/client";
 
@@ -34,14 +45,73 @@ const Auth = (() => {
         catch (error) { return "ar"; }
     }
 
+    /* The token is kept on the device, not in the tab: sessionStorage
+       forgot it the moment the tab closed, which signed people out on
+       their next visit. A build that still has the old per-tab copy
+       hands it over once, so nobody is signed out by the change. */
     function readToken() {
-        try { return sessionStorage.getItem(TOKEN_KEY) || ""; }
+
+        try {
+
+            const saved = localStorage.getItem(TOKEN_KEY) || "";
+
+            if (saved) return saved;
+
+        }
+
+        catch (error) { /* storage blocked: fall through to the old copy */ }
+
+        try {
+
+            const old = sessionStorage.getItem(TOKEN_KEY) || "";
+
+            if (!old) return "";
+
+            try { localStorage.setItem(TOKEN_KEY, old); localStorage.setItem(SEEN_KEY, "1"); } catch (error) { /* stays per tab */ }
+
+            sessionStorage.removeItem(TOKEN_KEY);
+
+            return old;
+
+        }
+
         catch (error) { return ""; }
     }
 
     function saveToken(value) {
+
+        try {
+
+            if (value) { localStorage.setItem(TOKEN_KEY, value); localStorage.setItem(SEEN_KEY, "1"); }
+            else { localStorage.removeItem(TOKEN_KEY); localStorage.removeItem(SEEN_KEY); }
+
+            try { sessionStorage.removeItem(TOKEN_KEY); } catch (error) { /* nothing to clear */ }
+
+            return;
+        }
+
+        catch (error) { /* private mode: keep it for this tab instead */ }
+
         try { if (value) sessionStorage.setItem(TOKEN_KEY, value); else sessionStorage.removeItem(TOKEN_KEY); }
-        catch (error) { /* private mode: the token stays in memory for this page only */ }
+        catch (error) { /* the token stays in memory for this page only */ }
+    }
+
+    function seenBefore() {
+        try { return localStorage.getItem(SEEN_KEY) === "1"; }
+        catch (error) { return false; }
+    }
+
+    /* An ID token carries its own expiry. Past it the token is dead to
+       Google and to the backend, so it is not a session any more. */
+    function fresh(value) {
+
+        const claim = claims(value);
+
+        if (!claim) return false;
+
+        if (!claim.exp) return true;
+
+        return Number(claim.exp) * 1000 > Date.now() + 60000;
     }
 
     /* The token's own claims, for showing a name and a picture. This is
@@ -94,7 +164,10 @@ const Auth = (() => {
             window.google.accounts.id.initialize({
                 client_id: clientId(),
                 callback: handleCredential,
-                auto_select: false,
+                // Silent only: a learner who signed in before is handed a
+                // fresh token without a click when they come back.
+                auto_select: true,
+                cancel_on_tap_outside: true,
                 ux_mode: "popup"
             });
         });
@@ -103,18 +176,81 @@ const Auth = (() => {
 
     function current() {
         if (token === null) token = readToken();
+        if (token && !fresh(token)) return null;
         if (token && !user) user = userFromClaims(claims(token));
         return token ? user : null;
     }
 
-    function credential() { return token || readToken(); }
+    /* Only a token that is still good is handed to the backend; an
+       expired one would come back rejected and look like a broken
+       sign-in. restore() replaces it. */
+    function credential() {
+        const value = token || readToken();
+        return value && fresh(value) ? value : "";
+    }
+
+    /* Silent sign-in for a returning visitor. Runs on page start: if
+       this device signed in before and the stored token has expired,
+       Google hands back a new one without showing anything. */
+    let restorePromise = null;
+
+    function restore() {
+
+        if (restorePromise) return restorePromise;
+
+        if (current()) { restorePromise = Promise.resolve(true); return restorePromise; }
+
+        if (!seenBefore() && !readToken()) { restorePromise = Promise.resolve(false); return restorePromise; }
+
+        restorePromise = init().then(function () {
+
+            return new Promise(function (resolve) {
+
+                let settled = false;
+
+                const finish = function (ok) {
+                    if (settled) return;
+                    settled = true;
+                    resolve(ok);
+                };
+
+                document.addEventListener("eb:auth", function () { finish(true); }, { once: true });
+
+                try {
+
+                    window.google.accounts.id.prompt(function (notification) {
+
+                        if (!notification) return;
+
+                        if (notification.isNotDisplayed && notification.isNotDisplayed()) finish(false);
+
+                        else if (notification.isSkippedMoment && notification.isSkippedMoment()) finish(false);
+
+                    });
+
+                }
+
+                catch (error) { finish(false); }
+
+                // Never hold the page waiting on Google.
+                setTimeout(function () { finish(Boolean(current())); }, 5000);
+
+            });
+
+        }).catch(function () { return false; });
+
+        return restorePromise;
+    }
 
     function signOut() {
         token = "";
         user = null;
         saveToken("");
         try {
-            if (window.google && window.google.accounts && window.google.accounts.id) window.google.accounts.id.disableAutoSelect();
+            if (window.google && window.google.accounts && window.google.accounts.id) {
+                window.google.accounts.id.disableAutoSelect();
+                window.google.accounts.id.cancel();
+            }
         }
         catch (error) { /* nothing to forget on Google's side */ }
         document.dispatchEvent(new CustomEvent("eb:auth", { detail: { signedIn: false } }));
@@ -203,7 +339,7 @@ const Auth = (() => {
         });
     }
 
-    return { init, renderButton, current, credential, signOut, verify, logSignIn, claims };
+    return { init, restore, renderButton, current, credential, signOut, verify, logSignIn, claims };
 
 })();
 

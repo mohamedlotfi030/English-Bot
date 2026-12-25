@@ -4429,17 +4429,19 @@ const UI = (() => {
 
         applyLanguage();
 
-        // A direct link (#quiz, #support) wins over the remembered page.
+        // Opening the site, or any link to it, starts on Home. Only a
+        // direct link to a page (#quiz, #support) goes somewhere else:
+        // a returning visitor is never dropped onto their profile, and
+        // the last page they happened to be on is not resumed either.
         const fromHash = String(location.hash || "").replace(/^#\/?/, "");
 
-        // Someone who is signed in opens straight onto their profile.
-        const signedIn = Boolean(window.Auth && Auth.current());
-
-        const startPage = PAGES.indexOf(fromHash) > -1
-            ? fromHash
-            : (signedIn ? "profile" : (settings.lastPage || "home"));
+        const startPage = PAGES.indexOf(fromHash) > -1 ? fromHash : "home";
 
         loadPage(startPage, { scroll: false });
+
+        // A learner who signed in on this device earlier stays signed in:
+        // a stored token past its hour is replaced silently by Google.
+        if (window.Auth && Auth.restore) Auth.restore();
 
         refreshSessionBanner();
 
