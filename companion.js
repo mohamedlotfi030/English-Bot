@@ -529,12 +529,15 @@
   }
 
   /* مساحة محفوظة تحت الصفحة بقدر البالونة، عشان تبقى قابلة للتمرير ومتغطيش نص */
+  /* على الموبايل النور قاعد في شريط سفلي ليه مساحته، والبالبونة بتزيد عليه،
+     فمفيش نص تحتهم بيتغطى. */
   function reserveBubbleSpace(on) {
     try {
       if (window.innerWidth > 640) return;
-      if (!on) { document.body.style.paddingBottom = ''; return; }
+      var base = 128;   /* مساحة النور نفسها */
+      if (!on) { document.body.style.paddingBottom = base + 'px'; return; }
       var h = el.bubble ? Math.ceil(el.bubble.getBoundingClientRect().height) : 0;
-      document.body.style.paddingBottom = (h + 108) + 'px';
+      document.body.style.paddingBottom = (base + h + 12) + 'px';
     } catch (e) {}
   }
 
@@ -2493,6 +2496,7 @@
     updateChip();
     el.chip.setAttribute('data-show', '0');
 
+    reserveBubbleSpace(false);   /* النور ليه مساحته من أول ما يظهر */
     startEngine();
     (function () {
       var st = readProgress();
