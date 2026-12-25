@@ -550,7 +550,7 @@ body.has-welcome-note #ce-companion {
 /* زرار الصوت — بيتحفظ في ce.companion.voice */
 #ce-companion .ce-audio {
   position: absolute;
-  right: calc(var(--ce-w) * -.55);
+  left: 2px;
   bottom: 2px;
   width: 26px; height: 26px; padding: 0;
   display: none; align-items: center; justify-content: center;
