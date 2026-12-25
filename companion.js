@@ -1623,6 +1623,8 @@
     line.className = 'ce-answer';
     line.setAttribute('dir', 'ltr');
     line.id = 'ce-answer';
+    /* تعليمة النوع بلغة الصفحة: الـCSS بيقراها من data-ph */
+    line.setAttribute('data-ph', isEN() ? 'Put the words in order here' : 'رتّب الكلمات هنا');
 
     function paint() {
       line.innerHTML = '';

@@ -363,7 +363,7 @@
   background: #0B1622; border: 1px dashed rgba(95, 211, 166, .4); border-radius: 9px;
 }
 #ce-companion .ce-answer:empty::after {
-  content: "رتّب الكلمات هنا"; color: #6E8398; font-size: 11px;
+  content: attr(data-ph); color: #6E8398; font-size: 11px;
 }
 #ce-companion .ce-words { display: flex; flex-wrap: wrap; gap: 5px; }
 #ce-companion .ce-word {
