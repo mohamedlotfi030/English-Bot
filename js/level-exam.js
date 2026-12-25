@@ -173,13 +173,14 @@
   function renderIntro() {
     var lessons = lessonStatus();
     var attempts = attemptsToday();
-    var ready = lessons.total > 0 && lessons.done >= lessons.total;
+    /* الامتحان بيقيس مستواك، مش بيكافئك على إنك خلّصت الدروس، فمش شرط للدخول. */
+    var ready = true;
     var canPay = coins >= fee;
     var left = Math.max(0, ATTEMPTS_PER_DAY - attempts.used);
     /* البوابة الحقيقية دلوقتي: دروس المستوى. الملازم والكلمات لسه مش متتبَّعة،
        فمش بنحطها كشرط ولا بنقول إن الامتحان مقفول عليها. */
     var rows = [
-      { label: L('دروس المستوى', 'Lessons of this level'), value: num(lessons.done) + ' / ' + num(lessons.total), ok: ready }
+      { label: L('دروس المستوى (مش شرط)', 'Lessons of this level (not required)'), value: num(lessons.done) + ' / ' + num(lessons.total), ok: true }
     ];
     el('exIntro').innerHTML =
       '<div class="ex-intro">' +
@@ -202,7 +203,6 @@
       '</div>';
     var why = '';
     if (!credential()) why = L('محتاج تسجيل دخول الأول.', 'Sign in first.');
-    else if (!ready) why = L('لسه فاضل دروس في المستوى ده.', 'You still have lessons left in this level.');
     else if (!canPay) why = L('محتاج ' + num(fee - coins) + ' ' + coinWord(fee - coins) + ' كمان للدخول.', 'You need ' + (fee - coins) + ' more coins to enter.');
     else if (left <= 0) why = L('خلصت محاولتين النهاردة. ارجع بكرة.', 'You used both attempts today. Come back tomorrow.');
     el('exWhy').textContent = why;
