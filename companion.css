@@ -953,3 +953,14 @@ body.light .ce-banner-name .ce-bn-name { color: #4A3502; }
 #ce-companion[data-character="nour"] .ce-stage:has(.ce-3d[data-vrm="loading"]) .ce-nour,
 #ce-companion[data-character="nour"] .ce-stage:has(.ce-3d[data-vrm="none"]) .ce-nour,
 #ce-companion[data-character="nour"] .ce-stage:has(.ce-3d[data-vrm="no-webgl"]) .ce-nour { display: block; }
+
+/* اتجاه الصفحة: في العربي الخطوط بتبدأ من اليمين، فالبولّة والشيب والنقط
+   والzzz كانوا لسه بـright ثابت وبيطلعوا برة الشاشة. inset-inline-end
+   بيتبع اتجاه الصفحة، والقواعد دي في الآخر فبتغلب. */
+#ce-companion .ce-bubble { right: auto; inset-inline-end: calc(var(--ce-w) * .94); }
+#ce-companion .ce-chip   { right: auto; inset-inline-end: calc(var(--ce-w) * .3); }
+#ce-companion .ce-dots   { right: auto; inset-inline-end: calc(var(--ce-w) * .94); }
+#ce-companion .ce-zzz    { right: auto; inset-inline-end: calc(var(--ce-w) * .92); }
+#ce-companion[data-chip="below"] .ce-chip { bottom: 0; top: auto; inset-inline-end: calc(100% + 6px); }
+#ce-companion .ce-3d { overflow: hidden; }
+#ce-companion .ce-3d canvas { position: absolute; inset: 0; }
