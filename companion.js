@@ -1494,7 +1494,10 @@
     box.setAttribute('aria-label', tr('عملاتك'));
     box.title = tr('عملاتك');
     box.innerHTML = '<span class="ce-coin-dot" aria-hidden="true"></span><span id="ce-coins-top-n">' + num(0) + '</span>';
-    box.addEventListener('click', function () { openWallet(); });
+    /* العداد بيودّي لصفحة المتجر الكاملة، واللوحة الصغيرة بقت للسجل بس */
+    box.addEventListener('click', function () {
+      try { global.location.href = BASE + 'shop.html'; } catch (e) { openWallet(); }
+    });
     right.insertBefore(box, right.firstChild);
     paintCoins();
   }
