@@ -165,8 +165,9 @@
           '<img class="ce-mouth" alt="">' +
         '</div></div></div>' +
         '<div class="ce-sparkles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>' +
+        /* غبار ذهبي في طبقة لوحده، بيتساقط حوالين رجليها ومش جزء من الصورة */
+        '<canvas class="ce-dust" aria-hidden="true"></canvas>' +
         '<div class="ce-nour" id="ce-nour" data-mode="live">' +
-          '<canvas class="ce-nour-sparks" aria-hidden="true"></canvas>' +
           '<div class="ce-nour-drift"><div class="ce-nour-rot">' +
             '<img class="ce-nour-still" alt="" src="' + nourAsset('poster') + '">' +
             '<span class="ce-nour-glow ce-glow-belly" aria-hidden="true"></span>' +
@@ -228,7 +229,7 @@
     el.sparkles = root.querySelector('.ce-sparkles');
     el.nour = root.querySelector('#ce-nour');
     el.nourStill = root.querySelector('.ce-nour-still');
-    el.sparks = root.querySelector('.ce-nour-sparks');
+    el.dust = root.querySelector('.ce-dust');
     el.audioBtn = root.querySelector('#ce-audio');
     el.stage.setAttribute('role', 'button');
     el.stage.setAttribute('tabindex', '0');
@@ -284,7 +285,7 @@
      نور — طبقات حية: الصورة بتطفو بـCSS والشرر بيتساقط على canvas وراها.
      مفيش فيديو، فمفيش لوب ظاهر ولا وقفة. ولو «تقليل الحركة» مفعّل: صورة ثابتة.
      ====================================================================== */
-  var nourWired = false, nourIO = null, nourMq = null, sparks = null;
+  var nourWired = false, nourIO = null, nourMq = null, dust = null;
 
   function nourReduced() {
     return !!(global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -297,61 +298,106 @@
     if (!el.nour) return;
     if (nourReduced() || document.hidden) { nourStill(); return; }
     el.nour.setAttribute('data-mode', 'live');
-    if (sparks) sparks.start();
+    if (dust) dust.start();
   }
 
-  function setupSparks() {
-    var cv = el.sparks;
+  /* ======================================================================
+     الغبار الذهبي — طبقة كانفس لوحدها، بتقع وتتحرك حوالين رجليها.
+     سبرايت واحد بيتعمل مرة واحدة وبعدها drawImage، مش gradient لكل حبيبة.
+     ====================================================================== */
+  var dustStat = { frames: 0, ms: 0 };
+
+  function setupDust() {
+    var cv = el.dust;
     if (!cv || !cv.getContext) return null;
-    var ctx = cv.getContext('2d');
+    var ctx = cv.getContext('2d', { alpha: true });
     var dpr = Math.min(global.devicePixelRatio || 1, 2);
-    var W = 0, H = 0, raf = 0, last = 0, running = false, parts = [];
+    var W = 0, H = 0, raf = 0, last = 0, running = false, parts = [], sprite = null;
+
+    function makeSprite() {
+      var s = 32, c = document.createElement('canvas');
+      c.width = s; c.height = s;
+      var g = c.getContext('2d');
+      var rg = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+      rg.addColorStop(0, 'rgba(255,238,190,1)');
+      rg.addColorStop(0.38, 'rgba(255,206,112,0.55)');
+      rg.addColorStop(1, 'rgba(255,182,62,0)');
+      g.fillStyle = rg;
+      g.fillRect(0, 0, s, s);
+      return c;
+    }
 
     function size() {
       var r = cv.getBoundingClientRect();
-      W = Math.max(1, Math.round(r.width || 92));
-      H = Math.max(1, Math.round(r.height || 92));
+      W = Math.max(1, Math.round(r.width || 140));
+      H = Math.max(1, Math.round(r.height || 110));
       cv.width = Math.round(W * dpr);
       cv.height = Math.round(H * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
+
+    function want() {
+      var mem = global.navigator && global.navigator.deviceMemory;
+      if (typeof mem === 'number' && mem < 4) return 14;
+      return W < 150 ? 18 : 26;
+    }
+
     function seed() {
       parts = [];
-      var n = W < 120 ? 12 : 18, i;
+      var n = want(), i;
       for (i = 0; i < n; i++) {
-        parts.push({ x: Math.random(), y: Math.random(), r: rand(0.6, 1.7),
-          vy: rand(0.018, 0.050), sway: rand(0.25, 0.9), ph: rand(0, Math.PI * 2),
-          amp: rand(0.004, 0.017), a: rand(0.42, 0.95) });
+        parts.push({
+          x: Math.random(), y: Math.random(), sz: rand(2.6, 6.4),
+          vy: rand(9, 26), sway: rand(0.14, 0.46), ph: rand(0, Math.PI * 2),
+          amp: rand(1.6, 6.5), a: rand(0.45, 0.95)
+        });
       }
     }
-    function frame(t) {
-      if (!running) return;
-      var dt = last ? Math.min((t - last) / 1000, 0.05) : 0.016;
-      last = t;
+
+    function draw(dt) {
       ctx.clearRect(0, 0, W, H);
       ctx.globalCompositeOperation = 'lighter';
       for (var i = 0; i < parts.length; i++) {
         var p = parts[i];
-        p.y += p.vy * dt;
+        p.y += (p.vy / H) * dt;
         p.ph += p.sway * Math.PI * 2 * dt;
-        if (p.y > 1.06) { p.y = -0.06; p.x = Math.random(); p.r = rand(0.6, 1.7); p.vy = rand(0.018, 0.050); }
-        var px = (p.x + Math.sin(p.ph) * p.amp) * W;
-        var py = p.y * H;
-        var fade = Math.min(1, p.y / 0.16) * Math.min(1, (1.04 - p.y) / 0.20);
+        if (p.y > 1.04) { p.y = -0.05; p.x = Math.random(); }
+        var fade = Math.min(1, p.y / 0.12) * Math.min(1, (1.02 - p.y) / 0.18);
         if (fade <= 0) continue;
-        var rad = Math.max(p.r * (W / 92) * 2.4, 0.7);
-        var g = ctx.createRadialGradient(px, py, 0, px, py, rad);
-        g.addColorStop(0, 'rgba(255,226,150,' + (p.a * fade).toFixed(3) + ')');
-        g.addColorStop(0.45, 'rgba(255,196,92,' + (p.a * fade * 0.45).toFixed(3) + ')');
-        g.addColorStop(1, 'rgba(255,180,60,0)');
-        ctx.fillStyle = g;
-        ctx.beginPath(); ctx.arc(px, py, rad, 0, Math.PI * 2); ctx.fill();
+        var s = p.sz * (W / 130);
+        ctx.globalAlpha = p.a * fade;
+        ctx.drawImage(sprite, (p.x * W) + Math.sin(p.ph) * p.amp - s / 2, p.y * H - s / 2, s, s);
       }
+      ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = 'source-over';
+    }
+
+    function frame(t) {
+      if (!running) return;
+      var t0 = (global.performance && global.performance.now) ? global.performance.now() : 0;
+      var dt = last ? Math.min((t - last) / 1000, 0.05) : 0.016;
+      last = t;
+      draw(dt);
+      dustStat.frames++;
+      if (t0) dustStat.ms += ((global.performance.now ? global.performance.now() : 0) - t0);
       raf = global.requestAnimationFrame(frame);
     }
+
+    /* قياس تكلفة الرسم: بنلف draw() لوحدها من غير rAF */
+    function bench(n) {
+      n = n || 240;
+      if (!sprite) sprite = makeSprite();
+      if (!W || !H) size();
+      if (!parts.length) seed();
+      var t0 = global.performance.now();
+      for (var i = 0; i < n; i++) draw(0.016);
+      var ms = (global.performance.now() - t0) / n;
+      return { particles: parts.length, msPerDraw: Math.round(ms * 1000) / 1000, box: { w: W, h: H } };
+    }
+
     function start() {
       if (running) return;
+      if (!sprite) sprite = makeSprite();
       if (!W || !H) size();
       if (!parts.length) seed();
       running = true; last = 0;
@@ -363,15 +409,24 @@
       raf = 0;
       if (ctx) ctx.clearRect(0, 0, W, H);
     }
+    function sync() {
+      if (!mounted) return;
+      if (reduced() || document.hidden || roam.parked) { pause(); return; }
+      start();
+    }
+
     size(); seed();
-    if (global.ResizeObserver) { try { new global.ResizeObserver(function () { size(); }).observe(cv); } catch (e) {} }
-    else { global.addEventListener('resize', function () { size(); }); }
-    return { start: start, pause: pause };
+    if (global.ResizeObserver) {
+      try { new global.ResizeObserver(function () { size(); seed(); }).observe(cv); } catch (e) {}
+    } else {
+      global.addEventListener('resize', function () { size(); seed(); });
+    }
+    return { start: start, pause: pause, sync: sync, bench: bench, stats: function () { return { particles: parts.length, frames: dustStat.frames, ms: dustStat.ms }; } };
   }
 
   function setupNour() {
     if (!el.nour) return;
-    if (!sparks) sparks = setupSparks();
+    if (!dust) dust = setupDust();
     if (!nourWired) {
       nourWired = true;
       if (global.matchMedia) {
@@ -791,6 +846,7 @@
       roam.hold = true;
       roamStop();
       roamPlace(roam.parkX, roam.parkY);
+      if (dust) dust.pause();
       /* بالونة كانت مفتوحة قبل ما نسند: تتشال عشان ما تغطيش النص */
       try { if (el.bubble) el.bubble.removeAttribute('data-show'); } catch (e) {}
     } else {
@@ -2854,6 +2910,7 @@
     peekCycle();
     document.addEventListener('pointermove', eyesFollow, { passive: true });
     document.addEventListener('touchstart', eyesFollow, { passive: true });
+    document.addEventListener('visibilitychange', function () { if (dust) dust.sync(); });
 
     /* البطاقة بتتفتح في مكانها: بنوقف الطفو وهي مفتوحة أو ما حدش لامسها. */
     if (el.walletX) el.walletX.addEventListener('click', function (e) { e.preventDefault(); closeWallet(); });
@@ -2871,6 +2928,7 @@
     el.stage.addEventListener('focus', function () { roam.hold = true; roamStop(); });
     el.stage.addEventListener('blur', function () { roam.hold = false; roamStep(); });
     roamStart();
+    if (dust) dust.sync();
     mountTopCoins();
     walletRefresh();
     ['pointerdown', 'keydown', 'touchstart', 'scroll', 'mousemove'].forEach(function (n) {
@@ -2883,6 +2941,18 @@
       wave();
       if (state.character === 'nour') welcome(); else say('hello', { ms: 5200 });
     }, 1200);
+
+    /* مكان الموديل 3D: لو window.CE_VRM فيه صف للشخصية دي، vrm-hero بيلقط
+       أي عنصر عليه data-model لوحده. صف واحد في vrm-config = موديل بدل الصورة. */
+    try {
+      var models = (global.CE_VRM && global.CE_VRM.models) || [];
+      var pick = '';
+      for (var mi = 0; mi < models.length; mi++) {
+        var mrow = models[mi];
+        if (mrow && (mrow.companion === true || mrow.id === state.character)) { pick = mrow.id; break; }
+      }
+      if (pick && el.slot3d) el.slot3d.setAttribute('data-model', pick);
+    } catch (e) {}
 
     setTimeout(function () { maybeUpgrade3D(); }, 1200);
   }
@@ -3002,6 +3072,9 @@
     enable: function () { return setSettings({ enabled: true }); },
     annoy: function (kind) { return annoy(kind || 'poke'); },
     hopHome: function () { hopHome(); },
+    dust: function () { return dust ? dust.stats() : null; },
+    dustBench: function (n) { return dust ? dust.bench(n) : null; },
+    dustSync: function () { if (dust) dust.sync(); },
     settleState: function () { return { placedByUser: grab.placedByUser, quietMs: settle.quietMs, pending: !!settle.timer, home: { x: roam.homeX, y: roam.homeY } }; },
     grabState: function () { return { active: grab.active, moved: grab.moved, dx: grab.dx, dy: grab.dy, pokes: grab.pokes.length, home: { x: roam.homeX, y: roam.homeY } }; },
     coins: function () { return readWallet().coins; },

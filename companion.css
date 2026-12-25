@@ -642,9 +642,13 @@ body.has-welcome-note #ce-companion {
 #ce-companion .ce-nour { position: absolute; inset: 0; display: none; }
 #ce-companion[data-character="nour"] .ce-nour { display: block; }
 
-#ce-companion .ce-nour-sparks {
-  position: absolute; inset: 0; width: 100%; height: 100%;
+/* الغبار الذهبي: طبقة لوحدها تحت الصورة، بتقع حوالين رجليها */
+#ce-companion .ce-dust {
+  position: absolute;
+  left: -40%; top: 18%; width: 180%; height: 124%;
   display: block; pointer-events: none; z-index: 0;
+  -webkit-mask-image: radial-gradient(closest-side at 50% 56%, #000 52%, transparent 100%);
+  mask-image: radial-gradient(closest-side at 50% 56%, #000 52%, transparent 100%);
 }
 #ce-companion .ce-nour-drift {
   position: absolute; inset: 0; z-index: 1;
@@ -705,7 +709,7 @@ body.has-welcome-note #ce-companion {
 #ce-companion .ce-nour[data-mode="still"] .ce-nour-rot,
 #ce-companion .ce-nour[data-mode="still"] .ce-nour-still,
 #ce-companion .ce-nour[data-mode="still"] .ce-nour-glow { animation-play-state: paused; }
-#ce-companion .ce-nour[data-mode="still"] .ce-nour-sparks { opacity: 0; }
+#ce-companion:has(.ce-nour[data-mode="still"]) .ce-dust { opacity: 0; }
 
 /* زرار الصوت — بيتحفظ في ce.companion.voice */
 #ce-companion .ce-audio {
@@ -736,7 +740,7 @@ body.has-welcome-note #ce-companion {
 #ce-companion .ce-audio[data-on="0"] .ce-audio-slash { display: inline; }
 
 @media (prefers-reduced-motion: reduce) {
-  #ce-companion .ce-nour-sparks { display: none; }
+  #ce-companion .ce-dust { display: none; }
   #ce-companion .ce-nour-drift,
   #ce-companion .ce-nour-rot,
   #ce-companion .ce-nour-still,
@@ -923,3 +927,13 @@ body.light .ce-banner-name .ce-bn-name { color: #4A3502; }
 @media (prefers-reduced-motion: reduce) {
   #ce-companion[data-settle="1"] { transition: transform .18s linear; }
 }
+
+/* ==========================================================================
+   مكان الموديل 3D — نفس المكان اللي الصورة فيه. لو window.CE_VRM فيه صف
+   للشخصية، vrm-hero بيملا المكان ده لوحده والصورة بتختفي.
+   ========================================================================== */
+#ce-companion .ce-3d { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+#ce-companion .ce-3d:empty { display: none; }
+#ce-companion .ce-3d canvas { display: block; width: 100% !important; height: 100% !important; }
+#ce-companion .ce-stage[data-mode="3d"] .ce-nour,
+#ce-companion .ce-stage:has(.ce-3d[data-vrm="ready"]) .ce-nour { display: none; }
