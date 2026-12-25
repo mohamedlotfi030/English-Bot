@@ -360,7 +360,9 @@ function whenVisible(host, cb) {
 }
 
 async function loadOne(host) {
-  const model = pickModel(host.getAttribute('data-model'));
+  const wanted = host.getAttribute('data-model') ||
+    ((document.getElementById('ce-companion') || {}).dataset || {}).character || 'nour';
+  const model = pickModel(wanted);
   if (!model || !model.file) { host.setAttribute('data-vrm', 'none'); return; }
   host.setAttribute('data-vrm', 'loading');
   try {
@@ -383,7 +385,7 @@ async function boot() {
         Array.prototype.forEach.call(mu.addedNodes || [], (n) => {
           if (!n || n.nodeType !== 1) return;
           const list = [];
-          if (n.matches && n.matches('[data-model]')) list.push(n);
+          if (n.matches && n.matches('[data-model], .ce-3d')) list.push(n);
           if (n.querySelectorAll) Array.prototype.forEach.call(n.querySelectorAll('[data-model]'), (h) => list.push(h));
           list.forEach((h) => { if (!h.getAttribute('data-vrm')) loadOne(h); });
         });
@@ -392,7 +394,9 @@ async function boot() {
     mo.observe(document.body, { childList: true, subtree: true });
   } catch (e) { /* متصفح قديم: العناصر الموجودة بس */ }
 
-  const hosts = Array.from(document.querySelectorAll('[data-model]'));
+  /* عنصر الويدجت بييجي .ce-3d من غير data-model، فبنعتبره عنصر
+     للشخصية الحالية (أو نور لو مفيش). */
+  const hosts = Array.from(document.querySelectorAll('[data-model], .ce-3d'));
   document.documentElement.setAttribute('data-vrm-hosts', String(hosts.length));
   if (!hosts.length) return;
   if (!hasWebGL()) {
