@@ -225,6 +225,7 @@ function navBar() {
   return `<div class="navrow">
     ${prev ? `<a class="navbtn" href="${prev.slug}">‹ ${label(prev)}</a>` : `<a class="navbtn" href="index.html">‹ Contents</a>`}
     <a class="navbtn mid" href="index.html">Contents</a>
+    <a class="navbtn" id="testlink" href="../lesson-test.html?unit=${unit.id}"><span class="en-only">Test yourself</span><span class="ar-only">اختبر نفسك</span></a>
     ${next ? `<a class="navbtn pri" href="${next.slug}">${label(next)} ›</a>` : `<a class="navbtn" href="index.html">Done</a>`}
   </div>`;
 }

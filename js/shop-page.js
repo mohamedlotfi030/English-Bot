@@ -274,7 +274,7 @@
     /* اللغة بتتقرا من نفس مفتاح الموقع، وإلا الصفحة تفتح إنجليزي دايمًا */
     try {
       var saved = (typeof loadData === 'function') ? loadData('englishbot_lang', null) : null;
-      if (saved && I18N && I18N.set) I18N.set(saved);
+      if (saved && typeof I18N !== 'undefined' && I18N.set) I18N.set(saved);
     } catch (e) {}
     try { if (window.I18N && I18N.get) { document.documentElement.lang = I18N.get(); document.documentElement.dir = I18N.get() === 'ar' ? 'rtl' : 'ltr'; } } catch (e) {}
     el('shopLang').addEventListener('click', function () {

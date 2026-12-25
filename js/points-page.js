@@ -151,7 +151,7 @@
   function boot() {
     try {
       var saved = (typeof loadData === 'function') ? loadData('englishbot_lang', null) : null;
-      if (saved && window.I18N && I18N.set) I18N.set(saved);
+      if (saved && typeof I18N !== 'undefined' && I18N.set) I18N.set(saved);
     } catch (e) {}
     el('ptLang').addEventListener('click', function () {
       try { I18N.set(I18N.get() === 'ar' ? 'en' : 'ar'); } catch (e) {}
