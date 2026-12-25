@@ -311,7 +311,8 @@
     var cv = el.dust;
     if (!cv || !cv.getContext) return null;
     var ctx = cv.getContext('2d', { alpha: true });
-    var dpr = Math.min(global.devicePixelRatio || 1, 2);
+    /* غبار ناعم: 1.5x كفاية عليه، والـ3x بيضاعف الشغل ٤ مرات من غير فايدة */
+    var dpr = Math.min(global.devicePixelRatio || 1, 1.5);
     var W = 0, H = 0, raf = 0, last = 0, running = false, parts = [], sprite = null;
 
     function makeSprite() {
