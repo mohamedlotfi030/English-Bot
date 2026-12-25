@@ -4112,13 +4112,15 @@ const UI = (() => {
 
                         <label class="ce-switch">
 
-                            <input type="checkbox" id="ce-enabled" checked aria-label="تشغيل المساعد">
+                            <input type="checkbox" id="ce-enabled" aria-label="تشغيل المساعد">
 
                             <span></span>
 
                         </label>
 
                     </div>
+
+                    <p class="ce-auth-note" id="ce-auth-note" hidden>المساعد بيتفعّل بعد تسجيل الدخول بجوجل. <button type="button" id="ce-auth-go">سجّل بجوجل</button></p>
 
                     <div class="ce-row">
 
@@ -4324,9 +4326,55 @@ const UI = (() => {
 
             ceSync(null);
 
+            const ceAuthNote = ceCard.querySelector("#ce-auth-note");
+
+            const ceAuthGo = ceCard.querySelector("#ce-auth-go");
+
             if (ceToggle) {
 
-                ceToggle.addEventListener("change", () => ceSync(window.CECompanion.setSettings({ enabled: ceToggle.checked })));
+                ceToggle.addEventListener("change", () => {
+
+                    const next = window.CECompanion.setSettings({ enabled: ceToggle.checked });
+
+                    ceSync(next);
+
+                    if (next && next.needsAuth) {
+
+                        if (ceAuthNote) ceAuthNote.hidden = false;
+
+                    } else if (ceAuthNote) {
+
+                        ceAuthNote.hidden = true;
+
+                    }
+
+                });
+
+            }
+
+            if (ceAuthGo) {
+
+                ceAuthGo.addEventListener("click", () => {
+
+                    const slot = document.createElement("div");
+
+                    slot.className = "ce-auth-slot";
+
+                    ceAuthGo.parentNode.insertBefore(slot, ceAuthGo);
+
+                    ceAuthGo.hidden = true;
+
+                    if (window.Auth && Auth.renderButton) {
+
+                        Auth.renderButton(slot).catch(() => { ceAuthGo.hidden = false; });
+
+                    } else {
+
+                        window.location.href = "./books.html";
+
+                    }
+
+                });
 
             }
 
