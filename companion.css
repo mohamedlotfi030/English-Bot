@@ -847,7 +847,8 @@ body.light .ce-banner-name .ce-bn-name { color: #4A3502; }
     max-height: calc(100vh - 20px);
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
-    padding-bottom: 10px;
+    bottom: 16px;
+    padding-bottom: 46px;   /* مكان زرار الصوت تحت */
   }
   #ce-companion .ce-foot{ position: sticky; bottom: 0; background: inherit; }
 }
