@@ -155,6 +155,11 @@ const Auth = (() => {
         saveToken(value);
         user = userFromClaims(claims(value));
         document.dispatchEvent(new CustomEvent("eb:auth", { detail: { signedIn: true, user: user } }));
+
+        /* Every confirmed sign-in is recorded, on whatever page it happened
+           and whether or not this account already has a saved level. The log
+           is fire-and-forget: it can never slow or break the sign-in. */
+        try { logSignIn(); } catch (error) { /* never let the log touch the sign-in */ }
     }
 
     function init() {
