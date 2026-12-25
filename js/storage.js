@@ -338,13 +338,95 @@ function addFavorite(word){
 
     }
 
-    return saveData(
+    const saved = saveData(
 
         STORAGE_KEYS.FAVORITES,
 
         favorites
 
     );
+
+    if (saved) {
+
+        claimWordCoins(word);
+
+    }
+
+    return saved;
+
+}
+
+/* ==========================================================
+   عملات الكلمات
+   كل كلمة جديدة بيحفظها التلميذ = عملة واحدة، والسقف اليومي
+   وقاعدة المستوى بيتحسبوا في السيرفر مش هنا.
+========================================================== */
+
+function wordLevelOf(word) {
+
+    try {
+
+        const data = window.VOCAB_DATA;
+
+        if (!data || !data.levels) return "";
+
+        const target = String(word || "").trim().toLowerCase();
+
+        const levels = ["A1", "A2", "B1", "B2", "C1"];
+
+        for (let i = 0; i < levels.length; i++) {
+
+            const list = data.levels[levels[i]] || [];
+
+            for (let j = 0; j < list.length; j++) {
+
+                if (String(list[j][0]).toLowerCase() === target) return levels[i];
+
+            }
+
+        }
+
+    }
+
+    catch (error) { /* offline */ }
+
+    return "";
+
+}
+
+function claimWordCoins(word) {
+
+    try {
+
+        const url = String((window.EB_CONFIG || {}).adminApiUrl || "");
+
+        const cred = (window.Auth && Auth.credential) ? (Auth.credential() || "") : "";
+
+        if (!url || !cred) return;
+
+        fetch(url, {
+
+            method: "POST",
+
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+
+            body: JSON.stringify({
+
+                action: "wordReward",
+
+                word: word,
+
+                wordLevel: wordLevelOf(word),
+
+                credential: cred
+
+            })
+
+        }).catch(() => {});
+
+    }
+
+    catch (error) { /* offline */ }
 
 }
 
