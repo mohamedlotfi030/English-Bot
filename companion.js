@@ -1987,8 +1987,9 @@
     startRound(currentIndex());
     var p = pickLine('challenge-open');
     var line = p ? fillLine(p.t, {}) : '';
-    setSub(line);
-    if (line) speakLine('challenge-open', p.i, line);
+    /* سطر التشجيع بيروح للبالونة والصوت، وسطر البطاقة بيفضل تعليمة السؤال
+       نفسها عشان ميقولش حاجة والسؤال حاجة تانية. */
+    if (line) { speakLine('challenge-open', p.i, line); showBubble(line); }
     el.card.setAttribute('data-open', '1');
     try { if (window.innerWidth <= 640) document.body.style.paddingBottom = '330px'; } catch (e) {}
     el.chip.setAttribute('data-show', '0');
