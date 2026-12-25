@@ -18,9 +18,17 @@
   --ce-x: 0px;
   --ce-y: 0px;
   --ce-rise: 12px;
+  /* المسافة بين ركن المساعد وحافة الشاشة تحت. safe-area-inset-bottom بتزيد
+     على iPhone (الشريط اللي فيه الـ home indicator) فمش بتقف عليه. */
+  --ce-floor-base: 14px;
+  --ce-floor: calc(var(--ce-floor-base) + env(safe-area-inset-bottom, 0px));
   position: fixed;
+  /* الركن اللي بتقعد فيه هو نهاية السطر: يمين في الإنجليزي، شمال في العربي
+     (بداية السطر في العربي على اليمين، فلو رسيت على اليمين بتغطي أول كلمة).
+     data-dir بيتظبط من companion.js من اتجاه الصفحة نفسها. */
   right: 0;
-  bottom: 0;
+  left: auto;
+  bottom: var(--ce-floor);
   width: var(--ce-w);
   z-index: 2147482000;
   pointer-events: none;
@@ -31,6 +39,9 @@
   transition: opacity .45s ease, transform 3.2s cubic-bezier(.34, .08, .25, 1);
   will-change: transform;
 }
+
+#ce-companion[data-dir="rtl"] { right: auto; left: 0; }
+
 #ce-companion[data-ready="1"] { opacity: 1; --ce-rise: 0px; }
 
 /* ---- the character: half out of the edge at rest, all the way in to talk ---- */
@@ -645,7 +656,7 @@ body.has-welcome-note #ce-companion {
 /* الغبار الذهبي: طبقة لوحدها تحت الصورة، بتقع حوالين رجليها */
 #ce-companion .ce-dust {
   position: absolute;
-  left: -40%; top: 18%; width: 180%; height: 124%;
+  left: -40%; top: 16%; width: 180%; height: 112%;
   display: block; pointer-events: none; z-index: 0;
   -webkit-mask-image: radial-gradient(closest-side at 50% 56%, #000 52%, transparent 100%);
   mask-image: radial-gradient(closest-side at 50% 56%, #000 52%, transparent 100%);
@@ -887,12 +898,12 @@ body.light .ce-banner-name .ce-bn-name { color: #4A3502; }
 /* الموبايل: مفيش أي شريط ثابت تحت الصفحة — النور عايمة على المحتوى */
 .ce-dock{ display: none; }
 @media (max-width: 900px){
-  #ce-companion{ bottom: 0; --ce-w: 64px; }
+  #ce-companion{ --ce-w: 64px; }
   #ce-companion .ce-bubble{ max-width: 118px; font-size: 10.5px; padding: 6px 8px; }
   #ce-companion .ce-chip{ font-size: 10px; padding: 3px 9px; }
 }
 @media (max-width: 640px){
-  #ce-companion{ bottom: 0; --ce-w: 64px; }
+  #ce-companion{ --ce-w: 64px; }
   #ce-companion .ce-bubble{ max-width: 118px; font-size: 10.5px; }
   #ce-companion .ce-stage, #ce-companion .ce-audio, #ce-companion .ce-chip, #ce-companion .ce-bubble{ z-index: 10000; }
 }

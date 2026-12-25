@@ -693,36 +693,72 @@
      السايدبار وعن أزرار الهيدر، وبتفضل صغيرة. البطاقة بتفتح مكانها بس. */
   var roam = { timer: 0, hold: false, placed: false, parked: false, parkX: 56, parkY: 0, homeX: 0, homeY: 0, calmUntil: 0 };
 
+  /* الاتجاه: في RTL الحافة اللي بنرسو عليها هي الشمال. الإزاحة اللي بتدخل
+     جوه الشاشة موجبة في RTL وسالبة في LTR، فبنحسب كل حاجة "لداخل" وبعدين
+     بنحوّلها بـ inward(). */
+  function isRTL() {
+    try {
+      var host = document.body || document.documentElement;
+      return global.getComputedStyle(host).direction === 'rtl';
+    } catch (e) { return false; }
+  }
+  /* الركن بيتبع اتجاه الصفحة، مش اتجاه نص الويدجت (اللي بيتغير مع لغة الواجهة) */
+  function syncDir() {
+    var rtl = isRTL();
+    if (el.root) {
+      var want = rtl ? 'rtl' : 'ltr';
+      if (el.root.getAttribute('data-dir') !== want) el.root.setAttribute('data-dir', want);
+    }
+    return rtl;
+  }
+  function inward(d) { return isRTL() ? Math.round(d) : -Math.round(d); }
+
+  /* نفس --ce-floor-base من الـ CSS: الأرضية اللي فوق الشريط السفلي. */
+  function floorPx() {
+    try {
+      var v = parseFloat(global.getComputedStyle(el.root).getPropertyValue('--ce-floor-base'));
+      return isFinite(v) ? v : 14;
+    } catch (e) { return 14; }
+  }
+
   function roamBounds() {
 
     var vw = global.innerWidth || 1280;
     var vh = global.innerHeight || 800;
     var w = (el.root && el.root.offsetWidth) || 92;
     var phone = vw <= 640;
+    var rtl = syncDir();
+
+    /* باند صغير في ركن نهاية السطر: مساحة تتحرك فيها من غير ما تعدي على
+       كلام. الرقم مسافة لداخل من الحافة. */
+    var bandX = phone ? 26 : Math.round(Math.min(vw * 0.16, 190));
+    var bandY = phone ? 20 : Math.round(Math.min(vh * 0.08, 56));
+
+    var minX, maxX;
+    if (rtl) { minX = 0; maxX = bandX; } else { minX = -bandX; maxX = 0; }
 
     /* السايدبار ثابت على الشمال في الديسكتوب: مش بنخليها تدخل فوقه. */
-    var leftLimit = 0;
-    try {
-      var side = document.querySelector('.sidebar');
-      if (side && global.getComputedStyle(side).position === 'fixed') {
-        leftLimit = side.getBoundingClientRect().width;
-      }
-    } catch (e) { leftLimit = 0; }
-
-    /* يمين نص الشاشة: مساحة واسعة تبان فيها، وبعيدة عن كلام الهيرو
-       وزرار تسجيل الدخول اللي على الشمال. */
-    var minX = phone ? -Math.round(vw * 0.45) : -Math.round(Math.min(vw * 0.45, 620));
-    var floorX = Math.round(leftLimit + 24 - vw);
-    if (minX < floorX) minX = floorX;
-    if (minX > -24) minX = -24;
+    if (!rtl) {
+      var leftLimit = 0;
+      try {
+        var side = document.querySelector('.sidebar');
+        if (side && global.getComputedStyle(side).position === 'fixed') {
+          leftLimit = side.getBoundingClientRect().width;
+        }
+      } catch (e) { leftLimit = 0; }
+      var floorX = Math.round(leftLimit + 12 - vw + w);
+      if (minX < floorX) minX = floorX;
+      if (minX > maxX) minX = maxX;
+    }
 
     return {
       minX: minX,
-      maxX: 0,
-      top: phone ? -Math.round(vh * 0.16) : -Math.round(vh * 0.34),
-      bottom: phone ? -Math.round(w * 0.4) : -Math.round(vh * 0.07)
+      maxX: maxX,
+      top: -bandY,
+      bottom: 0
     };
   }
+
 
 
   /* ------------------------------------------------------------------ quiet
@@ -748,7 +784,8 @@
     var vw = global.innerWidth || 1280, vh = global.innerHeight || 800;
     var w = (el.root && el.root.offsetWidth) || 92;
     var h = (el.root && el.root.offsetHeight) || 160;
-    var cx = vw - w + x + w / 2, cy = vh - h + y + h / 2;
+    var left = isRTL() ? x : (vw - w + x);
+    var cx = left + w / 2, cy = vh - floorPx() - h + y + h / 2;
     if (textyNode(cx, cy)) return false;
     if (textyNode(cx, cy - h * 0.32)) return false;
     if (textyNode(cx, cy + h * 0.28)) return false;
@@ -756,16 +793,22 @@
   }
 
   function quietSpot() {
-    var vw = global.innerWidth || 1280, vh = global.innerHeight || 800;
-    var w = (el.root && el.root.offsetWidth) || 92;
-    var h = (el.root && el.root.offsetHeight) || 160;
-    var phone = vw <= 640;
-    var tries = phone
-      ? [[-(w + 12), -(h + 10)], [-(w + 12), -(h + 90)], [-(w + 12), -Math.round(vh * 0.28)], [-Math.round(vw * 0.5), -(h + 10)]]
-      : [[-(w + 18), -(h + 12)], [-(w + 18), -Math.round(vh * 0.52)], [-Math.round(vw * 0.55), -(h + 12)], [-(w + 18), -Math.round(vh * 0.28)]];
+    var vh = global.innerHeight || 800;
+    var b = roamBounds();
+    var midX = Math.round((b.minX + b.maxX) / 2);
+    var midY = Math.round((b.top + b.bottom) / 2);
+    /* أول ظهور: في نص الباند، فوق الأرضية، يعني باينة وقريبة ومش على الكلام */
+    var tries = [
+      [midX, midY],
+      [midX, b.top],
+      [b.maxX, b.bottom],
+      [b.minX, b.top],
+      [midX, -Math.round(vh * 0.18)]
+    ];
     for (var i = 0; i < tries.length; i++) if (spotIsQuiet(tries[i][0], tries[i][1])) return tries[i];
     return tries[0];
   }
+
 
   function rehome() {
     var q = quietSpot();
@@ -819,7 +862,7 @@
   function roamStart() {
     clearTimeout(roam.timer);
     if (roam.parked) { roam.placed = true; roamPlace(roam.parkX, roam.parkY); return; }
-    if (reduced()) { roamPlace(-40, -60); return; }
+    if (reduced()) { roamPlace(inward(10), -18); return; }
     if (!roam.placed) {
       roam.placed = true;
       var b = roamBounds();
@@ -2888,6 +2931,7 @@
     if (el.root) {
       el.root.style.direction = isEN() ? 'ltr' : 'rtl';
       el.root.setAttribute('data-lang', isEN() ? 'en' : 'ar');
+      syncDir();
     }
     translateStatic();
 
