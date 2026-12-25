@@ -903,3 +903,23 @@ body.light .ce-banner-name .ce-bn-name { color: #4A3502; }
   border: 1px solid rgba(95, 211, 166, .45);
   font-size: 12px; font-weight: 800;
 }
+
+/* ==========================================================================
+   المسك — بتتشال بالإيد، وترجع لمكانها بنطة صغيرة مش بقطعة واحدة
+   ========================================================================== */
+#ce-companion .ce-stage { touch-action: pan-y; }
+#ce-companion[data-drag="1"] {
+  transition: opacity .2s ease, transform .05s linear;
+  z-index: 2147482001;
+}
+#ce-companion[data-drag="1"] .ce-stage { cursor: grabbing; }
+#ce-companion[data-drag="1"] .ce-sway,
+#ce-companion[data-drag="1"] .ce-breathe { animation-play-state: paused; }
+#ce-companion[data-drag="1"] .ce-nour,
+#ce-companion[data-drag="1"] .ce-nour-still { filter: drop-shadow(0 16px 18px rgba(0, 0, 0, .55)); }
+#ce-companion[data-settle="1"] {
+  transition: transform .62s cubic-bezier(.2, 1.45, .35, 1), opacity .2s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  #ce-companion[data-settle="1"] { transition: transform .18s linear; }
+}

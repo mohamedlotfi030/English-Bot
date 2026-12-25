@@ -52,7 +52,15 @@ window.CE_AUDIO = {
   "test-end-04": "test-end-04.opus",
   "test-end-05": "test-end-05.opus",
   "test-end-06": "test-end-06.opus",
-  "welcome-01": "welcome-01.opus"
+  "welcome-01": "welcome-01.opus",
+  "annoy-poke-01": "annoy-poke-01.opus",
+  "annoy-poke-02": "annoy-poke-02.opus",
+  "annoy-far-01": "annoy-far-01.opus",
+  "annoy-far-02": "annoy-far-02.opus",
+  "annoy-hold-01": "annoy-hold-01.opus",
+  "annoy-hold-02": "annoy-hold-02.opus",
+  "annoy-drop-01": "annoy-drop-01.opus",
+  "annoy-drop-02": "annoy-drop-02.opus",
 };
 
 /* سطرين مش مسجّلين صوتيًا عن قصد لأن فيهم {n} بيتحققن وقت التشغيل:
