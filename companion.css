@@ -656,7 +656,7 @@ body.has-welcome-note #ce-companion {
 /* الغبار الذهبي: طبقة لوحدها تحت الصورة، بتقع حوالين رجليها */
 #ce-companion .ce-dust {
   position: absolute;
-  left: -40%; top: 16%; width: 180%; height: 112%;
+  left: -40%; top: 10%; width: 180%; height: 104%;
   display: block; pointer-events: none; z-index: 0;
   -webkit-mask-image: radial-gradient(closest-side at 50% 56%, #000 52%, transparent 100%);
   mask-image: radial-gradient(closest-side at 50% 56%, #000 52%, transparent 100%);
