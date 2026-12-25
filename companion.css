@@ -5,6 +5,9 @@
 
 #ce-companion {
   --ce-w: 150px;
+  /* The widget column is as wide as the challenge card, so the card always
+     sits inside the widget instead of hanging out over the page. */
+  --ce-card-w: min(300px, calc(100vw - 36px));
   --ce-bg: #0A1119;
   --ce-ink: #E8F1FA;
   --ce-primary: #5AA9F0;
@@ -12,7 +15,7 @@
   position: fixed;
   right: 18px;
   bottom: 0;
-  width: var(--ce-w);
+  width: var(--ce-card-w);
   z-index: 2147482000;
   pointer-events: none;
   font-family: "Cairo", "Tajawal", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -54,7 +57,9 @@
 /* ---- character stack ---- */
 #ce-companion .ce-stage {
   position: relative;
-  width: 100%;
+  width: var(--ce-w);
+  margin-left: auto;
+  margin-right: 0;
   filter: drop-shadow(0 12px 18px rgba(0, 0, 0, .45));
   transform-origin: 50% 100%;
 }
@@ -198,7 +203,7 @@
   position: absolute;
   right: 0;
   bottom: calc(100% - 2px);
-  width: min(300px, 78vw);
+  width: 100%;
   background: #10202F;
   border: 1px solid rgba(95, 211, 166, .45);
   border-radius: 16px 16px 4px 16px;
@@ -288,6 +293,16 @@
 #ce-companion .ce-chip[data-show="1"] { opacity: 1; visibility: visible; transform: none; }
 
 /* ==========================================================================
+   إشعار الموقع «Before you start» بيقعد في نفس الركن (تحت يمين).
+   طول ما هو مفتوح المساعد بيفتح المكان ويرجع أول ما يتقفل.
+   ========================================================================== */
+body.has-welcome-note #ce-companion {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* ==========================================================================
    البانر التعريفي (مرة واحدة)
    ========================================================================== */
 .ce-banner {
@@ -334,4 +349,27 @@
 @media (max-width: 640px) {
   .ce-banner { flex-wrap: wrap; gap: 10px; }
   .ce-banner-text { flex-basis: 100%; }
+}
+
+/* Phone: the challenge card is a bottom sheet the width of the screen. */
+@media (max-width: 640px) {
+  #ce-companion .ce-card {
+    /* The widget itself is fixed, so a fixed card would be trapped inside it.
+       Absolute against the widget, pulled out to both screen edges, lands the
+       sheet on the bottom of the screen at full width. */
+    position: absolute;
+    left: calc(-100vw + var(--ce-card-w) + 10px);
+    right: -10px;
+    bottom: 0;
+    width: auto;
+    max-height: min(74vh, 480px);
+    overflow-y: auto;
+    border-radius: 18px 18px 0 0;
+    border-left: 0;
+    border-right: 0;
+    border-bottom: 0;
+    padding: 14px 16px calc(16px + env(safe-area-inset-bottom));
+    transform: translateY(16px);
+  }
+  #ce-companion .ce-card[data-open="1"] { transform: none; }
 }
