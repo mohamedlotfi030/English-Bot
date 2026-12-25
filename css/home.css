@@ -1443,3 +1443,13 @@ html[dir="rtl"] .hv2-line{
     .hv2-below{ padding:18px 18px 20px; }
 
 }
+
+
+/* Phone: Google draws its own button inside an iframe. In RTL the iframe sat
+   a few pixels off its box, so the G was clipped. Pin the iframe to the size
+   Google renders and centre it. */
+@media (max-width: 640px){
+  .hv2-google{ direction: ltr; justify-content: center; }
+  .hv2-google iframe{ width: 240px !important; height: 44px !important; margin: 0 !important; }
+  .hv2-google > div{ width: 240px !important; margin: 0 auto !important; }
+}

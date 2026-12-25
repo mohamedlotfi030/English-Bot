@@ -6041,6 +6041,11 @@ body.light .logo .logo-mark--light{ display:block; }
     .profile-head > .btn,
     .profile-head > #profileGoogle{flex:1 1 100%;order:3}
     .profile-head > #profileGoogle > *{width:100%}
+    /* الموبايل: صفحة حسابي متطلعش بره الشاشة، وزرار الخروج آخر حاجة وجواها */
+    html, body{max-width:100%;overflow-x:hidden}
+    .profile-card{overflow:hidden}
+    .profile-head > .btn{width:100%;justify-content:center;margin-top:6px}
+    main{padding-bottom:calc(24px + env(safe-area-inset-bottom, 0px))}
 }
 
 .profile-tabs{

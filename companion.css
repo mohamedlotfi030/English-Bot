@@ -838,3 +838,16 @@ body.light .ce-banner-name .ce-bn-name { color: #4A3502; }
   #ce-companion .ce-card .ce-foot-btns { margin-inline-start: auto; }
   #ce-companion .ce-card .ce-close { display: none; }
 }
+
+
+/* Phone: the card is a bottom sheet. It must never run past the screen. */
+@media (max-width: 640px){
+  #ce-companion .ce-card{
+    max-height: calc(100dvh - 20px);
+    max-height: calc(100vh - 20px);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 10px;
+  }
+  #ce-companion .ce-foot{ position: sticky; bottom: 0; background: inherit; }
+}
