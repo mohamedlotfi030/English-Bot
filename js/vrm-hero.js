@@ -13,7 +13,21 @@
    ========================================================================== */
 
 
-function cfg() { return window.CE_VRM || {}; }
+/* الموديلات الافتراضية: الصفحة مش مضطرة تعرّفها. window.CE_VRM لو موجود
+   بيغلب، وإلا دي اللي بتشتغل. */
+const DEFAULT_VRM = {
+  models: [
+    { id: 'omar', file: './assets/vrm/omar.vrm' },
+    { id: 'yara', file: './assets/vrm/yara.vrm' },
+    { id: 'nour', file: './assets/nour/nour.vrm' }
+  ]
+};
+
+function cfg() {
+  const custom = window.CE_VRM;
+  if (custom && custom.models && custom.models.length) return custom;
+  return DEFAULT_VRM;
+}
 
 function pickModel(id) {
   const list = (cfg().models || []);
@@ -40,6 +54,7 @@ const REG = new Map();
    (سيلويت) بنخفي/نظهر المجسمات بالاسم. */
 window.CEVrm = {
   ready: (id) => REG.has(id),
+  register(id, rec) { if (rec && rec.vrm) { REG.set(id, rec); return true; } return false; },
   slots(id) {
     const rec = REG.get(id);
     if (!rec) return [];
@@ -65,6 +80,64 @@ window.CEVrm = {
     });
     return true;
   },
+  /* الأطقم = مجسمات جوه نفس الملف: بنخلي واحد ظاهر والباقي مخفي.
+     slot: Tops / Bottoms / Shoes، index: 1 (الأساسي) أو 2 أو 3.
+     لو السلوت فيه _01_ بس، بنسيبه زي ما هو. */
+  equip(id, slot, index) {
+    const rec = REG.get(id);
+    if (!rec) return false;
+    const token = '_' + String(slot || '').toLowerCase() + '_';
+    const want = token + String(index || 1).padStart(2, '0') + '_';
+    let seen = 0, shown = 0;
+    /* الاسم على المادة مش على الميش. ممنوع نلمس mesh.visible: ميش الجسم
+       نفسه شايل الجلد والتوب والشوز والشعر، وإخفاؤه يخفيهم معاه. */
+    rec.vrm.scene.traverse((o) => {
+      if (!o.isMesh && !o.isSkinnedMesh) return;
+      const list = Array.isArray(o.material) ? o.material : [o.material];
+      list.forEach((m) => {
+        if (!m || !m.name) return;
+        const lower = String(m.name).toLowerCase();
+        if (lower.indexOf(token) === -1) return;
+        seen += 1;
+        const on = lower.indexOf(want) > -1;
+        m.visible = on;
+        if (on) shown += 1;
+      });
+    });
+    if (seen < 2) return false;          /* السلوت فيه بديل واحد بس */
+    const vis = new Set();
+    rec.vrm.scene.traverse((o) => {
+      if (!o.isMesh && !o.isSkinnedMesh) return;
+      const list = Array.isArray(o.material) ? o.material : [o.material];
+      list.forEach((m) => {
+        if (!m || !m.name || m.visible === false) return;
+        const lower = String(m.name).toLowerCase();
+        if (lower.indexOf(token) === -1) return;
+        const hit = lower.match(new RegExp(token + '([0-9]{2})_'));
+        if (hit) vis.add(hit[1]);
+      });
+    });
+    return vis.size === 1 && vis.has(String(index || 1).padStart(2, '0'));
+  },
+  equipped(id, slot) {
+    const rec = REG.get(id);
+    if (!rec) return 0;
+    const token = '_' + String(slot || '').toLowerCase() + '_';
+    let idx = 0;
+    rec.vrm.scene.traverse((o) => {
+      if (!o.isMesh && !o.isSkinnedMesh) return;
+      const list = Array.isArray(o.material) ? o.material : [o.material];
+      list.forEach((m) => {
+        if (!m || !m.name || m.visible === false) return;
+        const lower = String(m.name).toLowerCase();
+        if (lower.indexOf(token) === -1) return;
+        const hit = lower.match(/_([0-9]{2})_[a-z]+$/);
+        if (hit) idx = parseInt(hit[1], 10);
+      });
+    });
+    return idx;
+  },
+
   /* مجسمات زيادة في نفس الملف (سيلويت): اسمها وبتظهر أو تختفي */
   setMeshes(id, names, visible) {
     const rec = REG.get(id);
@@ -114,8 +187,9 @@ async function show(host, model) {
   const vrm = gltf.userData.vrm;
   if (!vrm) throw new Error('not a VRM');
 
-  if (VRMUtils && VRMUtils.removeUnnecessaryVertices) VRMUtils.removeUnnecessaryVertices(gltf.scene);
-  if (VRMUtils && VRMUtils.combineSkeletons) VRMUtils.combineSkeletons(gltf.scene);
+  /* ممنوع الدمج: combineSkeletons وremoveUnnecessaryVertices بيلمّوا مجسمات
+     اللبس في ميش واحد، وده بيمسح بدائل الطقم (3 بدائل بقوا ميش واحد باسم
+     _02_). الأطقم بتتبدّل بالظهور، فلازم تفضل منفصلة. */
   vrm.scene.rotation.y = Math.PI;   /* VRM بيبص للكاميرا من ضهره */
 
   scene.add(vrm.scene);
