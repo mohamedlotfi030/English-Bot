@@ -623,3 +623,25 @@ body.light[data-accent="fekrah"] .session-seats{
    Fekrah face on the theme as well.
 html[data-accent="fekrah"] body{ font-family:"Segoe UI",Tahoma,Geneva,Verdana,sans-serif; }
 */
+
+/* --------------------------------------------------------------------------
+   ثيم رويال (متجر): كحلي غامق وذهبي. بيتفعّل كلاس على body، فكل متغيرات
+   الثيم بتتغير مرة واحدة والباقي بياخدها من نفسه.
+   -------------------------------------------------------------------------- */
+body.ce-theme-royal {
+    --bg: #0B0A1A;
+    --surface: #14122B;
+    --surface-2: #1B1838;
+    --surface-3: #241F47;
+    --border: #2C2752;
+    --border-strong: #3D3670;
+    --text: #F3EFFA;
+    --text-muted: #B0A6CE;
+    --primary: #D9B45C;
+    --primary-hover: #E7C877;
+    --primary-contrast: #1A1305;
+    --info: #9C8BF0;
+}
+body.ce-theme-royal .sidebar,
+body.ce-theme-royal .header { background: #14122B; }
+body.ce-theme-royal .btn-primary { background: #D9B45C; color: #1A1305; }

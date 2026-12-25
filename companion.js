@@ -133,6 +133,16 @@
         '</div>' +
         '<p class="ce-wallet-balance"><b id="ce-wallet-n">0</b> <span id="ce-wallet-unit">عملة</span></p>' +
         '<p class="ce-wallet-note" id="ce-wallet-note"></p>' +
+        '<ul class="ce-shop-list" id="ce-shop-list"></ul>' +
+        '<div class="ce-shop-session" id="ce-shop-session" hidden>' +
+          '<label class="ce-shop-label" for="ce-shop-when" id="ce-shop-when-label">اختار وقت السيشن</label>' +
+          '<div class="ce-shop-when-row">' +
+            '<input type="datetime-local" id="ce-shop-when" class="ce-shop-when">' +
+            '<button type="button" class="ce-shop-send" id="ce-shop-send">ابعت الطلب</button>' +
+          '</div>' +
+          '<p class="ce-shop-hint" id="ce-shop-hint"></p>' +
+        '</div>' +
+        '<p class="ce-wallet-sub" id="ce-wallet-sub">السجل</p>' +
         '<ul class="ce-wallet-list" id="ce-wallet-list"></ul>' +
       '</div>' +
       '<button type="button" class="ce-chip" id="ce-chip">تحدي اليوم</button>' +
@@ -193,6 +203,13 @@
     el.walletUnit = root.querySelector('#ce-wallet-unit');
     el.walletNote = root.querySelector('#ce-wallet-note');
     el.walletList = root.querySelector('#ce-wallet-list');
+    el.shopList = root.querySelector('#ce-shop-list');
+    el.shopSession = root.querySelector('#ce-shop-session');
+    el.shopWhen = root.querySelector('#ce-shop-when');
+    el.shopSend = root.querySelector('#ce-shop-send');
+    el.shopHint = root.querySelector('#ce-shop-hint');
+    el.shopWhenLabel = root.querySelector('#ce-shop-when-label');
+    el.walletSub = root.querySelector('#ce-wallet-sub');
     el.walletX = root.querySelector('#ce-wallet-x');
     el.next = root.querySelector('#ce-next');
     el.feedback = root.querySelector('#ce-feedback');
@@ -1049,7 +1066,7 @@
   function paintWallet(entries) {
     if (!el.wallet) return;
     var w = readWallet();
-    if (el.walletTitle) el.walletTitle.textContent = tr('عملاتك');
+    if (el.walletTitle) el.walletTitle.textContent = isEN() ? 'Shop' : 'المتجر';
     if (el.walletN) el.walletN.textContent = num(w.coins);
     if (el.walletUnit) el.walletUnit.textContent = unitLabel(w.coins);
     if (el.walletNote) {
@@ -1090,7 +1107,14 @@
     el.wallet.setAttribute('data-open', '1');
     if (el.chip) el.chip.setAttribute('data-show', '0');
     paintWallet(null);
+    paintShop(null);
     walletLedger().then(function (rows) { if (wallet.open) paintWallet(rows); });
+    if (credential()) {
+      walletRequest({ action: 'shop' }).then(function (d) {
+        if (!wallet.open) return;
+        if (d && d.ok) { applyPurchases(d); paintShop(d); }
+      });
+    }
   }
 
   function closeWallet() {
@@ -1102,6 +1126,272 @@
     updateChip();
     peekOutSoon(1200);
     roamStep();
+  }
+
+
+  /* ------------------------------------------------------------------ shop
+     المتجر جوه نفس اللوحة: الرصيد فوق، والسلع، وتحتها الكشف كسجل.
+     السعر والسحب بيتأكدوا على السيرفر، واللي اتشرى بيتسجل على الحساب،
+     فالحاجة المشتراة بتفضل مع الحساب على أي جهاز. */
+  var SHOP_KEY = 'ce.shop';
+  var SHOP_ITEMS = [
+    { id: 'logo', price: 40 },
+    { id: 'theme', price: 60 },
+    { id: 'session', price: 500 }
+  ];
+  var shop = { open: false, state: null, busy: false };
+
+  function readShop() {
+    var all = {};
+    try { all = JSON.parse(global.localStorage.getItem(SHOP_KEY) || '{}') || {}; } catch (e) { all = {}; }
+    var key = accountKey();
+    var s = all[key];
+    if (!s || typeof s !== 'object') s = {};
+    return {
+      key: key,
+      owned: (s.owned && typeof s.owned === 'object') ? s.owned : {},
+      initials: typeof s.initials === 'string' ? s.initials : '',
+      royal: Boolean(s.royal)
+    };
+  }
+
+  function writeShop(s) {
+    var all = {};
+    try { all = JSON.parse(global.localStorage.getItem(SHOP_KEY) || '{}') || {}; } catch (e) { all = {}; }
+    all[s.key || accountKey()] = s;
+    try { global.localStorage.setItem(SHOP_KEY, JSON.stringify(all)); } catch (e) {}
+  }
+
+  function itemText(id) {
+    var en = isEN();
+    if (id === 'logo') return {
+      title: en ? 'Your own logo' : 'لوجو باسمك',
+      desc: en ? 'Your initials beside the site name, in place of the plain mark.' : 'حروفك الأولى جنب اسم الموقع بدل العلامة العادية.'
+    };
+    if (id === 'theme') return {
+      title: en ? 'Royal theme' : 'ثيم رويال',
+      desc: en ? 'A new palette for the whole site: deep indigo and gold.' : 'ألوان جديدة للموقع كله: كحلي غامق وذهبي.'
+    };
+    return {
+      title: en ? 'A session at your time' : 'سيشن في وقتك',
+      desc: en ? 'A live session with the teacher, at a time you choose after buying.' : 'سيشن مباشر مع المدرّس، وانت بتختار الوقت بعد الشراء.'
+    };
+  }
+
+  function ownedMap(state) {
+    var out = {};
+    var local = readShop();
+    var list = (state && state.owned) || null;
+    if (list) {
+      list.forEach(function (o) {
+        if (!o || !o.item) return;
+        if (String(o.status || '') === 'refunded') return;
+        out[o.item] = { status: String(o.status || 'owned'), note: String(o.note || '') };
+      });
+      return out;
+    }
+    /* مش داخل: بنقرا اللي اتحفظ على الجهاز عشان الشكل ما يتقلبش */
+    for (var k in local.owned) if (local.owned[k]) out[k] = { status: 'owned', note: '' };
+    return out;
+  }
+
+  function shopCoins(state) {
+    if (state && typeof state.coins === 'number' && isFinite(state.coins)) return Math.max(0, Math.round(state.coins));
+    return readWallet().coins;
+  }
+
+  function paintShop(state) {
+    if (!el.shopList) return;
+    shop.state = state;
+    var coins = shopCoins(state);
+    var owned = ownedMap(state);
+    var en = isEN();
+    var cheapest = 40;
+    var short = Math.max(0, cheapest - coins);
+
+    if (el.walletNote) {
+      if (!credential()) {
+        el.walletNote.textContent = en
+          ? 'Sign in to buy: the balance and what you own live on your account.'
+          : 'سجّل الدخول عشان تشتري: الرصيد واللي بتملكه على حسابك.';
+      } else if (owned.theme && owned.logo && owned.session) {
+        el.walletNote.textContent = en
+          ? 'You own everything in the shop.'
+          : 'عندك كل حاجة في المتجر.';
+      } else if (short > 0) {
+        el.walletNote.textContent = en
+          ? 'You have ' + num(coins) + ' ' + unitLabel(coins) + '. The cheapest item is ' + num(cheapest) + ', so ' + num(short) + ' to go.'
+          : 'معاك ' + num(coins) + ' ' + unitLabel(coins) + '. أرخص حاجة في المتجر بـ' + num(cheapest) + '، فاضل ' + num(short) + '.';
+      } else {
+        el.walletNote.textContent = en
+          ? 'You have ' + num(coins) + ' ' + unitLabel(coins) + ' to spend.'
+          : 'معاك ' + num(coins) + ' ' + unitLabel(coins) + ' تصرفهم.';
+      }
+    }
+
+    el.shopList.innerHTML = SHOP_ITEMS.map(function (it) {
+      var t = itemText(it.id);
+      var own = owned[it.id];
+      var can = coins >= it.price && !own && Boolean(credential());
+      var right;
+      if (own) {
+        right = (it.id === 'session' && own.status === 'requested')
+          ? '<span class="ce-shop-own">' + (en ? 'Time requested' : 'الوقت اتطلب') + '</span>'
+          : '<span class="ce-shop-own">' + (en ? 'Owned' : 'معاك') + '</span>';
+      } else if (!credential()) {
+        right = '<span class="ce-shop-price" dir="ltr">' + num(it.price) + '</span>';
+      } else if (can) {
+        right = '<button type="button" class="ce-shop-buy" data-buy="' + it.id + '">' +
+          (en ? 'Buy' : 'اشتري') + ' · <bdi>' + num(it.price) + '</bdi></button>';
+      } else {
+        right = '<span class="ce-shop-short">' + (en
+          ? num(it.price - coins) + ' more'
+          : 'محتاج ' + num(it.price - coins) + ' كمان') + '</span>';
+      }
+      var extra = '';
+      if (own && it.id === 'logo') {
+        extra = '<div class="ce-shop-inline">' +
+          '<input type="text" id="ce-logo-initials" maxlength="3" value="' + escHtml(readShop().initials) + '" placeholder="' + (en ? 'AB' : 'م.ش') + '">' +
+          '<button type="button" class="ce-shop-send" id="ce-logo-save">' + (en ? 'Save' : 'احفظ') + '</button>' +
+        '</div>';
+      }
+      if (own && it.id === 'theme') {
+        extra = '<div class="ce-shop-inline">' +
+          '<button type="button" class="ce-shop-send" id="ce-theme-toggle">' +
+          (document.body.classList.contains('ce-theme-royal') ? (en ? 'Turn it off' : 'اقفله') : (en ? 'Use it' : 'استخدمه')) +
+          '</button></div>';
+      }
+      return '<li class="ce-shop-item' + (own ? ' is-owned' : '') + '">' +
+        '<div class="ce-shop-main">' +
+          '<span class="ce-shop-title">' + escHtml(t.title) + '</span>' +
+          '<span class="ce-shop-desc">' + escHtml(t.desc) + '</span>' +
+          extra +
+        '</div>' +
+        '<div class="ce-shop-side">' + right + '</div>' +
+      '</li>';
+    }).join('');
+
+    /* سيشن: الفورم بيظهر بعد الشراء لحد ما الوقت يتبعت */
+    if (el.shopSession) {
+      var ses = owned.session;
+      var needTime = Boolean(ses && ses.status === 'new');
+      var asked = Boolean(ses && ses.status === 'requested');
+      el.shopSession.hidden = !(needTime || asked);
+      if (el.shopWhenLabel) {
+        el.shopWhenLabel.textContent = asked
+          ? (en ? 'Your session time' : 'وقت السيشن بتاعك')
+          : (en ? 'Pick a time for your session' : 'اختار وقت السيشن');
+      }
+      if (el.shopSend) el.shopSend.textContent = en ? 'Send the request' : 'ابعت الطلب';
+      if (el.shopWhen) el.shopWhen.hidden = !needTime;
+      if (el.shopSend) el.shopSend.hidden = !needTime;
+      if (el.shopHint) {
+        el.shopHint.textContent = asked
+          ? (en ? 'Sent. The teacher confirms it, and you get the link here.' : 'اتبعت. المدرّس بيأكده، واللينك بيوصلك هنا.')
+          : (needTime ? (en ? 'Any time that suits you in the next two weeks.' : 'أي وقت يناسبك في الأسبوعين الجايين.') : '');
+      }
+    }
+
+    if (el.walletSub) el.walletSub.textContent = en ? 'History' : 'السجل';
+
+    var buys = el.shopList.querySelectorAll('[data-buy]');
+    for (var i = 0; i < buys.length; i++) {
+      buys[i].addEventListener('click', function () { buyItem(this.getAttribute('data-buy')); });
+    }
+    var logoBtn = el.shopList.querySelector('#ce-logo-save');
+    if (logoBtn) logoBtn.addEventListener('click', saveInitials);
+    var themeBtn = el.shopList.querySelector('#ce-theme-toggle');
+    if (themeBtn) themeBtn.addEventListener('click', toggleRoyal);
+  }
+
+  function applyPurchases(state) {
+    var owned = ownedMap(state);
+    var local = readShop();
+    local.owned = {};
+    for (var k in owned) local.owned[k] = true;
+    if (local.royal) document.body.classList.add('ce-theme-royal');
+    writeShop(local);
+    paintLogo();
+  }
+
+  function buyItem(id) {
+    if (shop.busy) return;
+    var item = null;
+    SHOP_ITEMS.forEach(function (it) { if (it.id === id) item = it; });
+    if (!item) return;
+    if (!credential()) { paintShop(shop.state); return; }
+    shop.busy = true;
+    walletRequest({ action: 'buy', item: id }).then(function (d) {
+      shop.busy = false;
+      if (d && d.ok) {
+        applyPurchases(d);
+        paintShop({ coins: d.coins, owned: d.owned });
+        walletLedger().then(function (rows) { if (wallet.open) paintWallet(rows); });
+        var local = readShop();
+        local.owned[id] = true;
+        if (id === 'theme') { local.royal = true; document.body.classList.add('ce-theme-royal'); }
+        writeShop(local);
+        paintShop({ coins: d.coins, owned: d.owned });
+        return;
+      }
+      if (d && d.error === 'no_coins') {
+        paintShop({ coins: d.coins, owned: d.owned || [] });
+        return;
+      }
+      paintShop(shop.state);
+    });
+  }
+
+  function saveInitials() {
+    var input = el.shopList.querySelector('#ce-logo-initials');
+    if (!input) return;
+    var local = readShop();
+    local.initials = String(input.value || '').trim().slice(0, 3).toUpperCase();
+    writeShop(local);
+    paintLogo();
+  }
+
+  function toggleRoyal() {
+    var local = readShop();
+    local.royal = !local.royal;
+    writeShop(local);
+    document.body.classList.toggle('ce-theme-royal', local.royal);
+    paintShop(shop.state);
+  }
+
+  /* اللوجو الشخصي: حروف العميل جنب اسم الموقع، لو اشترى اللوجو */
+  function paintLogo() {
+    var local = readShop();
+    var brand = document.querySelector('.sidebar-brand, .brand, .logo');
+    if (!brand) return;
+    var mark = document.getElementById('ce-logo-mark');
+    if (!local.owned.logo || !local.initials) {
+      if (mark) mark.remove();
+      return;
+    }
+    if (!mark) {
+      mark = document.createElement('span');
+      mark.id = 'ce-logo-mark';
+      mark.className = 'ce-logo-mark';
+      brand.appendChild(mark);
+    }
+    mark.textContent = local.initials;
+  }
+
+  function sendSessionRequest() {
+    if (!el.shopWhen) return;
+    var when = String(el.shopWhen.value || '').trim();
+    if (!when) return;
+    if (el.shopHint) el.shopHint.textContent = isEN() ? 'Sending…' : 'بيبعت…';
+    walletRequest({ action: 'requestSession', when: when }).then(function (d) {
+      if (d && d.ok) {
+        paintShop({ coins: shopCoins(shop.state), owned: d.owned });
+        return;
+      }
+      if (el.shopHint) el.shopHint.textContent = isEN()
+        ? 'The request did not go through. Try again in a minute.'
+        : 'الطلب مروحش. جرّب تاني بعد شوية.';
+    });
   }
 
   /* عدّاد العملات في الشريط العلوي، جنب أيقونات الحساب، ظاهر على طول */
@@ -2076,6 +2366,12 @@
 
     /* البطاقة بتتفتح في مكانها: بنوقف الطفو وهي مفتوحة أو ما حدش لامسها. */
     if (el.walletX) el.walletX.addEventListener('click', function (e) { e.preventDefault(); closeWallet(); });
+    if (el.shopSend) el.shopSend.addEventListener('click', function (e) { e.preventDefault(); sendSessionRequest(); });
+    paintLogo();
+    try {
+      var shopLocal = readShop();
+      if (shopLocal.owned && shopLocal.owned.theme && shopLocal.royal) document.body.classList.add('ce-theme-royal');
+    } catch (e) {}
 
     el.stage.addEventListener('pointerenter', function () { roam.hold = true; roamStop(); });
     el.stage.addEventListener('pointerleave', function () { roam.hold = false; roamStep(); });
