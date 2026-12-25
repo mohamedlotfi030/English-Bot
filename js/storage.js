@@ -845,9 +845,29 @@ function saveDailyState(state){
 
 }
 
+/* الستريك بيتخزن لكل حساب لوحده: حساب جديد يفتح بستريك صفر حتى لو
+   نفس المتصفح استخدمه حد قبله. لو مفيش حساب مسجل، بيتخزن تحت "guest". */
+function streakStoreKey(){
+
+    let who = "guest";
+
+    try{
+
+        const who2 = window.Auth && window.Auth.current && window.Auth.current();
+
+        if(who2 && who2.email) who = String(who2.email).toLowerCase();
+
+    }
+
+    catch(error){ /* مش مسجل دخول */ }
+
+    return STORAGE_KEYS.STREAK + "::" + who;
+
+}
+
 function getStreak(){
 
-    const state = loadData(STORAGE_KEYS.STREAK, null);
+    const state = loadData(streakStoreKey(), null);
 
     if(!state || typeof state !== "object"){
 
@@ -861,7 +881,11 @@ function getStreak(){
 
         best: Number(state.best) || 0,
 
-        lastDay: typeof state.lastDay === "string" ? state.lastDay : ""
+        lastDay: typeof state.lastDay === "string" ? state.lastDay : "",
+
+        /* الأيام نفسها لازم ترجع، وإلا كل يوم جديد بيمسح خريطة الأيام
+           اللي قبلها والشكل الأسبوعي يفضل فاضي */
+        days: (state.days && typeof state.days === "object") ? state.days : {}
 
     };
 
@@ -869,7 +893,7 @@ function getStreak(){
 
 function saveStreak(state){
 
-    return saveData(STORAGE_KEYS.STREAK, state);
+    return saveData(streakStoreKey(), state);
 
 }
 

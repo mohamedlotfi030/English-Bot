@@ -1,0 +1,150 @@
+/* ===== صفحة الستريك ===== */
+html, body { display: block !important; }
+body { margin: 0 !important; min-height: 100vh; }
+
+.streak-wrap {
+  /* style.css بيعمل main كـflex، فبنرجّعه بلوك هنا وإلا الأقسام تقعد جنب بعض */
+  display: block !important;
+  width: 100%;
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 22px 18px 60px;
+  box-sizing: border-box;
+}
+
+/* ---------- اللهب ---------- */
+.streak-hero {
+  display: flex !important;
+  height: auto !important;
+  align-items: center;
+  gap: 22px;
+  background: linear-gradient(160deg, #171a24, #10131b 70%);
+  border: 1px solid #242a38;
+  border-radius: 20px;
+  padding: 22px 24px;
+}
+
+.streak-flame { width: 96px; height: 128px; flex: 0 0 auto; position: relative; }
+.streak-flame svg { width: 100%; height: 100%; display: block; }
+.flame-outer { fill: url(#fgOuter); }
+.flame-inner { fill: url(#fgInner); }
+
+/* كل ما الستريك يطول، اللهب يكبر ويبقى أدفى */
+.streak-flame[data-level="0"] { opacity: .35; filter: grayscale(1) brightness(.7); transform: scale(.62); transform-origin: 50% 100%; }
+.streak-flame[data-level="1"] { transform: scale(.74); transform-origin: 50% 100%; }
+.streak-flame[data-level="2"] { transform: scale(.88); transform-origin: 50% 100%; }
+.streak-flame[data-level="3"] { transform: scale(1); transform-origin: 50% 100%; }
+.streak-flame[data-level="4"] { transform: scale(1.1); transform-origin: 50% 100%; }
+
+.streak-flame[data-level="1"] .flame-outer,
+.streak-flame[data-level="2"] .flame-outer,
+.streak-flame[data-level="3"] .flame-outer,
+.streak-flame[data-level="4"] .flame-outer { animation: flicker 2.6s ease-in-out infinite; }
+
+.streak-flame[data-level="4"]::after {
+  content: "";
+  position: absolute;
+  inset: -18px -18px -6px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,176,60,.28), transparent 65%);
+  animation: glow 3.4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes flicker {
+  0%, 100% { transform: translateY(0) scale(1); }
+  45% { transform: translateY(-3px) scale(1.03, .97); }
+  70% { transform: translateY(1px) scale(.98, 1.02); }
+}
+@keyframes glow {
+  0%, 100% { opacity: .5; }
+  50% { opacity: 1; }
+}
+
+.streak-figures { min-width: 0; }
+.streak-count { margin: 0; font-size: 34px; font-weight: 800; line-height: 1.1; color: #fff; }
+.streak-count b { font-size: 44px; color: #FFC64B; }
+.streak-best { margin: 6px 0 0; color: #9aa4b8; font-size: 14px; }
+.streak-sub { margin: 8px 0 0; color: #cfd6e4; font-size: 15px; }
+
+/* ---------- آخر ٧ أيام ---------- */
+.streak-week {
+  display: grid !important;
+  grid-template-columns: repeat(7, 1fr);
+  grid-auto-rows: 54px;
+  justify-items: stretch;
+  align-items: stretch;
+  gap: 8px;
+  margin: 16px 0 22px;
+  height: auto !important;
+}
+.streak-day {
+  width: 100% !important;
+  justify-self: stretch;
+  box-sizing: border-box;
+  background: #141822;
+  border: 1px solid #232a38;
+  border-radius: 12px;
+  height: 54px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+}
+.streak-day.is-on { background: #2a1a10; border-color: #6b3a15; }
+.streak-day.is-today { outline: 2px solid #FFC64B; outline-offset: -2px; }
+.streak-day .dot { display: block; width: 10px; height: 10px; border-radius: 50%; background: #333c4d; }
+.streak-day.is-on .dot { background: #FF9A2E; box-shadow: 0 0 10px rgba(255,154,46,.7); }
+.streak-day .lbl { font-size: 11px; color: #8b95a8; }
+
+/* ---------- اللوحة ---------- */
+.streak-board { background: #11151d; border: 1px solid #222836; border-radius: 18px; padding: 18px 20px; }
+.streak-board h2 { margin: 0 0 6px; font-size: 17px; color: #eef2f8; }
+.streak-board-note { margin: 0 0 12px; color: #9aa4b8; font-size: 13px; line-height: 1.6; }
+.streak-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.streak-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; border-radius: 12px; background: #161b25; border: 1px solid #212836;
+}
+.streak-row.is-me { border-color: #6b4d15; background: #1d1a12; }
+.streak-rank { width: 22px; text-align: center; color: #7f899c; font-weight: 700; font-size: 13px; }
+.streak-name { flex: 1 1 auto; min-width: 0; color: #eef2f8; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.streak-flag { flex: 0 0 auto; width: 16px; height: 16px; border-radius: 50%; background: #FF9A2E; box-shadow: 0 0 10px rgba(255,154,46,.65); }
+.streak-days { flex: 0 0 auto; color: #FFC64B; font-weight: 700; font-size: 13px; }
+.streak-empty { color: #8b95a8; font-size: 13px; padding: 10px 2px; }
+
+/* ---------- برومبت الموافقة ---------- */
+.streak-consent {
+  position: fixed; inset: 0; z-index: 90;
+  background: rgba(6,8,12,.72);
+  display: flex; align-items: center; justify-content: center;
+  padding: 18px;
+}
+.streak-consent[hidden] { display: none; }
+.streak-consent-card {
+  width: 100%; max-width: 420px;
+  background: #141922; border: 1px solid #2b3345; border-radius: 18px;
+  padding: 24px; text-align: center;
+}
+.streak-consent-card h2 { margin: 10px 0 8px; font-size: 20px; color: #fff; }
+.streak-consent-card p { margin: 0 0 18px; color: #b8c1d1; font-size: 14px; line-height: 1.7; }
+.streak-mini-flame {
+  width: 34px; height: 34px; margin: 0 auto; border-radius: 50%;
+  background: radial-gradient(circle at 50% 65%, #FFD778, #F2761C 55%, #B4340A 100%);
+  box-shadow: 0 0 22px rgba(242,118,28,.55);
+}
+.streak-consent-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.streak-btn {
+  appearance: none; border: 0; cursor: pointer;
+  background: #FFC64B; color: #1a1205;
+  font: inherit; font-weight: 700; font-size: 14px;
+  padding: 11px 18px; border-radius: 12px;
+}
+.streak-btn.is-ghost { background: transparent; color: #cfd6e4; border: 1px solid #39425a; }
+
+@media (max-width: 560px) {
+  .streak-hero { flex-direction: column; text-align: center; }
+  .streak-flame { width: 84px; height: 112px; }
+}

@@ -169,7 +169,12 @@
     el('shopUnit').textContent = unit(state.coins);
     el('shopEarnTitle').textContent = L(['تكسب عملات منين', 'How to earn coins']);
     el('shopHistTitle').textContent = L(['السجل', 'History']);
-    el('shopEarnList').innerHTML = EARN.map(function (e) { return '<li>' + esc(L(e)) + '</li>'; }).join('');
+    el('shopEarnList').innerHTML = EARN.map(function (e) {
+      var label = esc(L(e));
+      /* الستريك ليه صفحة، فالشرحة بتودي عليها */
+      if (e[0].indexOf('الستريك') === 0) return '<li><a class="shop-earn-link" href="./streak.html">' + label + '</a></li>';
+      return '<li>' + label + '</li>';
+    }).join('');
 
     var note;
     if (!credential()) note = L(['سجّل الدخول من الموقع عشان تشتري وتشوف رصيدك.', 'Sign in on the site to buy and see your balance.']);
@@ -266,6 +271,11 @@
   }
 
   function boot() {
+    /* اللغة بتتقرا من نفس مفتاح الموقع، وإلا الصفحة تفتح إنجليزي دايمًا */
+    try {
+      var saved = (typeof loadData === 'function') ? loadData('englishbot_lang', null) : null;
+      if (saved && I18N && I18N.set) I18N.set(saved);
+    } catch (e) {}
     try { if (window.I18N && I18N.get) { document.documentElement.lang = I18N.get(); document.documentElement.dir = I18N.get() === 'ar' ? 'rtl' : 'ltr'; } } catch (e) {}
     el('shopLang').addEventListener('click', function () {
       try { I18N.set(I18N.get() === 'ar' ? 'en' : 'ar'); } catch (e) {}
