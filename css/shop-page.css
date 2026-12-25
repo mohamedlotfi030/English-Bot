@@ -105,3 +105,9 @@ body { margin: 0; }
   padding: 14px 20px; border-bottom: 1px solid var(--border); background: var(--surface);
 }
 body { padding-top: 0 !important; }
+
+/* الموقع بيحط body كـflex (سايدبار + محتوى)، فالصفحة دي بترجع block عشان
+   الهيدر ياخد العرض كله ويقعد فوق */
+html, body { display: block !important; }
+body { margin: 0 !important; min-height: 100vh; }
+.shop-head { width: 100%; box-sizing: border-box; }
