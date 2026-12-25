@@ -1369,7 +1369,10 @@ function dailyQuizReward(body) {
   var email = shopEmail_(user);
   if (!email) return { ok: false, error: "no_email" };
 
-  var day = Utilities.formatDate(new Date(), tz(), "yyyy-MM-dd");
+  /* البادئة مقصودة: خلية فيها "2026-12-26" لوحدها شيت جوجل بيحوّلها لتاريخ،
+     والقيمة بترجع Date مش نص، فالمقارنة بتفشل والمكافأة بتتدفع كل مرة.
+     "daily-2026-12-26" بيفضل نص. */
+  var day = "daily-" + Utilities.formatDate(new Date(), tz(), "yyyy-MM-dd");
   var correct = Math.round(Number(body.correct) || 0);
   if (correct < 0) correct = 0;
   if (correct > DAILY_QUIZ_QUESTIONS) correct = DAILY_QUIZ_QUESTIONS;
