@@ -937,3 +937,8 @@ body.light .ce-banner-name .ce-bn-name { color: #4A3502; }
 #ce-companion .ce-3d canvas { display: block; width: 100% !important; height: 100% !important; }
 #ce-companion .ce-stage[data-mode="3d"] .ce-nour,
 #ce-companion .ce-stage:has(.ce-3d[data-vrm="ready"]) .ce-nour { display: none; }
+/* لو الموديل فشل أو لسه بيحمّل، الصورة هي اللي بتظهر — المكان ما يفضلش فاضي */
+#ce-companion[data-character="nour"] .ce-stage:has(.ce-3d[data-vrm="failed"]) .ce-nour,
+#ce-companion[data-character="nour"] .ce-stage:has(.ce-3d[data-vrm="loading"]) .ce-nour,
+#ce-companion[data-character="nour"] .ce-stage:has(.ce-3d[data-vrm="none"]) .ce-nour,
+#ce-companion[data-character="nour"] .ce-stage:has(.ce-3d[data-vrm="no-webgl"]) .ce-nour { display: block; }
