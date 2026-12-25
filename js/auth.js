@@ -332,7 +332,13 @@ const Auth = (() => {
         if (!container) return Promise.reject(new Error("no-container"));
         return init().then(function () {
             container.innerHTML = "";
+            /* العرض لازم يتحدد من هنا: من غير width جوجل بترسم زرار ٣٠٠ بكسل
+               ويتقطع على الموبايل. بناخد عرض الحاوية ونحده بين ٢٠٠ و٣٠٠. */
+            let btnWidth = Math.floor(container.clientWidth || 0);
+            if (!btnWidth || btnWidth > 320) btnWidth = 300;
+            btnWidth = Math.max(200, Math.min(btnWidth, 300));
             window.google.accounts.id.renderButton(container, {
+                width: btnWidth,
                 type: "standard",
                 theme: "outline",
                 size: "large",
