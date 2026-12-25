@@ -292,7 +292,7 @@
   }
   function nourStill() {
     if (el.nour) el.nour.setAttribute('data-mode', 'still');
-    if (sparks) sparks.pause();
+    if (dust) dust.pause();
   }
   function nourPlay() {
     if (!el.nour) return;
