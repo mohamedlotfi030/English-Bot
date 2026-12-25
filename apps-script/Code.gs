@@ -2044,7 +2044,7 @@ var CE_LOGO_PUBLIC_DAYS = 3;
 var CE_LOGO_FOLDER = "Consistency English — logos";
 
 /* Character prices live here, never in the page. nour is the free default. */
-var CE_CHARACTERS = { nour: 0 };
+var CE_CHARACTERS = { nour: 0, omar: 350, yara: 350 };
 
 /* كل سيشن روليبلاي بيتخصم من الرصيد. الصفحة لسه «قريبًا»، فالسعر معروض
    ومحسوب هنا لحد ما المحرك يشتغل. */
