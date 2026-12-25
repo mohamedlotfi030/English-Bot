@@ -852,3 +852,20 @@ body.light .ce-banner-name .ce-bn-name { color: #4A3502; }
   }
   #ce-companion .ce-foot{ position: sticky; bottom: 0; background: inherit; }
 }
+
+
+/* Phone: the bubble is a bottom strip with its own reserved space, and a tap
+   dismisses it, so it never buries the paragraph behind it. */
+@media (max-width: 640px){
+  #ce-companion .ce-bubble{
+    position: fixed;
+    left: 12px; right: 12px;
+    bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+    width: auto; max-width: none;
+    font-size: 12.5px;
+    line-height: 1.6;
+    border-radius: 14px;
+    pointer-events: auto;
+    cursor: pointer;
+  }
+}

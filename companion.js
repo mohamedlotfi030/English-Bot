@@ -521,13 +521,33 @@
     peekIn();
     el.bubble.textContent = text;
     el.bubble.setAttribute('data-show', '1');
+    reserveBubbleSpace(true);
     startTalking();
-    timers.bubble = setTimeout(function () {
+    /* على الموبايل: دوسة على البالونة بتقفلها */
+    el.bubble.onclick = function () { hideBubble(); };
+    timers.bubble = setTimeout(hideBubble, ms || 4200);
+  }
+
+  /* مساحة محفوظة تحت الصفحة بقدر البالونة، عشان تبقى قابلة للتمرير ومتغطيش نص */
+  function reserveBubbleSpace(on) {
+    try {
+      if (window.innerWidth > 640) return;
+      if (!on) { document.body.style.paddingBottom = ''; return; }
+      var h = el.bubble ? Math.ceil(el.bubble.getBoundingClientRect().height) : 0;
+      document.body.style.paddingBottom = (h + 108) + 'px';
+    } catch (e) {}
+  }
+
+  function hideBubble() {
+    clearTimeout(timers.bubble);
+    if (el.bubble) {
       el.bubble.removeAttribute('data-show');
-      stopTalking();
-      setTimeout(function () { if (el.bubble) el.bubble.textContent = ''; }, 320);
-      peekOutSoon(1800);
-    }, ms || 4200);
+      el.bubble.onclick = null;
+    }
+    reserveBubbleSpace(false);
+    stopTalking();
+    setTimeout(function () { if (el.bubble) el.bubble.textContent = ''; }, 320);
+    peekOutSoon(1800);
   }
 
   /* ======================================================================
