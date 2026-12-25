@@ -1058,6 +1058,8 @@ const UI = (() => {
 
         content.innerHTML = `
 
+            <div data-ce-banner data-ce-settings-url="#settings"></div>
+
             <section class="hero hv2-hero">
 
                 <div class="hv2-copy">
@@ -4098,6 +4100,56 @@ const UI = (() => {
 
                 </div>
 
+                <section class="ce-settings" id="ce-settings" data-enabled="1">
+
+                    <h3>المساعد</h3>
+
+                    <p class="ce-sub">مساعد صغير بيظهر جوه الموقع، بيشرح ويشجّع وبيتحرك وهو بيتكلم.</p>
+
+                    <div class="ce-row">
+
+                        <span class="ce-label">تشغيل المساعد</span>
+
+                        <label class="ce-switch">
+
+                            <input type="checkbox" id="ce-enabled" checked aria-label="تشغيل المساعد">
+
+                            <span></span>
+
+                        </label>
+
+                    </div>
+
+                    <div class="ce-row">
+
+                        <span class="ce-label">صوت المساعد</span>
+
+                        <label class="ce-switch">
+
+                            <input type="checkbox" id="ce-voice" checked aria-label="صوت المساعد">
+
+                            <span></span>
+
+                        </label>
+
+                    </div>
+
+                    <div class="ce-row">
+
+                        <span class="ce-label">شكل المساعد</span>
+
+                        <div class="ce-gender" role="radiogroup" aria-label="شكل المساعد">
+
+                            <label><input type="radio" name="ce-gender" value="girl" checked> بنت</label>
+
+                            <label><input type="radio" name="ce-gender" value="boy"> ولد</label>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
                 <div class="about-box">
 
                     <strong>${escapeHtml(t("settings.about"))}</strong>
@@ -4239,6 +4291,58 @@ const UI = (() => {
                 showToast(t("settings.cleared"));
 
                 loadPage("settings");
+
+            });
+
+        }
+
+        // The companion card. CECompanion owns the state; this only
+        // reflects it and writes back on change.
+        const ceCard = content.querySelector("#ce-settings");
+
+        if (ceCard && window.CECompanion) {
+
+            const ceToggle = ceCard.querySelector("#ce-enabled");
+
+            const ceVoice = ceCard.querySelector("#ce-voice");
+
+            const ceRadios = ceCard.querySelectorAll('input[name="ce-gender"]');
+
+            const ceSync = next => {
+
+                const s = next || window.CECompanion.getSettings();
+
+                if (ceToggle) ceToggle.checked = !!s.enabled;
+
+                if (ceVoice) ceVoice.checked = s.voice !== false;
+
+                ceCard.setAttribute("data-enabled", s.enabled ? "1" : "0");
+
+                ceRadios.forEach(radio => { radio.checked = radio.value === s.gender; });
+
+            };
+
+            ceSync(null);
+
+            if (ceToggle) {
+
+                ceToggle.addEventListener("change", () => ceSync(window.CECompanion.setSettings({ enabled: ceToggle.checked })));
+
+            }
+
+            if (ceVoice) {
+
+                ceVoice.addEventListener("change", () => ceSync(window.CECompanion.setSettings({ voice: ceVoice.checked })));
+
+            }
+
+            ceRadios.forEach(radio => {
+
+                radio.addEventListener("change", () => {
+
+                    if (radio.checked) ceSync(window.CECompanion.setSettings({ gender: radio.value }));
+
+                });
 
             });
 

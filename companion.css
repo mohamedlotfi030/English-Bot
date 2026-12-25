@@ -1,0 +1,337 @@
+/* ==========================================================================
+   Consistency English — المساعد (companion widget)
+   Styles only. Nothing here renders unless companion.js mounts the widget.
+   ========================================================================== */
+
+#ce-companion {
+  --ce-w: 150px;
+  --ce-bg: #0A1119;
+  --ce-ink: #E8F1FA;
+  --ce-primary: #5AA9F0;
+  --ce-mint: #5FD3A6;
+  position: fixed;
+  right: 18px;
+  bottom: 0;
+  width: var(--ce-w);
+  z-index: 2147482000;
+  pointer-events: none;
+  font-family: "Cairo", "Tajawal", system-ui, -apple-system, "Segoe UI", sans-serif;
+  direction: rtl;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity .45s ease, transform .45s ease;
+}
+#ce-companion[data-ready="1"] { opacity: 1; transform: translateY(0); }
+
+/* ---- speech bubble ---- */
+#ce-companion .ce-bubble {
+  position: absolute;
+  right: 4px;
+  bottom: calc(100% - 6px);
+  box-sizing: border-box;
+  width: max-content;
+  min-width: 108px;
+  max-width: min(232px, calc(100vw - 44px));
+  padding: 9px 12px;
+  border-radius: 14px 14px 4px 14px;
+  background: #10202F;
+  border: 1px solid rgba(95, 211, 166, .45);
+  color: var(--ce-ink);
+  font-size: 13px;
+  line-height: 1.55;
+  text-align: right;
+  overflow-wrap: anywhere;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .45);
+  opacity: 0;
+  transform: translateY(6px) scale(.97);
+  transition: opacity .28s ease, transform .28s ease;
+  pointer-events: none;
+  white-space: pre-line;
+}
+#ce-companion .ce-bubble[data-show="1"] { opacity: 1; transform: translateY(0) scale(1); }
+#ce-companion .ce-bubble:empty { display: none; }
+
+/* ---- character stack ---- */
+#ce-companion .ce-stage {
+  position: relative;
+  width: 100%;
+  filter: drop-shadow(0 12px 18px rgba(0, 0, 0, .45));
+  transform-origin: 50% 100%;
+}
+#ce-companion[data-gender="girl"] .ce-stage { aspect-ratio: 320 / 757; }
+#ce-companion[data-gender="boy"]  .ce-stage { aspect-ratio: 360 / 721; }
+
+#ce-companion .ce-stage img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+/* breathing: whole body, origin at the feet */
+#ce-companion .ce-breathe {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 100%;
+  animation: ce-breathe 4.4s ease-in-out infinite;
+}
+/* idle sway: a slow weight shift */
+#ce-companion .ce-sway {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 100%;
+  animation: ce-sway 7.2s ease-in-out infinite;
+}
+/* hijab / hair movement: a small counter-sway anchored at the head */
+#ce-companion .ce-hair {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 6%;
+  animation: ce-hair 3.6s ease-in-out infinite;
+}
+
+@keyframes ce-breathe {
+  0%, 100% { transform: scaleY(1) translateY(0); }
+  50%      { transform: scaleY(1.014) translateY(-1px); }
+}
+@keyframes ce-sway {
+  0%, 100% { transform: rotate(-.7deg); }
+  50%      { transform: rotate(.7deg); }
+}
+@keyframes ce-hair {
+  0%, 100% { transform: rotate(.5deg); }
+  50%      { transform: rotate(-.5deg); }
+}
+
+/* 3D slot: an upgraded renderer can be injected here later */
+#ce-companion .ce-3d { position: absolute; inset: 0; }
+#ce-companion .ce-3d:empty { display: none; }
+
+@media (max-width: 640px) {
+  #ce-companion { --ce-w: 112px; right: 10px; }
+  #ce-companion .ce-bubble { max-width: min(196px, calc(100vw - 40px)); font-size: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #ce-companion .ce-breathe,
+  #ce-companion .ce-sway,
+  #ce-companion .ce-hair { animation: none; }
+}
+
+/* ==========================================================================
+   Settings card (used inside the site's settings page)
+   ========================================================================== */
+.ce-settings {
+  background: #0E1A26;
+  border: 1px solid rgba(90, 169, 240, .22);
+  border-radius: 16px;
+  padding: 18px 20px;
+  color: #E8F1FA;
+  font-family: "Cairo", "Tajawal", system-ui, sans-serif;
+  direction: rtl;
+  max-width: 460px;
+}
+.ce-settings h3 {
+  margin: 0 0 4px;
+  font-size: 17px;
+  font-weight: 700;
+}
+.ce-settings .ce-sub {
+  margin: 0 0 14px;
+  font-size: 12.5px;
+  color: #8FA6BC;
+}
+.ce-settings .ce-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 0;
+  border-top: 1px solid rgba(255, 255, 255, .06);
+}
+.ce-settings .ce-row:first-of-type { border-top: 0; }
+.ce-settings .ce-label { font-size: 14px; }
+
+/* switch */
+.ce-switch { position: relative; display: inline-block; width: 46px; height: 26px; flex: 0 0 auto; }
+.ce-switch input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.ce-switch span {
+  position: absolute; inset: 0; border-radius: 999px;
+  background: #24384A; transition: background .2s ease;
+}
+.ce-switch span::after {
+  content: ""; position: absolute; top: 3px; inset-inline-start: 3px;
+  width: 20px; height: 20px; border-radius: 50%;
+  background: #fff; transition: transform .2s ease;
+}
+.ce-switch input:checked + span { background: #5FD3A6; }
+.ce-switch input:checked + span::after { transform: translateX(-20px); }
+/* the card's own state wins, so the switch always matches the saved setting */
+.ce-settings[data-enabled="0"] .ce-switch span { background: #24384A; }
+.ce-settings[data-enabled="0"] .ce-switch span::after { transform: none; }
+.ce-switch input:focus-visible + span { outline: 2px solid #5AA9F0; outline-offset: 2px; }
+
+/* gender choice */
+.ce-gender { display: flex; gap: 8px; }
+.ce-gender label {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 14px; border-radius: 999px; cursor: pointer;
+  border: 1px solid rgba(90, 169, 240, .28);
+  background: #0B1622; font-size: 13.5px; color: #C6D8E8;
+  transition: border-color .15s ease, background .15s ease, color .15s ease;
+}
+.ce-gender input { position: absolute; opacity: 0; width: 0; height: 0; }
+.ce-gender label:has(input:checked) {
+  border-color: #5FD3A6; background: rgba(95, 211, 166, .14); color: #EAFBF4;
+}
+.ce-settings[data-enabled="0"] .ce-gender { opacity: .45; pointer-events: none; }
+
+/* ==========================================================================
+   تحدي اليوم — البطاقة اللي جوه الودجت
+   ========================================================================== */
+#ce-companion .ce-card {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% - 2px);
+  width: min(300px, 78vw);
+  background: #10202F;
+  border: 1px solid rgba(95, 211, 166, .45);
+  border-radius: 16px 16px 4px 16px;
+  padding: 11px 13px 9px;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, .55);
+  pointer-events: auto;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px) scale(.98);
+  transition: opacity .25s ease, transform .25s ease, visibility .25s;
+}
+#ce-companion .ce-card[data-open="1"] { opacity: 1; visibility: visible; transform: none; }
+
+#ce-companion .ce-card-head {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 8px;
+}
+#ce-companion .ce-card-title { font-size: 13px; font-weight: 700; color: #EAF4FF; }
+#ce-companion .ce-sub {
+  margin: 4px 0 6px;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: #9FB6CC;
+}
+#ce-companion .ce-sub[data-empty="1"] { display: none; }
+#ce-companion .ce-lv {
+  font-size: 10.5px; font-weight: 800; letter-spacing: .5px;
+  padding: 2px 8px; border-radius: 999px; direction: ltr;
+  color: #06121C; background: linear-gradient(120deg, #5AA9F0, #5FD3A6);
+}
+#ce-companion .ce-sent {
+  margin: 0 0 9px; padding: 9px 10px;
+  background: #0B1622; border: 1px solid rgba(90, 169, 240, .22);
+  border-radius: 10px; color: #EAF4FF;
+  font-size: 13.5px; line-height: 1.6; text-align: left;
+  unicode-bidi: plaintext;
+}
+#ce-companion .ce-form { display: flex; gap: 6px; margin: 0; }
+#ce-companion .ce-form input {
+  flex: 1 1 auto; min-width: 0;
+  background: #0B1622; border: 1px solid rgba(90, 169, 240, .3);
+  border-radius: 9px; padding: 8px 10px;
+  color: #EAF4FF; font: inherit; font-size: 13px;
+  text-align: left; unicode-bidi: plaintext;
+}
+#ce-companion .ce-form input::placeholder { color: #6E8398; }
+#ce-companion .ce-form input:focus { outline: 2px solid rgba(95, 211, 166, .55); outline-offset: 1px; }
+#ce-companion .ce-form input[disabled] { opacity: .6; }
+#ce-companion .ce-form button {
+  flex: 0 0 auto; border: 0; border-radius: 9px; padding: 8px 13px;
+  background: linear-gradient(120deg, #5AA9F0, #5FD3A6);
+  color: #06121C; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer;
+}
+#ce-companion .ce-form button:active { transform: translateY(1px); }
+
+#ce-companion .ce-feedback {
+  margin: 8px 0 0; font-size: 12px; line-height: 1.65; min-height: 0;
+  color: #9FB3C6;
+}
+#ce-companion .ce-feedback:empty { display: none; }
+#ce-companion .ce-feedback[data-kind="ok"],
+#ce-companion .ce-feedback[data-kind="solved"] { color: #6FE3B4; }
+#ce-companion .ce-feedback[data-kind="bad"] { color: #F5A0A8; }
+
+#ce-companion .ce-foot {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-top: 9px; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, .07);
+}
+#ce-companion .ce-streak { font-size: 12px; color: #F2C75C; font-weight: 700; }
+#ce-companion .ce-close {
+  background: none; border: 0; color: #7E93A8; font: inherit; font-size: 11.5px;
+  cursor: pointer; padding: 2px 4px;
+}
+#ce-companion .ce-close:hover { color: #C6D8E8; }
+
+/* الشريحة اللي بتفتح التحدي لما البطاقة مقفولة */
+#ce-companion .ce-chip {
+  position: absolute; right: 0; bottom: calc(100% - 2px);
+  pointer-events: auto; cursor: pointer;
+  background: #10202F; color: #DDEBF7;
+  border: 1px solid rgba(95, 211, 166, .45); border-radius: 999px;
+  padding: 6px 12px; font: inherit; font-size: 12px; font-weight: 700;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, .4);
+  opacity: 0; visibility: hidden; transform: translateY(6px);
+  transition: opacity .25s ease, transform .25s ease, visibility .25s;
+}
+#ce-companion .ce-chip[data-show="1"] { opacity: 1; visibility: visible; transform: none; }
+
+/* ==========================================================================
+   البانر التعريفي (مرة واحدة)
+   ========================================================================== */
+.ce-banner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: #0E1A26;
+  border: 1px solid rgba(90, 169, 240, .22);
+  border-radius: 16px;
+  padding: 14px 16px;
+  color: #E8F1FA;
+  font-family: "Cairo", "Tajawal", system-ui, sans-serif;
+  direction: rtl;
+  max-width: 720px;
+  transition: opacity .3s ease, transform .3s ease;
+}
+.ce-banner[data-hide="1"] { opacity: 0; transform: translateY(-4px); }
+.ce-banner-text { display: flex; flex-direction: column; gap: 4px; flex: 1 1 auto; }
+.ce-banner-text strong { font-size: 14.5px; font-weight: 700; }
+.ce-banner-text span { font-size: 12.5px; color: #8FA6BC; line-height: 1.7; }
+.ce-banner-btn {
+  flex: 0 0 auto;
+  padding: 8px 16px;
+  border-radius: 10px;
+  background: rgba(95, 211, 166, .14);
+  border: 1px solid rgba(95, 211, 166, .45);
+  color: #DFF7EE;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.ce-banner-btn:hover { background: rgba(95, 211, 166, .22); }
+.ce-banner-x {
+  flex: 0 0 auto;
+  background: none;
+  border: 0;
+  color: #6E8398;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 2px 4px;
+}
+.ce-banner-x:hover { color: #C6D8E8; }
+@media (max-width: 640px) {
+  .ce-banner { flex-wrap: wrap; gap: 10px; }
+  .ce-banner-text { flex-basis: 100%; }
+}
