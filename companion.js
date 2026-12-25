@@ -14,10 +14,13 @@
   'use strict';
 
   var KEY = 'ce.companion';
+  var GATE_KEY = 'ce.companion.gate';
   var CH_KEY = 'ce.companion.challenge';
   /* Off until the visitor switches her on from Settings (and is signed in
      with Google). The banner on the home page explains who she is. */
-  var DEFAULTS = { enabled: false, character: 'nour', gender: 'girl', style: 'anime', voice: true };
+  /* نور ظاهرة للكل من أول فتحة، من غير تسجيل دخول ولا خطوة إعدادات.
+     اللي مش عايزها بيقفلها من الإعدادات، والقرار ده بيفضل محفوظ. */
+  var DEFAULTS = { enabled: true, character: 'nour', gender: 'girl', style: 'anime', voice: true };
 
   var STATES = {
     welcome:  { eyes: 'open',   mouth: 'orig',  bubble: 'أهلاً! أنا مساعدك في Consistency English' },
@@ -53,6 +56,16 @@
     var out = { enabled: DEFAULTS.enabled, character: DEFAULTS.character,
                 gender: DEFAULTS.gender, style: DEFAULTS.style, voice: DEFAULTS.voice };
     if (raw && typeof raw === 'object') {
+      /* الإصدار اللي فات كان بيقفلها لوحدها لما التفعيل يحتاج تسجيل دخول،
+         فـ"مقفولة" اللي اتكتبت ساعتها مش قرار من الزائر. بتتشال مرة واحدة
+         بس، وبعد كده أي إقفال من الإعدادات بيتحترم. */
+      if (raw.enabled === false && !gateCleared()) {
+        try {
+          raw.enabled = true;
+          global.localStorage.setItem(KEY, JSON.stringify(raw));
+          global.localStorage.setItem(GATE_KEY, '1');
+        } catch (e) { /* مش قادر أكتب: هتفضل مقفولة على الجهاز ده */ }
+      }
       if (typeof raw.enabled === 'boolean') out.enabled = raw.enabled;
       if (raw.gender === 'girl' || raw.gender === 'boy') out.gender = raw.gender;
       if (raw.character === 'nour' || raw.character === 'girl' || raw.character === 'boy') out.character = raw.character;
@@ -62,17 +75,18 @@
     }
     return out;
   }
+  function gateCleared() {
+    try { return global.localStorage.getItem(GATE_KEY) === '1'; } catch (e) { return true; }
+  }
   function writeSettings(patch) {
     var next = readSettings(), k;
     for (k in patch) if (Object.prototype.hasOwnProperty.call(patch, k)) next[k] = patch[k];
-    try { global.localStorage.setItem(KEY, JSON.stringify(next)); } catch (e) {}
+    try {
+      global.localStorage.setItem(KEY, JSON.stringify(next));
+      // أي قرار من الزائر (حتى الإقفال) بيقفل باب الترقية القديمة للأبد.
+      global.localStorage.setItem(GATE_KEY, '1');
+    } catch (e) {}
     return next;
-  }
-
-  /* التفعيل محتاج تسجيل دخول بجوجل. Auth بيتحمّل قبلنا في كل صفحة. */
-  function signedIn() {
-    try { return !!(global.Auth && global.Auth.current && global.Auth.current()); }
-    catch (e) { return false; }
   }
 
   /* ------------------------------------------------------------------- dom */
@@ -1164,7 +1178,6 @@
     if (mounted) return;
     var s = readSettings();
     if (!s.enabled) return;
-    if (!signedIn()) return;
     state.gender = s.gender;
     if (!document.body) { document.addEventListener('DOMContentLoaded', mount); return; }
     build();
@@ -1225,10 +1238,6 @@
 
   function setSettings(patch) {
     var next = writeSettings(patch || {});
-    if (next.enabled && !signedIn()) {
-      writeSettings({ enabled: false });
-      return { enabled: false, needsAuth: true };
-    }
     if (next.enabled) {
       if (!mounted) mount();
       else if (next.gender !== state.gender) {
@@ -1244,7 +1253,7 @@
 
   function refresh() {
     var s = readSettings();
-    if (s.enabled && signedIn()) {
+    if (s.enabled) {
       if (!mounted) mount();
       else if (s.gender !== state.gender) {
         state.gender = s.gender;
@@ -1346,16 +1355,15 @@
     });
   });
 
-  /* تسجيل الدخول بيشغّلها، والخروج بيقفلها. */
+  /* نور مش مربوطة بحساب: تسجيل الدخول أو الخروج مش بيخليها تظهر أو تختفي.
+     اللي بيقرر ظهورها هو مفتاح الإعدادات وبس. */
   document.addEventListener('eb:auth', function (e) {
     var on = !!(e && e.detail && e.detail.signedIn);
-    if (on) { if (readSettings().enabled) refresh(); }
-    else unmount();
+    if (on && readSettings().enabled) refresh();
   });
 
   function boot() {
-    if (!signedIn()) return;              /* مقفولة لحد تسجيل الدخول */
-    if (!readSettings().enabled) return;  /* ومقفولة لحد ما يتفعّلها من الإعدادات */
+    if (!readSettings().enabled) return;  /* مقفولة بس لما الزائر يقفلها بنفسه */
     mount();
   }
 
