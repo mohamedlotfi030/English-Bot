@@ -114,3 +114,5 @@ body { margin: 0 !important; min-height: 100vh; }
 
 .shop-earn-link { color: inherit; text-decoration: none; border-bottom: 1px dashed currentColor; }
 .shop-earn-link:hover { color: #FFC64B; border-bottom-color: #FFC64B; }
+a.shop-balance { text-decoration: none; color: inherit; }
+a.shop-balance:hover { border-color: #FFC64B; }
