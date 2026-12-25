@@ -2046,8 +2046,13 @@
     }
   }
 
+  function audioMap() {
+    if (isEN()) return global.CE_AUDIO_EN || global.CE_AUDIO || {};
+    return global.CE_AUDIO || {};
+  }
+
   function audioSrc(key, i) {
-    var map = global.CE_AUDIO;
+    var map = audioMap();
     if (!map || i == null || i < 0) return '';
     var f = map[key + '-' + pad(i + 1)];
     return f ? (AUDIO_BASE + f) : '';
@@ -2489,7 +2494,7 @@
     states: Object.keys(STATES),
     audio: function () {
       return {
-        files: Object.keys(global.CE_AUDIO || {}).length,
+        files: Object.keys(audioMap()).length,
         base: AUDIO_BASE, unlocked: audioUnlocked, pending: !!pendingLine,
         canOgg: canOgg, dead: Object.keys(audioDead), err: audioErr
       };
