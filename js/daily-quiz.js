@@ -353,9 +353,42 @@ const DailyQuiz = (() => {
 
                 if (window.Activity && Activity.daily) Activity.daily(score, questions.length, answers);
 
+                creditDaily(score, questions.length);
+
                 renderDone(host, questions, { score, total: questions.length, answers }, opts.onFinish);
             }, right ? 900 : 2200);
         }
+    }
+
+    /* عملات تحدي اليوم: السيرفر هو اللي بيدفع، مرة واحدة في اليوم لكل حساب.
+       الرقم هنا نسخة احتياطية للنسخة القديمة من السيرفر (wallet) بس. */
+    var COINS_PER_QUESTION = 3;
+
+    function creditDaily(score, total) {
+        try {
+            var url = String((window.EB_CONFIG || {}).adminApiUrl || "");
+            var cred = (window.Auth && Auth.credential) ? (Auth.credential() || "") : "";
+            if (!url || !cred) return;
+            var day = new Date().toISOString().slice(0, 10);
+            var key = "ce-daily-coins-" + day;
+            try { if (localStorage.getItem(key)) return; } catch (e) {}
+            var mark = function () { try { localStorage.setItem(key, "1"); } catch (e) {} };
+            var post = function (payload) {
+                return fetch(url, {
+                    method: "POST",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify(payload)
+                }).then(function (r) { return r.json(); });
+            };
+            var correct = Math.max(0, Math.min(Number(total) || 5, Number(score) || 0));
+            post({ action: "dailyQuiz", correct: correct, credential: cred }).then(function (res) {
+                if (res && res.ok) { mark(); return null; }
+                var amount = Math.min(15, correct * COINS_PER_QUESTION);
+                if (!amount) { mark(); return null; }
+                return post({ action: "wallet", reason: "daily", delta: amount, credential: cred })
+                    .then(function (r2) { if (r2 && r2.ok) mark(); });
+            }).catch(function () {});
+        } catch (e) {}
     }
 
     function renderDone(host, questions, result, onFinish) {

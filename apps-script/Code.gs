@@ -1356,6 +1356,55 @@ function wordReward(body) {
   return { ok: true, awarded: 1, coins: coins, left: WORD_COIN_CAP - usedToday - 1 };
 }
 
+/* تحدي اليوم في البروفايل: خمس أسئلة، وكل سؤال صح بيكسب
+   COINS_PER_DAILY_QUESTION. المكافأة مرة واحدة في اليوم لكل حساب، واليوم
+   نفسه هو المفتاح في تبويب Lessons، فإعادة تشغيل التحدي مش بتدفع تاني.
+   الرقم هنا مش في الصفحة عشان يتغيّر من مكان واحد. */
+var COINS_PER_DAILY_QUESTION = 3;
+var DAILY_QUIZ_QUESTIONS = 5;
+
+function dailyQuizReward(body) {
+  var user = verifyCredential(body.credential);
+  if (!user) return { ok: false, error: "auth" };
+  var email = shopEmail_(user);
+  if (!email) return { ok: false, error: "no_email" };
+
+  var day = Utilities.formatDate(new Date(), tz(), "yyyy-MM-dd");
+  var correct = Math.round(Number(body.correct) || 0);
+  if (correct < 0) correct = 0;
+  if (correct > DAILY_QUIZ_QUESTIONS) correct = DAILY_QUIZ_QUESTIONS;
+
+  var sh = sheet(LESSONS, LESSON_HEADERS);
+  var already = false;
+  rows(sh).forEach(function (r) {
+    if (String(r.email).trim().toLowerCase() !== email) return;
+    if (String(r.kind).trim() !== "daily") return;
+    if (String(r.lesson).trim() === day) already = true;
+  });
+
+  var bal = shopBalance_(email);
+  if (already) return { ok: true, awarded: 0, already: true, coins: bal.coins };
+
+  var amount = correct * COINS_PER_DAILY_QUESTION;
+  var coins = bal.coins + amount;
+  var now = new Date();
+  try {
+    var wsh = sheet(WALLET, WALLET_HEADERS);
+    if (bal.row) {
+      wsh.getRange(bal.row, 1, 1, WALLET_HEADERS.length)
+        .setValues([[email, coins, bal.earned + amount, bal.spent, bal.paid, now]]);
+    } else {
+      wsh.appendRow([email, coins, amount, 0, false, now]);
+    }
+    sh.appendRow([email, day, "daily", correct, now]);
+    if (amount) sheet(WALLET_LOG, WALLET_LOG_HEADERS).appendRow([now, email, "daily", amount, coins]);
+  } catch (err) {
+    try { console.error("dailyQuizReward failed for " + email + ": " + err); } catch (e) {}
+    return { ok: false, error: "sheet", coins: bal.coins };
+  }
+  return { ok: true, awarded: amount, coins: coins, correct: correct };
+}
+
 function lessonReward(body) {
   var user = verifyCredential(body.credential);
   if (!user) return { ok: false, error: "auth" };
@@ -1537,6 +1586,7 @@ function examFinish(body) {
   return { ok: true, awarded: prize, coins: coins, level: next };
 }
   if (action === "lessonReward") return json(lessonReward(body));
+  if (action === "dailyQuiz") return json(dailyQuizReward(body));
   if (action === "bootstrapCoins") return json(bootstrapCoins(body));
   if (action === "adminCredit") return json(adminCredit(body));
   if (action === "wordReward") return json(wordReward(body));
