@@ -173,6 +173,8 @@ async function show(host, model) {
     renderer.toneMapping = THREE.NoToneMapping;
     renderer.toneMappingExposure = 1;
   }
+  /* أي كانفس قديم في نفس العنصر بيتشال قبل ما نحط الجديد */
+  Array.prototype.forEach.call(host.querySelectorAll('canvas'), (c) => { try { c.remove(); } catch (e) {} });
   host.appendChild(renderer.domElement);
 
   const hemi = new THREE.HemisphereLight(0xffffff, 0x223344, 2.1);
@@ -360,6 +362,10 @@ function whenVisible(host, cb) {
 }
 
 async function loadOne(host) {
+  /* حارس: أكتر من مسار بينادي التحميل (المراقب + pick)، والقصر ده بيمنع
+     كانفس تاني يتراكم جوه نفس العنصر. */
+  const state = host.getAttribute('data-vrm');
+  if (state === 'loading' || state === 'ready') return;
   /* .ce-3d بيبقى مخفي وهو فاضي (:empty)، فبنظهره عشان يبقى ليه مقاس */
   if (!host.clientWidth || !host.clientHeight) { try { host.style.display = 'block'; } catch (e) {} }
   const wanted = host.getAttribute('data-model') ||
