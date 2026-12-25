@@ -671,3 +671,25 @@ body.has-welcome-note #ce-companion {
   #ce-companion .ce-nour-still,
   #ce-companion .ce-nour-glow { animation: none !important; }
 }
+
+/* ---- عدّاد العملات في الشريط العلوي (ثابت، صغير) ---- */
+#ce-coins-top {
+  display: inline-flex; align-items: center; gap: 5px;
+  height: 38px; padding: 0 10px; margin-inline-end: 6px;
+  border-radius: 999px;
+  border: 1px solid rgba(242, 199, 92, .45);
+  background: rgba(242, 199, 92, .10);
+  color: #F2C75C; font: inherit; font-size: 12px; font-weight: 800;
+  cursor: pointer; direction: ltr;
+}
+#ce-coins-top .ce-coin-dot {
+  width: 12px; height: 12px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #FFE9A8, #E2A93B 72%);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .22);
+}
+#ce-coins-top:hover { background: rgba(242, 199, 92, .18); }
+#ce-coins-top:focus-visible { outline: 2px solid rgba(242, 199, 92, .7); outline-offset: 2px; }
+@media (max-width: 560px) {
+  #ce-coins-top { height: 34px; padding: 0 7px; font-size: 11px; gap: 4px; margin-inline-end: 4px; }
+  #ce-coins-top .ce-coin-dot { width: 10px; height: 10px; }
+}

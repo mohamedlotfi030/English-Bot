@@ -869,12 +869,60 @@
     return w;
   }
 
-  function awardCoins(n) {
+  /* الرصيد الحقيقي على السيرفر مربوط بالحساب. النسخة على الجهاز كاش
+     بيتحدث من رد السيرفر، وبتفضل شغالة لو الجهاز مش متصل أو الزائر مش داخل. */
+  function apiUrl() {
+    try { return String((global.EB_CONFIG || {}).adminApiUrl || ""); } catch (e) { return ""; }
+  }
+  function credential() {
+    try { return (global.Auth && Auth.credential) ? (Auth.credential() || "") : ""; } catch (e) { return ""; }
+  }
+
+  function cacheBalance(coins) {
+    var w = readWallet();
+    if (typeof coins !== "number" || !isFinite(coins)) return w;
+    w.coins = Math.max(0, Math.round(coins));
+    writeWallet(w);
+    paintCoins();
+    return w;
+  }
+
+  function walletRequest(payload) {
+    var url = apiUrl(), cred = credential();
+    if (!url || !cred) return Promise.resolve(null);
+    var body = {};
+    for (var k in payload) if (Object.prototype.hasOwnProperty.call(payload, k)) body[k] = payload[k];
+    body.credential = cred;
+    return fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(body)
+    }).then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d && d.ok && typeof d.coins === "number") cacheBalance(d.coins);
+        return d;
+      })
+      .catch(function () { return null; });
+  }
+
+  /* يجيب الرصيد من السيرفر (بعد الدخول أو أول تحميل) */
+  function walletRefresh() {
+    if (!credential()) return Promise.resolve(null);
+    return walletRequest({ action: "wallet" });
+  }
+
+  function awardCoins(n, reason) {
     if (!n) return readWallet();
     var w = readWallet();
     w.coins = w.coins + n;
     w.earned = w.earned + n;
-    return writeWallet(w);
+    writeWallet(w);
+    paintCoins();
+    if (reason && credential()) {
+      /* السيرفر هو اللي بيحسب ويحفظ، وردّه بيصحح الكاش */
+      walletRequest({ action: "wallet", reason: reason, delta: n });
+    }
+    return w;
   }
 
   /* ١٠٠ عملة مرة واحدة لما يخلّص اختبار تحديد المستوى */
@@ -888,12 +936,33 @@
     paintCoins();
     showBubble('١٠٠ عملة على اختبار المستوى، مبروك.', 5200);
     if (el.points) el.points.textContent = '+١٠٠ عملة';
+    /* السيرفر بيدفع الـ١٠٠ مرة واحدة للحساب، وردّه هو الرصيد النهائي */
+    if (credential()) walletRequest({ action: "wallet", reason: "placement" });
     return { ok: true, coins: w.coins, added: COIN_RULES.placement };
   }
 
   function paintCoins() {
-    if (!mounted || !el.coins) return;
-    el.coins.textContent = 'عملات: ' + arDigits(readWallet().coins);
+    var n = arDigits(readWallet().coins);
+    if (mounted && el.coins) el.coins.textContent = 'عملات: ' + n;
+    var top = document.getElementById('ce-coins-top-n');
+    if (top) top.textContent = n;
+  }
+
+  /* عدّاد العملات في الشريط العلوي، جنب أيقونات الحساب، ظاهر على طول */
+  function mountTopCoins() {
+    if (document.getElementById('ce-coins-top')) { paintCoins(); return; }
+    var right = document.querySelector('.header .header-right') || document.querySelector('.header');
+    if (!right) return;
+    var box = document.createElement('button');
+    box.type = 'button';
+    box.id = 'ce-coins-top';
+    box.className = 'ce-coins-top';
+    box.setAttribute('aria-label', 'عملاتك');
+    box.title = 'عملاتك';
+    box.innerHTML = '<span class="ce-coin-dot" aria-hidden="true"></span><span id="ce-coins-top-n">٠</span>';
+    box.addEventListener('click', function () { openCard(); });
+    right.insertBefore(box, right.firstChild);
+    paintCoins();
   }
 
   /* ------------------------------------------------------------------- games
@@ -1034,7 +1103,7 @@
       coins = COIN_RULES.extra;
     }
     writeProgress(st);
-    awardCoins(coins);
+    awardCoins(coins, firstToday ? 'daily' : 'extra');
     paintCoins();
     ch.solved = true;
     express('done');
@@ -1794,6 +1863,8 @@
     el.stage.addEventListener('focus', function () { roam.hold = true; roamStop(); });
     el.stage.addEventListener('blur', function () { roam.hold = false; roamStep(); });
     roamStart();
+    mountTopCoins();
+    walletRefresh();
     ['pointerdown', 'keydown', 'touchstart', 'scroll', 'mousemove'].forEach(function (n) {
       document.addEventListener(n, onActivity, { passive: true });
     });
@@ -1910,6 +1981,7 @@
     },
     enable: function () { return setSettings({ enabled: true }); },
     coins: function () { return readWallet().coins; },
+    refreshCoins: walletRefresh,
     awardPlacement: awardPlacement,
     peek: function (on) { if (on) peekIn(); else peekOutSoon(0); },
     motion: function (name) {
@@ -1957,7 +2029,9 @@
   document.addEventListener('eb:auth', function (e) {
     var on = !!(e && e.detail && e.detail.signedIn);
     if (on && readSettings().enabled) refresh();
-    /* تبديل الحساب بيغيّر التقدم اللي على الكارت */
+    /* تبديل الحساب بيغيّر التقدم والرصيد اللي على الشاشة */
+    if (on) walletRefresh();
+    paintCoins();
     if (mounted) {
       updateChip();
       if (ch.open) startRound(currentIndex());
