@@ -9,7 +9,8 @@
 
   var QUESTIONS = 40;
   var PASS_RATE = 0.8;
-  var FEE = 100;
+  var FEE = 100;          /* أول محاولة */
+  var RETRY_FEE = 50;     /* كل محاولة بعدها */
   var PRIZE = 300;
   var MINUTES = 40;
   var ATTEMPTS_PER_DAY = 2;
@@ -22,6 +23,7 @@
   var answers = [];
   var index = 0;
   var coins = 0;
+  var fee = 100;          /* بييجي من السيرفر: ١٠٠ أول مرة، ٥٠ بعد كده */
   var startedAt = 0;
   var timerId = 0;
   var running = false;
@@ -156,7 +158,7 @@
     var lessons = lessonStatus();
     var attempts = attemptsToday();
     var ready = lessons.total > 0 && lessons.done >= lessons.total;
-    var canPay = coins >= FEE;
+    var canPay = coins >= fee;
     var left = Math.max(0, ATTEMPTS_PER_DAY - attempts.used);
     var rows = [
       { label: L('دروس المستوى', 'Lessons of this level'), value: num(lessons.done) + ' / ' + num(lessons.total), ok: ready },
@@ -167,8 +169,8 @@
       '<div class="ex-intro">' +
         '<h2>' + L('امتحان ' + level, level + ' level-up exam') + '</h2>' +
         '<p>' + L(
-          num(QUESTIONS) + ' سؤال مختلط (اختيار، إكمال، سماع) من كل وحدات المستوى، بوقت ' + num(MINUTES) + ' دقيقة، والنجاح ' + num(PASS_RATE * 100) + '٪. الدخول بـ' + num(FEE) + ' ' + coinWord(FEE) + ' مش بترجع، والنجاح بـ' + num(PRIZE) + ' ' + coinWord(PRIZE) + '.',
-          QUESTIONS + ' mixed questions (choice, completion, listening) from every unit of the level, ' + MINUTES + ' minutes, pass at ' + (PASS_RATE * 100) + '%. Entry costs ' + FEE + ' coins (non-refundable), passing pays ' + PRIZE + ' coins.'
+          num(QUESTIONS) + ' سؤال مختلط (اختيار، إكمال، سماع) من كل وحدات المستوى، بوقت ' + num(MINUTES) + ' دقيقة، والنجاح ' + num(PASS_RATE * 100) + '٪. أول محاولة بـ' + num(FEE) + ' ' + coinWord(FEE) + '، وكل محاولة بعدها بـ' + num(RETRY_FEE) + '، مش بترجع. والنجاح بـ' + num(PRIZE) + ' ' + coinWord(PRIZE) + '.',
+          QUESTIONS + ' mixed questions (choice, completion, listening) from every unit of the level, ' + MINUTES + ' minutes, pass at ' + (PASS_RATE * 100) + '%. The first attempt costs ' + FEE + ' coins, each retry ' + RETRY_FEE + ', non-refundable. Passing pays ' + PRIZE + ' coins.'
         ) + '</p>' +
         '<ul class="ex-check">' + rows.map(function (r) {
           return '<li class="' + (r.ok ? 'is-done' : 'is-missing') + '"><span class="tick"></span><span>' + esc(r.label) + '</span><span class="num">' + esc(r.value) + '</span></li>';
@@ -177,7 +179,7 @@
           'Attempts today: ' + attempts.used + ' of ' + ATTEMPTS_PER_DAY + ' — ' + left + ' left.') + '</p>' +
         '<div class="ex-actions">' +
           '<button type="button" class="lt-btn" id="exStart"' + ((ready && canPay && left > 0 && credential()) ? '' : ' disabled') + '>' +
-            L('ابدأ — ' + num(FEE) + ' ' + coinWord(FEE), 'Start — ' + FEE + ' coins') + '</button>' +
+            L('ابدأ — ' + num(fee) + ' ' + coinWord(fee), 'Start — ' + fee + ' coins') + '</button>' +
           '<a class="lt-btn is-ghost" href="./points.html">' + L('نقطي', 'My points') + '</a>' +
         '</div>' +
         '<p class="ex-price" id="exWhy"></p>' +
@@ -185,7 +187,7 @@
     var why = '';
     if (!credential()) why = L('محتاج تسجيل دخول الأول.', 'Sign in first.');
     else if (!ready) why = L('لسه فاضل دروس في المستوى ده.', 'You still have lessons left in this level.');
-    else if (!canPay) why = L('محتاج ' + num(FEE - coins) + ' ' + coinWord(FEE - coins) + ' كمان للدخول.', 'You need ' + (FEE - coins) + ' more coins to enter.');
+    else if (!canPay) why = L('محتاج ' + num(fee - coins) + ' ' + coinWord(fee - coins) + ' كمان للدخول.', 'You need ' + (fee - coins) + ' more coins to enter.');
     else if (left <= 0) why = L('خلصت محاولتين النهاردة. ارجع بكرة.', 'You used both attempts today. Come back tomorrow.');
     el('exWhy').textContent = why;
     el('exStart').addEventListener('click', startExam);
@@ -195,7 +197,7 @@
     if (running) return;
     var btn = el('exStart');
     if (btn) btn.disabled = true;
-    call({ action: 'examStart', level: level, fee: FEE }).then(function (d) {
+    call({ action: 'examStart', level: level, fee: fee }).then(function (d) {
       if (d && d.ok) {
         if (typeof d.coins === 'number') { coins = d.coins; renderHead(); }
         noteAttempt();
@@ -431,7 +433,15 @@
     syncDir();
     renderHead();
     call({ action: 'shop' }).then(function (d) {
-      if (d && d.ok && typeof d.coins === 'number') { coins = d.coins; renderHead(); if (!running) renderIntro(); }
+      if (d && d.ok && typeof d.coins === 'number') { coins = d.coins; renderHead(); if (!running && bank.length) renderIntro(); }
+    });
+    call({ action: 'examInfo', level: level }).then(function (d) {
+      if (d && d.ok) {
+        if (typeof d.fee === 'number') fee = d.fee;
+        if (typeof d.coins === 'number') coins = d.coins;
+        renderHead();
+        if (!running) renderIntro();
+      }
     });
     loadBook();
   }
