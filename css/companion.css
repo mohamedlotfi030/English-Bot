@@ -1105,3 +1105,24 @@ body.light .ce-banner-name .ce-bn-name { color: #4A3502; }
   body { padding-bottom: 136px; }
 }
 /* mobile-companion-park */
+
+/* موبايل: الشخصية في آخر بلوك النص، مش فوقه */
+@media (max-width: 640px) {
+  #ce-companion[data-inline="1"] {
+    position: static;
+    margin: 10px auto 0;
+    transform: none !important;
+    opacity: 1;
+    width: var(--ce-w);
+  }
+  #ce-companion[data-inline="1"] .ce-stage { margin-inline: auto; }
+  #ce-companion[data-inline="1"] .ce-bubble {
+    position: static; inset: auto; right: auto; left: auto;
+    margin: 0 auto 10px; max-width: 240px; transform: none;
+  }
+  #ce-companion[data-inline="1"] .ce-chip,
+  #ce-companion[data-inline="1"] .ce-dots,
+  #ce-companion[data-inline="1"] .ce-zzz { display: none; }
+  body { padding-bottom: 0; }
+}
+/* inline-companion-park */
