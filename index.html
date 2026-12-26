@@ -1249,6 +1249,20 @@
             });
             return window.__vrmHero;
         };
+        /* التفعيل بيحصل من المتجر أو حسابي (زرار "شغّلها")، وبعديه الصفحة
+           بتعمل ريلود. هنا بنحمّل اللودر لو المساعد متفعّل فعلاً - من غير
+           المكالمة دي مفيش حاجة بتحمّل الموديل بعد التفعيل، فالشخصية بتتفعّل
+           في التخزين وتفضل مش ظاهرة. البوابة نفسها لسه هي اللي بتقرر. */
+        (function () {
+            function bootVrm() {
+                var on = false;
+                try { on = localStorage.getItem("ce.assistant") === "1"; } catch (e) { /* private mode */ }
+                if (on && typeof window.CEVRMHero === "function") window.CEVRMHero();
+            }
+            if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bootVrm);
+            else bootVrm();
+        })();
+
         </script>
 </body>
 
