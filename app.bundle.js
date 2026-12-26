@@ -26507,8 +26507,10 @@ window.CE_AUDIO_EN = {
   /* الدقة الأعلى بتتحمّل في الخلفية بعد ما الـ140 يظهر: الـ280 الأول، وعلى
      شاشة كثيفة (dpr >= 2.5) الـ420 بعده. لو الملف مش موجود أو فشل تحميله
      بنسيب اللي ظاهر — مفيش صورة مكسورة ولا وميض. */
+  /* dpr < 1.5 مش محتاج نسخة أكبر أصلًا (الصندوق 160px)، فبنطلب صفر.
+     dpr 2 وطالع: 280 الأول وبعده 420. */
   var NW_DPR = Math.max(1, global.devicePixelRatio || 1);
-  var NW_HI = NW_DPR >= 2.5 ? [280, 420] : [280];
+  var NW_HI = NW_DPR >= 2 ? [280, 420] : (NW_DPR >= 1.5 ? [280] : []);
   /* كل شخصية عندها nw-hi.json فيه أجزاء الدقة الأعلى المتاحة فعلًا. لو الملف
      ناقص أو فاضي بنسيب الـ140 وما بنطلبش حاجة، فمفيش 404s ولا تحميل فاضي. */
   var NW_HI_MAN = {};
@@ -26518,17 +26520,20 @@ window.CE_AUDIO_EN = {
     var i = 0;
     var next = function () {
       if (i >= NW_HI.length) return;
+      /* الفريم اتغيّر قبل ما نبدأ التحميل؟ بلاش نحمّل حاجة مش هتتعرض
+         (blink و talk بيعيشوا أقل من ربع ثانية). */
+      if (!img || img.getAttribute('data-part') !== part) return;
       var url = BASE + 'assets/' + ch + '/nw' + NW_HI[i++] + '-' + part + '.webp';
       var probe = new Image();
       probe.onload = function () {
         if (!img || img.getAttribute('data-part') !== part) return;
         img.src = url;
-        next();
+        setTimeout(next, 120);
       };
       probe.onerror = function () {};
       probe.src = url;
     };
-    next();
+    setTimeout(next, 260);
   }
   function nwPart(img, part, ch) {
     if (!img || !part) return;
@@ -26548,7 +26553,7 @@ window.CE_AUDIO_EN = {
     };
     try {
       if (global.fetch) {
-        global.fetch(BASE + 'assets/' + ch + '/nw-hi.json', { cache: 'force-cache' })
+        global.fetch(BASE + 'assets/' + ch + '/nw-hi.json', { cache: 'no-cache' })
           .then(function (r) { return r.ok ? r.json() : null; })
           .then(done).catch(function () { done(null); });
       } else { done(null); }
