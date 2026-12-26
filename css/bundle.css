@@ -10132,10 +10132,45 @@ html[dir="rtl"] .hv2-line{
   transform-origin: 50% 100%;
   transform: translateX(0);
   transition: transform .7s cubic-bezier(.22, .9, .28, 1);
-  pointer-events: auto;
+  /* المساحة حوالين الشخصية مش زرار ومش مستطيل: مفيش خلفية ولا حد ولا ظل
+     ولا outline ولا وميض لمس. اللي بيتلمس هو ::after جوه الشخصية نفسها. */
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  outline: 0;
+  -webkit-tap-highlight-color: transparent;
+  pointer-events: none;
   cursor: pointer;
   z-index: 1;
 }
+/* هدف اللمس على مقاس الشخصية مش الكانفس: نور 140×283 متوسّطة جوّه 160×303 */
+#ce-companion .ce-stage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  -webkit-tap-highlight-color: transparent;
+  pointer-events: auto;
+  cursor: pointer;
+}
+#ce-companion[data-character="nour"] .ce-stage::after { inset: 10px; border-radius: 14px; }
+#ce-companion .ce-stage:hover,
+#ce-companion .ce-stage:active,
+#ce-companion .ce-stage:focus,
+#ce-companion .ce-stage:focus-visible {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  outline: 0;
+}
+#ce-companion .ce-stage img,
+#ce-companion .ce-stage canvas,
+#ce-companion .ce-stage .ce-sway,
+#ce-companion .ce-stage .ce-3d,
+#ce-companion .ce-stage .ce-nour,
+#ce-companion .ce-stage .ce-nour-rot { pointer-events: none; }
 #ce-companion[data-gender="girl"] .ce-stage { aspect-ratio: 320 / 757; }
 #ce-companion[data-gender="boy"]  .ce-stage { aspect-ratio: 360 / 721; }
 #ce-companion[data-peek="0"] .ce-stage { transform: translateX(0); }
@@ -10143,7 +10178,6 @@ html[dir="rtl"] .hv2-line{
   transform: translateY(3%);
   filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .4)) saturate(.8) brightness(.9);
 }
-#ce-companion .ce-stage:focus-visible { outline: 2px solid var(--ce-mint); outline-offset: 3px; }
 
 #ce-companion .ce-stage img {
   position: absolute;
