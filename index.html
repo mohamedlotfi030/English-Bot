@@ -273,6 +273,27 @@
         .hv2-google iframe, .wn-google iframe { border-radius: 999px; display: block; }
     </style>
 
+    <!-- A phone in "Desktop site" mode lays the page out at desktop width and
+         then zooms the whole thing out, which is what made the signed-in screen
+         look small and pushed it out of frame. A phone still reports a coarse
+         pointer in that mode, so the phone shell is forced here too. A touch
+         laptop keeps the desktop layout: it reports a fine pointer because it
+         has a mouse. Tablets in landscape stay on the desktop layout above
+         1100px. -->
+    <style>
+        @media (pointer: coarse) and (max-width: 1100px) {
+            html, body { overflow-x: hidden; }
+            .main { width: 100% !important; margin-left: 0 !important; }
+            .sidebar {
+                position: fixed; top: 0; left: -280px; width: 270px;
+                height: 100dvh; z-index: 1000; transition: .35s ease;
+            }
+            html[dir="rtl"] .sidebar { left: auto; right: -280px; }
+            .sidebar.active { left: 0; }
+            html[dir="rtl"] .sidebar.active { left: auto; right: 0; }
+        }
+    </style>
+
 
 
 
