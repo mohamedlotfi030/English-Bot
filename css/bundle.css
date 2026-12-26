@@ -11181,6 +11181,8 @@ body.light .ce-banner-name .ce-bn-name { color: #4A3502; }
 #ce-companion .ce-nour .nw-wing-left { z-index: 1; transform-origin: 36.80% 22.52%; }
 #ce-companion .ce-nour .nw-wing-right { z-index: 1; transform-origin: 63.20% 22.52%; }
 #ce-companion .ce-nour .nw-body { z-index: 2; }
+#ce-companion .ce-nour .nw-hand { position: absolute; inset: 0; width: 100%; height: auto; display: block; z-index: 3; }
+#ce-companion .ce-nour .nw-hand[hidden] { display: none; }
 /* مقاس الكورنر لنور 140×283، والباقي 96 */
 #ce-companion[data-character="nour"] { --ce-w: 160px; }
 #ce-companion[data-character="nour"] .ce-stage { aspect-ratio: 160 / 303; }
