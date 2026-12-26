@@ -1003,3 +1003,19 @@ body.light .ce-banner-name .ce-bn-name { color: #4A3502; }
 #ce-companion .ce-stage:has(.ce-3d[data-vrm="ready"]) .ce-sway {
   display: none !important;
 }
+
+/* الشخصيات غير نور مالهاش دمية 2D: الموديل التلاتي هو اللي بيترسم. لو
+   الموديل لسه بيحمّل أو فشل، الركن بيفضل فاضي بدل ما يبان صندوق فاضي. */
+#ce-companion:not([data-character="nour"]) .ce-sway {
+  display: none !important;
+}
+
+/* نور 2D: جناح شمال + جناح يمين ورا الجسم */
+#ce-companion .ce-nour .nw-wing,
+#ce-companion .ce-nour .nw-body { position: absolute; inset: 0; width: 100%; height: auto; display: block; }
+#ce-companion .ce-nour .nw-wing-left { z-index: 1; transform-origin: 34.93% 20.59%; }
+#ce-companion .ce-nour .nw-wing-right { z-index: 1; transform-origin: 65.08% 20.59%; }
+#ce-companion .ce-nour .nw-body { z-index: 2; }
+/* مقاس الكورنر لنور 140×283، والباقي 96 */
+#ce-companion[data-character="nour"] { --ce-w: 140px; }
+#ce-companion[data-character="nour"] .ce-stage { aspect-ratio: 140 / 283; }
