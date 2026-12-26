@@ -336,28 +336,16 @@ const Auth = (() => {
         if (!container) return Promise.reject(new Error("no-container"));
         return init().then(function () {
             container.innerHTML = "";
-            /* العرض لازم يتحدد من هنا: من غير width جوجل بترسم زرار ٣٠٠ بكسل
-               ويتقطع على الموبايل. بناخد عرض الحاوية ونحده بين ٢٠٠ و٣٠٠. */
-            /* الموبايل: زرار جوجل المرسوم جوه iframe بيتقطع على العروض الضيقة،
-               فبنحط زرار بتاعنا بنفس الشكل والعلامة، وبيفتح نفس تسجيل الدخول. */
-            if (window.innerWidth <= 640) {
-                const own = document.createElement("button");
-                own.type = "button";
-                own.className = "eb-google-btn";
-                own.innerHTML =
-                    '<svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true" focusable="false">' +
-                    '<path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.6 30.2.5 24 .5 14.6.5 6.5 5.9 2.6 13.8l7.8 6.1C12.3 13.2 17.6 9.5 24 9.5z"/>' +
-                    '<path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-2.8-.4-4.1H24v8.2h12.6c-.3 2.1-1.6 5.2-4.7 7.3l7.6 5.9c4.4-4.1 6.6-10.1 6.6-17.3z"/>' +
-                    '<path fill="#FBBC05" d="M10.4 28.1a14.6 14.6 0 0 1 0-9.2l-7.8-6.1a23.6 23.6 0 0 0 0 21.4l7.8-6.1z"/>' +
-                    '<path fill="#34A853" d="M24 47.5c6.2 0 11.5-2 15.4-5.6l-7.6-5.9c-2 1.4-4.8 2.4-7.8 2.4-6.4 0-11.7-3.7-13.6-8.9l-7.8 6.1C6.5 42.1 14.6 47.5 24 47.5z"/></svg>' +
-                    '<span>' + (lang() === "en" ? "Sign in with Google" : "تسجيل الدخول بـ Google") + '</span>';
-                own.addEventListener("click", function () {
-                    try { window.google.accounts.id.prompt(); }
-                    catch (e) { window.location.href = "./books.html"; }
-                });
-                container.appendChild(own);
-                return;
-            }
+            /* One code path for every screen. Google's own button in its
+               iframe is the only control that reliably opens the account
+               chooser on a phone: the styled stand-in this used to draw on
+               narrow screens called id.prompt(), which does nothing at all
+               when One Tap is unavailable (in-app browsers, blocked
+               third-party cookies, several Google sessions), so a tap on
+               the biggest sign-in control on the page looked like a freeze.
+               The width is measured from the container, then clamped to the
+               200-300 Google accepts, and css/home.css pins the iframe so it
+               cannot sit off its box in the right-to-left layout. */
             let btnWidth = Math.floor(container.clientWidth || 0);
             if (!btnWidth || btnWidth > 320) btnWidth = 300;
             btnWidth = Math.max(200, Math.min(btnWidth, 300));
