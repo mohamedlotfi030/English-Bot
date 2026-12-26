@@ -1907,6 +1907,53 @@ function signInAppend_(email, name) {
 
 /* The summary: one row per account, updated in place. */
 function signInSummarise_(email, name) {
+  /* قفل: قراءة ثم كتابة. من غير القفل، تسجيلين في نفس اللحظة بيقرروا
+     الاتنين إن الإيميل مش موجود، فبيتضاف صفين لنفس الحساب. */
+  var lock = LockService.getScriptLock();
+  try { lock.waitLock(15000); } catch (e) {
+    try { console.error("signInSummarise lock timeout: " + e); } catch (e2) {}
+  }
+  try {
+    return signInSummariseLocked_(email, name);
+  } finally {
+    try { lock.releaseLock(); } catch (e3) {}
+  }
+}
+
+/* تصليح مرة واحدة: بيدمج أي صفوف مكررة في SignInSummary ويجمع العدّاد
+   ويحتفظ بأقدم FirstSeen وأحدث LastSeen. */
+function signInSummaryDedupe() {
+  var lock = LockService.getScriptLock();
+  try { lock.waitLock(15000); } catch (e) {}
+  try {
+    var sh = signInSheet_(SIGNIN_SUMMARY, SIGNIN_SUMMARY_HEADERS);
+    var last = sh.getLastRow();
+    if (last < 3) return "nothing to dedupe";
+    var values = sh.getRange(2, 1, last - 1, 4).getValues();
+    var seen = {}, keep = [], drop = [];
+    values.forEach(function (r, i) {
+      var key = String(r[0] || "").trim().toLowerCase();
+      if (!key) return;
+      if (!seen[key]) { seen[key] = { row: i + 2, first: r[1], last: r[2], count: Number(r[3] || 0) }; keep.push(seen[key]); }
+      else {
+        var k = seen[key];
+        k.count += Number(r[3] || 0);
+        if (r[1] && (!k.first || new Date(r[1]) < new Date(k.first))) k.first = r[1];
+        if (r[2] && (!k.last || new Date(r[2]) > new Date(k.last))) k.last = r[2];
+        drop.push(i + 2);
+      }
+    });
+    keep.forEach(function (k) {
+      sh.getRange(k.row, 2, 1, 3).setValues([[k.first, k.last, k.count]]);
+    });
+    drop.sort(function (a, b) { return b - a; }).forEach(function (row) { sh.deleteRow(row); });
+    return "merged " + drop.length + " duplicate row(s)";
+  } finally {
+    try { lock.releaseLock(); } catch (e4) {}
+  }
+}
+
+function signInSummariseLocked_(email, name) {
   var sh = signInSheet_(SIGNIN_SUMMARY, SIGNIN_SUMMARY_HEADERS);
   var last = sh.getLastRow();
   var now = new Date();
