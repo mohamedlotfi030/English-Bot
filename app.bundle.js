@@ -3950,7 +3950,9 @@ const DailyQuiz = (() => {
      على 390 الكلام بياخد عرض الشاشة كله، فأي عنصر ثابت فوقه بيغطي سطور. */
   function parkInline() {
     try {
+      if (!root) return;
       if (!global.matchMedia || !global.matchMedia('(max-width: 640px)').matches) return;
+      if (root.getAttribute('data-inline') === '1' && root.isConnected) return;
       var copy = document.querySelector('.hv2-hero .hv2-copy');
       if (!copy) return;
       copy.appendChild(root);
@@ -3958,6 +3960,23 @@ const DailyQuiz = (() => {
       root.style.setProperty('--ce-x', '0px');
       root.style.setProperty('--ce-y', '0px');
     } catch (e) {}
+  }
+
+  /* الصفحة الرئيسية بتترسم بعد ما المساعد بيركب، فبنعيد المحاولة.
+     ولو الصفحة أعادت رسم المحتوى وطلعته من الشجرة، بنرجّعه. */
+  function parkWatch() {
+    var tries = [0, 300, 900, 1800, 3200];
+    for (var i = 0; i < tries.length; i++) setTimeout(parkInline, tries[i]);
+    setInterval(function () {
+      try {
+        if (!root) return;
+        if (root.getAttribute('data-inline') === '1' && !root.isConnected) {
+          document.body.appendChild(root);
+          root.removeAttribute('data-inline');
+        }
+        parkInline();
+      } catch (e) {}
+    }, 4000);
   }
 
   function mount(host, options) {
@@ -26839,7 +26858,7 @@ window.CE_AUDIO_EN = {
     dock.setAttribute('aria-hidden', 'true');
     document.body.appendChild(dock);
     document.body.appendChild(root);
-    parkInline();
+    parkWatch();
     el.root = root;
     el.body = root.querySelector('.ce-body');
     el.eyes = root.querySelector('.ce-eyes');
