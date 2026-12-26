@@ -869,7 +869,7 @@
      COMPANION (Consistency English helper)
 ================================================== -->
 
-<script defer src="./app.bundle.js?v=9.9.33"></script>
+<script defer src="./app.bundle.js?v=9.9.34"></script>
 <script defer src="./name-banner.js?v=1"></script>
 
 <!-- ==================================================
@@ -1286,6 +1286,37 @@
         })();
 
         </script>
+
+<script>
+/* موبايل: المساعد بينزل آخر بلوك نص الهيرو بدل ما يقف فوق الكلام.
+   (الكانفس 160px والكلام واخد عرض الشاشة كله على 390.) */
+(function () {
+  function park() {
+    try {
+      if (!window.matchMedia || !window.matchMedia('(max-width: 640px)').matches) return;
+      var root = document.getElementById('ce-companion');
+      var copy = document.querySelector('.hv2-hero .hv2-copy');
+      if (!root || !copy) return;
+      if (root.getAttribute('data-inline') === '1' && root.parentElement === copy) return;
+      copy.appendChild(root);
+      root.setAttribute('data-inline', '1');
+      root.style.setProperty('--ce-x', '0px');
+      root.style.setProperty('--ce-y', '0px');
+    } catch (e) {}
+  }
+  [0, 400, 1200, 2500, 4000].forEach(function (ms) { setTimeout(park, ms); });
+  setInterval(function () {
+    try {
+      var root = document.getElementById('ce-companion');
+      if (root && root.getAttribute('data-inline') === '1' && !root.isConnected) {
+        document.body.appendChild(root);
+        root.removeAttribute('data-inline');
+      }
+      park();
+    } catch (e) {}
+  }, 3000);
+})();
+</script>
 </body>
 
 </html>

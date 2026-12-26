@@ -26856,7 +26856,7 @@ window.CE_AUDIO_EN = {
     dock.setAttribute('aria-hidden', 'true');
     document.body.appendChild(dock);
     document.body.appendChild(root);
-    parkWatch(root);
+    /* parkInline بتتنفذ من index.html بعد ما الصفحة تترسم */
     el.root = root;
     el.body = root.querySelector('.ce-body');
     el.eyes = root.querySelector('.ce-eyes');
