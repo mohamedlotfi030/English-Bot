@@ -787,7 +787,7 @@ function settingsMap() {
 --------------------------------------------------------------- */
 
 var SHOP = "Purchases";
-var SHOP_HEADERS = ["at", "email", "item", "price", "note", "status"];
+var SHOP_HEADERS = ["at", "email", "item", "price", "note", "status", "name"];
 var SHOP_PRICES = {
   banner: 40,
   "theme-royal": 60,
@@ -890,9 +890,11 @@ function buyItem(body) {
       var until = bannerUntilMs_(email);
       var start = Math.max(now.getTime(), until);
       var end = new Date(start + BANNER_DAYS * 24 * 60 * 60 * 1000);
-      sheet(SHOP, SHOP_HEADERS).appendRow([now, email, "banner", price, end.toISOString(), "active"]);
+      /* الاسم اللي هيظهر على البانر العام هو اللي صاحبه داخل بيه وقت الشراء،
+         ومفيش إيميل ولا أي حاجة تانية بتطلع منه. */
+      sheet(SHOP, SHOP_HEADERS).appendRow([now, email, "banner", price, end.toISOString(), "active", buyerName_(user)]);
     } else {
-      sheet(SHOP, SHOP_HEADERS).appendRow([now, email, item, price, "", item === "session" ? "new" : "owned"]);
+      sheet(SHOP, SHOP_HEADERS).appendRow([now, email, item, price, "", item === "session" ? "new" : "owned", ""]);
     }
   } catch (err) {
     try { console.error("buy failed for " + email + " " + item + ": " + err); } catch (e) {}
@@ -951,6 +953,29 @@ function bannerUntilMs_(email) {
     if (at.getTime() > best) best = at.getTime();
   });
   return best;
+}
+
+/* الاسم المعروض: أول ٤٠ حرف من الاسم اللي جوجل رجّعه وقت الشراء. */
+function buyerName_(user) {
+  return String((user && user.name) || "").trim().slice(0, 40);
+}
+
+/* بانر الرئيسية للزوار: من غير تسجيل دخول، بيرجّع اسم واحد وتاريخه وبس.
+   لو فيه أكتر من بانر نشط، اللي معاده أبعد هو اللي بيظهر. */
+function bannerBoard(body) {
+  var now = Date.now();
+  var best = null;
+  rows(sheet(SHOP, SHOP_HEADERS)).forEach(function (r) {
+    if (String(r.item || "") !== "banner") return;
+    if (String(r.status || "") === "refunded") return;
+    var at = r.note instanceof Date ? r.note : new Date(String(r.note || ""));
+    if (isNaN(at.getTime()) || at.getTime() <= now) return;
+    var name = String(r.name || "").trim().slice(0, 40);
+    if (!name) return;
+    if (!best || at.getTime() > best.untilMs) best = { name: name, untilMs: at.getTime() };
+  });
+  if (!best) return { ok: true, banner: null };
+  return { ok: true, banner: { name: best.name, until: new Date(best.untilMs).toISOString() } };
 }
 
 function bannerInfo_(email) {
@@ -1127,6 +1152,8 @@ function doPost(e) {
   if (action === "ledger") return json(walletLedger(body));
 
   /* Shop: prices live here, the balance is checked before anything is written. */
+  /* البانر العام: أي زائر، من غير توكن. اسم بس وتاريخ. */
+  if (action === "bannerBoard") return json(bannerBoard(body));
   if (action === "shop") return json(shop(body));
   if (action === "buy") return json(buyItem(body));
 
