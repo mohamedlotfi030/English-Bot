@@ -434,3 +434,35 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })();
+
+/* ==========================================================================
+   المساعد في الركن: الصفحة دي مش محمّلة vrm-hero.js، فلو حد فتح المتجر
+   والمساعد متفعّل من قبل، الموديل ما بيتحمّلش والركن بيفضل فاضي. بنحمّله
+   هنا بنفس الطريقة اللي زرار التفعيل بيستخدمها.
+   ========================================================================== */
+(function () {
+  'use strict';
+  var on = false;
+  try { on = localStorage.getItem('ce.assistant') === '1'; } catch (e) { on = false; }
+  if (!on || typeof window.CEVRMRefresh === 'function') return;
+  function ready() {
+    try { if (typeof window.CEVRMRefresh === 'function') window.CEVRMRefresh(); } catch (e) {}
+  }
+  try {
+    if (!document.querySelector('script[type="importmap"]')) {
+      var im = document.createElement('script');
+      im.type = 'importmap';
+      im.textContent = '{"imports":{' +
+        '"three":"https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js",' +
+        '"three/addons/":"https://cdn.jsdelivr.net/npm/three@0.161.0/examples/jsm/",' +
+        '"@pixiv/three-vrm":"https://cdn.jsdelivr.net/npm/@pixiv/three-vrm@3.0.0/lib/three-vrm.module.js"' +
+        '}}';
+      document.head.appendChild(im);
+    }
+    var s = document.createElement('script');
+    s.type = 'module';
+    s.src = './vrm-hero.js?v=9.9.75';
+    s.onload = function () { setTimeout(ready, 250); };
+    document.head.appendChild(s);
+  } catch (e) {}
+})();
