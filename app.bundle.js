@@ -24845,20 +24845,110 @@ document.addEventListener("DOMContentLoaded", () => App.start());
     try { return localStorage.getItem(ACTIVE) === '1' ? (localStorage.getItem(ACTIVE + '.id') || '') : ''; } catch (e) { return ''; }
   }
 
+  /* التفعيل بيشغّل المساعد في نفس الصفحة: مفيش انتظار لريلود.
+     الريلود بقى خطة بديلة بس لو المساعد ما قدرش يقوم هنا. */
+  var LAST = null;
+
+  function startAssistant(id) {
+    var ok = false;
+    try {
+      if (window.CECompanion && typeof window.CECompanion.mount === 'function') {
+        window.CECompanion.mount();
+        if (typeof window.CECompanion.refresh === 'function') window.CECompanion.refresh();
+        ok = !!document.getElementById('ce-companion');
+      }
+    } catch (e) { ok = false; }
+    loadVrm(id);
+    return ok;
+  }
+
+  /* موديل الشخصية في ركن المساعد. لو الصفحة دي مش محمّلة vrm-hero.js
+     (المتجر مثلًا) بنحمّله هنا، وبنعيد التحميل بالشخصية الجديدة. */
+  function loadVrm(id) {
+    function refresh() {
+      try {
+        if (typeof window.CEVRMRefresh === 'function') { window.CEVRMRefresh(id); return true; }
+      } catch (e) {}
+      return false;
+    }
+    if (refresh()) return;
+    var n = 0;
+    var timer = setInterval(function () {
+      n++;
+      if (refresh() || n > 60) clearInterval(timer);
+    }, 100);
+    if (window.CEVRMHero) { try { window.CEVRMHero(); } catch (e) {} return; }
+    if (window.__ceVrmLoading) return;
+    window.__ceVrmLoading = 1;
+    try {
+      /* الموديول بيعمل import('three')، ومحتاج import map. صفحات المتجر
+         مش فيها واحدة، فبنحطها هنا قبل ما الموديول يتحمّل. */
+      if (!document.querySelector('script[type="importmap"]')) {
+        var im = document.createElement('script');
+        im.type = 'importmap';
+        im.textContent = '{"imports":{' +
+          '"three":"https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js",' +
+          '"three/addons/":"https://cdn.jsdelivr.net/npm/three@0.161.0/examples/jsm/",' +
+          '"@pixiv/three-vrm":"https://cdn.jsdelivr.net/npm/@pixiv/three-vrm@3.0.0/lib/three-vrm.module.js"' +
+          '}}';
+        document.head.appendChild(im);
+      }
+      var s = document.createElement('script');
+      s.type = 'module';
+      s.src = './js/vrm-hero.js?v=9.9.75';
+      s.onerror = function () { window.__ceVrmLoading = 0; };
+      document.head.appendChild(s);
+    } catch (e) {}
+  }
+
+  function rerender() {
+    try { if (LAST && LAST.host) render(LAST.host, LAST.state); } catch (e) {}
+  }
+
   function activate(id) {
     var target = byId(id);
     try {
       localStorage.setItem(ACTIVE, '1');
       localStorage.setItem(ACTIVE + '.id', target.id);
+      /* التفعيل معناه "عايزه مساعد شخصي". قبل كده كان بيكتب مفتاح المساعد
+         وبس، والمساعد نفسه مقفول افتراضيًا، فالصفحة بتعمل ريلود ومفيش
+         حاجة بتظهر خالص. التفعيل بقى بيشغّل المساعد في نفس اللحظة. */
+      localStorage.setItem('ce.companion.on', '1');
+      localStorage.setItem('ce.companion.gate', '1');
+      var comp = {};
+      try { comp = JSON.parse(localStorage.getItem('ce.companion') || '{}') || {}; } catch (e) { comp = {}; }
+      comp.enabled = true;
+      comp.character = target.id;
+      if (target.id === 'omar') comp.gender = 'boy';
+      if (target.id === 'yara' || target.id === 'nour') comp.gender = 'girl';
+      localStorage.setItem('ce.companion', JSON.stringify(comp));
     } catch (e) {}
     setCurrent(id);
-    try { location.reload(); } catch (e) {}
+    var shown = startAssistant(target.id);
+    rerender();
+    /* المساعد قام في نفس الصفحة. لو لأ، الريلود هو الخطة البديلة. */
+    if (!shown) { try { setTimeout(function () { location.reload(); }, 600); } catch (e) {} }
     return target.id;
   }
 
   function deactivate() {
-    try { localStorage.setItem(ACTIVE, '0'); localStorage.removeItem(ACTIVE + '.id'); } catch (e) {}
-    try { location.reload(); } catch (e) {}
+    try {
+      localStorage.setItem(ACTIVE, '0');
+      localStorage.removeItem(ACTIVE + '.id');
+      /* مفيش شخصية مفعّلة: المساعد بيرجع لنور، الافتراضية المجانية،
+         بدل ما يفضل فاضي في الركن. */
+      var comp = {};
+      try { comp = JSON.parse(localStorage.getItem('ce.companion') || '{}') || {}; } catch (e) { comp = {}; }
+      comp.character = 'nour';
+      comp.gender = 'girl';
+      localStorage.setItem('ce.companion', JSON.stringify(comp));
+    } catch (e) {}
+    /* الإقفال برضه من غير ريلود: المساعد بيرجع لنور في مكانه. */
+    try {
+      if (window.CECompanion && typeof window.CECompanion.refresh === 'function') window.CECompanion.refresh();
+      if (typeof window.CEVRMRefresh === 'function') window.CEVRMRefresh('nour');
+    } catch (e) {}
+    rerender();
     return '';
   }
 
@@ -24912,6 +25002,7 @@ document.addEventListener("DOMContentLoaded", () => App.start());
   /* قسم المتجر */
   function render(host, state) {
     if (!host) return;
+    LAST = { host: host, state: state };
     var signedIn = Boolean(credential());
     var owned = (state && state.owned) || [LIST[0].id];
     var active = activeId();
@@ -29280,6 +29371,8 @@ window.CE_AUDIO_EN = {
     var s = readSettings();
     if (!s.enabled) return;
     state.gender = s.gender;
+    /* الشخصية المفعّلة هي اللي بتترسم، مش نور دايمًا */
+    if (s.character) state.character = s.character;
     if (!document.body) { document.addEventListener('DOMContentLoaded', mount); return; }
     build();
     mounted = true;
@@ -29411,10 +29504,20 @@ window.CE_AUDIO_EN = {
     var s = readSettings();
     if (s.enabled) {
       if (!mounted) mount();
-      else if (s.gender !== state.gender) {
-        state.gender = s.gender;
-        el.root.setAttribute('data-gender', s.gender);
-        paint();
+      else {
+        var dirty = false;
+        if (s.gender !== state.gender) {
+          state.gender = s.gender;
+          el.root.setAttribute('data-gender', s.gender);
+          dirty = true;
+        }
+        /* تفعيل شخصية تانية بيبدّل اللي في الركن من غير ريلود */
+        if (s.character && s.character !== state.character) {
+          state.character = s.character;
+          el.root.setAttribute('data-character', s.character);
+          dirty = true;
+        }
+        if (dirty) paint();
       }
     } else if (mounted) {
       unmount();

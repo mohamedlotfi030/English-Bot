@@ -2931,6 +2931,8 @@
     var s = readSettings();
     if (!s.enabled) return;
     state.gender = s.gender;
+    /* الشخصية المفعّلة هي اللي بتترسم، مش نور دايمًا */
+    if (s.character) state.character = s.character;
     if (!document.body) { document.addEventListener('DOMContentLoaded', mount); return; }
     build();
     mounted = true;
@@ -3062,10 +3064,20 @@
     var s = readSettings();
     if (s.enabled) {
       if (!mounted) mount();
-      else if (s.gender !== state.gender) {
-        state.gender = s.gender;
-        el.root.setAttribute('data-gender', s.gender);
-        paint();
+      else {
+        var dirty = false;
+        if (s.gender !== state.gender) {
+          state.gender = s.gender;
+          el.root.setAttribute('data-gender', s.gender);
+          dirty = true;
+        }
+        /* تفعيل شخصية تانية بيبدّل اللي في الركن من غير ريلود */
+        if (s.character && s.character !== state.character) {
+          state.character = s.character;
+          el.root.setAttribute('data-character', s.character);
+          dirty = true;
+        }
+        if (dirty) paint();
       }
     } else if (mounted) {
       unmount();
