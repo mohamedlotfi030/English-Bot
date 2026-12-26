@@ -299,8 +299,19 @@
   }
 
   /* ---------- actions ---------- */
+  /* رسالة صريحة بدل السكوت: قبل كده أي فشل في الشراء كان بيعدي
+     كأن مفيش حاجة حصلت، والمستخدم يفتكر إنه اشترى. */
+  function say(text) {
+    var n = el('shopNote');
+    if (n) n.textContent = text;
+  }
+
   function buy(id) {
-    if (state.busy || !credential()) return;
+    if (state.busy) return;
+    if (!credential()) {
+      say(L(['سجّل الدخول بجوجل الأول عشان تشتري.', 'Sign in with Google first to buy.']));
+      return;
+    }
     if (id === 'logo') { buyLogo(); return; }
     state.busy = true;
     call({ action: 'buy', item: id }).then(function (d) {
@@ -316,7 +327,21 @@
         render(); load();
         return;
       }
-      if (d && d.error === 'no_coins') { state.coins = d.coins; render(); }
+      if (d && d.error === 'no_coins') {
+        state.coins = d.coins;
+        render();
+        say(L(['رصيدك مش كافي. محتاج ' + num(d.price || 0) + ' ' + unit(d.price || 0) + '.',
+               'Not enough coins. You need ' + num(d.price || 0) + '.']));
+        return;
+      }
+      if (d && d.error === 'owned') {
+        render();
+        say(L(['انت شاريها خلاص.', 'You already own this.']));
+        return;
+      }
+      render();
+      say(L(['الشراء ما تمش. جرّب تاني مرة — ولو اتكرر، متدفعش تاني وكلّمني.',
+             'The purchase did not go through. Try again once; if it repeats, do not retry and tell me.']));
     });
   }
 
