@@ -263,6 +263,16 @@
 
     <link rel="stylesheet" href="./css/bundle.css?v=9.9.15">
 
+    <!-- Google draws its button inside its own iframe, and that frame paints a
+         white band around the pill - it is 4px taller than the button itself.
+         Give the frame the pill's radius at every width: on a phone the button
+         already looked right, but on a laptop the band showed as a white
+         rectangle with square corners. The same rule lives in css/home.css;
+         this copy is what ships with the page. -->
+    <style>
+        .hv2-google iframe, .wn-google iframe { border-radius: 999px; display: block; }
+    </style>
+
 
 
 
@@ -838,7 +848,7 @@
      COMPANION (Consistency English helper)
 ================================================== -->
 
-<script defer src="./app.bundle.js?v=9.9.21"></script>
+<script defer src="./app.bundle.js?v=9.9.22"></script>
 
 <!-- ==================================================
      INSTALLABLE APP
