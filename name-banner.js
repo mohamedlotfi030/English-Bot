@@ -33,7 +33,10 @@
 
   function paint(info) {
     var user = who();
-    var name = String((user && user.name) || '').trim() || String((user && user.email) || '').split('@')[0];
+    /* الاسم اللي جاي من السيرفر هو اللي صاحبه كتبه وقت الشراء. لو مفيش،
+       بنستخدم اسم الحساب المسجّل. الإيميل عمره ما بيظهر. */
+    var name = String((info && info.name) || '').trim() ||
+      String((user && user.name) || '').trim();
     if (!name) return;
     var main = document.querySelector('.main');
     if (!main) return;
@@ -53,35 +56,49 @@
     ].join(';');
     box.innerHTML =
       '<span aria-hidden="true" style="color:#e8c36a;font-size:16px">\u2605</span>' +
-      '<span>' + (ar() ? 'اسمك على بانر الرئيسية: ' : 'Your name on the home banner: ') +
+      '<span>' + (ar() ? 'على بانر الرئيسية: ' : 'On the home banner: ') +
       '<strong style="color:#e8c36a">' + esc(name) + '</strong>' +
       (ar() ? ' — لحد ' : ' — until ') + esc(when(info.until)) + '</span>';
 
     main.insertBefore(box, main.firstChild);
   }
 
-  function load() {
-    var url = cfg(), token = cred();
-    if (!url || !token) return;
-    fetch(url, {
+  function call(payload) {
+    return fetch(cfg(), {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ action: 'shop', credential: token })
-    }).then(function (r) { return r.json(); }).then(function (d) {
-      if (!d || !d.ok) return;
-      var b = d.banner;
-      if (!b || !b.until) { drop(); return; }
-      if (new Date(b.until).getTime() <= Date.now()) { drop(); return; }
-      paint(b);
-    }).catch(function () {});
+      body: JSON.stringify(payload)
+    }).then(function (r) { return r.json(); }).catch(function () { return null; });
+  }
+
+  function alive(b) {
+    return !!(b && b.until && new Date(b.until).getTime() > Date.now());
+  }
+
+  /* البانر بقى للزوار: بنسأل endpoint عام الأول (من غير توكن)، ولو رجع
+     فاضي بنجرب حساب المسجّل — عشان صاحب البانر يشوفه برضه قبل ما ينشر
+     الـendpoint الجديد. */
+  function load() {
+    if (!cfg()) return;
+    call({ action: 'bannerBoard' }).then(function (d) {
+      if (d && d.ok && alive(d.banner)) { paint(d.banner); return; }
+      var token = cred();
+      if (!token) { drop(); return; }
+      return call({ action: 'shop', credential: token }).then(function (s) {
+        if (s && s.ok && alive(s.banner)) {
+          s.banner.name = s.banner.name || '';
+          paint(s.banner);
+          return;
+        }
+        drop();
+      });
+    });
   }
 
   /* الجلسة بتستعيد نفسها بعد التحميل بشوية، فبنستنى التوكن بدل ما نستسلم. */
   function boot() {
     if (!cfg()) return;
-    if (cred()) { load(); return; }
-    if (tries++ > 20) return;
-    setTimeout(boot, 400);
+    load();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
