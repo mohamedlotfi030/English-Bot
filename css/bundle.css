@@ -10064,6 +10064,17 @@ html[dir="rtl"] .hv2-line{
   .wn-google{ direction: ltr; justify-content: center; }
   .wn-google iframe{ max-width: 100% !important; margin: 0 !important; }
 }
+/* Google draws its button inside its own iframe, and that iframe paints a
+   white rectangle behind the pill. At the widths the Arabic label needs, the
+   rectangle showed past the pill's rounded ends and the control read as a
+   pill floating in a white box. Give the frame the pill's radius so the two
+   shapes are the same shape. */
+@media (max-width: 640px){
+  .hv2-google iframe, .wn-google iframe{
+    border-radius: 999px;
+    display: block;
+  }
+}
 
 /* ===== companion.css ===== */
 /* ==========================================================================
