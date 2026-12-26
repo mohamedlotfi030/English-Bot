@@ -3096,6 +3096,13 @@
   }
   function hook3D(fn) { global.CECompanion3DLoader = fn; }
 
+  /* عدّاد العملات في الشريط العلوي مش ملك المساعد: بيظهر للكل سواء هي
+     شغالة أو لأ. الصفحة بتقرأ الرصيد من هنا، والمساعد بيستخدم نفس الرقم. */
+  global.CECoins = {
+    value: function () { return num(readWallet().coins); },
+    paint: function () { paintCoins(); }
+  };
+
   global.CECompanion = {
     mount: mount,
     unmount: unmount,

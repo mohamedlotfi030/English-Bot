@@ -453,6 +453,11 @@
 
             <div class="header-right">
 
+                <!-- عدّاد العملات: بيظهر دايماً، مش مربوط بالمساعد -->
+                <button type="button" class="ce-coins-top" id="ce-coins-top" aria-label="عملاتك" title="عملاتك">
+                    <span class="ce-coin-dot" aria-hidden="true"></span><span id="ce-coins-top-n">0</span>
+                </button>
+
                 <button class="icon-btn" id="menuBtn" aria-label="Open menu">
                     <i class="fa-solid fa-bars"></i>
                 </button>
@@ -831,8 +836,7 @@
      COMPANION (Consistency English helper)
 ================================================== -->
 
-<script defer src="./app.bundle.js?v=9.9.15"></script>
-<script type="module" src="./js/vrm-hero.js?v=9.9.70"></script>
+<script defer src="./app.bundle.js?v=9.9.16"></script>
 
 <!-- ==================================================
      INSTALLABLE APP
@@ -1118,6 +1122,42 @@
             setTimeout(fillEmpty, 0);
             setTimeout(fillEmpty, 2500);
         })();
+        </script>
+
+        <script>
+        /* عدّاد العملات: الرصيد من الكاش اللي بيكتبه المساعد، من غير أي طلب
+           شبكة، فمش بيأخّر أول رسم للصفحة. */
+        (function () {
+            function paintCoinsChip() {
+                var n = 0;
+                try { if (window.CECoins && window.CECoins.value) n = window.CECoins.value(); } catch (e) { /* no wallet yet */ }
+                var out = document.getElementById("ce-coins-top-n");
+                if (out) out.textContent = n;
+            }
+            window.EBPaintCoins = paintCoinsChip;
+            if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", paintCoinsChip);
+            else paintCoinsChip();
+            setTimeout(paintCoinsChip, 1500);
+            document.addEventListener("eb:auth", function () { setTimeout(paintCoinsChip, 1200); });
+        })();
+        </script>
+
+        <script>
+        /* The 3D hero is not loaded on its own any more: nothing
+           three-dimensional runs until something actually asks for it. The
+           module, and the three.js it imports, arrive only through this. */
+        window.CEVRMHero = function () {
+            if (window.__vrmHero) return window.__vrmHero;
+            window.__vrmHero = new Promise(function (resolve) {
+                var s = document.createElement("script");
+                s.type = "module";
+                s.src = "./js/vrm-hero.js?v=9.9.71";
+                s.onload = function () { resolve(true); };
+                s.onerror = function () { resolve(false); };
+                document.head.appendChild(s);
+            });
+            return window.__vrmHero;
+        };
         </script>
 </body>
 
