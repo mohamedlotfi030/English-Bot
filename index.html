@@ -848,7 +848,7 @@
      COMPANION (Consistency English helper)
 ================================================== -->
 
-<script defer src="./app.bundle.js?v=9.9.22"></script>
+<script defer src="./app.bundle.js?v=9.9.23"></script>
 
 <!-- ==================================================
      INSTALLABLE APP
@@ -1190,9 +1190,22 @@
                 chip.title = "مستواك";
             }
             function paintHeader() { paintCoinsChip(); paintLevelChip(); }
+
+            /* عدّاد العملات هو الباب الوحيد للمتجر، ولازم يفتحه. لما بقى عنصر
+               ثابت في الصفحة، الهاندلر اللي كان المساعد بيركّبه مبقاش بيتحط،
+               فالضغط مبقى بيعمل حاجة. */
+            function wireCoinsChip() {
+                var chip = document.getElementById("ce-coins-top");
+                if (!chip || chip.getAttribute("data-wired") === "1") return;
+                chip.setAttribute("data-wired", "1");
+                chip.addEventListener("click", function () {
+                    window.location.href = "./shop.html";
+                });
+            }
             window.EBPaintCoins = paintCoinsChip;
-            if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", paintHeader);
-            else paintHeader();
+            function headerBoot() { paintHeader(); wireCoinsChip(); }
+            if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", headerBoot);
+            else headerBoot();
             setTimeout(paintHeader, 1500);
             document.addEventListener("eb:auth", function () { setTimeout(paintHeader, 1200); });
         })();
