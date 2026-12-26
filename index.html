@@ -1114,6 +1114,30 @@
                     if (host.parentNode) host.parentNode.removeChild(host);
                 });
             }, true);
+
+            /* الهيرو بيترسم أكتر من مرة، وبعض الرسمات بتسيب خانة جوجل فاضية
+               تمامًا - لا زرار ولا لينك. بنراقب الخانات الفاضية ونملاها. */
+            var filling = false;
+            function fillEmpty() {
+                if (filling) return;
+                if (!(window.Auth && Auth.renderButton)) return;
+                var slots = document.querySelectorAll("[data-google]");
+                Array.prototype.forEach.call(slots, function (slot) {
+                    if (slot.getAttribute("data-filled") === "1") return;
+                    if (slot.childElementCount > 0) { slot.setAttribute("data-filled", "1"); return; }
+                    slot.setAttribute("data-filled", "1");
+                    filling = true;
+                    Auth.renderButton(slot).catch(function () {
+                        slot.innerHTML = '<a class="hv2-gbtn" href="./books.html">Google</a>';
+                    }).then(function () { filling = false; });
+                });
+            }
+            try {
+                new MutationObserver(function () { setTimeout(fillEmpty, 300); })
+                    .observe(document.body, { childList: true, subtree: true });
+            } catch (e) {}
+            setTimeout(fillEmpty, 800);
+            setTimeout(fillEmpty, 2500);
         })();
         </script>
 </body>
