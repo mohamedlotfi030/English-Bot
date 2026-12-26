@@ -1091,6 +1091,31 @@
         })();
         </script>
 
+
+        <script>
+        /* زر الهيرو: كان <a href="./books.html"> فكان بيودّي لصفحة الكتب بدل
+           ما يفتح جوجل. دلوقتي بيعمل نفس اللي زرار رسالة الترحيب بيعمله:
+           بيرسم زرار جوجل الرسمي في نفس المكان. */
+        (function () {
+            document.addEventListener("click", function (ev) {
+                var link = ev.target && ev.target.closest ? ev.target.closest("a.hv2-gbtn") : null;
+                if (!link) return;
+                ev.preventDefault();
+                if (!(window.Auth && Auth.renderButton)) { window.location.href = "./books.html"; return; }
+                if (link.getAttribute("data-gsi") === "1") return;
+                var host = document.createElement("div");
+                host.className = "wn-google";
+                link.parentNode.insertBefore(host, link);
+                link.setAttribute("data-gsi", "1");
+                link.setAttribute("hidden", "hidden");
+                Auth.renderButton(host).catch(function () {
+                    link.removeAttribute("hidden");
+                    link.removeAttribute("data-gsi");
+                    if (host.parentNode) host.parentNode.removeChild(host);
+                });
+            }, true);
+        })();
+        </script>
 </body>
 
 </html>
