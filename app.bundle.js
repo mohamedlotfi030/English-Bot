@@ -26499,7 +26499,33 @@ window.CE_AUDIO_EN = {
   var NW_PERIOD = 350, NW_BEAT = 0.35, NW_FOLD = 0.13, NW_ROT = 2.2, NW_PHASE = 0.09;
   var nwRaf = 0, nwOn = false, nwLast = 0, nwPhase = 0, nwTalkState = false, nwExpr = 'neutral', nwWarmed = false;
 
-  function nwAsset(part) { return BASE + 'assets/nour/nw' + NW_SIZE + '-' + part + '.webp'; }
+  var NW_CHAR = 'nour';
+  /* محور دوران إيد التلويح لكل شخصية — النسبة من صندوق الطبقة نفسه (160×303) */
+  var NW_HAND_ORIGIN = { omar: '24.06% 18.32%', yara: '31.25% 20.46%' };
+  function nwAsset(part, ch) { ch = ch || NW_CHAR || 'nour'; return BASE + 'assets/' + ch + '/nw' + NW_SIZE + '-' + part + '.webp'; }
+
+  /* تبديل شخصية الطبقة 2D: نور بأجنحتها، عمر ويارا بإيد التلويح.
+     الإيد بتتحمّل ومحورها بيتظبط من الـjson، ومخفية لحد ما حركة التلويح تشتغل. */
+  function nwSetChar(name) {
+    if (!name) return;
+    NW_CHAR = name;
+    var isNour = name === 'nour';
+    if (el.nourWL) { el.nourWL.hidden = !isNour; if (isNour) el.nourWL.src = nwAsset('wing-left', 'nour'); }
+    if (el.nourWR) { el.nourWR.hidden = !isNour; if (isNour) el.nourWR.src = nwAsset('wing-right', 'nour'); }
+    var org = NW_HAND_ORIGIN[name] || '';
+    var hands = [['l', el.nourHL], ['m', el.nourHM], ['r', el.nourHR]];
+    for (var hi = 0; hi < hands.length; hi++) {
+      var img = hands[hi][1];
+      if (!img) continue;
+      img.hidden = true;
+      if (isNour) continue;
+      img.style.transformOrigin = org;
+      img.src = nwAsset('hand-wave-' + hands[hi][0], name);
+    }
+    var cur = (el.nourBody && el.nourBody.getAttribute('data-frame')) || 'neutral';
+    if (el.nourBody) { el.nourBody.setAttribute('data-frame', cur); el.nourBody.src = nwAsset('body-' + cur, name); }
+  }
+  try { global.nwSetChar = nwSetChar; } catch (e) {}
 
   function nwBody(name) {
     if (!el.nourBody || !name) return;
@@ -26696,6 +26722,9 @@ window.CE_AUDIO_EN = {
           '<div class="ce-nour-drift"><div class="ce-nour-rot">' +
             '<img class="nw-wing nw-wing-left" alt="" aria-hidden="true" src="' + nwAsset('wing-left') + '">' +
             '<img class="nw-wing nw-wing-right" alt="" aria-hidden="true" src="' + nwAsset('wing-right') + '">' +
+            '<img class="nw-hand nw-hand-l" alt="" aria-hidden="true" hidden>' +
+            '<img class="nw-hand nw-hand-m" alt="" aria-hidden="true" hidden>' +
+            '<img class="nw-hand nw-hand-r" alt="" aria-hidden="true" hidden>' +
             '<img class="nw-body" alt="" data-frame="neutral" src="' + nwAsset('body-neutral') + '">' +
           '</div></div>' +
         '</div>' +
@@ -26756,6 +26785,9 @@ window.CE_AUDIO_EN = {
     el.nourBody = root.querySelector('.nw-body');
     el.nourWL = root.querySelector('.nw-wing-left');
     el.nourWR = root.querySelector('.nw-wing-right');
+    el.nourHL = root.querySelector('.nw-hand-l');
+    el.nourHM = root.querySelector('.nw-hand-m');
+    el.nourHR = root.querySelector('.nw-hand-r');
     el.dust = root.querySelector('.ce-dust');
     el.audioBtn = root.querySelector('#ce-audio');
     el.stage.setAttribute('role', 'button');
@@ -29539,6 +29571,7 @@ window.CE_AUDIO_EN = {
         if (mrow && (mrow.companion === true || mrow.id === state.character)) { pick = mrow.id; break; }
       }
       if (pick && el.slot3d) el.slot3d.setAttribute('data-model', pick);
+    try { nwSetChar(state.character); } catch (e) {}
     } catch (e) {}
 
     setTimeout(function () { maybeUpgrade3D(); }, 1200);
@@ -29578,6 +29611,7 @@ window.CE_AUDIO_EN = {
         if (next.character !== state.character) {
           state.character = next.character;
           el.root.setAttribute('data-character', next.character);
+          try { nwSetChar(next.character); } catch (e) {}
           changed = true;
         }
         if (changed) {
@@ -29606,6 +29640,7 @@ window.CE_AUDIO_EN = {
         if (s.character && s.character !== state.character) {
           state.character = s.character;
           el.root.setAttribute('data-character', s.character);
+          try { nwSetChar(s.character); } catch (e) {}
           dirty = true;
         }
         if (dirty) paint();
