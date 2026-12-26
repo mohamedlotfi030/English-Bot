@@ -11044,6 +11044,25 @@ body.light .ce-banner-name .ce-bn-name { color: #4A3502; }
 #ce-companion .ce-3d { overflow: hidden; }
 #ce-companion .ce-3d canvas { position: absolute; inset: 0; }
 
+/* ---------------------------------------------------------------------------
+   وضع الفقاعة والشيب والنقط والzzz بيستخدم inset-inline-end، وهي خاصية
+   منطقية بتتبع اتجاه العنصر نفسه. نص المساعد إنجليزي حتى لو الصفحة عربي،
+   ففي العربي كانت الفقاعة والشيب بيطلعوا برة الشاشة (مقيس على الموقع:
+   الفقاعة -105px والشيب -103px). الاتجاه الحقيقي للصفحة هو data-dir على
+   الحاوية، فبنحدد المكان بـleft/right الفيزيائية على أساسه. القواعد القديمة
+   سايبينها، دول بيغلبوها بالخصوصية.
+--------------------------------------------------------------------------- */
+#ce-companion[data-dir="rtl"] .ce-bubble { right: auto; left: calc(var(--ce-w) * .94); }
+#ce-companion[data-dir="ltr"] .ce-bubble { left: auto; right: calc(var(--ce-w) * .94); }
+#ce-companion[data-dir="rtl"] .ce-chip   { right: auto; left: calc(var(--ce-w) * .3); }
+#ce-companion[data-dir="ltr"] .ce-chip   { left: auto; right: calc(var(--ce-w) * .3); }
+#ce-companion[data-dir="rtl"] .ce-dots   { right: auto; left: calc(var(--ce-w) * .94); }
+#ce-companion[data-dir="ltr"] .ce-dots   { left: auto; right: calc(var(--ce-w) * .94); }
+#ce-companion[data-dir="rtl"] .ce-zzz    { right: auto; left: calc(var(--ce-w) * .92); }
+#ce-companion[data-dir="ltr"] .ce-zzz    { left: auto; right: calc(var(--ce-w) * .92); }
+#ce-companion[data-dir="rtl"][data-chip="below"] .ce-chip { bottom: 0; top: auto; left: calc(100% + 6px); right: auto; }
+#ce-companion[data-dir="ltr"][data-chip="below"] .ce-chip { bottom: 0; top: auto; right: calc(100% + 6px); left: auto; }
+
 /* ===== css/hero-vrm.css ===== */
 /* الهيرو الأطول + مكان الشخصيات.
    المقاس من الكومبوزيت اللي اتوافق عليه: عمر 330px ويارا 290px عند عرض 1280،
