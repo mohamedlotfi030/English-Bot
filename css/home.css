@@ -1461,3 +1461,11 @@ html[dir="rtl"] .hv2-line{
   }
   .eb-google-btn svg{ flex:0 0 auto; }
 }
+
+/* Same pinning for the sign-in host inside the welcome note: Google draws its
+   button in an iframe, and in the right-to-left layout it sat a few pixels off
+   its box and clipped the G. */
+@media (max-width: 640px){
+  .wn-google{ direction: ltr; justify-content: center; }
+  .wn-google iframe{ max-width: 100% !important; margin: 0 !important; }
+}
