@@ -346,9 +346,12 @@ const Auth = (() => {
                The width is measured from the container, then clamped to the
                200-300 Google accepts, and css/home.css pins the iframe so it
                cannot sit off its box in the right-to-left layout. */
+            /* Google accepts 200-400. Anything under the container width
+               leaves white margins inside Google's own iframe, which is what
+               made the Arabic button read as a pill floating in a white box. */
             let btnWidth = Math.floor(container.clientWidth || 0);
-            if (!btnWidth || btnWidth > 320) btnWidth = 300;
-            btnWidth = Math.max(200, Math.min(btnWidth, 300));
+            if (!btnWidth) btnWidth = 300;
+            btnWidth = Math.max(200, Math.min(btnWidth, 400));
             window.google.accounts.id.renderButton(container, {
                 width: btnWidth,
                 type: "standard",
