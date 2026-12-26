@@ -26489,6 +26489,82 @@ window.CE_AUDIO_EN = {
   }
   function asset(g, n) { return BASE + 'assets/' + g + '/' + n + '.webp'; }
   function nourAsset(n) { return BASE + 'assets/nour/nour-' + n + '.png'; }
+
+  /* ======================================================================
+     نور 2D الجديدة: ٣ طبقات — جناح شمال، جناح يمين، وجسم فوقهم.
+     الجسم بيتغيّر للتعبير والكلام، والجناحين بيرفرفوا بـrAF على منحنى
+     الباكدج نفسه: قفل سريع في أول 35% من دورة 350ms، وفرد أهدى في الباقي.
+     ====================================================================== */
+  var NW_SIZE = 140;                 /* 96 متاح كـfallback بتغيير الرقم ده */
+  var NW_PERIOD = 350, NW_BEAT = 0.35, NW_FOLD = 0.13, NW_ROT = 2.2, NW_PHASE = 0.09;
+  var nwRaf = 0, nwOn = false, nwLast = 0, nwPhase = 0, nwTalkState = false, nwExpr = 'neutral', nwWarm = false;
+
+  function nwAsset(part) { return BASE + 'assets/nour/nw' + NW_SIZE + '-' + part + '.webp'; }
+
+  function nwBody(name) {
+    if (!el.nourBody || !name) return;
+    if (el.nourBody.getAttribute('data-frame') === name) return;
+    el.nourBody.setAttribute('data-frame', name);
+    el.nourBody.src = nwAsset('body-' + name);
+  }
+
+  /* 0..1 جوه الدورة: قفل بـeaseOutCubic في أول 35%، وفرد بـeaseInOutCubic بعدها */
+  function nwBeat(p) {
+    if (p < NW_BEAT) {
+      var x = p / NW_BEAT;
+      return 1 - Math.pow(1 - x, 3);
+    }
+    var y = (p - NW_BEAT) / (1 - NW_BEAT);
+    var e = y < 0.5 ? 4 * y * y * y : 1 - Math.pow(-2 * y + 2, 3) / 2;
+    return 1 - e;
+  }
+
+  function nwTick(ts) {
+    if (!nwOn) return;
+    nwRaf = global.requestAnimationFrame(nwTick);
+    if (!nwLast) nwLast = ts;
+    nwPhase = (nwPhase + (ts - nwLast) / NW_PERIOD) % 1;
+    nwLast = ts;
+    /* وقت الكلام السعة بتقل لـ0.45، والجسم بيبقى وضع الكلام */
+    if (talking !== nwTalkState) {
+      nwTalkState = talking;
+      nwBody(talking ? 'talk' : nwExpr);
+    }
+    var amp = talking ? 0.45 : 1;
+    var a = nwBeat(nwPhase);
+    var b = nwBeat((nwPhase - NW_PHASE + 1) % 1);
+    if (el.nourWL) {
+      el.nourWL.style.transform = 'scaleX(' + (1 - NW_FOLD * amp * a).toFixed(4) + ') rotate(' + (NW_ROT * amp * a).toFixed(3) + 'deg)';
+    }
+    if (el.nourWR) {
+      el.nourWR.style.transform = 'scaleX(' + (1 - NW_FOLD * amp * b).toFixed(4) + ') rotate(' + (-NW_ROT * amp * b).toFixed(3) + 'deg)';
+    }
+  }
+
+  function nwStart() {
+    if (nwOn || nourReduced()) return;
+    nwOn = true;
+    nwLast = 0;
+    nwRaf = global.requestAnimationFrame(nwTick);
+  }
+  function nwStop() {
+    nwOn = false;
+    if (nwRaf) { try { global.cancelAnimationFrame(nwRaf); } catch (e) {} nwRaf = 0; }
+  }
+
+  /* أول رسم: neutral + الجناحين بس (21KB). الباقي بعد أول رسم أو أول تفاعل. */
+  function nwWarm() {
+    if (nwWarm) return;
+    nwWarm = true;
+    var rest = ['blink', 'talk', 'happy', 'enc', 'think', 'wave'];
+    var go = function () {
+      for (var i = 0; i < rest.length; i++) {
+        try { var im = new global.Image(); im.src = nwAsset('body-' + rest[i]); } catch (e) {}
+      }
+    };
+    if ('requestIdleCallback' in global) global.requestIdleCallback(go, { timeout: 2500 });
+    else setTimeout(go, 1400);
+  }
   function rand(a, b) { return a + Math.random() * (b - a); }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
 
@@ -26618,9 +26694,9 @@ window.CE_AUDIO_EN = {
         '<canvas class="ce-dust" aria-hidden="true"></canvas>' +
         '<div class="ce-nour" id="ce-nour" data-mode="live">' +
           '<div class="ce-nour-drift"><div class="ce-nour-rot">' +
-            '<img class="ce-nour-still" alt="" src="' + nourAsset('poster') + '">' +
-            '<span class="ce-nour-glow ce-glow-belly" aria-hidden="true"></span>' +
-            '<span class="ce-nour-glow ce-glow-orb" aria-hidden="true"></span>' +
+            '<img class="nw-wing nw-wing-left" alt="" aria-hidden="true" src="' + nwAsset('wing-left') + '">' +
+            '<img class="nw-wing nw-wing-right" alt="" aria-hidden="true" src="' + nwAsset('wing-right') + '">' +
+            '<img class="nw-body" alt="" data-frame="neutral" src="' + nwAsset('body-neutral') + '">' +
           '</div></div>' +
         '</div>' +
         '<div class="ce-3d"></div>' +
@@ -26677,7 +26753,9 @@ window.CE_AUDIO_EN = {
     el.zzz = root.querySelector('.ce-zzz');
     el.sparkles = root.querySelector('.ce-sparkles');
     el.nour = root.querySelector('#ce-nour');
-    el.nourStill = root.querySelector('.ce-nour-still');
+    el.nourBody = root.querySelector('.nw-body');
+    el.nourWL = root.querySelector('.nw-wing-left');
+    el.nourWR = root.querySelector('.nw-wing-right');
     el.dust = root.querySelector('.ce-dust');
     el.audioBtn = root.querySelector('#ce-audio');
     el.stage.setAttribute('role', 'button');
@@ -26742,12 +26820,14 @@ window.CE_AUDIO_EN = {
   function nourStill() {
     if (el.nour) el.nour.setAttribute('data-mode', 'still');
     if (dust) dust.pause();
+    nwStop();
   }
   function nourPlay() {
     if (!el.nour) return;
     if (nourReduced() || document.hidden) { nourStill(); return; }
     el.nour.setAttribute('data-mode', 'live');
     if (dust) dust.start();
+    nwStart();
   }
 
   /* ======================================================================
@@ -26889,6 +26969,7 @@ window.CE_AUDIO_EN = {
         if (document.hidden) nourStill(); else nourPlay();
       });
     }
+    nwWarm();
     if (!nourIO && 'IntersectionObserver' in global) {
       nourIO = new global.IntersectionObserver(function (rows) {
         for (var i = 0; i < rows.length; i++) {
@@ -27611,6 +27692,13 @@ window.CE_AUDIO_EN = {
   }
 
   /* ---------------------------------------------------------------- expressions */
+
+  /* حالة المساعد -> إطار جسم نور */
+  var NW_EXPR = {
+    welcome: 'wave', done: 'happy', party: 'happy', oops: 'enc',
+    thinking: 'think', sleep: 'blink'
+  };
+
   function express(name) {
     if (!STATES[name]) return;
     state.name = name;
@@ -27619,6 +27707,9 @@ window.CE_AUDIO_EN = {
     if (!mounted) return;
     el.eyes.src = asset(state.gender, 'eyes_' + state.eye);
     if (!talking) el.mouth.src = asset(state.gender, 'mouth_' + state.mouth);
+    /* نور 2D: نفس الحالات، صور جسم مختلفة */
+    nwExpr = NW_EXPR[name] || 'neutral';
+    if (!talking) nwBody(nwExpr);
     if (state.eye === 'open') scheduleBlink();
   }
 
