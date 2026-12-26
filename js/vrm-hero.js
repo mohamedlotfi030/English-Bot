@@ -422,13 +422,27 @@ async function loadOne(host) {
   }
 }
 
+/* البوابة بتتقري في كل مرة، مش مرة واحدة: لو المساعد اتقفل والصفحة مفتوحة،
+   المراقب اللي تحت لازم يبطل يحمّل أي شخصية جديدة. */
+function assistantEnabled() {
+  try { return localStorage.getItem('ce.assistant') === '1'; } catch (e) { return false; }
+}
+
 async function boot() {
   document.documentElement.setAttribute('data-vrm-boot', '1');
+
+  /* مفيش أي موديل تلاتي الأبعاد بيتحمّل لوحده. المساعد لازم المستخدم
+     يشغّله بنفسه (ce.assistant = '1')، وساعتها موديل واحد بس.
+     البوابة دي أول حاجة في boot عن قصد: المراقب اللي تحت بيحمّل أي عنصر
+     [data-model] يتضاف للصفحة، فلو كان فوق البوابة كان أي عنصر جديد
+     هيحمّل شخصية والمساعد مقفول. */
+  if (!assistantEnabled()) return;
   /* الويدجت بتضيف عنصر [data-model] بعد ما اللودر بيبدأ (وبتضيفه في
      .ce-3d)، فمن غير المراقبة دي الموديل بيتحط في عنصر مش موجود والصور
      المسطحة تفضل ظاهرة. بنراقب أي عنصر جديد وبنحمّله زي أي عنصر تاني. */
   try {
     const mo = new MutationObserver((muts) => {
+      if (!assistantEnabled()) return;
       muts.forEach((mu) => {
         Array.prototype.forEach.call(mu.addedNodes || [], (n) => {
           if (!n || n.nodeType !== 1) return;
@@ -444,11 +458,6 @@ async function boot() {
 
   /* عنصر الويدجت بييجي .ce-3d من غير data-model، فبنعتبره عنصر
      للشخصية الحالية (أو نور لو مفيش). */
-  /* مفيش أي موديل تلاتي الأبعاد بيتحمّل لوحده. المساعد لازم المستخدم
-     يشغّله بنفسه (ce.assistant = '1')، وساعتها موديل واحد بس. */
-  let assistantOn = false;
-  try { assistantOn = localStorage.getItem('ce.assistant') === '1'; } catch (e) {}
-  if (!assistantOn) return;
   const hosts = Array.from(document.querySelectorAll('[data-model], .ce-3d'));
   document.documentElement.setAttribute('data-vrm-hosts', String(hosts.length));
   if (!hosts.length) return;
