@@ -404,6 +404,9 @@ async function loadOne(host) {
   /* data-vrm على .ce-3d بيحطه الويدجت نفسه، فمش دليل إن احنا بدأنا.
      الحارس الحقيقي: كل عنصر بيتحمّل مرة واحدة من عندنا. */
   if (STARTED.has(host)) return;
+  /* نقطة التحميل الوحيدة. البوابة هنا كمان عشان أي مسار جديد يتضاف بعد كده
+     ما يقدرش يحمّل شخصية والمساعد مقفول. */
+  if (!assistantEnabled()) return;
   STARTED.add(host);
   /* .ce-3d بيبقى مخفي وهو فاضي (:empty)، فبنظهره عشان يبقى ليه مقاس */
   if (!host.clientWidth || !host.clientHeight) { try { host.style.display = 'block'; } catch (e) {} }
@@ -468,6 +471,7 @@ async function boot() {
   /* الصفحة بتعيد رسم الهيرو أكتر من مرة (بعد تسجيل الدخول مثلًا)،
      فاللي بيبدأ التحميل لازم يشتغل على العناصر الجديدة كمان. */
   const pick = () => {
+    if (!assistantEnabled()) return;
     Array.from(document.querySelectorAll('[data-model], .ce-3d')).forEach((host) => {
       const st = host.getAttribute('data-vrm');
       if (st === 'loading' || st === 'ready' || st === 'failed' || st === 'none') return;
