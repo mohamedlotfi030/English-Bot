@@ -3945,7 +3945,22 @@ const DailyQuiz = (() => {
 
     /* ---------- drawing ---------- */
 
-    function mount(host, options) {
+  
+  /* موبايل: الشخصية بتنزل تحت بلوك النص بدل ما تقف فوقه.
+     على 390 الكلام بياخد عرض الشاشة كله، فأي عنصر ثابت فوقه بيغطي سطور. */
+  function parkInline() {
+    try {
+      if (!global.matchMedia || !global.matchMedia('(max-width: 640px)').matches) return;
+      var copy = document.querySelector('.hv2-hero .hv2-copy');
+      if (!copy) return;
+      copy.appendChild(root);
+      root.setAttribute('data-inline', '1');
+      root.style.setProperty('--ce-x', '0px');
+      root.style.setProperty('--ce-y', '0px');
+    } catch (e) {}
+  }
+
+  function mount(host, options) {
 
         if (!host) return;
 
@@ -26824,6 +26839,7 @@ window.CE_AUDIO_EN = {
     dock.setAttribute('aria-hidden', 'true');
     document.body.appendChild(dock);
     document.body.appendChild(root);
+    parkInline();
     el.root = root;
     el.body = root.querySelector('.ce-body');
     el.eyes = root.querySelector('.ce-eyes');
