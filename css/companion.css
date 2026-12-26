@@ -6,7 +6,7 @@
    ========================================================================== */
 
 #ce-companion {
-  --ce-w: 92px;                                  /* character width */
+  --ce-w: 96px;                                  /* character width */
   --ce-board-w: min(252px, calc(100vw - 44px));  /* the board in her hand */
   --ce-bg: #0A1119;
   --ce-ink: #E8F1FA;
@@ -442,7 +442,7 @@
 
 /* phone: the board becomes a sheet from the bottom, the width of the screen */
 @media (max-width: 640px) {
-  #ce-companion { --ce-w: 76px; }
+  #ce-companion { --ce-w: 96px; }
   #ce-companion .ce-bubble { max-width: 132px; font-size: 11px; }
   #ce-companion .ce-card {
     position: fixed;
@@ -898,12 +898,12 @@ body.light .ce-banner-name .ce-bn-name { color: #4A3502; }
 /* الموبايل: مفيش أي شريط ثابت تحت الصفحة — النور عايمة على المحتوى */
 .ce-dock{ display: none; }
 @media (max-width: 900px){
-  #ce-companion{ --ce-w: 64px; }
+  #ce-companion{ --ce-w: 96px; }
   #ce-companion .ce-bubble{ max-width: 118px; font-size: 10.5px; padding: 6px 8px; }
   #ce-companion .ce-chip{ font-size: 10px; padding: 3px 9px; }
 }
 @media (max-width: 640px){
-  #ce-companion{ --ce-w: 64px; }
+  #ce-companion{ --ce-w: 96px; }
   #ce-companion .ce-bubble{ max-width: 118px; font-size: 10.5px; }
   #ce-companion .ce-stage, #ce-companion .ce-audio, #ce-companion .ce-chip, #ce-companion .ce-bubble{ z-index: 10000; }
 }
@@ -983,3 +983,23 @@ body.light .ce-banner-name .ce-bn-name { color: #4A3502; }
 #ce-companion[data-dir="ltr"] .ce-zzz    { left: auto; right: calc(var(--ce-w) * .92); }
 #ce-companion[data-dir="rtl"][data-chip="below"] .ce-chip { bottom: 0; top: auto; left: calc(100% + 6px); right: auto; }
 #ce-companion[data-dir="ltr"][data-chip="below"] .ce-chip { bottom: 0; top: auto; right: calc(100% + 6px); left: auto; }
+
+/* الركن بيرسم موديل VRM في كانفس شفاف. مفيش أي إطار أو ظل على العنصر
+   نفسه، عشان الكانفس ما يبانش كصندوق حوالين الشخصية. */
+#ce-companion .ce-stage,
+#ce-companion .ce-3d,
+#ce-companion .ce-3d canvas {
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+}
+#ce-companion .ce-3d { overflow: visible !important; }
+
+/* لما الموديل التلاتي بيبقى جاهز، دميّة الـ2D كلها بتختفي — مش نور بس.
+   الطبقات كانت بتفضل مرسومة ورا الكانفس، وواحدة منها كانت بتطلع كصندوق
+   فاضي حوالين الشخصية. */
+#ce-companion .ce-stage:has(.ce-3d[data-vrm="ready"]) .ce-sway {
+  display: none !important;
+}
