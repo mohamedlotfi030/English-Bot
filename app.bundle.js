@@ -26504,14 +26504,65 @@ window.CE_AUDIO_EN = {
   var NW_HAND_ORIGIN = { omar: '24.06% 18.32%', yara: '31.25% 20.46%' };
   function nwAsset(part, ch) { ch = ch || NW_CHAR || 'nour'; return BASE + 'assets/' + ch + '/nw' + NW_SIZE + '-' + part + '.webp'; }
 
+  /* الدقة الأعلى بتتحمّل في الخلفية بعد ما الـ140 يظهر: الـ280 الأول، وعلى
+     شاشة كثيفة (dpr >= 2.5) الـ420 بعده. لو الملف مش موجود أو فشل تحميله
+     بنسيب اللي ظاهر — مفيش صورة مكسورة ولا وميض. */
+  var NW_DPR = Math.max(1, global.devicePixelRatio || 1);
+  var NW_HI = NW_DPR >= 2.5 ? [280, 420] : [280];
+  /* كل شخصية عندها nw-hi.json فيه أجزاء الدقة الأعلى المتاحة فعلًا. لو الملف
+     ناقص أو فاضي بنسيب الـ140 وما بنطلبش حاجة، فمفيش 404s ولا تحميل فاضي. */
+  var NW_HI_MAN = {};
+  var NW_HI_Q = {};
+  function nwHiRun(img, part, ch, parts) {
+    if (!img || !part || !parts || !parts[part]) return;
+    var i = 0;
+    var next = function () {
+      if (i >= NW_HI.length) return;
+      var url = BASE + 'assets/' + ch + '/nw' + NW_HI[i++] + '-' + part + '.webp';
+      var probe = new Image();
+      probe.onload = function () {
+        if (!img || img.getAttribute('data-part') !== part) return;
+        img.src = url;
+        next();
+      };
+      probe.onerror = function () {};
+      probe.src = url;
+    };
+    next();
+  }
+  function nwPart(img, part, ch) {
+    if (!img || !part) return;
+    ch = ch || NW_CHAR || 'nour';
+    img.setAttribute('data-part', part);
+    var man = NW_HI_MAN[ch];
+    if (man) { nwHiRun(img, part, ch, man); return; }
+    if (NW_HI_Q[ch]) { NW_HI_Q[ch].push([img, part]); return; }
+    NW_HI_Q[ch] = [[img, part]];
+    var done = function (list) {
+      var parts = {};
+      for (var i = 0; i < (list || []).length; i++) parts[list[i]] = 1;
+      NW_HI_MAN[ch] = parts;
+      var q = NW_HI_Q[ch] || [];
+      NW_HI_Q[ch] = null;
+      for (var j = 0; j < q.length; j++) nwHiRun(q[j][0], q[j][1], ch, parts);
+    };
+    try {
+      if (global.fetch) {
+        global.fetch(BASE + 'assets/' + ch + '/nw-hi.json', { cache: 'force-cache' })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(done).catch(function () { done(null); });
+      } else { done(null); }
+    } catch (e) { done(null); }
+  }
+
   /* تبديل شخصية الطبقة 2D: نور بأجنحتها، عمر ويارا بإيد التلويح.
      الإيد بتتحمّل ومحورها بيتظبط من الـjson، ومخفية لحد ما حركة التلويح تشتغل. */
   function nwSetChar(name) {
     if (!name) return;
     NW_CHAR = name;
     var isNour = name === 'nour';
-    if (el.nourWL) { el.nourWL.hidden = !isNour; if (isNour) el.nourWL.src = nwAsset('wing-left', 'nour'); }
-    if (el.nourWR) { el.nourWR.hidden = !isNour; if (isNour) el.nourWR.src = nwAsset('wing-right', 'nour'); }
+    if (el.nourWL) { el.nourWL.hidden = !isNour; if (isNour) { el.nourWL.src = nwAsset('wing-left', 'nour'); nwPart(el.nourWL, 'wing-left', 'nour'); } }
+    if (el.nourWR) { el.nourWR.hidden = !isNour; if (isNour) { el.nourWR.src = nwAsset('wing-right', 'nour'); nwPart(el.nourWR, 'wing-right', 'nour'); } }
     var org = NW_HAND_ORIGIN[name] || '';
     var hands = [['l', el.nourHL], ['m', el.nourHM], ['r', el.nourHR]];
     for (var hi = 0; hi < hands.length; hi++) {
@@ -26527,12 +26578,18 @@ window.CE_AUDIO_EN = {
       /* الجسم الجديد بيتحمّل الأول وبعدين بيتحط، عشان التبديل ما يبانش فاضي
          لحظة. لو الصورة في الكاش بيحصل في نفس اللحظة. */
       var want = nwAsset('body-' + cur, name);
+      var part = 'body-' + cur;
       el.nourBody.setAttribute('data-frame', cur);
-      if (el.nourBody.getAttribute('src') === want) { /* already */ }
+      if (el.nourBody.getAttribute('src') === want) { nwPart(el.nourBody, part, name); }
       else {
         var pre = new Image();
-        pre.onload = function () { if (NW_CHAR === name && el.nourBody) el.nourBody.src = want; };
-        pre.onerror = function () { if (el.nourBody) el.nourBody.src = want; };
+        /* الـ1x الأول وبعده الدقة الأعلى، بالترتيب، عشان ما يتكتبوش فوق بعض */
+        pre.onload = function () {
+          if (NW_CHAR !== name || !el.nourBody) return;
+          el.nourBody.src = want;
+          nwPart(el.nourBody, part, name);
+        };
+        pre.onerror = pre.onload;
         pre.src = want;
       }
     }
@@ -26542,8 +26599,11 @@ window.CE_AUDIO_EN = {
   function nwBody(name) {
     if (!el.nourBody || !name) return;
     if (el.nourBody.getAttribute('data-frame') === name) return;
+    var part = 'body-' + name;
     el.nourBody.setAttribute('data-frame', name);
-    el.nourBody.src = nwAsset('body-' + name);
+    el.nourBody.setAttribute('data-part', part);
+    el.nourBody.src = nwAsset(part);
+    nwPart(el.nourBody, part);
   }
 
   /* 0..1 جوه الدورة: قفل بـeaseOutCubic في أول 35%، وفرد بـeaseInOutCubic بعدها */
@@ -26795,6 +26855,18 @@ window.CE_AUDIO_EN = {
     el.sparkles = root.querySelector('.ce-sparkles');
     el.nour = root.querySelector('#ce-nour');
     el.nourBody = root.querySelector('.nw-body');
+    /* ترقية الدقة بعد أول رسم، عشان الـ140 يظهر بسرعة وما يتزاحمش معاه */
+    (function () {
+      var up = function () {
+        try {
+          if (el.nourBody) nwPart(el.nourBody, 'body-' + (el.nourBody.getAttribute('data-frame') || 'neutral'));
+          if (el.nourWL && !el.nourWL.hidden) nwPart(el.nourWL, 'wing-left', 'nour');
+          if (el.nourWR && !el.nourWR.hidden) nwPart(el.nourWR, 'wing-right', 'nour');
+        } catch (e) {}
+      };
+      if ('requestIdleCallback' in global) global.requestIdleCallback(up, { timeout: 3000 });
+      else setTimeout(up, 1200);
+    })();
     el.nourWL = root.querySelector('.nw-wing-left');
     el.nourWR = root.querySelector('.nw-wing-right');
     el.nourHL = root.querySelector('.nw-hand-l');
