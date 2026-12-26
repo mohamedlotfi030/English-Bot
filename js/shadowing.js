@@ -171,8 +171,64 @@
         try { window.speechSynthesis.cancel(); } catch (e) {}
     }
 
+    /* الجمل متسجّلة بصوت واحد ثابت على الموقع (assets/shadowing/*.mp3).
+       لو الملف مش موجود أو فشل، بنرجع لصوت المتصفح بدل ما الزرار يبقى ميت. */
+    var AUDIO_BASE = null;
+    var player = null;
+
+    function audioBase() {
+        if (AUDIO_BASE) return AUDIO_BASE;
+        try {
+            AUDIO_BASE = window.SHADOWING_AUDIO_BASE || new URL("assets/shadowing/", document.baseURI).href;
+        } catch (e) {
+            AUDIO_BASE = "assets/shadowing/";
+        }
+        return AUDIO_BASE;
+    }
+
+    function audioUrl(slow) {
+        var key = String(state.level).toLowerCase() + "-" + (state.index + 1);
+        return audioBase() + key + (slow ? "-slow" : "") + ".mp3";
+    }
+
+    function modelPlayer() {
+        if (!player) {
+            player = new Audio();
+            player.preload = "none";
+            player.setAttribute("preload", "none");
+        }
+        return player;
+    }
+
+    function playModel(slow, onDone) {
+        var item = current();
+        var url = audioUrl(slow);
+        var settled = false;
+        var fallback = function () {
+            if (settled) return;
+            settled = true;
+            speak(item.en, slow ? 0.7 : 1, onDone);
+        };
+        var el = modelPlayer();
+        el.onerror = fallback;
+        el.onended = function () {
+            if (settled) return;
+            settled = true;
+            if (onDone) onDone();
+        };
+        try { el.pause(); } catch (e) {}
+        el.src = url;
+        var p = el.play();
+        if (p && p.catch) p.catch(fallback);
+    }
+
+    function stopModel() {
+        if (player) { try { player.pause(); player.currentTime = 0; } catch (e) {} }
+    }
+
     function stopAudio() {
         if (audioEl) { try { audioEl.pause(); audioEl.currentTime = 0; } catch (e) {} }
+        stopModel();
     }
 
     /* ---------------- التسجيل ---------------- */
@@ -233,7 +289,7 @@
                 startTimer();
                 draw();
                 /* الجملة بتشتغل مع التسجيل: ده الشادوينج — تقولها معاها مش بعدها. */
-                speak(current().en, 1);
+                playModel(false);
             })
             .catch(function (error) {
                 var name = (error && error.name) || "";
@@ -250,11 +306,25 @@
         state.recording = false;
         stopTimer();
         stopSpeaking();
-        try { if (state.recorder && state.recorder.state !== "inactive") state.recorder.stop(); } catch (e) {}
-        stopTracks();
+        stopModel();
+        /* المايك بيتقفل بعد ما المسجّل يطلّع آخر حزمة، مش قبلها:
+           لو قفلناه الأول التسجيل بيرجع فاضي. */
+        try {
+            if (state.recorder && state.recorder.state !== "inactive") {
+                if (state.recorder.requestData) { try { state.recorder.requestData(); } catch (e) {} }
+                state.recorder.stop();
+            } else {
+                stopTracks();
+                finishRecording();
+            }
+        } catch (e) {
+            stopTracks();
+            finishRecording();
+        }
     }
 
     function finishRecording() {
+        stopTracks();
         var blob = null;
         try { blob = new Blob(state.chunks, { type: state.mime || "audio/webm" }); } catch (e) {}
         if (blob && blob.size) {
@@ -442,8 +512,8 @@
                 var act = btn.getAttribute("data-act");
                 var item = current();
 
-                if (act === "listen") { speak(item.en, 1); return; }
-                if (act === "slow") { speak(item.en, 0.7); return; }
+                if (act === "listen") { playModel(false); return; }
+                if (act === "slow") { playModel(true); return; }
                 if (act === "record") { startRecording(); return; }
                 if (act === "stop") { stopRecording(); return; }
                 if (act === "back") { stopRecording(); stopSpeaking(); state.phase = "pick"; draw(); return; }
@@ -456,11 +526,11 @@
                     draw();
                     return;
                 }
-                if (act === "play-original") { speak(item.en, 1); return; }
+                if (act === "play-original") { playModel(false); return; }
                 if (act === "play-mine") { playMine(); return; }
                 if (act === "play-both") {
                     /* الأصلي الأول، وبعد ما يخلص تسجيلك. */
-                    speak(item.en, 1, function () { setTimeout(playMine, 260); });
+                    playModel(false, function () { setTimeout(playMine, 260); });
                     return;
                 }
             });
