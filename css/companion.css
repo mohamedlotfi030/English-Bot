@@ -1062,3 +1062,28 @@ body.light .ce-banner-name .ce-bn-name { color: #4A3502; }
    في نفس مكانها البصري. */
 #ce-companion[data-character="nour"][data-dir="rtl"] { left: -10px; }
 #ce-companion[data-character="nour"][data-dir="ltr"] { right: -10px; }
+
+/* ===== كل الشخصيات الـ2D (نور، عمر، يارا) بترسم بنفس طبقات نور =====
+   قبل كده القواعد دي كانت لنور بس، فعمر ويارا كان .ce-nour عندهم
+   display:none والصور مش بتظهر خالص. */
+#ce-companion[data-character="nour"] .ce-nour,
+#ce-companion[data-character="omar"] .ce-nour,
+#ce-companion[data-character="yara"] .ce-nour { display: block; }
+#ce-companion[data-character="omar"] .ce-sway,
+#ce-companion[data-character="yara"] .ce-sway,
+#ce-companion[data-character="omar"] .ce-breathe,
+#ce-companion[data-character="yara"] .ce-breathe,
+#ce-companion[data-character="omar"] .ce-hair,
+#ce-companion[data-character="yara"] .ce-hair,
+#ce-companion[data-character="omar"] .ce-sparkles,
+#ce-companion[data-character="yara"] .ce-sparkles,
+#ce-companion[data-character="omar"] .ce-zzz,
+#ce-companion[data-character="yara"] .ce-zzz,
+#ce-companion[data-character="omar"] .ce-dots,
+#ce-companion[data-character="yara"] .ce-dots { display: none; }
+#ce-companion[data-character="omar"] .ce-stage::after,
+#ce-companion[data-character="yara"] .ce-stage::after { inset: 10px; border-radius: 14px; }
+#ce-companion[data-character="omar"][data-dir="rtl"],
+#ce-companion[data-character="yara"][data-dir="rtl"] { left: -10px; }
+#ce-companion[data-character="omar"][data-dir="ltr"],
+#ce-companion[data-character="yara"][data-dir="ltr"] { right: -10px; }
