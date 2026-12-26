@@ -17,7 +17,7 @@
  * when the network is gone.
  */
 
-const VERSION = "9.9.21";
+const VERSION = "9.9.22";
 const CACHE = "consistency-english-" + VERSION;
 
 /* Every file the app needs to start. Querystrings are added by the
