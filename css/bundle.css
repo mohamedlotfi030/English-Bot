@@ -11068,7 +11068,15 @@ body.light .ce-banner-name .ce-bn-name { color: #4A3502; }
    المقاس من الكومبوزيت اللي اتوافق عليه: عمر 330px ويارا 290px عند عرض 1280،
    ورجليهم على خط واحد. على الشاشات الأصغر بيتصغّروا مع العرض. */
 
-.hv2-hero { position: relative; min-height: 690px; padding-bottom: 0; }
+.hv2-hero { position: relative; min-height: 0; padding-bottom: 0; }
+
+/* الـ690px دي كانت مساحة الشخصيتين واقفين على حد الكارت. مفيش شخصية بتتحمّل
+   لوحدها، فلما مفيش حد واقف المساحة دي بتفضل فاضية وتقرا كتخطيط مكسور على
+   اللابتوب. بترجع بس لما شخصية تترسم فعلاً (data-vrm="ready").
+   الكلاس على <html> بيتحط من سكريبت صغير في index.html، فالحل شغال حتى على
+   متصفح مالوش :has(). */
+.hv2-hero:has(.hv2-model[data-vrm="ready"]),
+.has-vrm-hero .hv2-hero { min-height: 690px; }
 
 /* الشخصيات على يمين الكارت: الكارت بيتزحزح شمال شوية عشان يبقى فيه مكان
    للاتنين، ومحدش منهم يقرب من عمود النص. */
@@ -11098,7 +11106,9 @@ body.light .ce-banner-name .ce-bn-name { color: #4A3502; }
 .hv2-model--omar { height: clamp(195px, 25.8vw, 330px); width: clamp(130px, 17.2vw, 220px); }
 
 @media (max-width: 900px) {
-  .hv2-hero { min-height: 0; padding-bottom: 220px; }
+  .hv2-hero { min-height: 0; padding-bottom: 0; }
+  .hv2-hero:has(.hv2-model[data-vrm="ready"]),
+  .has-vrm-hero .hv2-hero { padding-bottom: 220px; }
   .hv2-stage { height: 230px; gap: 8px; }
 }
 @media (prefers-reduced-motion: reduce) {
