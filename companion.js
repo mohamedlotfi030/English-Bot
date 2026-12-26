@@ -17,9 +17,12 @@
   var GATE_KEY = 'ce.companion.gate';
   /* Off until the visitor switches her on from Settings (and is signed in
      with Google). The banner on the home page explains who she is. */
-  /* نور ظاهرة للكل من أول فتحة، من غير تسجيل دخول ولا خطوة إعدادات.
-     اللي مش عايزها بيقفلها من الإعدادات، والقرار ده بيفضل محفوظ. */
-  var DEFAULTS = { enabled: true, character: 'nour', gender: 'girl', style: 'anime', voice: true };
+  /* نور مش بتظهر لوحدها. مفيش حاجة بتتحمّل أوتوماتيك: الزائر هو اللي
+     بيشغّلها من الإعدادات، والقرار بيفضل محفوظ على الجهاز. */
+  var DEFAULTS = { enabled: false, character: 'nour', gender: 'girl', style: 'anime', voice: true };
+  /* المفتاح اللي بيقرر الظهور. مكتوب بس لما الزائر يشغّلها بنفسه، فمفيش
+     قيمة قديمة تقدر تشغّلها من غير قراره. */
+  var ON_KEY = 'ce.companion.on';
 
   var STATES = {
     welcome:  { eyes: 'open',   mouth: 'orig',  bubble: 'أهلاً! أنا مساعدك في Consistency English' },
@@ -52,7 +55,7 @@
   function readSettings() {
     var raw = null;
     try { raw = JSON.parse(global.localStorage.getItem(KEY) || 'null'); } catch (e) { raw = null; }
-    var out = { enabled: DEFAULTS.enabled, character: DEFAULTS.character,
+    var out = { enabled: switchedOn(), character: DEFAULTS.character,
                 gender: DEFAULTS.gender, style: DEFAULTS.style, voice: DEFAULTS.voice };
     if (raw && typeof raw === 'object') {
       /* الإصدار اللي فات كان بيقفلها لوحدها لما التفعيل يحتاج تسجيل دخول،
@@ -65,7 +68,6 @@
           global.localStorage.setItem(GATE_KEY, '1');
         } catch (e) { /* مش قادر أكتب: هتفضل مقفولة على الجهاز ده */ }
       }
-      if (typeof raw.enabled === 'boolean') out.enabled = raw.enabled;
       if (raw.gender === 'girl' || raw.gender === 'boy') out.gender = raw.gender;
       if (raw.character && /^[a-z0-9_-]{1,24}$/.test(String(raw.character))) out.character = String(raw.character);
       if (!raw.character && (raw.gender === 'girl' || raw.gender === 'boy')) out.character = raw.gender;
@@ -74,6 +76,10 @@
     }
     return out;
   }
+  /* الظهور بيتقرر من قرار صريح واحد وبس. */
+  function switchedOn() {
+    try { return global.localStorage.getItem(ON_KEY) === '1'; } catch (e) { return false; }
+  }
   function gateCleared() {
     try { return global.localStorage.getItem(GATE_KEY) === '1'; } catch (e) { return true; }
   }
@@ -81,6 +87,9 @@
     var next = readSettings(), k;
     for (k in patch) if (Object.prototype.hasOwnProperty.call(patch, k)) next[k] = patch[k];
     try {
+      var wantOn = Object.prototype.hasOwnProperty.call(patch || {}, 'enabled') ? !!patch.enabled : switchedOn();
+      if (wantOn) global.localStorage.setItem(ON_KEY, '1');
+      else global.localStorage.removeItem(ON_KEY);
       global.localStorage.setItem(KEY, JSON.stringify(next));
       // أي قرار من الزائر (حتى الإقفال) بيقفل باب الترقية القديمة للأبد.
       global.localStorage.setItem(GATE_KEY, '1');
@@ -3193,7 +3202,7 @@
   });
 
   function boot() {
-    if (!readSettings().enabled) return;  /* مقفولة بس لما الزائر يقفلها بنفسه */
+    if (!readSettings().enabled) return;  /* مفيش تشغيل أوتوماتيك: لازم قرار منه */
     mount();
   }
 

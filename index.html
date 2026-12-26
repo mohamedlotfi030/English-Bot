@@ -9,12 +9,34 @@
           content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
     <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-X41Y84BFQX"></script>
     <script>
         window.dataLayer = window.dataLayer || [];
         function gtag(){dataLayer.push(arguments);}
         gtag('js', new Date());
         gtag('config', 'G-X41Y84BFQX');
+
+        /* 182KB of analytics has no business competing with the app's first
+           draw. The queue above is enough for gtag() to work immediately, so
+           the library itself is fetched once the app has drawn. */
+        (function () {
+            var asked = false;
+            function load() {
+                if (asked) return;
+                asked = true;
+                var s = document.createElement("script");
+                s.async = true;
+                s.src = "https://www.googletagmanager.com/gtag/js?id=G-X41Y84BFQX";
+                document.head.appendChild(s);
+            }
+            var ready = window.__appReady;
+            if (typeof ready === "function") {
+                window.__appReady = function () {
+                    try { ready.apply(this, arguments); } catch (e) { /* never block the app */ }
+                    setTimeout(load, 600);
+                };
+            }
+            window.addEventListener("load", function () { setTimeout(load, 6000); });
+        })();
     </script>
 
     <meta name="description"
@@ -793,59 +815,23 @@
      CORE
 ================================================== -->
 
-<script defer src="./js/utils.js?v=9.9.14"></script>
-<script defer src="./js/i18n.js?v=9.9.15"></script>
-<script defer src="./js/storage.js?v=9.9.42"></script>
-<script defer src="./js/activity.js?v=9.9.14"></script>
-<script defer src="./js/daily-quiz.js?v=9.9.15"></script>
-<script defer src="./js/level-sync.js?v=9.9.14"></script>
-<script defer src="./js/speech.js?v=9.9.14"></script>
-<script defer src="./js/api.js?v=9.9.14"></script>
-<script defer src="./js/local-grammar.js?v=9.9.14"></script>
-<script defer src="./js/ai-grammar.js?v=9.9.14"></script>
 
 <!-- ==================================================
      FEATURES
 ================================================== -->
 
-<script defer src="./js/checker.js?v=9.9.14"></script>
-<script defer src="./js/dictionary.js?v=9.9.14"></script>
-<script defer src="./js/vocab-data.js?v=9.9.14"></script>
-<script defer src="./js/vocab.js?v=9.9.14"></script>
-<script defer src="./js/daily.js?v=9.9.14"></script>
-<script defer src="./js/quiz.js?v=9.9.14"></script>
-<script defer src="./js/placement-data.js?v=9.9.14"></script>
-<script defer src="./js/placement-focus.js?v=9.9.14"></script>
-<script defer src="./js/level-report.js?v=9.9.14"></script>
-<script defer src="./js/placement.js?v=9.9.14"></script>
 
-<script defer src="./js/contact.js?v=9.9.14"></script>
 
 <!-- ==================================================
      APPLICATION
 ================================================== -->
 
-<script defer src="./js/config.js?v=9.9.14"></script>
-<script defer src="./js/auth.js?v=9.9.34"></script>
-<script defer src="./js/sessions.js?v=9.9.14"></script>
-<script defer src="./js/ui.js?v=9.9.25"></script>
-<script defer src="./js/app.js?v=9.9.14"></script>
-<script defer src="./js/characters.js?v=9.9.2"></script>
-<script defer src="./js/referral.js?v=9.9.1"></script>
-<script defer src="./js/brand-logo.js?v=9.9.1"></script>
 
 <!-- ==================================================
      COMPANION (Consistency English helper)
 ================================================== -->
 
-<script defer src="./messages.js?v=9.9.14"></script>
-<script defer src="./audio-manifest.js?v=9.9.15"></script>
-<script defer src="./challenges.js?v=9.9.27"></script>
-<script defer src="./encouragement.js?v=9.9.14"></script>
-<script defer src="./voice-texts.js?v=9.9.15"></script>
-<script defer src="./companion-en.js?v=9.9.14"></script>
-<script defer src="./audio-manifest-en.js?v=9.9.14"></script>
-<script defer src="./companion.js?v=9.9.56"></script>
+<script defer src="./app.bundle.js?v=9.9.15"></script>
 <script type="module" src="./js/vrm-hero.js?v=9.9.70"></script>
 
 <!-- ==================================================
