@@ -408,6 +408,11 @@ async function boot() {
 
   /* عنصر الويدجت بييجي .ce-3d من غير data-model، فبنعتبره عنصر
      للشخصية الحالية (أو نور لو مفيش). */
+  /* مفيش أي موديل تلاتي الأبعاد بيتحمّل لوحده. المساعد لازم المستخدم
+     يشغّله بنفسه (ce.assistant = '1')، وساعتها موديل واحد بس. */
+  let assistantOn = false;
+  try { assistantOn = localStorage.getItem('ce.assistant') === '1'; } catch (e) {}
+  if (!assistantOn) return;
   const hosts = Array.from(document.querySelectorAll('[data-model], .ce-3d'));
   document.documentElement.setAttribute('data-vrm-hosts', String(hosts.length));
   if (!hosts.length) return;
