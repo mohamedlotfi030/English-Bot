@@ -11144,9 +11144,18 @@ body.light .ce-banner-name .ce-bn-name { color: #4A3502; }
 /* نور 2D: جناح شمال + جناح يمين ورا الجسم */
 #ce-companion .ce-nour .nw-wing,
 #ce-companion .ce-nour .nw-body { position: absolute; inset: 0; width: 100%; height: auto; display: block; }
-#ce-companion .ce-nour .nw-wing-left { z-index: 1; transform-origin: 34.93% 20.59%; }
-#ce-companion .ce-nour .nw-wing-right { z-index: 1; transform-origin: 65.08% 20.59%; }
+#ce-companion .ce-nour .nw-wing-left { z-index: 1; transform-origin: 36.80% 22.52%; }
+#ce-companion .ce-nour .nw-wing-right { z-index: 1; transform-origin: 63.20% 22.52%; }
 #ce-companion .ce-nour .nw-body { z-index: 2; }
 /* مقاس الكورنر لنور 140×283، والباقي 96 */
-#ce-companion[data-character="nour"] { --ce-w: 140px; }
-#ce-companion[data-character="nour"] .ce-stage { aspect-ratio: 140 / 283; }
+#ce-companion[data-character="nour"] { --ce-w: 160px; }
+#ce-companion[data-character="nour"] .ce-stage { aspect-ratio: 160 / 303; }
+
+/* نور بقت 2D: مفيش موديل تلاتي في الركن بتاعها */
+#ce-companion[data-character="nour"] .ce-3d { display: none !important; }
+
+/* الفريمات الجديدة فيها 10 بكسل شفافة على كل ناحية، فالصندوق اتوسّع من
+   140 لـ160. بنزحّ الكورنر 10 بكسل لنفس الجهة عشان الشخصية نفسها تفضل
+   في نفس مكانها البصري. */
+#ce-companion[data-character="nour"][data-dir="rtl"] { left: -10px; }
+#ce-companion[data-character="nour"][data-dir="ltr"] { right: -10px; }
