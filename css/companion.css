@@ -1051,11 +1051,11 @@ body.light .ce-banner-name .ce-bn-name { color: #4A3502; }
 #ce-companion .ce-nour .nw-wing-right { z-index: 1; transform-origin: 63.20% 22.52%; }
 #ce-companion .ce-nour .nw-body { z-index: 2; }
 /* مقاس الكورنر لنور 140×283، والباقي 96 */
-#ce-companion[data-character="nour"] { --ce-w: 160px; }
-#ce-companion[data-character="nour"] .ce-stage { aspect-ratio: 160 / 303; }
+#ce-companion[data-character="nour"], #ce-companion[data-character="omar"], #ce-companion[data-character="yara"] { --ce-w: 160px; }
+#ce-companion[data-character="nour"], #ce-companion[data-character="omar"], #ce-companion[data-character="yara"] .ce-stage { aspect-ratio: 160 / 303; }
 
 /* نور بقت 2D: مفيش موديل تلاتي في الركن بتاعها */
-#ce-companion[data-character="nour"] .ce-3d { display: none !important; }
+#ce-companion .ce-3d { display: none !important; }
 
 /* الفريمات الجديدة فيها 10 بكسل شفافة على كل ناحية، فالصندوق اتوسّع من
    140 لـ160. بنزحّ الكورنر 10 بكسل لنفس الجهة عشان الشخصية نفسها تفضل

@@ -403,6 +403,9 @@ function whenVisible(host, cb) {
   io.observe(host);
 }
 
+/* الشخصيات اللي ليها إطارات 2D — الـVRM مش بيتحمّل لهم. */
+var VRM_2D_IDS = ['nour', 'omar', 'yara'];
+
 async function loadOne(host, forceId) {
   /* حارس: أكتر من مسار بينادي التحميل (المراقب + pick)، والقصر ده بيمنع
      كانفس تاني يتراكم جوه نفس العنصر. */
@@ -421,7 +424,9 @@ async function loadOne(host, forceId) {
   const model = pickModel(wanted);
   if (!model || !model.file) { host.setAttribute('data-vrm', 'none'); return; }
   /* نور بقت 2D: مش محتاجة VRM، وده بيوفّر تحميل الموديل في الركن */
-  if (model.id === 'nour') { host.setAttribute('data-vrm', 'none'); return; }
+  /* الـVRM بيشتغل بس للشخصيات اللي مش في قايمة الـ2D. أي شخصية 2D جديدة
+     تتضاف للقايمة دي وخلاص، من غير ما نلمس الشرط. */
+  if (VRM_2D_IDS.indexOf(model.id) > -1) { host.setAttribute('data-vrm', 'none'); return; }
   host.setAttribute('data-vrm-model', model.id);
   host.setAttribute('data-vrm', 'loading');
   try {
