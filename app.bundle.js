@@ -19310,9 +19310,14 @@ const Auth = (() => {
 
     function apiUrl() { return String(config().adminApiUrl || ""); }
 
+    /* i18n.js declares I18N with const, so it is reachable as a bare name but
+       it is NOT a property of window. Reading window.I18N always came back
+       undefined, which is why Google's button stayed Arabic on an English
+       page. Read the binding itself, the way the welcome note does. */
     function lang() {
-        try { return (window.I18N && I18N.get && I18N.get()) === "en" ? "en" : "ar"; }
-        catch (error) { return "ar"; }
+        try { if (typeof I18N !== "undefined" && I18N.get && I18N.get() === "en") return "en"; }
+        catch (error) { /* before i18n.js has run */ }
+        return "ar";
     }
 
     /* The token is kept on the device, not in the tab: sessionStorage
@@ -19432,13 +19437,32 @@ const Auth = (() => {
         try { logSignIn(); } catch (error) { /* never let the log touch the sign-in */ }
     }
 
+    /* Google fixes the button language at initialize() time, so the locale it
+       was configured with has to be remembered: a page language switch means
+       configuring it again, not just drawing the button again. */
+    let initializedLocale = "";
+
+    function configure() {
+        const want = lang();
+        window.google.accounts.id.initialize({
+            /* اللغة من هنا، مش من رابط السكربت */
+            locale: want,
+            client_id: clientId(),
+            callback: handleCredential,
+            auto_select: true,
+            cancel_on_tap_outside: true,
+            ux_mode: "popup"
+        });
+        initializedLocale = want;
+    }
+
     function init() {
         if (!clientId()) return Promise.reject(new Error("no-client-id"));
         if (initPromise) return initPromise;
         initPromise = loadScript().then(function () {
             window.google.accounts.id.initialize({
                 /* اللغة من هنا، مش من رابط السكربت */
-                locale: "en",
+                locale: lang(),
                 client_id: clientId(),
                 callback: handleCredential,
                 // Silent only: a learner who signed in before is handed a
@@ -19447,6 +19471,7 @@ const Auth = (() => {
                 cancel_on_tap_outside: true,
                 ux_mode: "popup"
             });
+            initializedLocale = lang();
         });
         return initPromise;
     }
@@ -19603,7 +19628,13 @@ const Auth = (() => {
     function renderButton(container) {
         if (!container) return Promise.reject(new Error("no-container"));
         return init().then(function () {
+            /* A container Google has already drawn into keeps the old button,
+               and the locale is fixed at initialize() time. Both have to be
+               dealt with or the button never changes language. */
+            if (initializedLocale && initializedLocale !== lang()) configure();
             container.innerHTML = "";
+            const host = document.createElement("div");
+            container.appendChild(host);
             /* One code path for every screen. Google's own button in its
                iframe is the only control that reliably opens the account
                chooser on a phone: the styled stand-in this used to draw on
@@ -19620,7 +19651,7 @@ const Auth = (() => {
             let btnWidth = Math.floor(container.clientWidth || 0);
             if (!btnWidth) btnWidth = 300;
             btnWidth = Math.max(200, Math.min(btnWidth, 400));
-            window.google.accounts.id.renderButton(container, {
+            window.google.accounts.id.renderButton(host, {
                 width: btnWidth,
                 type: "standard",
                 theme: "outline",

@@ -453,7 +453,9 @@
 
             <div class="header-right">
 
-                <!-- عدّاد العملات: بيظهر دايماً، مش مربوط بالمساعد -->
+                <!-- شارة المستوى + عدّاد العملات: بيظهروا دايماً، مش مربوطين بالمساعد -->
+                <a id="ce-level-top" class="ce-level-top" dir="ltr" hidden></a>
+
                 <button type="button" class="ce-coins-top" id="ce-coins-top" aria-label="عملاتك" title="عملاتك">
                     <span class="ce-coin-dot" aria-hidden="true"></span><span id="ce-coins-top-n">0</span>
                 </button>
@@ -836,7 +838,7 @@
      COMPANION (Consistency English helper)
 ================================================== -->
 
-<script defer src="./app.bundle.js?v=9.9.16"></script>
+<script defer src="./app.bundle.js?v=9.9.18"></script>
 
 <!-- ==================================================
      INSTALLABLE APP
@@ -1121,6 +1123,23 @@
             } catch (e) {}
             setTimeout(fillEmpty, 0);
             setTimeout(fillEmpty, 2500);
+
+            /* Google's button is drawn in one language and keeps it until it is
+               drawn again, so a language switch has to redraw it. i18n.apply()
+               writes documentElement.lang, which is the signal to watch. */
+            try {
+                var lastLang = document.documentElement.getAttribute("lang");
+                new MutationObserver(function () {
+                    var now = document.documentElement.getAttribute("lang");
+                    if (now === lastLang) return;
+                    lastLang = now;
+                    Array.prototype.forEach.call(document.querySelectorAll("[data-google]"), function (slot) {
+                        slot.removeAttribute("data-filled");
+                        slot.innerHTML = "";
+                    });
+                    setTimeout(fillEmpty, 150);
+                }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+            } catch (e) { /* older browser: the button keeps the first language */ }
         })();
         </script>
 
@@ -1134,11 +1153,38 @@
                 var out = document.getElementById("ce-coins-top-n");
                 if (out) out.textContent = n;
             }
+            /* شارة المستوى: نفس اللي كان المساعد بيرسمها، بس مستقلة عنه. */
+            function paintLevelChip() {
+                var chip = document.getElementById("ce-level-top");
+                if (!chip) return;
+                var lv = "";
+                try {
+                    if (window.AccountLevel && window.AccountLevel.local) {
+                        var a = window.AccountLevel.local();
+                        lv = (a && a.level) || "";
+                    }
+                } catch (e) { /* مش مسجل دخول */ }
+                if (!lv) {
+                    try {
+                        if (typeof getLevelResult === "function") {
+                            var d = getLevelResult();
+                            lv = (d && d.level) || "";
+                        }
+                    } catch (e) { /* مفيش نتيجة محفوظة */ }
+                }
+                if (!lv) { chip.setAttribute("hidden", "hidden"); chip.style.display = "none"; return; }
+                chip.removeAttribute("hidden");
+                chip.style.display = "";
+                chip.textContent = String(lv).toUpperCase();
+                chip.href = "./level-exam.html?level=" + encodeURIComponent(lv);
+                chip.title = "مستواك";
+            }
+            function paintHeader() { paintCoinsChip(); paintLevelChip(); }
             window.EBPaintCoins = paintCoinsChip;
-            if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", paintCoinsChip);
-            else paintCoinsChip();
-            setTimeout(paintCoinsChip, 1500);
-            document.addEventListener("eb:auth", function () { setTimeout(paintCoinsChip, 1200); });
+            if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", paintHeader);
+            else paintHeader();
+            setTimeout(paintHeader, 1500);
+            document.addEventListener("eb:auth", function () { setTimeout(paintHeader, 1200); });
         })();
         </script>
 
