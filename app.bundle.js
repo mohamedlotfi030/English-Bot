@@ -26497,7 +26497,7 @@ window.CE_AUDIO_EN = {
      ====================================================================== */
   var NW_SIZE = 140;                 /* 96 متاح كـfallback بتغيير الرقم ده */
   var NW_PERIOD = 350, NW_BEAT = 0.35, NW_FOLD = 0.13, NW_ROT = 2.2, NW_PHASE = 0.09;
-  var nwRaf = 0, nwOn = false, nwLast = 0, nwPhase = 0, nwTalkState = false, nwExpr = 'neutral', nwWarm = false;
+  var nwRaf = 0, nwOn = false, nwLast = 0, nwPhase = 0, nwTalkState = false, nwExpr = 'neutral', nwWarmed = false;
 
   function nwAsset(part) { return BASE + 'assets/nour/nw' + NW_SIZE + '-' + part + '.webp'; }
 
@@ -26554,8 +26554,8 @@ window.CE_AUDIO_EN = {
 
   /* أول رسم: neutral + الجناحين بس (21KB). الباقي بعد أول رسم أو أول تفاعل. */
   function nwWarm() {
-    if (nwWarm) return;
-    nwWarm = true;
+    if (nwWarmed) return;
+    nwWarmed = true;
     var rest = ['blink', 'talk', 'happy', 'enc', 'think', 'wave'];
     var go = function () {
       for (var i = 0; i < rest.length; i++) {

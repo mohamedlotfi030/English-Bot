@@ -420,6 +420,8 @@ async function loadOne(host, forceId) {
     ((document.getElementById('ce-companion') || {}).dataset || {}).character || 'nour';
   const model = pickModel(wanted);
   if (!model || !model.file) { host.setAttribute('data-vrm', 'none'); return; }
+  /* نور بقت 2D: مش محتاجة VRM، وده بيوفّر تحميل الموديل في الركن */
+  if (model.id === 'nour') { host.setAttribute('data-vrm', 'none'); return; }
   host.setAttribute('data-vrm-model', model.id);
   host.setAttribute('data-vrm', 'loading');
   try {
