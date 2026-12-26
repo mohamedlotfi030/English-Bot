@@ -11224,3 +11224,17 @@ body.light .ce-banner-name .ce-bn-name { color: #4A3502; }
 /* الصور اللي الكود بيخفيها بـhidden لازم تختفي فعلًا: قاعدة العرض كانت
    بتتغلب على [hidden] فكانت أجنحة نور بتفضل مرسومة على عمر ويارا. */
 #ce-companion .ce-nour-rot img[hidden] { display: none !important; }
+
+/* --------------------------------------------------------------------------
+   موبايل: الشخصية أصغر وواقفة في الركن، مش في نص الكلام.
+   (كانت 160px وبتلف حوالين الصفحة، فعلى 390 كانت بتغطي سطور كاملة.)
+   المساحة اللي هي واقفة فيها محجوزة تحت الصفحة، فآخر سطر يقدر يتزحزح فوقها.
+   -------------------------------------------------------------------------- */
+@media (max-width: 640px) {
+  #ce-companion[data-character="nour"],
+  #ce-companion[data-character="omar"],
+  #ce-companion[data-character="yara"] { --ce-w: 108px; }
+  #ce-companion { --ce-x: 0px !important; --ce-y: 0px !important; }
+  body { padding-bottom: 136px; }
+}
+/* mobile-companion-park */

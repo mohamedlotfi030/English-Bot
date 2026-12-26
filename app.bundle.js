@@ -20002,7 +20002,16 @@ const UI = (() => {
 
     ];
 
-    const VERSION = "9.9.0";
+    /* الرقم اللي بيتعرض في الشريط الجانبي بييجي من نفس الـ?v اللي في
+       <script src="app.bundle.js?v=...">، فمستحيل يبقى فيه رقمين مختلفين. */
+    const VERSION = (function () {
+      try {
+        var src = (document.currentScript && document.currentScript.src) || "";
+        var m = /[?&]v=([0-9][0-9.]*)/.exec(src);
+        if (m) return m[1];
+      } catch (e) {}
+      return "9.9.30";
+    })();
 
     let currentPage = "home";
 
@@ -20229,7 +20238,7 @@ const UI = (() => {
         // Keep the version stamp honest even when index.html is older.
         const stamp = document.querySelector(".sidebar-footer small");
 
-        if (stamp && typeof VERSION !== "undefined") stamp.textContent = "Version " + VERSION + " · 24 Dec 2026";
+        if (stamp && typeof VERSION !== "undefined") stamp.textContent = "Version " + VERSION;
 
     }
 
