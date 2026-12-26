@@ -735,22 +735,24 @@ function setupFollowUp() {
 }
 
 /* ----------------------------------------------------------
-   Optional: read the STOP replies out of Gmail and add those
-   addresses to NoEmail.
+   Read the STOP replies out of Gmail and add those addresses
+   to NoEmail. An hourly time-driven trigger runs this function,
+   so the 48-hour promise in the email holds by itself. You can
+   also add an address by hand from the follow-up tab.
 
-   This is off by default. Running it asks for permission to read
-   the mailbox, which is wider than what the site needs, so only
-   run it if you want the list updated by itself. You can also add
-   an address by hand from the follow-up tab.
+   The first line has to be the word STOP. Our own campaign
+   emails carry STOP in the footer and must never be read as an
+   opt-out. A STOP sent from this same account to itself counts
+   too: that message is not "incoming", so nothing here filters
+   on that.
 ---------------------------------------------------------- */
 
 function followUpScanStops() {
-  var threads = GmailApp.search('newer_than:7d -from:me "STOP"', 0, 50);
+  var threads = GmailApp.search('newer_than:7d "STOP"', 0, 50);
   var added = 0;
   var blocked = fuBlocked_();
   threads.forEach(function (thread) {
     thread.getMessages().forEach(function (message) {
-      if (message.isIncoming === false) return;
       var from = String(message.getFrom() || "");
       var match = from.match(/<([^>]+)>/);
       var email = (match ? match[1] : from).trim().toLowerCase();
@@ -765,3 +767,4 @@ function followUpScanStops() {
   });
   return "added " + added;
 }
+
