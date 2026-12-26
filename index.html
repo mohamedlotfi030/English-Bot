@@ -838,7 +838,7 @@
      COMPANION (Consistency English helper)
 ================================================== -->
 
-<script defer src="./app.bundle.js?v=9.9.19"></script>
+<script defer src="./app.bundle.js?v=9.9.20"></script>
 
 <!-- ==================================================
      INSTALLABLE APP
@@ -1185,6 +1185,28 @@
             else paintHeader();
             setTimeout(paintHeader, 1500);
             document.addEventListener("eb:auth", function () { setTimeout(paintHeader, 1200); });
+        })();
+        </script>
+
+        <script>
+        /* الهيرو بيسيب مساحة الشخصية بس لما شخصية تترسم فعلاً. الحل الأساسي
+           بـ:has() في css/hero-vrm.css، والكلاس ده للسواقط اللي مالها :has(). */
+        (function () {
+            var timer = 0;
+            function sync() {
+                var ready = !!document.querySelector('.hv2-model[data-vrm="ready"]');
+                document.documentElement.classList.toggle('has-vrm-hero', ready);
+            }
+            function soon() { clearTimeout(timer); timer = setTimeout(sync, 250); }
+            try {
+                new MutationObserver(soon).observe(document.body, {
+                    childList: true, subtree: true, attributes: true, attributeFilter: ["data-vrm"]
+                });
+            } catch (e) { /* متصفح قديم */ }
+            if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", sync);
+            else sync();
+            setTimeout(sync, 2000);
+            document.addEventListener("eb:auth", function () { setTimeout(sync, 600); });
         })();
         </script>
 
