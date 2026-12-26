@@ -24895,7 +24895,7 @@ document.addEventListener("DOMContentLoaded", () => App.start());
       }
       var s = document.createElement('script');
       s.type = 'module';
-      s.src = './js/vrm-hero.js?v=9.9.75';
+      s.src = './vrm-hero.js?v=9.9.75';
       s.onerror = function () { window.__ceVrmLoading = 0; };
       document.head.appendChild(s);
     } catch (e) {}
