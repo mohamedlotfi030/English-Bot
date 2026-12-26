@@ -11220,3 +11220,7 @@ body.light .ce-banner-name .ce-bn-name { color: #4A3502; }
 #ce-companion[data-character="yara"][data-dir="rtl"] { left: -10px; }
 #ce-companion[data-character="omar"][data-dir="ltr"],
 #ce-companion[data-character="yara"][data-dir="ltr"] { right: -10px; }
+
+/* الصور اللي الكود بيخفيها بـhidden لازم تختفي فعلًا: قاعدة العرض كانت
+   بتتغلب على [hidden] فكانت أجنحة نور بتفضل مرسومة على عمر ويارا. */
+#ce-companion .ce-nour-rot img[hidden] { display: none !important; }
