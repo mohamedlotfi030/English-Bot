@@ -1052,7 +1052,7 @@ body.light .ce-banner-name .ce-bn-name { color: #4A3502; }
 #ce-companion .ce-nour .nw-body { z-index: 2; }
 /* مقاس الكورنر لنور 140×283، والباقي 96 */
 #ce-companion[data-character="nour"], #ce-companion[data-character="omar"], #ce-companion[data-character="yara"] { --ce-w: 160px; }
-#ce-companion[data-character="nour"], #ce-companion[data-character="omar"], #ce-companion[data-character="yara"] .ce-stage { aspect-ratio: 160 / 303; }
+#ce-companion[data-character="nour"] .ce-stage, #ce-companion[data-character="omar"] .ce-stage, #ce-companion[data-character="yara"] .ce-stage { aspect-ratio: 160 / 303; }
 
 /* نور بقت 2D: مفيش موديل تلاتي في الركن بتاعها */
 #ce-companion .ce-3d { display: none !important; }
