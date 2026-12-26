@@ -20,7 +20,7 @@ const DEFAULT_VRM = {
   models: [
     { id: 'omar', file: './assets/vrm/omar.vrm' },
     { id: 'yara', file: './assets/vrm/yara.vrm' },
-    { id: 'nour', file: './assets/nour/nour.vrm' }
+    { id: 'nour', file: './assets/nour/nour.vrm?v=33' }
   ]
 };
 
