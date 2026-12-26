@@ -26523,7 +26523,19 @@ window.CE_AUDIO_EN = {
       img.src = nwAsset('hand-wave-' + hands[hi][0], name);
     }
     var cur = (el.nourBody && el.nourBody.getAttribute('data-frame')) || 'neutral';
-    if (el.nourBody) { el.nourBody.setAttribute('data-frame', cur); el.nourBody.src = nwAsset('body-' + cur, name); }
+    if (el.nourBody) {
+      /* الجسم الجديد بيتحمّل الأول وبعدين بيتحط، عشان التبديل ما يبانش فاضي
+         لحظة. لو الصورة في الكاش بيحصل في نفس اللحظة. */
+      var want = nwAsset('body-' + cur, name);
+      el.nourBody.setAttribute('data-frame', cur);
+      if (el.nourBody.getAttribute('src') === want) { /* already */ }
+      else {
+        var pre = new Image();
+        pre.onload = function () { if (NW_CHAR === name && el.nourBody) el.nourBody.src = want; };
+        pre.onerror = function () { if (el.nourBody) el.nourBody.src = want; };
+        pre.src = want;
+      }
+    }
   }
   try { global.nwSetChar = nwSetChar; } catch (e) {}
 
