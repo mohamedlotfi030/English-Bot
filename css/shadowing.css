@@ -257,3 +257,43 @@
   .sh-btn.wide { flex: 1 1 100%; }
   .sh-level { flex: 1 1 calc(33% - 6px); min-width: 0; }
 }
+
+/* ---- شبكة المجموعات (٢٠ مجموعة) ---- */
+.sh-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 8px;
+}
+.sh-group {
+  display: grid;
+  gap: 2px;
+  text-align: start;
+  padding: 10px 12px;
+  min-height: 64px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+.sh-group:hover, .sh-group:focus-visible { border-color: var(--primary); }
+.sh-group .g-ar { font-size: .95rem; font-weight: 700; }
+.sh-group .g-en { font-size: .74rem; color: var(--text-muted); direction: ltr; }
+.sh-group .g-n { font-size: .7rem; color: var(--text-muted); margin-top: 2px; }
+
+/* ---- العربي تحت الإنجليزي ---- */
+.sh-ar {
+  font-size: .95rem;
+  color: var(--text-muted);
+  margin: 2px 0 14px;
+}
+.sh-track .ar-line {
+  font-size: .82rem;
+  color: var(--text-muted);
+  margin-top: 1px;
+}
+@media (max-width: 640px) {
+  .sh-groups { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sh-group { min-height: 60px; }
+}
