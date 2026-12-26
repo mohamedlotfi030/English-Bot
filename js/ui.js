@@ -3328,9 +3328,22 @@ const UI = (() => {
 
         if (profileSection === "progress") { renderProgress(body); return; }
 
+        if (profileSection === "characters") { renderCharacters(body); return; }
+
         if (profileSection === "report") { renderReport(body); return; }
 
         renderProfileOverview(body);
+    }
+
+    /* الشخصيات: مين معاه إيه، ومين شغّال دلوقتي. الأسعار من السيرفر. */
+    function renderCharacters(body) {
+        if (!window.CECharacters) { body.innerHTML = ""; return; }
+        body.innerHTML = '<p class="hint">' + escapeHtml(t("profile.characters_loading")) + '</p>';
+        Promise.resolve(CECharacters.load()).then(function (state) {
+            CECharacters.render(body, state || {});
+        }).catch(function () {
+            CECharacters.render(body, {});
+        });
     }
 
     /* المستوى جنب الاسم، من نتيجة الاختبار أو من مستوى الحساب */
@@ -3511,6 +3524,7 @@ const UI = (() => {
             ["favorites", t("profile.tab_favorites")],
             ["history", t("profile.tab_history")],
             ["progress", t("profile.tab_progress")],
+            ["characters", t("profile.tab_characters")],
             ["report", t("profile.tab_report")]
         ];
 

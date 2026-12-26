@@ -20,6 +20,32 @@
       voice: 'nour',
       art: '',
       accent: '#5FD3A6'
+    },
+    {
+      id: 'omar',
+      free: false,
+      price: 350,
+      name: { ar: 'عمر', en: 'Omar' },
+      desc: {
+        ar: 'ولد هادي، بيشرح بهدوء وبيشجّعك تكمل.',
+        en: 'A calm one who explains quietly and keeps you going.'
+      },
+      voice: '',
+      art: '',
+      accent: '#7FB2F0'
+    },
+    {
+      id: 'yara',
+      free: false,
+      price: 350,
+      name: { ar: 'يارا', en: 'Yara' },
+      desc: {
+        ar: 'سريعة ومرحة، بتصحّحلك بأسلوب خفيف.',
+        en: 'Quick and cheerful, corrects you with a light touch.'
+      },
+      voice: '',
+      art: '',
+      accent: '#F08FB2'
     }
   ];
 
@@ -79,6 +105,32 @@
     return LIST[0].id;
   }
 
+  /* التفعيل حاجة والشراء حاجة تانية. التفعيل بيكتب مفتاح واحد، واللودر
+     مش بيحمّل أي موديل غيره. الريلود بيضمن إن الموديل القديم بيتقفل
+     ويتحرر سياقه بدل ما يفضل شغال في الخلفية. */
+  var ACTIVE = 'ce.assistant';
+
+  function activeId() {
+    try { return localStorage.getItem(ACTIVE) === '1' ? (localStorage.getItem(ACTIVE + '.id') || '') : ''; } catch (e) { return ''; }
+  }
+
+  function activate(id) {
+    var target = byId(id);
+    try {
+      localStorage.setItem(ACTIVE, '1');
+      localStorage.setItem(ACTIVE + '.id', target.id);
+    } catch (e) {}
+    setCurrent(id);
+    try { location.reload(); } catch (e) {}
+    return target.id;
+  }
+
+  function deactivate() {
+    try { localStorage.setItem(ACTIVE, '0'); localStorage.removeItem(ACTIVE + '.id'); } catch (e) {}
+    try { location.reload(); } catch (e) {}
+    return '';
+  }
+
   function setCurrent(id) {
     var target = byId(id);
     try {
@@ -100,6 +152,10 @@
       Object.keys(ownedLocal()).forEach(function (id) {
         if (ownedLocal()[id] && owned.indexOf(id) === -1) owned.push(id);
       });
+      /* السعر من السيرفر مش من الصفحة: الاتنين ما يقدروش يختلفوا. */
+      if (d && d.prices) {
+        LIST.forEach(function (c) { if (typeof d.prices[c.id] === 'number') c.price = d.prices[c.id]; });
+      }
       return { owned: owned, coins: d && typeof d.coins === 'number' ? d.coins : null, ok: Boolean(d && d.ok) };
     });
   }
@@ -127,7 +183,7 @@
     if (!host) return;
     var signedIn = Boolean(credential());
     var owned = (state && state.owned) || [LIST[0].id];
-    var active = current();
+    var active = activeId();
     var coins = state && typeof state.coins === 'number' ? state.coins : null;
 
     host.innerHTML = '<h2 class="shop-sec-title">' + esc(L({ ar: 'الشخصيات', en: 'Characters' })) + '</h2>' +
@@ -140,8 +196,8 @@
         var isActive = c.id === active;
         var can = signedIn && (mine || coins === null || coins >= c.price);
         var btn;
-        if (isActive) btn = '<button type="button" class="shop-btn is-ghost" disabled>' + esc(L({ ar: 'مستخدمة دلوقتي', en: 'In use' })) + '</button>';
-        else if (mine) btn = '<button type="button" class="shop-btn" data-char-use="' + esc(c.id) + '">' + esc(L({ ar: 'استخدمها', en: 'Use' })) + '</button>';
+        if (isActive) btn = '<button type="button" class="shop-btn is-ghost" data-char-off="1">' + esc(L({ ar: 'اقفلها', en: 'Turn off' })) + '</button>';
+        else if (mine) btn = '<button type="button" class="shop-btn" data-char-on="' + esc(c.id) + '">' + esc(L({ ar: 'شغّلها', en: 'Activate' })) + '</button>';
         else if (!signedIn) btn = '<button type="button" class="shop-btn" disabled>' + esc(L({ ar: 'سجّل الدخول', en: 'Sign in' })) + '</button>';
         else btn = '<button type="button" class="shop-btn" data-char-buy="' + esc(c.id) + '"' + (can ? '' : ' disabled') + '>' +
           (can ? esc(L({ ar: 'اشتري', en: 'Buy' })) : esc(L({ ar: 'محتاج ' + num(c.price - (coins || 0)) + ' كمان', en: num(c.price - (coins || 0)) + ' more' }))) + '</button>';
@@ -158,18 +214,20 @@
         '</article>';
       }).join('') + '</div>';
 
-    host.querySelectorAll('[data-char-use]').forEach(function (b) {
-      b.addEventListener('click', function () {
-        setCurrent(this.getAttribute('data-char-use'));
-        render(host, state);
-      });
+    /* التفعيل خطوة لوحدها، وواحدة بس في المرة. */
+    host.querySelectorAll('[data-char-on]').forEach(function (b) {
+      b.addEventListener('click', function () { activate(this.getAttribute('data-char-on')); });
+    });
+    host.querySelectorAll('[data-char-off]').forEach(function (b) {
+      b.addEventListener('click', function () { deactivate(); });
     });
     host.querySelectorAll('[data-char-buy]').forEach(function (b) {
       b.addEventListener('click', function () {
         var id = this.getAttribute('data-char-buy');
         this.disabled = true;
         buy(id).then(function (d) {
-          if (d && d.ok) { setCurrent(id); load().then(function (s) { render(host, s); }); }
+          /* الشراء بيدي ملكية بس، مش بيشغّل حاجة */
+          if (d && d.ok) { load().then(function (s) { render(host, s); }); }
           else { render(host, state); }
         });
       });
@@ -181,6 +239,9 @@
     byId: byId,
     current: current,
     setCurrent: setCurrent,
+    activeId: activeId,
+    activate: activate,
+    deactivate: deactivate,
     load: load,
     buy: buy,
     render: render,

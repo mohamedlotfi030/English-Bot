@@ -750,6 +750,8 @@ const I18N = (() => {
             "footer.cookies": "Cookies",
 
             "profile.tab_overview": "Overview",
+            "profile.tab_characters": "Characters",
+            "profile.characters_loading": "Loading characters...",
             "profile.tab_favorites": "Favourites",
             "profile.tab_history": "History",
             "profile.tab_progress": "Progress",
@@ -1506,6 +1508,8 @@ const I18N = (() => {
             "footer.cookies": "ملفات الكوكيز",
 
             "profile.tab_overview": "نظرة عامة",
+            "profile.tab_characters": "الشخصيات",
+            "profile.characters_loading": "بنجيب الشخصيات...",
             "profile.tab_favorites": "المفضلة",
             "profile.tab_history": "السجل",
             "profile.tab_progress": "تقدمي",

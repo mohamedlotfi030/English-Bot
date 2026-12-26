@@ -373,6 +373,7 @@ async function loadOne(host) {
   /* .ce-3d بيبقى مخفي وهو فاضي (:empty)، فبنظهره عشان يبقى ليه مقاس */
   if (!host.clientWidth || !host.clientHeight) { try { host.style.display = 'block'; } catch (e) {} }
   const wanted = host.getAttribute('data-model') ||
+    (function () { try { return localStorage.getItem('ce.assistant.id') || ''; } catch (e) { return ''; } })() ||
     ((document.getElementById('ce-companion') || {}).dataset || {}).character || 'nour';
   const model = pickModel(wanted);
   if (!model || !model.file) { host.setAttribute('data-vrm', 'none'); return; }
