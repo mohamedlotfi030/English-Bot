@@ -14,6 +14,8 @@
 
 /* الموديلات الافتراضية: الصفحة مش مضطرة تعرّفها. window.CE_VRM لو موجود
    بيغلب، وإلا دي اللي بتشتغل. */
+const STARTED = new WeakSet();
+
 const DEFAULT_VRM = {
   models: [
     { id: 'omar', file: './assets/vrm/omar.vrm' },
@@ -377,8 +379,10 @@ function whenVisible(host, cb) {
 async function loadOne(host) {
   /* حارس: أكتر من مسار بينادي التحميل (المراقب + pick)، والقصر ده بيمنع
      كانفس تاني يتراكم جوه نفس العنصر. */
-  const state = host.getAttribute('data-vrm');
-  if (state === 'loading' || state === 'ready') return;
+  /* data-vrm على .ce-3d بيحطه الويدجت نفسه، فمش دليل إن احنا بدأنا.
+     الحارس الحقيقي: كل عنصر بيتحمّل مرة واحدة من عندنا. */
+  if (STARTED.has(host)) return;
+  STARTED.add(host);
   /* .ce-3d بيبقى مخفي وهو فاضي (:empty)، فبنظهره عشان يبقى ليه مقاس */
   if (!host.clientWidth || !host.clientHeight) { try { host.style.display = 'block'; } catch (e) {} }
   const wanted = host.getAttribute('data-model') ||
