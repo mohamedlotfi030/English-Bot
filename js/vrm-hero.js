@@ -234,6 +234,28 @@ async function show(host, model) {
      الصندوق بحوالي نص طول، فالشخصية بتترسم في نص الكادر السفلي ومقطوعة.
      الحل: SkinnedMesh.computeBoundingBox بيقيس الوضع الحالي بعد الـskin. */
   vrm.scene.updateMatrixWorld(true);
+
+  /* موديل VRM بيخبّي الهدوم البديلة بعقد معمول لها scale = 0. الصفر ده بيخلي
+     inverse bind matrix بتاعة الـskinned mesh مفردة (singular)، فـBox3 على
+     المشهد كله بيرجع NaN، والشخصية بتتحط بـNaN وتهبط وحدة كاملة. يارا وعمر
+     عندهم عقد بـscale صفر، ونور لأ. بنشيل كل عقدة واقعة تحت scale صفر وقت
+     قياس الصندوق، وبعدين بنرجّعها بالظبط مكانها. */
+  const parked = [];
+  vrm.scene.traverse((o) => {
+    if (o === vrm.scene || !o.parent) return;
+    const ws = o.getWorldScale(new THREE.Vector3());
+    if (ws.x === 0 || ws.y === 0 || ws.z === 0) parked.push(o);
+  });
+  const putBack = [];
+  parked.forEach((o) => {
+    const parent = o.parent;
+    const index = parent ? parent.children.indexOf(o) : -1;
+    if (index < 0) return;
+    parent.children.splice(index, 1);
+    o.parent = null;
+    putBack.push([parent, o, index]);
+  });
+
   const box = new THREE.Box3().setFromObject(vrm.scene);
   const drawn = new THREE.Box3();
   let anyDrawn = false;
@@ -244,13 +266,26 @@ async function show(host, model) {
     const b = o.boundingBox.clone().applyMatrix4(o.matrixWorld);
     if (anyDrawn) drawn.union(b); else { drawn.copy(b); anyDrawn = true; }
   });
+
+  /* العقد ترجع مكانها قبل أي حاجة تانية. */
+  putBack.forEach((entry) => {
+    const parent = entry[0], node = entry[1], index = entry[2];
+    parent.children.splice(index, 0, node);
+    node.parent = parent;
+  });
+
   const useDrawn = anyDrawn && isFinite(drawn.min.y) && isFinite(drawn.max.y) && (drawn.max.y - drawn.min.y) > 0.2;
   const src = useDrawn ? drawn : box;
-  const rawH = Math.max(0.2, src.max.y - src.min.y);
+  /* ممنوع نحط الشخصية بـNaN: لو مفيش صندوق سليم، بنستخدم طول إنسان عادي
+     عشان تترسم واقفة على رجليها بدل ما تختفي. */
+  const usable = isFinite(src.min.x) && isFinite(src.max.x) &&
+                 isFinite(src.min.y) && isFinite(src.max.y) &&
+                 (src.max.y - src.min.y) > 0.01;
+  const rawH = usable ? Math.max(0.2, src.max.y - src.min.y) : 1.7;
   const scale = 1 / rawH;
   vrm.scene.scale.setScalar(scale);
-  vrm.scene.position.y = -src.min.y * scale;
-  vrm.scene.position.x = -((src.min.x + src.max.x) / 2) * scale;
+  vrm.scene.position.y = usable ? -src.min.y * scale : 0;
+  vrm.scene.position.x = usable ? -((src.min.x + src.max.x) / 2) * scale : 0;
   vrm.scene.updateMatrixWorld(true);
 
   /* عرض الشخصية بعد التطبيع. ممنوع نستخدم صندوق الموديل كله: الإيدين في
