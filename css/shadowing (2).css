@@ -1,0 +1,299 @@
+/* ==========================================================================
+   Consistency English — قسم الشادوينج (Shadowing)
+   تسمع الجملة، تكرّرها معاها في نفس الوقت، وبعدين تسمع الاتنين.
+   الألوان كلها من متغيّرات الموقع، فالوضع الفاتح والغامق واللون الأساسي
+   بيشتغلوا من غير أي كود إضافي. الموبايل هو الحالة الأساسية.
+   ========================================================================== */
+
+.sh-page {
+  display: grid;
+  gap: 14px;
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+/* ---- شريط الخطوات ---- */
+.sh-steps {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: .82rem;
+  color: var(--text-muted);
+}
+.sh-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-2);
+}
+.sh-step[data-on="1"] {
+  color: var(--text);
+  border-color: var(--primary);
+}
+.sh-step b {
+  display: inline-grid;
+  place-items: center;
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background: var(--border);
+  color: var(--text);
+  font-size: .72rem;
+  font-weight: 700;
+}
+.sh-step[data-on="1"] b { background: var(--primary); color: #04121f; }
+
+/* ---- كارت عام ---- */
+.sh-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 16px;
+}
+
+.sh-h {
+  font-size: 1.02rem;
+  font-weight: 700;
+  margin: 0 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sh-h i { color: var(--primary); }
+
+/* ---- اختيار المستوى ---- */
+.sh-levels {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.sh-level {
+  min-height: 44px;
+  min-width: 56px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.sh-level[aria-pressed="true"] {
+  border-color: var(--primary);
+  background: rgba(90, 169, 240, .14);
+}
+
+/* ---- قائمة الجمل ---- */
+.sh-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sh-sentence {
+  width: 100%;
+  text-align: start;
+  display: grid;
+  gap: 6px;
+  padding: 13px 14px;
+  min-height: 56px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+.sh-sentence:hover,
+.sh-sentence:focus-visible { border-color: var(--primary); }
+.sh-sentence .en {
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.sh-sentence .ar {
+  font-size: .85rem;
+  color: var(--text-muted);
+}
+
+/* ---- شاشة التدريب ---- */
+.sh-line {
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.6;
+  margin: 4px 0 2px;
+}
+.sh-sub {
+  font-size: .9rem;
+  color: var(--text-muted);
+  margin: 0 0 12px;
+}
+
+.sh-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.sh-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.sh-btn:hover { border-color: var(--primary); }
+.sh-btn[disabled] { opacity: .5; cursor: default; }
+.sh-btn.primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #04121f;
+}
+.sh-btn.rec {
+  background: #E4574C;
+  border-color: #E4574C;
+  color: #fff;
+}
+.sh-btn.rec[data-on="1"] {
+  background: #B5342B;
+  border-color: #B5342B;
+}
+.sh-btn.wide { flex: 1 1 100%; }
+
+/* نقطة التسجيل النابضة */
+.sh-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: #fff;
+  animation: sh-pulse 1.1s ease-in-out infinite;
+}
+@keyframes sh-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: .35; transform: scale(.7); }
+}
+
+.sh-timer {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: #E4574C;
+}
+/* جوه زرار التسجيل الأحمر العدّاد لازم يبان أبيض */
+.sh-btn.rec .sh-timer { color: #fff; }
+
+/* ---- شاشة المقارنة ---- */
+.sh-track {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 12px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface-2);
+  margin-bottom: 10px;
+}
+.sh-track .label {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.sh-track .label b { font-size: .95rem; }
+.sh-track .label span {
+  font-size: .78rem;
+  color: var(--text-muted);
+}
+.sh-play {
+  width: 46px; height: 46px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  font-size: 1rem;
+}
+.sh-play[data-playing="1"] {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+/* ---- الرسائل ---- */
+.sh-note {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+  font-size: .88rem;
+  line-height: 1.6;
+  color: var(--text-muted);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-top: 10px;
+}
+.sh-note i { margin-top: 3px; color: var(--primary); }
+.sh-note[data-kind="warn"] i { color: #F2C75C; }
+.sh-note[data-kind="error"] i { color: #E4574C; }
+
+/* ---- الموبايل ---- */
+@media (max-width: 640px) {
+  .sh-card { padding: 14px; border-radius: 14px; }
+  .sh-line { font-size: 1.2rem; }
+  .sh-actions { gap: 8px; }
+  .sh-btn { flex: 1 1 calc(50% - 4px); }
+  .sh-btn.wide { flex: 1 1 100%; }
+  .sh-level { flex: 1 1 calc(33% - 6px); min-width: 0; }
+}
+
+/* ---- شبكة المجموعات (٢٠ مجموعة) ---- */
+.sh-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 8px;
+}
+.sh-group {
+  display: grid;
+  gap: 2px;
+  text-align: start;
+  padding: 10px 12px;
+  min-height: 64px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+.sh-group:hover, .sh-group:focus-visible { border-color: var(--primary); }
+.sh-group .g-ar { font-size: .95rem; font-weight: 700; }
+.sh-group .g-en { font-size: .74rem; color: var(--text-muted); direction: ltr; }
+.sh-group .g-n { font-size: .7rem; color: var(--text-muted); margin-top: 2px; }
+
+/* ---- العربي تحت الإنجليزي ---- */
+.sh-ar {
+  font-size: .95rem;
+  color: var(--text-muted);
+  margin: 2px 0 14px;
+}
+.sh-track .ar-line {
+  font-size: .82rem;
+  color: var(--text-muted);
+  margin-top: 1px;
+}
+@media (max-width: 640px) {
+  .sh-groups { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sh-group { min-height: 60px; }
+}
