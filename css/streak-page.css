@@ -1,4 +1,6 @@
-/* ===== صفحة الستريك ===== */
+/* ===== صفحة الستريك =====
+   ألوان الثيم فقط + توكنز الحواف والحشو. */
+
 html, body { display: block !important; }
 body { margin: 0 !important; min-height: 100vh; }
 
@@ -18,10 +20,10 @@ body { margin: 0 !important; min-height: 100vh; }
   height: auto !important;
   align-items: center;
   gap: 22px;
-  background: linear-gradient(160deg, #171a24, #10131b 70%);
-  border: 1px solid #242a38;
-  border-radius: 20px;
-  padding: 22px 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--pad-card);
 }
 
 .streak-flame { width: 96px; height: 128px; flex: 0 0 auto; position: relative; }
@@ -46,7 +48,7 @@ body { margin: 0 !important; min-height: 100vh; }
   position: absolute;
   inset: -18px -18px -6px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(255,176,60,.28), transparent 65%);
+  background: radial-gradient(circle, color-mix(in srgb, var(--warning) 28%, transparent), transparent 65%);
   animation: glow 3.4s ease-in-out infinite;
   pointer-events: none;
 }
@@ -62,10 +64,10 @@ body { margin: 0 !important; min-height: 100vh; }
 }
 
 .streak-figures { min-width: 0; }
-.streak-count { margin: 0; font-size: 34px; font-weight: 800; line-height: 1.1; color: #fff; }
-.streak-count b { font-size: 44px; color: #FFC64B; }
-.streak-best { margin: 6px 0 0; color: #9aa4b8; font-size: 14px; }
-.streak-sub { margin: 8px 0 0; color: #cfd6e4; font-size: 15px; }
+.streak-count { margin: 0; font-size: 34px; font-weight: 800; line-height: 1.1; color: var(--text); }
+.streak-count b { font-size: 44px; color: var(--warning); }
+.streak-best { margin: 6px 0 0; color: var(--text-muted); font-size: 14px; }
+.streak-sub { margin: 8px 0 0; color: var(--text); font-size: 15px; }
 
 /* ---------- آخر ٧ أيام ---------- */
 .streak-week {
@@ -82,9 +84,9 @@ body { margin: 0 !important; min-height: 100vh; }
   width: 100% !important;
   justify-self: stretch;
   box-sizing: border-box;
-  background: #141822;
-  border: 1px solid #232a38;
-  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
   height: 54px;
   display: flex;
   flex-direction: column;
@@ -93,56 +95,64 @@ body { margin: 0 !important; min-height: 100vh; }
   gap: 6px;
   text-align: center;
 }
-.streak-day.is-on { background: #2a1a10; border-color: #6b3a15; }
-.streak-day.is-today { outline: 2px solid #FFC64B; outline-offset: -2px; }
-.streak-day .dot { display: block; width: 10px; height: 10px; border-radius: 50%; background: #333c4d; }
-.streak-day.is-on .dot { background: #FF9A2E; box-shadow: 0 0 10px rgba(255,154,46,.7); }
-.streak-day .lbl { font-size: 11px; color: #8b95a8; }
+.streak-day.is-on {
+  background: var(--surface-2);
+  border-color: color-mix(in srgb, var(--warning) 55%, transparent);
+}
+.streak-day.is-today { outline: 2px solid var(--warning); outline-offset: -2px; }
+.streak-day .dot { display: block; width: 10px; height: 10px; border-radius: 50%; background: var(--border-strong); }
+.streak-day.is-on .dot { background: var(--warning); }
+.streak-day .lbl { font-size: 11px; color: var(--text-muted); }
 
 /* ---------- اللوحة ---------- */
-.streak-board { background: #11151d; border: 1px solid #222836; border-radius: 18px; padding: 18px 20px; }
-.streak-board h2 { margin: 0 0 6px; font-size: 17px; color: #eef2f8; }
-.streak-board-note { margin: 0 0 12px; color: #9aa4b8; font-size: 13px; line-height: 1.6; }
-.streak-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.streak-board {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: var(--pad-card);
+}
+.streak-board h2 { margin: 0 0 6px; font-size: 17px; color: var(--text); }
+.streak-board-note { margin: 0 0 12px; color: var(--text-muted); font-size: 13px; line-height: 1.6; }
+.streak-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .streak-row {
   display: flex; align-items: center; gap: 10px;
-  padding: 10px 12px; border-radius: 12px; background: #161b25; border: 1px solid #212836;
+  padding: 10px 12px; border-radius: var(--radius); background: var(--surface-2); border: 1px solid var(--border);
 }
-.streak-row.is-me { border-color: #6b4d15; background: #1d1a12; }
-.streak-rank { width: 22px; text-align: center; color: #7f899c; font-weight: 700; font-size: 13px; }
-.streak-name { flex: 1 1 auto; min-width: 0; color: #eef2f8; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.streak-flag { flex: 0 0 auto; width: 16px; height: 16px; border-radius: 50%; background: #FF9A2E; box-shadow: 0 0 10px rgba(255,154,46,.65); }
-.streak-days { flex: 0 0 auto; color: #FFC64B; font-weight: 700; font-size: 13px; }
-.streak-empty { color: #8b95a8; font-size: 13px; padding: 10px 2px; }
+.streak-row.is-me {
+  border-color: color-mix(in srgb, var(--warning) 55%, transparent);
+  background: var(--surface-3);
+}
+.streak-rank { width: 22px; text-align: center; color: var(--text-muted); font-weight: 700; font-size: 13px; }
+.streak-name { flex: 1 1 auto; min-width: 0; color: var(--text); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.streak-flag { flex: 0 0 auto; width: 16px; height: 16px; border-radius: 50%; background: var(--warning); }
+.streak-days { flex: 0 0 auto; color: var(--warning); font-weight: 700; font-size: 13px; }
+.streak-empty { color: var(--text-muted); font-size: 13px; padding: 10px 2px; }
 
 /* ---------- برومبت الموافقة ---------- */
 .streak-consent {
   position: fixed; inset: 0; z-index: 90;
-  background: rgba(6,8,12,.72);
+  background: color-mix(in srgb, var(--bg) 80%, transparent);
   display: flex; align-items: center; justify-content: center;
   padding: 18px;
 }
 .streak-consent[hidden] { display: none; }
 .streak-consent-card {
   width: 100%; max-width: 420px;
-  background: #141922; border: 1px solid #2b3345; border-radius: 18px;
-  padding: 24px; text-align: center;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: var(--pad-card); text-align: center;
 }
-.streak-consent-card h2 { margin: 10px 0 8px; font-size: 20px; color: #fff; }
-.streak-consent-card p { margin: 0 0 18px; color: #b8c1d1; font-size: 14px; line-height: 1.7; }
+.streak-consent-card h2 { margin: 10px 0 8px; font-size: 20px; color: var(--text); }
+.streak-consent-card p { margin: 0 0 18px; color: var(--text-muted); font-size: 14px; line-height: 1.7; }
 .streak-mini-flame {
   width: 34px; height: 34px; margin: 0 auto; border-radius: 50%;
-  background: radial-gradient(circle at 50% 65%, #FFD778, #F2761C 55%, #B4340A 100%);
-  box-shadow: 0 0 22px rgba(242,118,28,.55);
+  background: radial-gradient(circle at 50% 65%, var(--warning), color-mix(in srgb, var(--warning) 55%, var(--danger)));
 }
 .streak-consent-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
 .streak-btn {
   appearance: none; border: 0; cursor: pointer;
-  background: #FFC64B; color: #1a1205;
+  background: var(--primary); color: var(--primary-contrast);
   font: inherit; font-weight: 700; font-size: 14px;
-  padding: 11px 18px; border-radius: 12px;
+  padding: var(--pad-control); border-radius: var(--radius);
 }
-.streak-btn.is-ghost { background: transparent; color: #cfd6e4; border: 1px solid #39425a; }
+.streak-btn.is-ghost { background: transparent; color: var(--text); border: 1px solid var(--border-strong); }
 
 @media (max-width: 560px) {
   .streak-hero { flex-direction: column; text-align: center; }
@@ -151,7 +161,7 @@ body { margin: 0 !important; min-height: 100vh; }
 
 /* مستوى الحساب جنب الاسم في لوحة الستريك */
 .streak-lvl{
-  font-size: 11px; font-weight: 700; color: #9FB3C6;
-  border: 1px solid rgba(159,179,198,.35); border-radius: 999px;
+  font-size: 11px; font-weight: 700; color: var(--text-muted);
+  border: 1px solid var(--border-strong); border-radius: var(--radius-pill);
   padding: 1px 7px; margin-inline-start: 6px;
 }

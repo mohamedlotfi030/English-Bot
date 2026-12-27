@@ -212,7 +212,7 @@
 
         padding:18px;
 
-        border-radius:14px;
+        border-radius: var(--radius);
 
         margin-bottom:16px;
 
@@ -322,7 +322,7 @@
 
         max-height:calc(100dvh - var(--sheet-top, 74px) - 8px);
 
-        border-radius:22px 22px 0 0;
+        border-radius: var(--radius) var(--radius) 0 0;
 
         padding:22px 18px calc(22px + env(safe-area-inset-bottom));
 

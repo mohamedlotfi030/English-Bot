@@ -139,23 +139,27 @@
 
     align-items:center;
 
+    justify-content:center;
+
     gap:9px;
 
-    min-height:42px;
+    min-height:48px;
 
-    padding:9px 20px;
+    padding:var(--pad-control);
 
-    background:#FFFFFF;
+    background:var(--primary);
 
-    color:#1F1F1F;
+    color:var(--primary-contrast);
 
-    border:1px solid #DADCE0;
+    border:1px solid transparent;
 
-    border-radius:999px;
+    border-radius: var(--radius);
 
-    font-size:14.5px;
+    box-shadow:var(--shadow);
 
-    font-weight:700;
+    font-size:15px;
+
+    font-weight:600;
 
     text-decoration:none;
 
@@ -163,7 +167,7 @@
 
 .hv2-gbtn:hover{
 
-    background:#F6F8FB;
+    background:var(--text);
 
     text-decoration:none;
 
@@ -245,7 +249,7 @@
 
     border:1px solid var(--border);
 
-    border-radius:16px;
+    border-radius: var(--radius);
 
     padding:16px 18px 14px;
 
@@ -345,7 +349,7 @@
 
     border:1px solid var(--border);
 
-    border-radius:16px;
+    border-radius: var(--radius);
 
     padding:18px 18px 16px;
 
@@ -369,7 +373,7 @@
 
     background:color-mix(in srgb, var(--primary) 18%, transparent);
 
-    border-radius:999px;
+    border-radius: var(--radius-pill);
 
     padding:2px 9px;
 
@@ -437,7 +441,7 @@
 
     border:1px solid rgba(255,255,255,.2);
 
-    border-radius:999px;
+    border-radius: var(--radius-pill);
 
     padding:4px 10px;
 
@@ -533,7 +537,7 @@ a.hv2-feat:hover{
 
     height:38px;
 
-    border-radius:11px;
+    border-radius: var(--radius);
 
     display:grid;
 
@@ -665,7 +669,7 @@ a.hv2-feat:hover{
 
     height:34px;
 
-    border-radius:10px;
+    border-radius: var(--radius);
 
     display:grid;
 
@@ -843,7 +847,7 @@ a.hv2-feat:hover{
 
     border:1px solid var(--border-strong);
 
-    border-radius:14px;
+    border-radius: var(--radius);
 
     padding:8px;
 
@@ -885,7 +889,7 @@ a.hv2-feat:hover{
 
     outline-offset:2px;
 
-    border-radius:6px;
+    border-radius: var(--radius);
 
 }
 
@@ -905,7 +909,7 @@ a.hv2-feat:hover{
 
     border:0;
 
-    border-radius:10px;
+    border-radius: var(--radius);
 
     padding:11px 20px;
 
@@ -1001,7 +1005,7 @@ a.hv2-feat:hover{
 
     border:1px solid var(--border);
 
-    border-radius:16px;
+    border-radius: var(--radius);
 
     padding:18px;
 
@@ -1015,7 +1019,7 @@ a.hv2-feat:hover{
 
     height:28px;
 
-    border-radius:50%;
+    border-radius: 50%;
 
     display:grid;
 
@@ -1063,7 +1067,7 @@ a.hv2-feat:hover{
 
     padding:34px 28px;
 
-    border-radius:20px;
+    border-radius: var(--radius);
 
     text-align:center;
 
@@ -1380,7 +1384,7 @@ html[dir="rtl"] .hv2-line{
 
     border:1px solid var(--border);
 
-    border-radius:18px;
+    border-radius: var(--radius);
 
     background:var(--surface);
 
@@ -1455,8 +1459,10 @@ html[dir="rtl"] .hv2-line{
   /* زرار جوجل بتاعنا على الموبايل */
   .eb-google-btn{
     display:inline-flex; align-items:center; justify-content:center; gap:10px;
-    width:100%; max-width:300px; min-height:46px; padding:0 16px;
-    background:#fff; color:#1F1F1F; border:1px solid #DADCE0; border-radius:999px;
+    width:100%; max-width:300px; min-height:48px; padding:var(--pad-control);
+    background:var(--primary); color:var(--primary-contrast);
+    border:1px solid transparent; border-radius: var(--radius);
+    box-shadow:var(--shadow);
     font:600 15px/1.2 inherit; cursor:pointer;
   }
   .eb-google-btn svg{ flex:0 0 auto; }
@@ -1479,6 +1485,5 @@ html[dir="rtl"] .hv2-line{
    4px من الزرار نفسه، فالفريم بيفضل شريط أبيض حوالين الحبة. على 390 كان
    بيتقصّر بالـradius، وعلى اللابتوب كان بيبان مستطيل أبيض بزوايا قايمة. */
 .hv2-google iframe, .wn-google iframe{
-  border-radius: 999px;
   display: block;
 }

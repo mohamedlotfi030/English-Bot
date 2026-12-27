@@ -261,7 +261,7 @@
     <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 
-    <link rel="stylesheet" href="./css/bundle.css?v=9.9.23">
+    <link rel="stylesheet" href="./css/bundle.css?v=9.9.40">
 
     <!-- Google draws its button inside its own iframe, and that frame paints a
          white band around the pill - it is 4px taller than the button itself.
@@ -270,7 +270,7 @@
          rectangle with square corners. The same rule lives in css/home.css;
          this copy is what ships with the page. -->
     <style>
-        .hv2-google iframe, .wn-google iframe { border-radius: 999px; display: block; }
+        .hv2-google iframe, .wn-google iframe { border-radius: var(--radius); display: block; }
     </style>
 
     <!-- A phone in "Desktop site" mode lays the page out at desktop width and
@@ -869,8 +869,8 @@
      COMPANION (Consistency English helper)
 ================================================== -->
 
-<script defer src="./app.bundle.js?v=9.9.34"></script>
-<script defer src="./name-banner.js?v=1"></script>
+<script defer src="./app.bundle.js?v=9.9.40"></script>
+<script defer src="./name-banner.js?v=9.9.40"></script>
 
 <!-- ==================================================
      INSTALLABLE APP
@@ -1264,7 +1264,7 @@
             window.__vrmHero = new Promise(function (resolve) {
                 var s = document.createElement("script");
                 s.type = "module";
-                s.src = "./vrm-hero.js?v=9.9.76";
+                s.src = "./vrm-hero.js?v=9.9.40";
                 s.onload = function () { resolve(true); };
                 s.onerror = function () { resolve(false); };
                 document.head.appendChild(s);

@@ -37,16 +37,25 @@
     --hero-to:#0A1A2B;                      /* welcome banner gradient end */
     --hero-text:#F2F8FF;                    /* text on the banner */
     --scrim:rgba(3,10,18,.60);              /* behind the word card */
-    --shadow:0 15px 35px rgba(0,0,0,.45);
-    --shadow-hover:0 12px 30px rgba(0,0,0,.5);
     --focus:#7CBCF5;                        /* keyboard focus ring */
+
+    /* ---- design tokens: one value per job --------------------------
+       The whole site draws its corners, shadows and padding from here.
+       A card, a button and a field all share --radius, --shadow and the
+       padding pair below; states change border/weight/opacity, never a
+       new colour or a new curve. */
+    --shadow:0 10px 24px rgba(3,10,18,.45); /* the only shadow */
+    --shadow-hover:var(--shadow);           /* hover keeps the same shadow */
+    --radius:14px;                          /* every card, button, field */
+    --radius-pill:999px;                    /* pills and chips only */
+    --pad-card:20px;                        /* every card */
+    --pad-control:12px 18px;                /* every button and field */
 
     /* old names kept so existing rules keep working */
     --background:var(--bg);
     --surface-light:var(--surface-2);
     --text-light:var(--text-muted);
 
-    --radius:16px;
     --transition:.25s ease;
     --sidebar-width:270px;
 
@@ -84,16 +93,21 @@ body.light{
     --hero-to:#123A6B;                      /* welcome banner gradient end */
     --hero-text:#F5F9FF;                    /* text on the banner */
     --scrim:rgba(16,30,48,.28);             /* behind the word card */
-    --shadow:0 10px 25px rgba(20,40,70,.10);
-    --shadow-hover:0 12px 30px rgba(20,40,70,.16);
+    --shadow:0 10px 24px rgba(20,40,70,.12);/* the only shadow */
+    --shadow-hover:var(--shadow);           /* hover keeps the same shadow */
     --focus:#1D5FA8;                        /* keyboard focus ring */
+
+    /* design tokens: same jobs, same values as the dark theme */
+    --radius:14px;
+    --radius-pill:999px;
+    --pad-card:20px;
+    --pad-control:12px 18px;
 
     /* old names kept so existing rules keep working */
     --background:var(--bg);
     --surface-light:var(--surface-2);
     --text-light:var(--text-muted);
 
-    --radius:16px;
     --transition:.25s ease;
     --sidebar-width:270px;
 
@@ -676,3 +690,86 @@ body.ce-theme-sand {
 }
 body.ce-theme-sand .sidebar, body.ce-theme-sand .header { background: #201A11; }
 body.ce-theme-sand .btn-primary { background: #E0B36A; color: #1A1205; }
+
+
+/* ==========================================================
+   زر تسجيل الدخول بجوجل
+   ----------------------------------------------------------
+   جوجل بترسم زرارها جوه iframe إحنا مش قادرين نغيّر جواه، وكان
+   بيطلع مستطيل أبيض بزوايا قايمة وسط أزرار الموقع المنحنية.
+   هنا الفريم نفسه بياخد نفس نصف القطر والارتفاع والظل بتاع أي
+   زرار أساسي في الموقع، ولونه نفس أزرق الزرار اللي جوه، فالزيادة
+   بتبان جزء من الزرار مش شريط أبيض حواليه.
+   ========================================================== */
+
+.hv2-google,
+.wn-google,
+.session-google,
+.eb-google-slot{
+
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    direction:ltr;
+    max-width:100%;
+    height:48px;
+    min-height:48px;
+    background:#4285F4;                 /* نفس أزرق زرار جوجل اللي جوه الفريم */
+    border:1px solid transparent;
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    overflow:hidden;
+
+}
+
+.hv2-google iframe,
+.wn-google iframe,
+.session-google iframe,
+.eb-google-slot iframe{
+
+    display:block;
+    height:48px !important;
+    max-width:100%;
+    border:0;
+    border-radius:var(--radius);
+
+}
+
+/* الزرار البديل اللي بيبان قبل ما سكريبت جوجل يوصل، أو لو ما وصلش:
+   نفس شكل الزرار الأساسي في الموقع بالظبط. */
+
+.hv2-gbtn,
+.eb-google-btn{
+
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    min-height:48px;
+    padding:var(--pad-control);
+    background:var(--primary);
+    color:var(--primary-contrast);
+    border:1px solid transparent;
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    font-size:15px;
+    font-weight:600;
+    text-decoration:none;
+    cursor:pointer;
+
+}
+
+.hv2-gbtn:hover,
+.eb-google-btn:hover{
+
+    background:var(--primary-hover);
+    text-decoration:none;
+
+}
+
+.hv2-gbtn svg,
+.eb-google-btn svg{
+
+    flex:0 0 auto;
+
+}

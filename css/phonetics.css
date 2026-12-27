@@ -100,7 +100,7 @@
 
     border:1px solid var(--border);
 
-    border-radius:12px;
+    border-radius: var(--radius);
 
     background:var(--surface-2);
 
@@ -195,7 +195,7 @@
 
     border:1px solid var(--border);
 
-    border-radius:999px;
+    border-radius: var(--radius-pill);
 
     padding:4px 12px;
 }
@@ -251,7 +251,7 @@
 
     border:1px solid var(--border);
 
-    border-radius:14px;
+    border-radius: var(--radius);
 
     background:var(--surface);
 
@@ -301,7 +301,7 @@
 
     color:var(--text-muted);
 
-    border-radius:999px;
+    border-radius: var(--radius-pill);
 
     padding:8px 14px;
 
@@ -344,7 +344,7 @@
 
     border-inline-start:3px solid var(--warning);
 
-    border-radius:12px;
+    border-radius: var(--radius);
 
     background:var(--surface-2);
 
@@ -385,7 +385,7 @@
 
     background:var(--primary);
 
-    border-radius:999px;
+    border-radius: var(--radius-pill);
 
     padding:2px 9px;
 }
@@ -424,7 +424,7 @@
 
     border:1px solid var(--border);
 
-    border-radius:var(--radius);
+    border-radius: var(--radius);
 
     padding:18px;
 
@@ -474,7 +474,7 @@
 
     border:1px solid var(--border);
 
-    border-radius:8px;
+    border-radius: var(--radius);
 
     background:var(--surface-2);
 
@@ -536,7 +536,7 @@
 
     border:0;
 
-    border-radius:12px;
+    border-radius: var(--radius);
 
     background:var(--primary);
 
@@ -592,7 +592,7 @@
 
     border:1px solid var(--border);
 
-    border-radius:12px;
+    border-radius: var(--radius);
 
     padding:11px 13px;
 }
@@ -653,7 +653,7 @@
 
     height:19px;
 
-    border-radius:50%;
+    border-radius: 50%;
 
     background:var(--primary);
 
@@ -699,7 +699,7 @@
 
     border:1px solid var(--border);
 
-    border-radius:12px;
+    border-radius: var(--radius);
 
     color:inherit;
 
@@ -790,7 +790,7 @@ button.ph-word:focus-visible{
 
     border:1px solid var(--border);
 
-    border-radius:50%;
+    border-radius: 50%;
 
     background:var(--surface);
 
@@ -932,7 +932,7 @@ button.ph-word:focus-visible{
 
     border:1px solid var(--border);
 
-    border-radius:14px;
+    border-radius: var(--radius);
 
     background:var(--surface);
 

@@ -380,16 +380,26 @@ const Auth = (() => {
             /* Google accepts 200-400. Anything under the container width
                leaves white margins inside Google's own iframe, which is what
                made the Arabic button read as a pill floating in a white box. */
+            /* The slot is inline-flex and may not have been laid out yet, so
+               fall back to the nearest block that has a width. The button is
+               never wider than its slot: a wider frame used to overflow the
+               card and get clipped, which read as a square glitch. */
             let btnWidth = Math.floor(container.clientWidth || 0);
+            if (!btnWidth && container.parentElement) {
+                btnWidth = Math.floor(container.parentElement.clientWidth || 0);
+            }
             if (!btnWidth) btnWidth = 300;
             btnWidth = Math.max(200, Math.min(btnWidth, 400));
+            /* filled_blue + rectangular: the site's primary buttons are solid
+               blue rounded rectangles, and css/themes.css gives the frame the
+               same radius, height and shadow as those buttons. */
             window.google.accounts.id.renderButton(host, {
                 width: btnWidth,
                 type: "standard",
-                theme: "outline",
+                theme: "filled_blue",
                 size: "large",
                 text: "signin_with",
-                shape: "pill",
+                shape: "rectangular",
                 logo_alignment: "center",
                 locale: lang() === "en" ? "en" : "ar"
             });
