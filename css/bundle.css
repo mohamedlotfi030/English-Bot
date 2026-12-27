@@ -8000,6 +8000,19 @@ body.ce-theme-sand .btn-primary { background: #E0B36A; color: #1A1205; }
 
 }
 
+/* The sign-in hosts wrap Google's iframe in a plain div; making that div
+   display:contents lets the shell hug the frame exactly, with no strip of
+   shell colour left showing beside it. */
+
+.hv2-google > div,
+.wn-google > div,
+.session-google > div,
+.eb-google-slot > div{
+
+    display:contents;
+
+}
+
 /* ===== css/rtl.css ===== */
 /* ==========================================================
    Consistency English
