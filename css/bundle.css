@@ -8013,6 +8013,114 @@ body.ce-theme-sand .btn-primary { background: #E0B36A; color: #1A1205; }
 
 }
 
+/* ==========================================================
+   زرار تسجيل الدخول بجوجل (زرار الموقع نفسه)
+   ----------------------------------------------------------
+   الشكل واحد في كل صفحة: نفس نصف القطر والارتفاع والظل بتاع أي
+   زرار أساسي، واللوجو بس هو اللي من جوجل. الكلام مش جوه iframe
+   جوجل، فمفيش إطار أبيض ولا مقاسات مختلفة.
+   ========================================================== */
+
+.ce-google-btn{
+
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    height:48px;
+    min-height:48px;
+    padding:var(--pad-control);
+    background:var(--primary);
+    color:var(--primary-contrast);
+    border:1px solid transparent;
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    font-family:inherit;
+    font-size:15px;
+    font-weight:600;
+    line-height:1.2;
+    cursor:pointer;
+    text-decoration:none;
+
+}
+
+.ce-google-btn:hover{ background:var(--primary-hover); }
+
+.ce-google-btn:disabled{ cursor:progress; }
+
+.ce-google-btn .ce-g-logo{
+
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width:26px;
+    height:26px;
+    flex:0 0 auto;
+    background:#FFFFFF;
+    border-radius:var(--radius);
+
+}
+
+/* الورقة اللي بتفتح لما One Tap ميكونش متاح: فيها زرار جوجل الرسمي */
+
+.ce-gsheet{
+
+    position:fixed;
+    inset:0;
+    z-index:2000;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+    background:color-mix(in srgb, var(--bg) 72%, transparent);
+
+}
+
+.ce-gsheet-card{
+
+    width:100%;
+    max-width:360px;
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:var(--pad-card);
+    text-align:center;
+
+}
+
+.ce-gsheet-title{
+
+    margin:0 0 14px;
+    font-size:16px;
+    font-weight:800;
+    color:var(--text);
+
+}
+
+.ce-gsheet-host{
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    min-height:44px;
+
+}
+
+.ce-gsheet-close{
+
+    margin-top:14px;
+    background:transparent;
+    border:1px solid var(--border-strong);
+    color:var(--text);
+    border-radius:var(--radius);
+    padding:var(--pad-control);
+    font:inherit;
+    font-weight:700;
+    cursor:pointer;
+
+}
+
 /* ===== css/rtl.css ===== */
 /* ==========================================================
    Consistency English

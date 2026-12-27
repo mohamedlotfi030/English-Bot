@@ -356,53 +356,126 @@ const Auth = (() => {
         catch (error) { return { ok: false, error: "network" }; }
     }
 
-    /* Renders the official Google button into a container. */
+    /* --------------------------------------------------------------
+       The sign-in control is ours, not Google's iframe.
+
+       Google draws its own button inside a cross-origin frame we cannot
+       restyle: on a dark page it showed a white pill with a white ring,
+       square corners at some widths, and a different width on every page.
+       So the visible button is a normal site button (same radius, height,
+       shadow and colour as every primary button) carrying Google's G, and
+       the account chooser opens from it: One Tap first, and if One Tap is
+       unavailable - in-app browsers and blocked third-party cookies are the
+       usual reasons - a small sheet with Google's own button inside, which
+       always works.
+       -------------------------------------------------------------- */
+
+    const G_LOGO = '<svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true" focusable="false"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
+
+    function signInLabel() {
+        return lang() === "en" ? "Sign in with Google" : "سجّل الدخول بجوجل";
+    }
+
+    function drawButton(container) {
+        container.innerHTML = "";
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "ce-google-btn";
+        button.innerHTML = '<span class="ce-g-logo">' + G_LOGO + "</span><span class=\"ce-g-text\"></span>";
+        button.querySelector(".ce-g-text").textContent = signInLabel();
+        button.addEventListener("click", function () { openChooser(button); });
+        container.appendChild(button);
+        return button;
+    }
+
+    /* Google's own button, drawn inside a sheet. Used only when One Tap
+       cannot appear, because it is the control that always opens the
+       account chooser. */
+    function officialButton(host) {
+        let width = 280;
+        try { width = Math.max(200, Math.min(300, Math.floor(host.clientWidth || 280))); } catch (e) {}
+        window.google.accounts.id.renderButton(host, {
+            width: width,
+            type: "standard",
+            theme: "filled_blue",
+            size: "large",
+            text: "signin_with",
+            shape: "rectangular",
+            logo_alignment: "center",
+            locale: lang() === "en" ? "en" : "ar"
+        });
+    }
+
+    function chooserSheet() {
+        if (document.getElementById("ce-google-sheet")) return;
+        const sheet = document.createElement("div");
+        sheet.id = "ce-google-sheet";
+        sheet.className = "ce-gsheet";
+        sheet.innerHTML = '<div class="ce-gsheet-card" role="dialog" aria-modal="true">' +
+            '<p class="ce-gsheet-title"></p>' +
+            '<div class="ce-gsheet-host"></div>' +
+            '<button type="button" class="ce-gsheet-close"></button>' +
+            "</div>";
+        sheet.querySelector(".ce-gsheet-title").textContent =
+            lang() === "en" ? "Choose your Google account" : "اختار حساب جوجل";
+        sheet.querySelector(".ce-gsheet-close").textContent =
+            lang() === "en" ? "Cancel" : "إلغاء";
+        const close = function () {
+            sheet.remove();
+            document.removeEventListener("keydown", onKey);
+        };
+        const onKey = function (event) { if (event.key === "Escape") close(); };
+        sheet.querySelector(".ce-gsheet-close").addEventListener("click", close);
+        sheet.addEventListener("click", function (event) { if (event.target === sheet) close(); });
+        document.addEventListener("keydown", onKey);
+        document.body.appendChild(sheet);
+        officialButton(sheet.querySelector(".ce-gsheet-host"));
+    }
+
+    function openChooser(button) {
+        if (button) button.disabled = true;
+        const release = function () { if (button) button.disabled = false; };
+        init().then(function () {
+            let answered = false;
+            try {
+                window.google.accounts.id.prompt(function (note) {
+                    answered = true;
+                    let displayed = false;
+                    try {
+                        displayed = !!(note && note.isDisplayed && note.isDisplayed());
+                        if (note && note.isNotDisplayed && note.isNotDisplayed()) displayed = false;
+                        if (note && note.isSkippedMoment && note.isSkippedMoment()) displayed = false;
+                    } catch (e) { displayed = false; }
+                    if (!displayed) chooserSheet();
+                    release();
+                });
+            } catch (error) {
+                chooserSheet();
+                release();
+                return;
+            }
+            /* One Tap can stay silent: nothing drawn and no callback at all.
+               Close whatever it may have drawn, then hand the learner the
+               sheet so the sign-in is never a dead tap. */
+            setTimeout(function () {
+                if (answered) return;
+                try { window.google.accounts.id.cancel(); } catch (e) {}
+                chooserSheet();
+                release();
+            }, 2500);
+        }).catch(function () {
+            chooserSheet();
+            release();
+        });
+    }
+
+    /* Renders the site's sign-in button into a container. */
     function renderButton(container) {
         if (!container) return Promise.reject(new Error("no-container"));
         return init().then(function () {
-            /* A container Google has already drawn into keeps the old button,
-               and the locale is fixed at initialize() time. Both have to be
-               dealt with or the button never changes language. */
-            if (initializedLocale && initializedLocale !== lang()) configure();
-            container.innerHTML = "";
-            const host = document.createElement("div");
-            container.appendChild(host);
-            /* One code path for every screen. Google's own button in its
-               iframe is the only control that reliably opens the account
-               chooser on a phone: the styled stand-in this used to draw on
-               narrow screens called id.prompt(), which does nothing at all
-               when One Tap is unavailable (in-app browsers, blocked
-               third-party cookies, several Google sessions), so a tap on
-               the biggest sign-in control on the page looked like a freeze.
-               The width is measured from the container, then clamped to the
-               200-300 Google accepts, and css/home.css pins the iframe so it
-               cannot sit off its box in the right-to-left layout. */
-            /* Google accepts 200-400. Anything under the container width
-               leaves white margins inside Google's own iframe, which is what
-               made the Arabic button read as a pill floating in a white box. */
-            /* The slot is inline-flex and may not have been laid out yet, so
-               fall back to the nearest block that has a width. The button is
-               never wider than its slot: a wider frame used to overflow the
-               card and get clipped, which read as a square glitch. */
-            let btnWidth = Math.floor(container.clientWidth || 0);
-            if (!btnWidth && container.parentElement) {
-                btnWidth = Math.floor(container.parentElement.clientWidth || 0);
-            }
-            if (!btnWidth) btnWidth = 300;
-            btnWidth = Math.max(200, Math.min(btnWidth, 400));
-            /* filled_blue + rectangular: the site's primary buttons are solid
-               blue rounded rectangles, and css/themes.css gives the frame the
-               same radius, height and shadow as those buttons. */
-            window.google.accounts.id.renderButton(host, {
-                width: btnWidth,
-                type: "standard",
-                theme: "filled_blue",
-                size: "large",
-                text: "signin_with",
-                shape: "rectangular",
-                logo_alignment: "center",
-                locale: lang() === "en" ? "en" : "ar"
-            });
+            drawButton(container);
+        }).catch(function () {
+            drawButton(container);
         });
     }
 
