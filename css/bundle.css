@@ -7932,6 +7932,8 @@ body.ce-theme-sand .btn-primary { background: #E0B36A; color: #1A1205; }
     align-items:center;
     justify-content:center;
     direction:ltr;
+    width:auto;
+    flex:0 0 auto;
     max-width:100%;
     height:48px;
     min-height:48px;
@@ -7949,10 +7951,13 @@ body.ce-theme-sand .btn-primary { background: #E0B36A; color: #1A1205; }
 .eb-google-slot iframe{
 
     display:block;
-    height:48px !important;
+    /* Google draws the button 40px tall inside its frame. Forcing the frame
+       to 48px showed the frame's white background as a hairline above and
+       below the button; the frame keeps its own 40px and the blue shell
+       around it makes the control 48px, the same as every other button. */
+    height:40px !important;
     max-width:100%;
     border:0;
-    border-radius:var(--radius);
 
 }
 
