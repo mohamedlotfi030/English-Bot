@@ -19686,10 +19686,10 @@ const Auth = (() => {
             window.google.accounts.id.renderButton(host, {
                 width: btnWidth,
                 type: "standard",
-                theme: "outline",
+                theme: "filled_blue",
                 size: "large",
                 text: "signin_with",
-                shape: "pill",
+                shape: "rectangular",
                 logo_alignment: "center",
                 locale: lang() === "en" ? "en" : "ar"
             });
