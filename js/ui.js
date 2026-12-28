@@ -1018,6 +1018,8 @@ const UI = (() => {
 
             { go: "page", value: "phonetics", icon: "fa-ear-listen", key: "sound" },
 
+            { go: "link", value: "./vocab.html", icon: "fa-images", key: "pictures" },
+
             { go: "page", value: "placement", icon: "fa-ranking-star", key: "level" },
 
             { go: "scroll", value: "dailyCard", icon: "fa-calendar-day", key: "daily" },
