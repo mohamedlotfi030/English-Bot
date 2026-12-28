@@ -10373,7 +10373,7 @@ html[dir="rtl"] .hv2-line{
   position: relative;
   width: var(--ce-w);
   margin-inline-start: auto;
-  filter: drop-shadow(0 8px 12px rgba(0, 0, 0, .45));
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .35));
   transform-origin: 50% 100%;
   transform: translateX(0);
   transition: transform .7s cubic-bezier(.22, .9, .28, 1);
@@ -11289,6 +11289,45 @@ body.light .ce-banner-name .ce-bn-name { color: var(--warning); }
 #ce-companion[data-chip="below"] .ce-chip { bottom: 0; top: auto; inset-inline-end: calc(100% + 6px); }
 #ce-companion .ce-3d { overflow: hidden; }
 #ce-companion .ce-3d canvas { position: absolute; inset: 0; }
+
+
+/* ==========================================================
+   الشخصية على خلفية الصفحة مباشرة
+   ----------------------------------------------------------
+   ظل الـdrop-shadow الغامق كان على الخلفية الفاتحة بيتقرا
+   كصندوق رمادي حواليها. في الثيم الفاتح مفيش ظل خالص، وفي
+   الغامق ظل خفيف جدًا. ومفيش border ولا background على الحاوية.
+   ========================================================== */
+
+#ce-companion .ce-stage,
+#ce-companion .ce-nour,
+#ce-companion .ce-nour-rot,
+#ce-companion .ce-nour-drift{
+    border: 0;
+    background: none;
+    box-shadow: none;
+}
+
+body.light #ce-companion .ce-stage{
+    filter: none;
+}
+
+body.light #ce-companion .ce-stage[data-asleep="1"]{
+    filter: saturate(.8) brightness(.9);
+}
+
+
+/* ==========================================================
+   هالة نور: بتشتغل بـmix-blend-mode: screen
+   ----------------------------------------------------------
+   على خلفية فاتحة الـscreen بيحوّل مستطيل الهالة أبيض صريح،
+   فكانت بتقرا كصندوق أبيض حواليها. في الثيم الفاتح بتتشال،
+   وفي الغامق بتفضل زي ما هي.
+   ========================================================== */
+
+body.light #ce-companion .ce-nour-glow{
+    display: none;
+}
 
 /* ===== css/hero-vrm.css ===== */
 /* الهيرو الأطول + مكان الشخصيات.
