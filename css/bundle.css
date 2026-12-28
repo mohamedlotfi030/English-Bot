@@ -11558,3 +11558,10 @@ body.light #ce-companion .ce-nour-glow{
   .hv2-model { transition: none; }
 }
 
+/* ===== theme switch: the new theme is revealed inside a circle that grows
+   from the toggle button (View Transitions, see wipeTheme in the app) ===== */
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+}

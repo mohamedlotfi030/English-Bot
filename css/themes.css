@@ -881,3 +881,11 @@ body.ce-theme-sand .btn-primary { background: #E0B36A; color: #1A1205; }
     cursor:pointer;
 
 }
+
+/* ===== theme switch: the new theme is revealed inside a circle that grows
+   from the toggle button (View Transitions, see wipeTheme in the app) ===== */
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+}

@@ -1093,15 +1093,65 @@
             paint();
         });
 
-        el("themeBtn").addEventListener("click", function () {
+        /* The new theme is revealed inside a circle that grows from the
+           toggle button until it covers the screen (View Transitions). */
+        function wipeTheme(origin, apply) {
+
+            var reduce = false;
+
+            try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+
+            if (reduce || typeof document.startViewTransition !== "function") return false;
+
+            if (!origin || typeof origin.getBoundingClientRect !== "function") return false;
+
+            var rect = origin.getBoundingClientRect();
+
+            if (!rect.width && !rect.height) return false;
+
+            var cx = rect.left + rect.width / 2;
+
+            var cy = rect.top + rect.height / 2;
+
+            var w = window.innerWidth;
+
+            var h = window.innerHeight;
+
+            var radius = Math.ceil(Math.sqrt(Math.pow(Math.max(cx, w - cx), 2) + Math.pow(Math.max(cy, h - cy), 2)));
+
+            var transition;
+
+            try { transition = document.startViewTransition(apply); } catch (e) { return false; }
+
+            transition.ready.then(function () {
+
+                document.documentElement.animate(
+
+                    { clipPath: ["circle(0px at " + cx + "px " + cy + "px)", "circle(" + radius + "px at " + cx + "px " + cy + "px)"] },
+
+                    { duration: 520, easing: "cubic-bezier(.4,0,.2,1)", pseudoElement: "::view-transition-new(root)" }
+
+                );
+
+            }).catch(function () {});
+
+            return true;
+        }
+
+        el("themeBtn").addEventListener("click", function (event) {
 
             var light = !document.body.classList.contains("light");
 
-            document.body.classList.toggle("light", light);
+            var apply = function () {
 
-            writeSetting("theme", light ? "light" : "dark");
+                document.body.classList.toggle("light", light);
 
-            paintThemeButton();
+                writeSetting("theme", light ? "light" : "dark");
+
+                paintThemeButton();
+            };
+
+            if (!wipeTheme(event.currentTarget || el("themeBtn"), apply)) apply();
         });
 
         document.addEventListener("keydown", function (event) {

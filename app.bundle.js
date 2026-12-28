@@ -20594,7 +20594,56 @@ const UI = (() => {
 
     }
 
-    function toggleTheme() {
+    /* The new theme is revealed inside a circle that grows from the
+       toggle button until it covers the screen (View Transitions). Browsers
+       without it, and reduced-motion users, switch exactly as before. */
+    function wipeTheme(origin, apply) {
+
+        let reduce = false;
+
+        try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+
+        if (reduce) return false;
+
+        if (typeof document.startViewTransition !== "function") return false;
+
+        if (!origin || typeof origin.getBoundingClientRect !== "function") return false;
+
+        const rect = origin.getBoundingClientRect();
+
+        if (!rect.width && !rect.height) return false;
+
+        const cx = rect.left + rect.width / 2;
+
+        const cy = rect.top + rect.height / 2;
+
+        const w = window.innerWidth;
+
+        const h = window.innerHeight;
+
+        const radius = Math.ceil(Math.hypot(Math.max(cx, w - cx), Math.max(cy, h - cy)));
+
+        let transition;
+
+        try { transition = document.startViewTransition(apply); } catch (e) { return false; }
+
+        transition.ready.then(() => {
+
+            document.documentElement.animate(
+
+                { clipPath: [`circle(0px at ${cx}px ${cy}px)`, `circle(${radius}px at ${cx}px ${cy}px)`] },
+
+                { duration: 520, easing: "cubic-bezier(.4, 0, .2, 1)", pseudoElement: "::view-transition-new(root)" }
+
+            );
+
+        }).catch(() => {});
+
+        return true;
+
+    }
+
+    function toggleTheme(event) {
 
         const settings = loadSettings();
 
@@ -20602,7 +20651,9 @@ const UI = (() => {
 
         saveSettings(settings);
 
-        applyTheme(settings.theme);
+        const origin = (event && event.currentTarget) || el("themeBtn");
+
+        if (!wipeTheme(origin, () => applyTheme(settings.theme))) applyTheme(settings.theme);
 
     }
 
