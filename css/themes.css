@@ -36,6 +36,7 @@
     --hero-from:#123A6B;                    /* welcome banner gradient start */
     --hero-to:#0A1A2B;                      /* welcome banner gradient end */
     --hero-text:#F2F8FF;                    /* text on the banner */
+    --hero-muted:#C3D6E9;                   /* secondary text on the banner */
     --scrim:rgba(3,10,18,.60);              /* behind the word card */
     --focus:#7CBCF5;                        /* keyboard focus ring */
 
@@ -92,6 +93,7 @@ body.light{
     --hero-from:#1D5FA8;                    /* welcome banner gradient start */
     --hero-to:#123A6B;                      /* welcome banner gradient end */
     --hero-text:#F5F9FF;                    /* text on the banner */
+    --hero-muted:#D3E2F2;                   /* secondary text on the banner */
     --scrim:rgba(16,30,48,.28);             /* behind the word card */
     --shadow:0 10px 24px rgba(20,40,70,.12);/* the only shadow */
     --shadow-hover:var(--shadow);           /* hover keeps the same shadow */

@@ -110,6 +110,7 @@
   user-select: none;
   -webkit-user-drag: none;
   pointer-events: none;
+  object-fit: contain;
 }
 #ce-companion .ce-eyes { transition: transform .22s ease; will-change: transform; }
 
@@ -674,7 +675,7 @@ body.has-welcome-note #ce-companion {
    نور (Nour) — المساعد الجديد. طبقات حية: الصورة بتطفو بـCSS والشرر الذهبي
    بيتساقط على canvas وراها. مفيش فيديو، فمفيش لوب ظاهر ولا وقفة.
    ========================================================================== */
-#ce-companion[data-character="nour"] .ce-stage { aspect-ratio: 1 / 1; }
+#ce-companion[data-character="nour"] .ce-stage { aspect-ratio: 480 / 909; }
 #ce-companion[data-character="nour"] .ce-sway,
 #ce-companion[data-character="nour"] .ce-breathe,
 #ce-companion[data-character="nour"] .ce-hair,

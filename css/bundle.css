@@ -6631,6 +6631,30 @@ body.has-welcome-note{padding-bottom:330px}
     .exam-choice{ grid-template-columns:1fr; }
 }
 
+/* ==========================================================
+   حماية من السكرول الأفقي على الموبايل
+   ----------------------------------------------------------
+   عنصر واحد أعرض من الشاشة كان بيخلي الصفحة كلها تتزحلق
+   أفقيًا، فالنص يتقطع من اليمين والهيدر يبان مقصوص. أي عنصر
+   بيفضل مكانه، بس الصفحة نفسها ما بتتزحلقش.
+   ========================================================== */
+
+html,
+body{
+    overflow-x: hidden;
+    max-width: 100%;
+}
+
+/* الهيدر: الأدوات على اليمين بتصغر بدل ما تخرج بره الشاشة.
+   مفيش overflow:hidden هنا عشان القوايم المنسدلة تفضل ظاهرة. */
+.header{
+    max-width: 100%;
+}
+.header-right{
+    min-width: 0;
+    flex-wrap: nowrap;
+}
+
 /* ===== css/responsive.css ===== */
 /* ==========================================================
    English-Bot
@@ -7257,6 +7281,7 @@ body.has-welcome-note{padding-bottom:330px}
     --hero-from:#123A6B;                    /* welcome banner gradient start */
     --hero-to:#0A1A2B;                      /* welcome banner gradient end */
     --hero-text:#F2F8FF;                    /* text on the banner */
+    --hero-muted:#C3D6E9;                   /* secondary text on the banner */
     --scrim:rgba(3,10,18,.60);              /* behind the word card */
     --focus:#7CBCF5;                        /* keyboard focus ring */
 
@@ -7313,6 +7338,7 @@ body.light{
     --hero-from:#1D5FA8;                    /* welcome banner gradient start */
     --hero-to:#123A6B;                      /* welcome banner gradient end */
     --hero-text:#F5F9FF;                    /* text on the banner */
+    --hero-muted:#D3E2F2;                   /* secondary text on the banner */
     --scrim:rgba(16,30,48,.28);             /* behind the word card */
     --shadow:0 10px 24px rgba(20,40,70,.12);/* the only shadow */
     --shadow-hover:var(--shadow);           /* hover keeps the same shadow */
@@ -10125,7 +10151,7 @@ html[dir="rtl"] .hv2-line{
 
     margin:0 0 28px;
 
-    color:var(--text-muted);
+    color:var(--hero-muted);
 
 }
 
@@ -10153,7 +10179,7 @@ html[dir="rtl"] .hv2-line{
 
     line-height:1.7;
 
-    color:var(--text-muted);
+    color:var(--hero-muted);
 
     max-width:46ch;
 
@@ -10161,7 +10187,7 @@ html[dir="rtl"] .hv2-line{
 
 .hv2-testnote span:first-child{
 
-    color:var(--text);
+    color:var(--hero-text);
 
 }
 
@@ -10374,6 +10400,7 @@ html[dir="rtl"] .hv2-line{
   user-select: none;
   -webkit-user-drag: none;
   pointer-events: none;
+  object-fit: contain;
 }
 #ce-companion .ce-eyes { transition: transform .22s ease; will-change: transform; }
 
@@ -10938,7 +10965,7 @@ body.has-welcome-note #ce-companion {
    نور (Nour) — المساعد الجديد. طبقات حية: الصورة بتطفو بـCSS والشرر الذهبي
    بيتساقط على canvas وراها. مفيش فيديو، فمفيش لوب ظاهر ولا وقفة.
    ========================================================================== */
-#ce-companion[data-character="nour"] .ce-stage { aspect-ratio: 1 / 1; }
+#ce-companion[data-character="nour"] .ce-stage { aspect-ratio: 480 / 909; }
 #ce-companion[data-character="nour"] .ce-sway,
 #ce-companion[data-character="nour"] .ce-breathe,
 #ce-companion[data-character="nour"] .ce-hair,

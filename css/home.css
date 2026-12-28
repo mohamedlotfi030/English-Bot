@@ -1318,7 +1318,7 @@ html[dir="rtl"] .hv2-line{
 
     margin:0 0 28px;
 
-    color:var(--text-muted);
+    color:var(--hero-muted);
 
 }
 
@@ -1346,7 +1346,7 @@ html[dir="rtl"] .hv2-line{
 
     line-height:1.7;
 
-    color:var(--text-muted);
+    color:var(--hero-muted);
 
     max-width:46ch;
 
@@ -1354,7 +1354,7 @@ html[dir="rtl"] .hv2-line{
 
 .hv2-testnote span:first-child{
 
-    color:var(--text);
+    color:var(--hero-text);
 
 }
 
