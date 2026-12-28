@@ -16,6 +16,13 @@ a{color:var(--primary)}
 .btn{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius);padding:var(--pad-control);color:var(--text);font:inherit;cursor:pointer;text-decoration:none;font-size:.9rem}
 .btn:hover{border-color:var(--primary)}
 .btn:disabled{opacity:1;color:var(--text-muted);border-color:var(--border-strong);cursor:default}
+/* موبايل ضيق: الهيدر بيلفّ بدل ما العنوان يزحم الأزرار */
+@media (max-width:430px){
+  .top{flex-wrap:wrap;gap:10px;padding:14px 5%}
+  .top .brand{flex:1 1 100%;min-width:0;font-size:.95rem}
+  .top>div{display:flex;gap:8px;margin-inline-start:0}
+  .top .btn{padding:10px 14px;font-size:.85rem;white-space:nowrap}
+}
 main{max-width:900px;margin:0 auto;padding:26px 5% 70px}
 h1{font-size:1.5rem;margin-bottom:6px}
 .lead{color:var(--text-muted);margin-bottom:20px}
