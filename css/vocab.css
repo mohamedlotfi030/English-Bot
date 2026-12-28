@@ -1,0 +1,1611 @@
+/* ==========================================================
+   Consistency English  ·  css/vocab.css
+   The Words in Pictures page (vocab.html).
+
+   Colours, radii and fonts come from css/themes.css, so the
+   page follows the light/dark theme and the accent colour the
+   learner picked in the app. Every side is written with
+   logical properties so Arabic (dir="rtl") flips by itself.
+   The English word is always dir="ltr"; the Arabic meaning is
+   always dir="rtl", whatever the page direction is.
+========================================================== */
+
+body{
+
+    margin:0;
+
+    min-height:100vh;
+
+    background:var(--bg);
+
+    color:var(--text);
+
+    font-family:"Inter","Segoe UI",Tahoma,Arial,sans-serif;
+
+    font-size:15px;
+
+    line-height:1.6;
+
+    text-align:start;
+
+    -webkit-font-smoothing:antialiased;
+
+    transition:background .25s ease, color .25s ease;
+}
+
+body.vb-sheet-open{ overflow:hidden; }
+
+/* Every block on this page that has its own display rule must still be
+   hidden while the JS keeps the [hidden] attribute on it. */
+[hidden]{ display:none !important; }
+
+.vocab-page{
+
+    max-width:1180px;
+
+    margin:0 auto;
+
+    padding:0 20px 64px;
+}
+
+/* ----------------------------------------------------------
+   Top bar
+---------------------------------------------------------- */
+
+.vb-top{
+
+    position:sticky;
+
+    top:0;
+
+    z-index:20;
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:space-between;
+
+    gap:14px;
+
+    padding:12px 0;
+
+    background:var(--bg);
+
+    border-bottom:1px solid var(--border);
+}
+
+.vb-brand{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:10px;
+
+    min-width:0;
+
+    text-decoration:none;
+
+    color:var(--text);
+
+    font-weight:700;
+
+    font-size:15px;
+}
+
+.vb-brand img{
+
+    width:40px;
+
+    height:40px;
+}
+
+.vb-brand-name{ white-space:nowrap; }
+
+.vb-brand small{
+
+    display:block;
+
+    font-weight:500;
+
+    font-size:11px;
+
+    letter-spacing:.08em;
+
+    color:var(--text-muted);
+}
+
+.vb-actions{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:8px;
+}
+
+.vb-icon-btn{
+
+    min-width:42px;
+
+    height:42px;
+
+    padding:0 10px;
+
+    border:1px solid var(--border);
+
+    border-radius:var(--radius);
+
+    background:var(--surface-2);
+
+    color:var(--text);
+
+    font:inherit;
+
+    font-size:14px;
+
+    font-weight:600;
+
+    display:inline-flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    cursor:pointer;
+
+    text-decoration:none;
+
+    transition:var(--transition);
+}
+
+.vb-icon-btn:hover{
+
+    background:var(--primary);
+
+    color:var(--primary-contrast);
+
+    border-color:var(--primary);
+}
+
+.vb-icon-btn svg{
+
+    width:18px;
+
+    height:18px;
+}
+
+/* ----------------------------------------------------------
+   Intro
+---------------------------------------------------------- */
+
+.vb-hero{
+
+    padding:30px 0 6px;
+}
+
+.vb-hero h1{
+
+    margin:0 0 8px;
+
+    font-size:clamp(25px,5.4vw,36px);
+
+    line-height:1.25;
+
+    letter-spacing:-.01em;
+}
+
+.vb-hero p{
+
+    margin:0;
+
+    max-width:60ch;
+
+    color:var(--text-muted);
+
+    font-size:15px;
+}
+
+.vb-hero .vb-count{
+
+    margin-top:10px;
+
+    color:var(--text-muted);
+
+    font-size:13px;
+
+    font-weight:600;
+
+    letter-spacing:.02em;
+}
+
+/* ----------------------------------------------------------
+   Tabs
+---------------------------------------------------------- */
+
+.vb-tabs{
+
+    display:flex;
+
+    gap:6px;
+
+    margin:20px 0 4px;
+
+    padding:5px;
+
+    background:var(--surface-2);
+
+    border:1px solid var(--border);
+
+    border-radius:var(--radius-pill);
+
+    width:max-content;
+
+    max-width:100%;
+
+    overflow-x:auto;
+
+    scrollbar-width:none;
+}
+
+.vb-tabs::-webkit-scrollbar{ display:none; }
+
+.vb-tab{
+
+    display:inline-flex;
+
+    align-items:center;
+
+    gap:8px;
+
+    padding:9px 16px;
+
+    border:0;
+
+    border-radius:var(--radius-pill);
+
+    background:transparent;
+
+    color:var(--text-muted);
+
+    font:inherit;
+
+    font-size:14px;
+
+    font-weight:600;
+
+    white-space:nowrap;
+
+    cursor:pointer;
+
+    transition:var(--transition);
+}
+
+.vb-tab:hover{ color:var(--text); }
+
+.vb-tab.is-on{
+
+    background:var(--primary);
+
+    color:var(--primary-contrast);
+}
+
+.vb-tab-icon{ font-size:15px; line-height:1; }
+
+/* ----------------------------------------------------------
+   Toolbar: themes, level, switches
+---------------------------------------------------------- */
+
+.vb-panel{ padding-top:18px; }
+
+.vb-tools{
+
+    display:flex;
+
+    flex-direction:column;
+
+    gap:12px;
+
+    margin-bottom:14px;
+}
+
+.vb-chips{
+
+    display:flex;
+
+    flex-wrap:wrap;
+
+    gap:8px;
+}
+
+.vb-chip{
+
+    display:inline-flex;
+
+    align-items:center;
+
+    gap:6px;
+
+    padding:8px 14px;
+
+    border:1px solid var(--border);
+
+    border-radius:var(--radius-pill);
+
+    background:var(--surface);
+
+    color:var(--text-muted);
+
+    font:inherit;
+
+    font-size:13px;
+
+    font-weight:600;
+
+    cursor:pointer;
+
+    transition:var(--transition);
+}
+
+.vb-chip:hover{
+
+    border-color:var(--border-strong);
+
+    color:var(--text);
+}
+
+.vb-chip.is-on{
+
+    background:var(--primary);
+
+    border-color:var(--primary);
+
+    color:var(--primary-contrast);
+}
+
+.vb-switches{
+
+    display:flex;
+
+    flex-wrap:wrap;
+
+    align-items:center;
+
+    gap:10px 14px;
+}
+
+.vb-seg{
+
+    display:inline-flex;
+
+    padding:3px;
+
+    border:1px solid var(--border);
+
+    border-radius:var(--radius-pill);
+
+    background:var(--surface-2);
+}
+
+.vb-seg-btn{
+
+    padding:6px 13px;
+
+    border:0;
+
+    border-radius:var(--radius-pill);
+
+    background:transparent;
+
+    color:var(--text-muted);
+
+    font:inherit;
+
+    font-size:13px;
+
+    font-weight:700;
+
+    cursor:pointer;
+
+    transition:var(--transition);
+}
+
+.vb-seg-btn:hover{ color:var(--text); }
+
+.vb-seg-btn.is-on{
+
+    background:var(--surface);
+
+    color:var(--text);
+
+    box-shadow:var(--shadow);
+}
+
+.vb-switch{
+
+    display:inline-flex;
+
+    align-items:center;
+
+    gap:9px;
+
+    cursor:pointer;
+
+    user-select:none;
+
+    font-size:13px;
+
+    font-weight:600;
+
+    color:var(--text-muted);
+}
+
+.vb-switch input{
+
+    position:absolute;
+
+    opacity:0;
+
+    width:1px;
+
+    height:1px;
+}
+
+.vb-switch-track{
+
+    position:relative;
+
+    width:40px;
+
+    height:23px;
+
+    flex:0 0 auto;
+
+    border:1px solid var(--border-strong);
+
+    border-radius:var(--radius-pill);
+
+    background:var(--surface-2);
+
+    transition:var(--transition);
+}
+
+.vb-switch-knob{
+
+    position:absolute;
+
+    top:2px;
+
+    inset-inline-start:2px;
+
+    width:17px;
+
+    height:17px;
+
+    border-radius:50%;
+
+    background:var(--text-muted);
+
+    transition:var(--transition);
+}
+
+.vb-switch input:checked + .vb-switch-track{
+
+    background:var(--primary);
+
+    border-color:var(--primary);
+}
+
+.vb-switch input:checked + .vb-switch-track .vb-switch-knob{
+
+    background:var(--primary-contrast);
+
+    transform:translateX(17px);
+}
+
+html[dir="rtl"] .vb-switch input:checked + .vb-switch-track .vb-switch-knob{
+
+    transform:translateX(-17px);
+}
+
+.vb-switch input:focus-visible + .vb-switch-track{
+
+    outline:2px solid var(--focus);
+
+    outline-offset:2px;
+}
+
+.vb-switch input:checked ~ .vb-switch-text{ color:var(--text); }
+
+.vb-hint,
+.vb-notice,
+.vb-empty,
+.vb-noscript{
+
+    margin:0 0 16px;
+
+    color:var(--text-muted);
+
+    font-size:13.5px;
+}
+
+.vb-notice{
+
+    padding:12px 14px;
+
+    border:1px solid var(--border);
+
+    border-radius:var(--radius);
+
+    background:var(--surface-2);
+}
+
+.vb-empty{ text-align:center; padding:24px 0; }
+
+.vb-noscript{
+
+    padding:16px;
+
+    border:1px solid var(--border);
+
+    border-radius:var(--radius);
+
+    background:var(--surface);
+}
+
+.vb-hint.is-warn{ color:var(--warning); font-weight:600; }
+
+/* ----------------------------------------------------------
+   One theme = one scene of pictures
+---------------------------------------------------------- */
+
+.vb-scene{
+
+    margin-bottom:22px;
+
+    padding:var(--pad-card);
+
+    background:var(--surface);
+
+    border:1px solid var(--border);
+
+    border-radius:var(--radius);
+
+    box-shadow:var(--shadow);
+}
+
+.vb-scene-head{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:10px;
+
+    margin-bottom:14px;
+}
+
+.vb-scene-icon{
+
+    display:inline-flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    width:38px;
+
+    height:38px;
+
+    border-radius:var(--radius);
+
+    background:var(--surface-2);
+
+    border:1px solid var(--border);
+
+    font-size:19px;
+
+    line-height:1;
+}
+
+.vb-scene-head h2{
+
+    margin:0;
+
+    font-size:17px;
+
+    font-weight:700;
+
+    letter-spacing:-.01em;
+}
+
+.vb-scene-count{
+
+    margin-inline-start:auto;
+
+    padding:2px 10px;
+
+    border-radius:var(--radius-pill);
+
+    background:var(--surface-2);
+
+    color:var(--text-muted);
+
+    font-size:12px;
+
+    font-weight:700;
+}
+
+.vb-grid{
+
+    display:grid;
+
+    grid-template-columns:repeat(auto-fill,minmax(82px,1fr));
+
+    gap:9px;
+}
+
+.vb-tile{
+
+    position:relative;
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    aspect-ratio:1 / 1;
+
+    min-height:82px;
+
+    padding:0;
+
+    overflow:hidden;
+
+    border:1px solid var(--border);
+
+    border-radius:var(--radius);
+
+    background:var(--surface-2);
+
+    cursor:pointer;
+
+    transition:var(--transition);
+
+    -webkit-tap-highlight-color:transparent;
+}
+
+.vb-tile:hover{
+
+    border-color:var(--primary);
+
+    background:var(--surface-3);
+
+    transform:translateY(-1px);
+}
+
+.vb-tile:active{ transform:scale(.98); }
+
+.vb-tile:focus-visible{
+
+    outline:2px solid var(--focus);
+
+    outline-offset:2px;
+}
+
+.vb-emoji{
+
+    display:inline-flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    font-size:clamp(34px,9.2vw,44px);
+
+    line-height:1;
+
+    transition:transform .25s ease;
+}
+
+.vb-emoji svg{
+
+    width:1.12em;
+
+    height:1.12em;
+
+    display:block;
+}
+
+/* The drawings use the same weight as the emoji around them. */
+.vb-art{ stroke-width:3.4; }
+
+/* The drawn pictures: outline in the text colour, one accent part. */
+.vb-art .a{
+
+    stroke:var(--primary);
+
+    fill:color-mix(in srgb, var(--primary) 22%, transparent);
+}
+
+.vb-mini{
+
+    display:inline-flex;
+
+    gap:2px;
+
+    vertical-align:-.15em;
+
+    font-size:15px;
+}
+
+.vb-mini svg{
+
+    width:1em;
+
+    height:1em;
+}
+
+.vb-tile:hover .vb-emoji{ transform:translateY(-4px); }
+
+/* Plural mode shows the picture twice, so the idea lands before the word does. */
+.vb-tile.is-double .vb-emoji{
+
+    display:inline-flex;
+
+    gap:1px;
+
+    font-size:clamp(23px,6.2vw,29px);
+}
+
+.vb-label{
+
+    position:absolute;
+
+    inset-inline:0;
+
+    bottom:0;
+
+    display:flex;
+
+    flex-direction:column;
+
+    align-items:center;
+
+    gap:1px;
+
+    padding:5px 4px 6px;
+
+    background:var(--surface);
+
+    border-top:1px solid var(--border);
+
+    opacity:0;
+
+    transform:translateY(8px);
+
+    transition:var(--transition);
+
+    pointer-events:none;
+}
+
+.vb-label b{
+
+    font-size:12px;
+
+    font-weight:700;
+
+    line-height:1.25;
+
+    max-width:100%;
+
+    overflow:hidden;
+
+    text-overflow:ellipsis;
+
+    white-space:nowrap;
+}
+
+.vb-label i{
+
+    font-style:normal;
+
+    font-size:11px;
+
+    line-height:1.2;
+
+    color:var(--text-muted);
+
+    max-width:100%;
+
+    overflow:hidden;
+
+    text-overflow:ellipsis;
+
+    white-space:nowrap;
+}
+
+.vb-tile:hover .vb-label,
+.vb-tile:focus-visible .vb-label,
+body.vb-words-on .vb-label{
+
+    opacity:1;
+
+    transform:none;
+}
+
+@media (hover:none){
+
+    /* On a touch screen the word arrives when the picture is tapped
+       (the card opens), so the tile keeps the picture clean. */
+    body.vb-words-on .vb-label{ opacity:1; transform:none; }
+}
+
+/* ----------------------------------------------------------
+   The word card
+---------------------------------------------------------- */
+
+.vb-sheet{
+
+    position:fixed;
+
+    inset:0;
+
+    z-index:60;
+
+    display:flex;
+
+    align-items:flex-end;
+
+    justify-content:center;
+
+    background:var(--scrim);
+
+    backdrop-filter:blur(2px);
+}
+
+.vb-sheet-card{
+
+    position:relative;
+
+    width:100%;
+
+    max-width:420px;
+
+    padding:22px 20px 20px;
+
+    background:var(--surface);
+
+    border:1px solid var(--border);
+
+    border-radius:var(--radius) var(--radius) 0 0;
+
+    box-shadow:var(--shadow);
+
+    text-align:center;
+
+    animation:vb-sheet-up .24s ease;
+}
+
+@keyframes vb-sheet-up{
+
+    from{ transform:translateY(18px); opacity:.4; }
+
+    to{ transform:none; opacity:1; }
+}
+
+.vb-sheet-close{
+
+    position:absolute;
+
+    top:10px;
+
+    inset-inline-end:10px;
+
+    width:34px;
+
+    height:34px;
+
+    display:inline-flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    border:1px solid var(--border);
+
+    border-radius:var(--radius);
+
+    background:var(--surface-2);
+
+    color:var(--text);
+
+    font:inherit;
+
+    font-size:14px;
+
+    cursor:pointer;
+}
+
+.vb-sheet-emoji{
+
+    font-size:60px;
+
+    line-height:1.1;
+
+    margin-bottom:6px;
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:center;
+}
+
+.vb-sheet-emoji svg{
+
+    width:66px;
+
+    height:66px;
+
+    display:block;
+}
+
+.vb-sheet-word{
+
+    font-size:26px;
+
+    font-weight:700;
+
+    letter-spacing:-.01em;
+}
+
+.vb-sheet-plural{
+
+    margin-top:2px;
+
+    color:var(--text-muted);
+
+    font-size:13px;
+}
+
+.vb-sheet-ar{
+
+    margin-top:8px;
+
+    font-size:18px;
+
+    font-weight:600;
+}
+
+.vb-hear{
+
+    display:inline-flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    gap:9px;
+
+    width:100%;
+
+    margin-top:16px;
+
+    padding:12px 18px;
+
+    border:0;
+
+    border-radius:var(--radius);
+
+    background:var(--primary);
+
+    color:var(--primary-contrast);
+
+    font:inherit;
+
+    font-size:15px;
+
+    font-weight:700;
+
+    cursor:pointer;
+
+    transition:var(--transition);
+}
+
+.vb-hear:hover{ background:var(--primary-hover); }
+
+.vb-hear svg{ width:20px; height:20px; }
+
+.vb-hear.is-speaking svg{ animation:vb-pulse .9s ease-in-out infinite; }
+
+@keyframes vb-pulse{
+
+    0%,100%{ opacity:1; }
+
+    50%{ opacity:.35; }
+}
+
+/* ----------------------------------------------------------
+   Listening challenge — setup
+---------------------------------------------------------- */
+
+.vb-setup{
+
+    max-width:520px;
+
+    margin:0 auto;
+
+    padding:var(--pad-card);
+
+    background:var(--surface);
+
+    border:1px solid var(--border);
+
+    border-radius:var(--radius);
+
+    box-shadow:var(--shadow);
+}
+
+.vb-setup h2{
+
+    margin:0 0 6px;
+
+    font-size:19px;
+}
+
+.vb-setup .vb-hint{
+
+    margin:14px 0 0;
+}
+
+.vb-setup-lead{
+
+    margin:0 0 16px;
+
+    color:var(--text-muted);
+
+    font-size:14px;
+}
+
+.vb-setup-row{
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:space-between;
+
+    gap:12px;
+
+    margin-bottom:12px;
+}
+
+.vb-setup-row label{
+
+    font-size:13.5px;
+
+    font-weight:600;
+
+    color:var(--text-muted);
+}
+
+.vb-setup-row select{
+
+    flex:1 1 auto;
+
+    max-width:250px;
+
+    padding:10px 12px;
+
+    border:1px solid var(--border);
+
+    border-radius:var(--radius);
+
+    background:var(--surface-2);
+
+    color:var(--text);
+
+    font:inherit;
+
+    font-size:14px;
+}
+
+.vb-setup-row select:focus-visible{
+
+    outline:2px solid var(--focus);
+
+    outline-offset:1px;
+}
+
+.vb-btn{
+
+    display:inline-flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    gap:8px;
+
+    padding:12px 18px;
+
+    border:1px solid var(--border);
+
+    border-radius:var(--radius);
+
+    background:var(--surface-2);
+
+    color:var(--text);
+
+    font:inherit;
+
+    font-size:14.5px;
+
+    font-weight:700;
+
+    cursor:pointer;
+
+    transition:var(--transition);
+}
+
+.vb-btn:hover{
+
+    border-color:var(--border-strong);
+
+    background:var(--surface-3);
+}
+
+.vb-btn-primary{
+
+    background:var(--primary);
+
+    border-color:var(--primary);
+
+    color:var(--primary-contrast);
+}
+
+.vb-btn-primary:hover{
+
+    background:var(--primary-hover);
+
+    border-color:var(--primary-hover);
+}
+
+.vb-btn-wide{ width:100%; margin-top:6px; }
+
+.vb-btn-quiet{ color:var(--text-muted); }
+
+/* ----------------------------------------------------------
+   Listening challenge — the questions
+---------------------------------------------------------- */
+
+.vb-chal{
+
+    max-width:560px;
+
+    margin:0 auto;
+
+    padding:var(--pad-card);
+
+    background:var(--surface);
+
+    border:1px solid var(--border);
+
+    border-radius:var(--radius);
+
+    box-shadow:var(--shadow);
+}
+
+.vb-chal-top{
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:space-between;
+
+    gap:10px;
+
+    font-size:13px;
+
+    font-weight:700;
+
+    color:var(--text-muted);
+}
+
+.vb-bar{
+
+    height:8px;
+
+    margin:10px 0 18px;
+
+    border-radius:var(--radius-pill);
+
+    background:var(--surface-2);
+
+    overflow:hidden;
+}
+
+.vb-bar-fill{
+
+    display:block;
+
+    height:100%;
+
+    width:0;
+
+    border-radius:var(--radius-pill);
+
+    background:var(--primary);
+
+    transition:width .3s ease;
+}
+
+.vb-listen{
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    gap:10px;
+
+    width:100%;
+
+    padding:14px 18px;
+
+    border:1px solid var(--primary);
+
+    border-radius:var(--radius);
+
+    background:var(--primary);
+
+    color:var(--primary-contrast);
+
+    font:inherit;
+
+    font-size:16px;
+
+    font-weight:700;
+
+    cursor:pointer;
+
+    transition:var(--transition);
+}
+
+.vb-listen:hover{ background:var(--primary-hover); }
+
+.vb-listen svg{ width:22px; height:22px; }
+
+.vb-listen.is-speaking svg{ animation:vb-pulse .9s ease-in-out infinite; }
+
+.vb-chal-word{
+
+    margin:0 0 12px;
+
+    text-align:center;
+
+    font-size:22px;
+
+    font-weight:700;
+
+    letter-spacing:.02em;
+}
+
+.vb-options{
+
+    display:grid;
+
+    grid-template-columns:repeat(2,1fr);
+
+    gap:10px;
+
+    margin-top:16px;
+}
+
+.vb-option{
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    aspect-ratio:1 / 1;
+
+    min-height:92px;
+
+    padding:0;
+
+    border:2px solid var(--border);
+
+    border-radius:var(--radius);
+
+    background:var(--surface-2);
+
+    cursor:pointer;
+
+    transition:var(--transition);
+
+    -webkit-tap-highlight-color:transparent;
+}
+
+.vb-option:hover{
+
+    border-color:var(--primary);
+
+    background:var(--surface-3);
+}
+
+.vb-option:focus-visible{
+
+    outline:2px solid var(--focus);
+
+    outline-offset:2px;
+}
+
+.vb-option-emoji{
+
+    display:inline-flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    font-size:clamp(46px,13vw,58px);
+
+    line-height:1;
+}
+
+.vb-option-emoji svg{
+
+    width:1.05em;
+
+    height:1.05em;
+
+    display:block;
+}
+
+.vb-option.is-locked{ cursor:default; }
+
+.vb-option.is-correct{
+
+    border-color:var(--success);
+
+    background:color-mix(in srgb, var(--success) 18%, var(--surface));
+}
+
+.vb-option.is-wrong{
+
+    border-color:var(--danger);
+
+    background:color-mix(in srgb, var(--danger) 18%, var(--surface));
+}
+
+.vb-feedback{
+
+    min-height:22px;
+
+    margin:14px 0 0;
+
+    font-size:14.5px;
+
+    font-weight:600;
+
+    text-align:center;
+}
+
+.vb-feedback.is-good{ color:var(--success); }
+
+.vb-feedback.is-bad{ color:var(--danger); }
+
+.vb-chal-foot{
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:space-between;
+
+    gap:10px;
+
+    margin-top:14px;
+}
+
+.vb-chal-foot .vb-btn-quiet{ margin-inline-start:auto; }
+
+/* ----------------------------------------------------------
+   Listening challenge — the result
+---------------------------------------------------------- */
+
+.vb-result{
+
+    max-width:460px;
+
+    margin:0 auto;
+
+    padding:28px var(--pad-card);
+
+    text-align:center;
+
+    background:var(--surface);
+
+    border:1px solid var(--border);
+
+    border-radius:var(--radius);
+
+    box-shadow:var(--shadow);
+}
+
+.vb-result-emoji{
+
+    font-size:46px;
+
+    line-height:1;
+}
+
+.vb-result-score{
+
+    margin:10px 0 6px;
+
+    font-size:34px;
+
+    letter-spacing:-.02em;
+}
+
+.vb-result-text{
+
+    margin:0 0 20px;
+
+    color:var(--text-muted);
+
+    font-size:14.5px;
+}
+
+.vb-result-actions{
+
+    display:flex;
+
+    flex-wrap:wrap;
+
+    gap:10px;
+
+    justify-content:center;
+}
+
+/* ----------------------------------------------------------
+   Footer
+---------------------------------------------------------- */
+
+.vb-footer{
+
+    display:flex;
+
+    flex-wrap:wrap;
+
+    align-items:center;
+
+    justify-content:space-between;
+
+    gap:10px;
+
+    margin-top:32px;
+
+    padding-top:18px;
+
+    border-top:1px solid var(--border);
+
+    color:var(--text-muted);
+
+    font-size:12.5px;
+}
+
+.vb-footer a{
+
+    color:var(--text-muted);
+
+    text-decoration:none;
+
+    font-weight:600;
+}
+
+.vb-footer a:hover{ color:var(--primary); }
+
+/* ----------------------------------------------------------
+   Wider screens
+---------------------------------------------------------- */
+
+/* ----------------------------------------------------------
+   Phones: a compact top bar and one scrolling row of themes
+---------------------------------------------------------- */
+
+@media (max-width:600px){
+
+    .vocab-page{ padding:0 14px 56px; }
+
+    .vb-top{ gap:8px; }
+
+    .vb-brand{ gap:8px; font-size:14px; }
+
+    .vb-brand img{ width:34px; height:34px; }
+
+    .vb-brand-name{ overflow:hidden; text-overflow:ellipsis; }
+
+    .vb-brand small{ font-size:10px; letter-spacing:.05em; }
+
+    .vb-actions{ gap:6px; }
+
+    .vb-icon-btn{ min-width:38px; height:38px; padding:0 8px; font-size:13px; }
+
+    .vb-hero{ padding-top:22px; }
+
+    .vb-chips{
+
+        flex-wrap:nowrap;
+
+        overflow-x:auto;
+
+        padding-bottom:4px;
+
+        scrollbar-width:none;
+
+        -webkit-overflow-scrolling:touch;
+    }
+
+    .vb-chips::-webkit-scrollbar{ display:none; }
+
+    .vb-chip{ flex:0 0 auto; }
+
+    .vb-scene{ padding:16px; }
+}
+
+@media (min-width:720px){
+
+    .vb-grid{ grid-template-columns:repeat(auto-fill,minmax(104px,1fr)); gap:10px; }
+
+    .vb-tile{ min-height:104px; }
+
+    .vb-options{ grid-template-columns:repeat(4,1fr); }
+
+    .vb-emoji{ font-size:46px; }
+
+    .vb-sheet{ align-items:center; }
+
+    .vb-sheet-card{
+
+        border-radius:var(--radius);
+
+        padding:26px 24px 22px;
+    }
+
+    .vb-tools{ gap:14px; }
+
+    .vb-chips{ row-gap:10px; }
+}
+
+/* ----------------------------------------------------------
+   The two logos: the dark-theme mark is the default, the
+   light-theme mark takes over when body.light is on.
+---------------------------------------------------------- */
+
+.vb-brand .logo-mark--light{ display:none; }
+
+body.light .vb-brand .logo-mark--dark{ display:none; }
+
+body.light .vb-brand .logo-mark--light{ display:block; }
+
+html[dir="rtl"] #backLink svg{ transform:scaleX(-1); }
+
+@media (prefers-reduced-motion:reduce){
+
+    *{
+
+        animation-duration:.001ms !important;
+
+        transition-duration:.001ms !important;
+    }
+}

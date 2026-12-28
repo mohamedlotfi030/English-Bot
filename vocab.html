@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+<title>Picture Dictionary — Consistency English</title>
+
+<meta name="description"
+      content="تعلّم مفردات إنجليزي بالصور: حيوانات، البيت، الأكل، الجسم، المدرسة، المواصلات وأكتر، مع المعنى بالعربي والنطق، ومفرد وجمع، وتحدي سماع تختار فيه الصورة الصح.">
+
+<meta name="keywords"
+      content="مفردات بالصور, كلمات إنجليزي بالصور, تعلم كلمات انجليزي, picture vocabulary, listening practice, English words with pictures">
+
+<meta name="author" content="A.S.I">
+
+<meta name="theme-color" content="#0A1119">
+
+<meta name="robots" content="index, follow">
+
+<link rel="canonical" href="https://mohamedlotfi030.github.io/English-Bot/vocab.html">
+
+<meta property="og:type" content="website">
+
+<meta property="og:title" content="Picture Dictionary — Consistency English">
+
+<meta property="og:description"
+      content="Picture vocabulary and a listening challenge: see the picture, hear the word, learn the meaning.">
+
+<meta property="og:url" content="https://mohamedlotfi030.github.io/English-Bot/vocab.html">
+
+<meta property="og:image" content="https://mohamedlotfi030.github.io/English-Bot/assets/og-cover.png">
+
+<link rel="icon" href="./assets/favicon.ico" sizes="any">
+
+<link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
+
+<link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png">
+
+<link rel="icon" type="image/png" sizes="192x192" href="./assets/favicon-192.png">
+
+<link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet">
+
+<link rel="stylesheet" href="./css/themes.css?v=9.9.52">
+
+<link rel="stylesheet" href="./css/vocab.css?v=9.9.52">
+
+<script>
+/* Follow the choices the learner already made in the app: the light or
+   dark theme, the accent colour and the interface language. This runs
+   before the first paint so the page never flashes the wrong colours. */
+(function () {
+    try {
+        var saved = JSON.parse(localStorage.getItem("englishbot_settings") || "{}") || {};
+        if (saved.theme === "light") document.documentElement.setAttribute("data-vb-light", "1");
+        if (saved.accent && saved.accent !== "blue") {
+            document.documentElement.setAttribute("data-accent", saved.accent);
+        }
+    } catch (error) { /* first visit */ }
+
+    try {
+        var lang = JSON.parse(localStorage.getItem("englishbot_lang") || '"en"');
+        if (lang === "ar") {
+            document.documentElement.lang = "ar";
+            document.documentElement.dir = "rtl";
+        }
+    } catch (error) { /* keep English */ }
+})();
+</script>
+
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "LearningResource",
+    "name": "Picture Dictionary — Consistency English",
+    "url": "https://mohamedlotfi030.github.io/English-Bot/vocab.html",
+    "description": "English vocabulary in pictures: eight themes of everyday words with the Arabic meaning and the pronunciation, a singular/plural switch, three levels and a listening challenge.",
+    "inLanguage": ["ar", "en"],
+    "learningResourceType": "Quiz",
+    "educationalLevel": "Beginner",
+    "isAccessibleForFree": true,
+    "teaches": "Everyday English nouns in themes: animals, home, food, body, school, transport, clothes and nature",
+    "publisher": {
+        "@type": "Organization",
+        "name": "A.S.I",
+        "url": "https://mohamedlotfi030.github.io/English-Bot/"
+    }
+}
+</script>
+
+</head>
+
+<body>
+
+<script>
+/* The light theme is a class on <body>, which does not exist yet when the
+   head runs, so it is applied here, before the first paint. */
+(function () {
+    if (document.documentElement.getAttribute("data-vb-light") !== "1") return;
+    document.body.classList.add("light");
+})();
+</script>
+
+<div class="vocab-page">
+
+    <!-- =========================
+         Top bar
+    ========================== -->
+
+    <header class="vb-top">
+
+        <a class="vb-brand" href="./" id="brandLink">
+
+            <img class="logo-mark logo-mark--dark" src="./assets/ASI-logo.svg" alt="Consistency English" width="40" height="40">
+
+            <img class="logo-mark logo-mark--light" src="./assets/ASI-logo-light.svg" alt="" aria-hidden="true" width="40" height="40">
+
+            <span>
+
+                <span class="vb-brand-name" lang="en">Consistency English</span>
+
+                <small id="brandTag">Words in Pictures</small>
+
+            </span>
+
+        </a>
+
+        <div class="vb-actions">
+
+            <button class="vb-icon-btn" id="langBtn" type="button" aria-label="Switch language" title="Switch language">ع</button>
+
+            <button class="vb-icon-btn" id="themeBtn" type="button" aria-label="Switch theme" title="Switch theme"></button>
+
+            <a class="vb-icon-btn" id="backLink" href="./" aria-label="Back to the app" title="Back to the app"></a>
+
+        </div>
+
+    </header>
+
+    <main>
+
+        <!-- =========================
+             Intro
+        ========================== -->
+
+        <section class="vb-hero">
+
+            <h1 id="pageTitle">Picture dictionary</h1>
+
+            <p id="pageLead"></p>
+
+            <p class="vb-count" id="pageCount"></p>
+
+        </section>
+
+        <!-- =========================
+             Panel 1 — picture words
+        ========================== -->
+
+        <section class="vb-panel" id="panelPictures">
+
+            <div class="vb-tools">
+
+                <div class="vb-chips" id="themeChips" role="group" aria-label="Themes"></div>
+
+                <div class="vb-switches">
+
+                    <div class="vb-seg" id="levelSeg" role="group" aria-label="Level"></div>
+
+                    <label class="vb-switch" for="pluralToggle">
+                        <input type="checkbox" id="pluralToggle">
+                        <span class="vb-switch-track" aria-hidden="true"><span class="vb-switch-knob"></span></span>
+                        <span class="vb-switch-text" id="pluralText">Singular</span>
+                    </label>
+
+                    <label class="vb-switch" for="labelsToggle">
+                        <input type="checkbox" id="labelsToggle">
+                        <span class="vb-switch-track" aria-hidden="true"><span class="vb-switch-knob"></span></span>
+                        <span class="vb-switch-text" id="labelsText">Show words</span>
+                    </label>
+
+                </div>
+
+            </div>
+
+            <p class="vb-hint" id="pageHint"></p>
+
+            <p class="vb-notice" id="noSpeech" hidden></p>
+
+            <div id="scenes"></div>
+
+            <p class="vb-empty" id="empty" hidden></p>
+
+            <noscript>
+
+                <div class="vb-noscript">
+
+                    <p><b>The pictures need JavaScript.</b> This page teaches 317 everyday words in thirteen themes: animals, home, food and drink, body, school, transport, clothes, nature and weather, work, travel, tools, verbs and adjectives.</p>
+
+                    <p>كل كلمة ليها صورة، ومعناها بالعربي، ونطقها، ومفردها وجمعها. الصفحة محتاجة JavaScript عشان تشتغل.</p>
+
+                </div>
+
+            </noscript>
+
+        </section>
+
+        <!-- =========================
+             Panel 2 — listening challenge
+        ========================== -->
+
+        <section class="vb-panel" id="panelChallenge">
+
+            <div class="vb-setup" id="challengeSetup">
+
+                <h2 id="chalTitle">Listening challenge</h2>
+
+                <p class="vb-setup-lead" id="chalLead"></p>
+
+                <div class="vb-setup-row">
+
+                    <label for="chalTheme" id="chalThemeLabel">Theme</label>
+
+                    <select id="chalTheme"></select>
+
+                </div>
+
+                <div class="vb-setup-row">
+
+                    <label for="chalLevel" id="chalLevelLabel">Level</label>
+
+                    <select id="chalLevel"></select>
+
+                </div>
+
+                <button class="vb-btn vb-btn-primary vb-btn-wide" id="chalStart" type="button">Start</button>
+
+                <p class="vb-hint" id="chalHint"></p>
+
+            </div>
+
+            <div class="vb-chal" id="challengePlay" hidden>
+
+                <div class="vb-chal-top">
+
+                    <span class="vb-chal-count" id="chalCount"></span>
+
+                    <span class="vb-chal-score" id="chalScore"></span>
+
+                </div>
+
+                <div class="vb-bar"><span class="vb-bar-fill" id="chalBar"></span></div>
+
+                <button class="vb-listen" id="chalListen" type="button">
+
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"></path><path d="M17 8.5a4.5 4.5 0 0 1 0 7"></path><path d="M19.5 6a8 8 0 0 1 0 12"></path></svg>
+
+                    <span id="chalListenText">Listen</span>
+
+                </button>
+
+                <p class="vb-chal-word" id="chalWord" lang="en" dir="ltr" hidden></p>
+
+                <div class="vb-options" id="chalOptions"></div>
+
+                <p class="vb-feedback" id="chalFeedback" role="status" aria-live="polite"></p>
+
+                <div class="vb-chal-foot">
+
+                    <button class="vb-btn" id="chalNext" type="button" hidden>Next</button>
+
+                    <button class="vb-btn vb-btn-quiet" id="chalQuit" type="button">Stop</button>
+
+                </div>
+
+            </div>
+
+            <div class="vb-result" id="challengeDone" hidden>
+
+                <div class="vb-result-emoji" id="resEmoji" aria-hidden="true">🎉</div>
+
+                <h2 class="vb-result-score" id="resScore"></h2>
+
+                <p class="vb-result-text" id="resText"></p>
+
+                <div class="vb-result-actions">
+
+                    <button class="vb-btn vb-btn-primary" id="resAgain" type="button">Play again</button>
+
+                    <button class="vb-btn" id="resBack" type="button">Back to the words</button>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer class="vb-footer">
+
+        <span id="footerText">© 2026 Consistency English</span>
+
+        <a href="./" id="footerBack">Back to the app</a>
+
+    </footer>
+
+</div>
+
+<!-- =========================
+     Word card
+========================== -->
+
+<div class="vb-sheet" id="sheet" hidden>
+
+    <div class="vb-sheet-card" role="dialog" aria-modal="true" aria-labelledby="sheetWord">
+
+        <button class="vb-sheet-close" id="sheetClose" type="button" aria-label="Close">✕</button>
+
+        <div class="vb-sheet-emoji" id="sheetEmoji" aria-hidden="true"></div>
+
+        <div class="vb-sheet-word" id="sheetWord" lang="en" dir="ltr"></div>
+
+        <div class="vb-sheet-plural" id="sheetPlural" lang="en" dir="ltr"></div>
+
+        <div class="vb-sheet-ar" id="sheetAr" lang="ar" dir="rtl"></div>
+
+        <button class="vb-hear" id="sheetHear" type="button">
+
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"></path><path d="M17 8.5a4.5 4.5 0 0 1 0 7"></path><path d="M19.5 6a8 8 0 0 1 0 12"></path></svg>
+
+            <span id="sheetHearText">Hear it</span>
+
+        </button>
+
+    </div>
+
+</div>
+
+<script src="./js/vocab-words.js?v=9.9.52"></script>
+
+<script src="./js/vocab-art.js?v=9.9.52"></script>
+
+<script src="./js/vocab-pictures.js?v=9.9.52"></script>
+
+</body>
+
+</html>

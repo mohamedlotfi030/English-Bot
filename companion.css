@@ -760,8 +760,9 @@ body.has-welcome-note #ce-companion {
 /* زرار الصوت — بيتحفظ في ce.companion.voice */
 #ce-companion .ce-audio {
   position: absolute;
-  left: 2px;
-  bottom: 2px;
+  /* جنبها مش على رجليها: بره مساحة الشخصية من الشمال */
+  left: -30px;
+  bottom: 10px;
   width: 26px; height: 26px; padding: 0;
   display: none; align-items: center; justify-content: center;
   border-radius: 50%;

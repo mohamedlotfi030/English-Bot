@@ -857,7 +857,7 @@ tbody tr:hover{
 
     background:color-mix(in srgb, var(--success) 15%, transparent);
 
-    color:var(--success);
+    color:var(--success-ink, var(--success));
 
 }
 

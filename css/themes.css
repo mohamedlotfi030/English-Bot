@@ -15,6 +15,7 @@
     --surface-3:#1B2A38;                    /* hover state for tiles and secondary buttons */
     --border:#223344;                       /* hairlines */
     --border-strong:#31465C;                /* emphasis lines, scrollbar */
+    --success-ink:#7FE3B8;                  /* success text on a success tint */
     --text:#E9F1FA;                         /* main reading text */
     --text-muted:#9FB2C6;                   /* hints, captions, labels */
     --primary:#5AA9F0;                      /* brand + main action */
@@ -72,6 +73,7 @@ body.light{
     --surface-3:#DAE7F5;                    /* hover state for tiles and secondary buttons */
     --border:#D5E2F0;                       /* hairlines */
     --border-strong:#B4C9DF;                /* emphasis lines, scrollbar */
+    --success-ink:#0B6B45;                  /* success text on a success tint */
     --text:#101A26;                         /* main reading text */
     --text-muted:#4C5E73;                   /* hints, captions, labels */
     --primary:#1D5FA8;                      /* brand + main action */
