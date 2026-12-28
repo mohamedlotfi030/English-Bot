@@ -462,7 +462,7 @@ const Auth = (() => {
                 try { window.google.accounts.id.cancel(); } catch (e) {}
                 chooserSheet();
                 release();
-            }, 2500);
+            }, 3000);
         }).catch(function () {
             chooserSheet();
             release();

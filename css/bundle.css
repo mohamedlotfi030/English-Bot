@@ -7914,13 +7914,10 @@ body.ce-theme-sand .btn-primary { background: #E0B36A; color: #1A1205; }
 
 
 /* ==========================================================
-   زر تسجيل الدخول بجوجل
+   خانة زرار تسجيل الدخول بجوجل
    ----------------------------------------------------------
-   جوجل بترسم زرارها جوه iframe إحنا مش قادرين نغيّر جواه، وكان
-   بيطلع مستطيل أبيض بزوايا قايمة وسط أزرار الموقع المنحنية.
-   هنا الفريم نفسه بياخد نفس نصف القطر والارتفاع والظل بتاع أي
-   زرار أساسي في الموقع، ولونه نفس أزرق الزرار اللي جوه، فالزيادة
-   بتبان جزء من الزرار مش شريط أبيض حواليه.
+   الخانة نفسها مش زرار: الشكل كله من .ce-google-btn تحت. بس
+   بنضمن إنها تلف الزرار بالظبط وتاخد ارتفاعه، في أي صفحة.
    ========================================================== */
 
 .hv2-google,
@@ -7935,29 +7932,10 @@ body.ce-theme-sand .btn-primary { background: #E0B36A; color: #1A1205; }
     width:auto;
     flex:0 0 auto;
     max-width:100%;
-    height:48px;
     min-height:48px;
-    background:#4285F4;                 /* نفس أزرق زرار جوجل اللي جوه الفريم */
-    border:1px solid transparent;
-    border-radius:var(--radius);
-    box-shadow:var(--shadow);
-    overflow:hidden;
-
-}
-
-.hv2-google iframe,
-.wn-google iframe,
-.session-google iframe,
-.eb-google-slot iframe{
-
-    display:block;
-    /* Google draws the button 40px tall inside its frame. Forcing the frame
-       to 48px showed the frame's white background as a hairline above and
-       below the button; the frame keeps its own 40px and the blue shell
-       around it makes the control 48px, the same as every other button. */
-    height:40px !important;
-    max-width:100%;
+    background:none;
     border:0;
+    box-shadow:none;
 
 }
 
