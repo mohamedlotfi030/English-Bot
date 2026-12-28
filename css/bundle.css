@@ -10330,7 +10330,7 @@ html[dir="rtl"] .hv2-line{
    ========================================================================== */
 
 #ce-companion {
-  --ce-w: 92px;                                  /* character width */
+  --ce-w: 96px;                                  /* character width */
   --ce-board-w: min(252px, calc(100vw - 44px));  /* the board in her hand */
   --ce-bg: var(--bg);
   --ce-ink: var(--text);
@@ -10377,10 +10377,45 @@ html[dir="rtl"] .hv2-line{
   transform-origin: 50% 100%;
   transform: translateX(0);
   transition: transform .7s cubic-bezier(.22, .9, .28, 1);
-  pointer-events: auto;
+  /* المساحة حوالين الشخصية مش زرار ومش مستطيل: مفيش خلفية ولا حد ولا ظل
+     ولا outline ولا وميض لمس. اللي بيتلمس هو ::after جوه الشخصية نفسها. */
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  outline: 0;
+  -webkit-tap-highlight-color: transparent;
+  pointer-events: none;
   cursor: pointer;
   z-index: 1;
 }
+/* هدف اللمس على مقاس الشخصية مش الكانفس: نور 140×283 متوسّطة جوّه 160×303 */
+#ce-companion .ce-stage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  -webkit-tap-highlight-color: transparent;
+  pointer-events: auto;
+  cursor: pointer;
+}
+#ce-companion[data-character="nour"] .ce-stage::after { inset: 10px; border-radius: var(--radius); }
+#ce-companion .ce-stage:hover,
+#ce-companion .ce-stage:active,
+#ce-companion .ce-stage:focus,
+#ce-companion .ce-stage:focus-visible {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  outline: 0;
+}
+#ce-companion .ce-stage img,
+#ce-companion .ce-stage canvas,
+#ce-companion .ce-stage .ce-sway,
+#ce-companion .ce-stage .ce-3d,
+#ce-companion .ce-stage .ce-nour,
+#ce-companion .ce-stage .ce-nour-rot { pointer-events: none; }
 #ce-companion[data-gender="girl"] .ce-stage { aspect-ratio: 320 / 757; }
 #ce-companion[data-gender="boy"]  .ce-stage { aspect-ratio: 360 / 721; }
 #ce-companion[data-peek="0"] .ce-stage { transform: translateX(0); }
@@ -10388,7 +10423,6 @@ html[dir="rtl"] .hv2-line{
   transform: translateY(3%);
   filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .4)) saturate(.8) brightness(.9);
 }
-#ce-companion .ce-stage:focus-visible { outline: 2px solid var(--ce-mint); outline-offset: 3px; }
 
 #ce-companion .ce-stage img {
   position: absolute;
@@ -10767,7 +10801,7 @@ html[dir="rtl"] .hv2-line{
 
 /* phone: the board becomes a sheet from the bottom, the width of the screen */
 @media (max-width: 640px) {
-  #ce-companion { --ce-w: 76px; }
+  #ce-companion { --ce-w: 96px; }
   #ce-companion .ce-bubble { max-width: 132px; font-size: 11px; }
   #ce-companion .ce-card {
     position: fixed;
@@ -11223,12 +11257,12 @@ body.light .ce-banner-name .ce-bn-name { color: var(--warning); }
 /* الموبايل: مفيش أي شريط ثابت تحت الصفحة — النور عايمة على المحتوى */
 .ce-dock{ display: none; }
 @media (max-width: 900px){
-  #ce-companion{ --ce-w: 64px; }
+  #ce-companion{ --ce-w: 96px; }
   #ce-companion .ce-bubble{ max-width: 118px; font-size: 10.5px; padding: 6px 8px; }
   #ce-companion .ce-chip{ font-size: 10px; padding: 3px 9px; }
 }
 @media (max-width: 640px){
-  #ce-companion{ --ce-w: 64px; }
+  #ce-companion{ --ce-w: 96px; }
   #ce-companion .ce-bubble{ max-width: 118px; font-size: 10.5px; }
   #ce-companion .ce-stage, #ce-companion .ce-audio, #ce-companion .ce-chip, #ce-companion .ce-bubble{ z-index: 10000; }
 }
@@ -11290,6 +11324,134 @@ body.light .ce-banner-name .ce-bn-name { color: var(--warning); }
 #ce-companion .ce-3d { overflow: hidden; }
 #ce-companion .ce-3d canvas { position: absolute; inset: 0; }
 
+/* ---------------------------------------------------------------------------
+   وضع الفقاعة والشيب والنقط والzzz بيستخدم inset-inline-end، وهي خاصية
+   منطقية بتتبع اتجاه العنصر نفسه. نص المساعد إنجليزي حتى لو الصفحة عربي،
+   ففي العربي كانت الفقاعة والشيب بيطلعوا برة الشاشة (مقيس على الموقع:
+   الفقاعة -105px والشيب -103px). الاتجاه الحقيقي للصفحة هو data-dir على
+   الحاوية، فبنحدد المكان بـleft/right الفيزيائية على أساسه. القواعد القديمة
+   سايبينها، دول بيغلبوها بالخصوصية.
+--------------------------------------------------------------------------- */
+#ce-companion[data-dir="rtl"] .ce-bubble { right: auto; left: calc(var(--ce-w) * .94); }
+#ce-companion[data-dir="ltr"] .ce-bubble { left: auto; right: calc(var(--ce-w) * .94); }
+#ce-companion[data-dir="rtl"] .ce-chip   { right: auto; left: calc(var(--ce-w) * .3); }
+#ce-companion[data-dir="ltr"] .ce-chip   { left: auto; right: calc(var(--ce-w) * .3); }
+#ce-companion[data-dir="rtl"] .ce-dots   { right: auto; left: calc(var(--ce-w) * .94); }
+#ce-companion[data-dir="ltr"] .ce-dots   { left: auto; right: calc(var(--ce-w) * .94); }
+#ce-companion[data-dir="rtl"] .ce-zzz    { right: auto; left: calc(var(--ce-w) * .92); }
+#ce-companion[data-dir="ltr"] .ce-zzz    { left: auto; right: calc(var(--ce-w) * .92); }
+#ce-companion[data-dir="rtl"][data-chip="below"] .ce-chip { bottom: 0; top: auto; left: calc(100% + 6px); right: auto; }
+#ce-companion[data-dir="ltr"][data-chip="below"] .ce-chip { bottom: 0; top: auto; right: calc(100% + 6px); left: auto; }
+
+/* الركن بيرسم موديل VRM في كانفس شفاف. مفيش أي إطار أو ظل على العنصر
+   نفسه، عشان الكانفس ما يبانش كصندوق حوالين الشخصية. */
+#ce-companion .ce-stage,
+#ce-companion .ce-3d,
+#ce-companion .ce-3d canvas {
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+}
+#ce-companion .ce-3d { overflow: visible !important; }
+
+/* لما الموديل التلاتي بيبقى جاهز، دميّة الـ2D كلها بتختفي — مش نور بس.
+   الطبقات كانت بتفضل مرسومة ورا الكانفس، وواحدة منها كانت بتطلع كصندوق
+   فاضي حوالين الشخصية. */
+#ce-companion .ce-stage:has(.ce-3d[data-vrm="ready"]) .ce-sway {
+  display: none !important;
+}
+
+/* الشخصيات غير نور مالهاش دمية 2D: الموديل التلاتي هو اللي بيترسم. لو
+   الموديل لسه بيحمّل أو فشل، الركن بيفضل فاضي بدل ما يبان صندوق فاضي. */
+#ce-companion:not([data-character="nour"]) .ce-sway {
+  display: none !important;
+}
+
+/* نور 2D: جناح شمال + جناح يمين ورا الجسم */
+#ce-companion .ce-nour .nw-wing,
+#ce-companion .ce-nour .nw-body { position: absolute; inset: 0; width: 100%; height: auto; display: block; }
+#ce-companion .ce-nour .nw-wing-left { z-index: 1; transform-origin: 36.80% 22.52%; }
+#ce-companion .ce-nour .nw-wing-right { z-index: 1; transform-origin: 63.20% 22.52%; }
+#ce-companion .ce-nour .nw-body { z-index: 2; }
+/* مقاس الكورنر لنور 140×283، والباقي 96 */
+#ce-companion[data-character="nour"], #ce-companion[data-character="omar"], #ce-companion[data-character="yara"] { --ce-w: 160px; }
+#ce-companion[data-character="nour"] .ce-stage, #ce-companion[data-character="omar"] .ce-stage, #ce-companion[data-character="yara"] .ce-stage { aspect-ratio: 160 / 303; }
+
+/* نور بقت 2D: مفيش موديل تلاتي في الركن بتاعها */
+#ce-companion .ce-3d { display: none !important; }
+
+/* الفريمات الجديدة فيها 10 بكسل شفافة على كل ناحية، فالصندوق اتوسّع من
+   140 لـ160. بنزحّ الكورنر 10 بكسل لنفس الجهة عشان الشخصية نفسها تفضل
+   في نفس مكانها البصري. */
+#ce-companion[data-character="nour"][data-dir="rtl"] { left: -10px; }
+#ce-companion[data-character="nour"][data-dir="ltr"] { right: -10px; }
+
+/* ===== كل الشخصيات الـ2D (نور، عمر، يارا) بترسم بنفس طبقات نور =====
+   قبل كده القواعد دي كانت لنور بس، فعمر ويارا كان .ce-nour عندهم
+   display:none والصور مش بتظهر خالص. */
+#ce-companion[data-character="nour"] .ce-nour,
+#ce-companion[data-character="omar"] .ce-nour,
+#ce-companion[data-character="yara"] .ce-nour { display: block; }
+#ce-companion[data-character="omar"] .ce-sway,
+#ce-companion[data-character="yara"] .ce-sway,
+#ce-companion[data-character="omar"] .ce-breathe,
+#ce-companion[data-character="yara"] .ce-breathe,
+#ce-companion[data-character="omar"] .ce-hair,
+#ce-companion[data-character="yara"] .ce-hair,
+#ce-companion[data-character="omar"] .ce-sparkles,
+#ce-companion[data-character="yara"] .ce-sparkles,
+#ce-companion[data-character="omar"] .ce-zzz,
+#ce-companion[data-character="yara"] .ce-zzz,
+#ce-companion[data-character="omar"] .ce-dots,
+#ce-companion[data-character="yara"] .ce-dots { display: none; }
+#ce-companion[data-character="omar"] .ce-stage::after,
+#ce-companion[data-character="yara"] .ce-stage::after { inset: 10px; border-radius: var(--radius); }
+#ce-companion[data-character="omar"][data-dir="rtl"],
+#ce-companion[data-character="yara"][data-dir="rtl"] { left: -10px; }
+#ce-companion[data-character="omar"][data-dir="ltr"],
+#ce-companion[data-character="yara"][data-dir="ltr"] { right: -10px; }
+
+/* الصور اللي الكود بيخفيها بـhidden لازم تختفي فعلًا: قاعدة العرض كانت
+   بتتغلب على [hidden] فكانت أجنحة نور بتفضل مرسومة على عمر ويارا. */
+#ce-companion .ce-nour-rot img[hidden] { display: none !important; }
+
+/* --------------------------------------------------------------------------
+   موبايل: الشخصية أصغر وواقفة في الركن، مش في نص الكلام.
+   (كانت 160px وبتلف حوالين الصفحة، فعلى 390 كانت بتغطي سطور كاملة.)
+   المساحة اللي هي واقفة فيها محجوزة تحت الصفحة، فآخر سطر يقدر يتزحزح فوقها.
+   -------------------------------------------------------------------------- */
+@media (max-width: 640px) {
+  #ce-companion[data-character="nour"],
+  #ce-companion[data-character="omar"],
+  #ce-companion[data-character="yara"] { --ce-w: 108px; }
+  #ce-companion { --ce-x: 0px !important; --ce-y: 0px !important; }
+  body { padding-bottom: 136px; }
+}
+/* mobile-companion-park */
+
+/* موبايل: الشخصية في آخر بلوك النص، مش فوقه */
+@media (max-width: 640px) {
+  #ce-companion[data-inline="1"] {
+    position: static;
+    margin: 10px auto 0;
+    transform: none !important;
+    opacity: 1;
+    width: var(--ce-w);
+  }
+  #ce-companion[data-inline="1"] .ce-stage { margin-inline: auto; }
+  #ce-companion[data-inline="1"] .ce-bubble {
+    position: static; inset: auto; right: auto; left: auto;
+    margin: 0 auto 10px; max-width: 240px; transform: none;
+  }
+  #ce-companion[data-inline="1"] .ce-chip,
+  #ce-companion[data-inline="1"] .ce-dots,
+  #ce-companion[data-inline="1"] .ce-zzz { display: none; }
+  body { padding-bottom: 0; }
+}
+/* inline-companion-park */
+
 
 /* ==========================================================
    الشخصية على خلفية الصفحة مباشرة
@@ -11337,7 +11499,7 @@ body.light #ce-companion .ce-nour-glow{
    أبيض فاضي حوالين الشخصية. بتتشال من الرسم.
    ========================================================== */
 
-#ce-companion .nw-hand{
+#ce-companion[data-character="nour"] .nw-hand{
     display: none !important;
 }
 
