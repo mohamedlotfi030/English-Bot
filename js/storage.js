@@ -487,7 +487,7 @@ function toggleFavorite(word){
 
 const DEFAULT_SETTINGS = Object.freeze({
 
-    theme:"dark",
+    theme:"light",
 
     accent:"blue",
 
