@@ -469,7 +469,7 @@ const I18N = (() => {
             "nav.vocabulary": "Vocabulary",
             "nav.dictionary": "Dictionary",
             "nav.books": "Books",
-            "nav.phonetics": "Phonics",
+            "nav.phonetics": "Phonics", "nav.typing": "Writing",
             "nav.pictures": "Picture Dictionary",
             "nav.roleplay": "Roleplay",
             "nav.favorites": "Favorites",
@@ -728,8 +728,8 @@ const I18N = (() => {
             "home.v2.feat.grammar.text": "Type a sentence, see the mistake marked inside it, read why in Arabic, and hear the corrected sentence in American and British English.",
             "home.v2.feat.vocab.title": "4,925 words with Arabic meaning",
             "home.v2.feat.vocab.text": "Every word sorted from A1 to C1, with its Arabic meaning, an example sentence and its pronunciation.",
-            "home.v2.feat.sound.title": "Pronunciation",
-            "home.v2.feat.sound.text": "53 English sounds, each with the words that use it, so a new word is read right the first time.",
+            "home.v2.feat.sound.title": "Pronunciation", "home.v2.feat.typing.title": "Writing practice",
+            "home.v2.feat.sound.text": "53 English sounds, each with the words that use it, so a new word is read right the first time.", "home.v2.feat.typing.text": "A sentence written as blanks: you type it letter by letter, with accuracy, speed and a streak, and a meaning question after every sentence.",
             "home.v2.feat.pictures.title": "Picture Dictionary",
             "home.v2.feat.pictures.text": "317 words in 13 themes, each with a picture, the sound and the Arabic meaning, and a listening challenge at the end.",
             "home.v2.feat.level.title": "Level test",
@@ -1255,7 +1255,7 @@ const I18N = (() => {
             "nav.vocabulary": "المفردات",
             "nav.dictionary": "القاموس",
             "nav.books": "الملازم",
-            "nav.phonetics": "الصوتيات",
+            "nav.phonetics": "الصوتيات", "nav.typing": "الكتابة",
             "nav.pictures": "قاموس الصور",
             "nav.roleplay": "الروليبلاي",
             "nav.favorites": "المفضلة",
@@ -1512,8 +1512,8 @@ const I18N = (() => {
             "home.v2.feat.grammar.text": "اكتب جملة، شوف الغلط متعلّم جواها، اقرا السبب بالعربي، واسمع الجملة الصح بنطق أمريكي وبريطاني.",
             "home.v2.feat.vocab.title": "4,925 كلمة بمعناها العربي",
             "home.v2.feat.vocab.text": "كل كلمة مرتّبة من A1 لـ C1، بمعناها بالعربي، ومثال عليها، ونطقها.",
-            "home.v2.feat.sound.title": "النطق والصوتيات",
-            "home.v2.feat.sound.text": "53 صوت في الإنجليزي، وكل صوت مع الكلمات اللي بتستعمله، عشان الكلمة الجديدة تنطقها صح من أول مرة.",
+            "home.v2.feat.sound.title": "النطق والصوتيات", "home.v2.feat.typing.title": "تمرين الكتابة",
+            "home.v2.feat.sound.text": "53 صوت في الإنجليزي، وكل صوت مع الكلمات اللي بتستعمله، عشان الكلمة الجديدة تنطقها صح من أول مرة.", "home.v2.feat.typing.text": "جملة بفراغات بتكتبها حرف حرف بمستوى B2 و C1، بدقة وسرعة وسلسلة، وبعد كل جملة سؤال على معنى أهم كلمة فيها.",
             "home.v2.feat.pictures.title": "قاموس الصور",
             "home.v2.feat.pictures.text": "317 كلمة في 13 موضوع، كل كلمة بصورة ونطق ومعنى بالعربي، وفي الآخر تحدي سماع.",
             "home.v2.feat.level.title": "اختبار المستوى",
@@ -20458,6 +20458,9 @@ const UI = (() => {
                 // The Picture Dictionary is its own document as well.
                 if (item.dataset.page === "pictures") { location.href = "./vocab.html"; return; }
 
+                // The writing practice is its own document too.
+                if (item.dataset.page === "typing") { location.href = "./typing.html"; return; }
+
                 loadPage(item.dataset.page);
             });
 
@@ -21262,6 +21265,8 @@ const UI = (() => {
             { go: "page", value: "vocabulary", icon: "fa-graduation-cap", key: "vocab" },
 
             { go: "page", value: "phonetics", icon: "fa-ear-listen", key: "sound" },
+
+            { go: "link", value: "./typing.html", icon: "fa-keyboard", key: "typing" },
 
             { go: "link", value: "./vocab.html", icon: "fa-images", key: "pictures" },
 

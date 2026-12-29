@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+<title>Writing practice — Consistency English</title>
+
+<meta name="description"
+      content="تمرين كتابة إنجليزي بمستوى B2 و C1: جملة بفراغات بتكتبها حرف حرف، بدقة وسرعة وسلسلة، وتسمع أي كلمة تدوس عليها، وبعد كل جملة سؤال على معنى أهم كلمة فيها.">
+
+<meta name="keywords"
+      content="تمرين كتابة انجليزي, تعلم الكتابة بالانجليزي, typing practice, writing practice, B2 C1 English, جمل انجليزي للكتابة">
+
+<meta name="author" content="A.S.I">
+
+<meta name="theme-color" content="#0A1119">
+
+<meta name="robots" content="index, follow">
+
+<link rel="canonical" href="https://mohamedlotfi030.github.io/English-Bot/typing.html">
+
+<meta property="og:type" content="website">
+
+<meta property="og:title" content="Writing practice — Consistency English">
+
+<meta property="og:description"
+      content="Type a sentence letter by letter, hear any word, and learn the meaning of the word that matters in it.">
+
+<meta property="og:url" content="https://mohamedlotfi030.github.io/English-Bot/typing.html">
+
+<meta property="og:image" content="https://mohamedlotfi030.github.io/English-Bot/assets/og-cover.png">
+
+<link rel="icon" href="./assets/favicon.ico" sizes="any">
+
+<link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
+
+<link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png">
+
+<link rel="icon" type="image/png" sizes="192x192" href="./assets/favicon-192.png">
+
+<link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet">
+
+<link rel="stylesheet" href="./css/themes.css?v=9.9.61">
+
+<link rel="stylesheet" href="./css/typing.css?v=9.9.61">
+
+<script>
+/* Follow the choices the learner already made in the app: the light or
+   dark theme, the accent colour and the interface language. This runs
+   before the first paint so the page never flashes the wrong colours. */
+(function () {
+    try {
+        var saved = JSON.parse(localStorage.getItem("englishbot_settings") || "{}") || {};
+        /* The app opens in the light theme until the learner picks another
+           one, so the page does the same instead of guessing dark. */
+        if (saved.theme !== "dark") document.documentElement.setAttribute("data-ph-light", "1");
+        if (saved.accent && saved.accent !== "blue") {
+            document.documentElement.setAttribute("data-accent", saved.accent);
+        }
+    } catch (error) { /* first visit */ }
+
+    try {
+        var lang = JSON.parse(localStorage.getItem("englishbot_lang") || '"en"');
+        if (lang === "ar") {
+            document.documentElement.lang = "ar";
+            document.documentElement.dir = "rtl";
+        }
+    } catch (error) { /* keep English */ }
+})();
+</script>
+
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "LearningResource",
+    "name": "Writing practice — Consistency English",
+    "url": "https://mohamedlotfi030.github.io/English-Bot/typing.html",
+    "description": "A sentence with blanks that the learner types letter by letter, with accuracy, speed and streak, word audio, and a meaning question after every sentence.",
+    "inLanguage": ["ar", "en"],
+    "learningResourceType": "Exercise",
+    "educationalLevel": "B2, C1",
+    "isAccessibleForFree": true,
+    "teaches": "Writing correct English sentences: spelling, word order and punctuation at B2 and C1 level",
+    "publisher": {
+        "@type": "Organization",
+        "name": "A.S.I",
+        "url": "https://mohamedlotfi030.github.io/English-Bot/"
+    }
+}
+</script>
+
+</head>
+
+<body>
+
+<script>
+/* The light theme is a class on <body>, which does not exist yet when the
+   head runs, so it is applied here, before the first paint. */
+(function () {
+    if (document.documentElement.getAttribute("data-ph-light") !== "1") return;
+    document.body.classList.add("light");
+})();
+</script>
+
+<div class="tp-page">
+
+    <!-- =========================
+         Top bar
+    ========================== -->
+
+    <header class="tp-top">
+
+        <a class="tp-brand" href="./" id="brandLink">
+
+            <img class="logo-mark logo-mark--dark" src="./assets/ASI-logo.svg" alt="Consistency English" width="40" height="40">
+
+            <img class="logo-mark logo-mark--light" src="./assets/ASI-logo-light.svg" alt="" aria-hidden="true" width="40" height="40">
+
+            <span>
+
+                <span class="tp-brand-name" lang="en">Consistency English</span>
+
+                <small id="brandTag">Writing</small>
+
+            </span>
+
+        </a>
+
+        <div class="tp-actions">
+
+            <button class="tp-icon-btn" id="langBtn" type="button" aria-label="Switch language" title="Switch language">ع</button>
+
+            <button class="tp-icon-btn" id="themeBtn" type="button" aria-label="Switch theme" title="Switch theme"></button>
+
+            <a class="tp-icon-btn" id="backLink" href="./" aria-label="Back to the app" title="Back to the app"></a>
+
+        </div>
+
+    </header>
+
+    <main>
+
+        <!-- =========================
+             Intro
+        ========================== -->
+
+        <section class="tp-hero">
+
+            <h1 id="pageTitle">Writing practice</h1>
+
+            <p class="tp-lead" id="pageLead"></p>
+
+            <p class="tp-hint" id="pageHint"></p>
+
+        </section>
+
+        <div class="tp-filters" id="filters" role="group" aria-label="Level and topic"></div>
+
+        <!-- =========================
+             The exercise
+        ========================== -->
+
+        <section class="tp-card" id="card" aria-label="Writing exercise">
+
+            <div class="tp-progress">
+
+                <div class="tp-segs" id="segs" aria-hidden="true"></div>
+
+                <div class="tp-count">
+
+                    <span><b id="countNow">1</b> / <span id="countAll">8</span></span>
+
+                </div>
+
+            </div>
+
+            <div class="tp-tags">
+
+                <span class="tp-level" id="levelTag">B2</span>
+
+                <span class="tp-streak" id="streakTag" title="Streak"><b>0</b></span>
+
+                <button class="tp-mini" id="skipBtn" type="button"></button>
+
+            </div>
+
+            <div class="tp-stage" id="stage" tabindex="-1">
+
+                <div class="tp-sentence" id="sentence" dir="ltr" lang="en"></div>
+
+                <p class="tp-focus" id="focusHint" hidden></p>
+
+            </div>
+
+            <p class="tp-instruction" id="instruction"></p>
+
+            <p class="tp-ar" id="arLine" hidden></p>
+
+            <div class="tp-stats">
+
+                <span class="tp-stat"><span class="tp-stat-k" id="accLabel">Accuracy</span><b id="accVal">100%</b></span>
+
+                <span class="tp-stat"><span class="tp-stat-k" id="wpmLabel">Speed</span><b id="wpmVal">0</b></span>
+
+                <span class="tp-stat"><span class="tp-stat-k" id="timeLabel">Time</span><b id="timeVal">0:00</b></span>
+
+                <button class="tp-stat tp-stat-btn" id="soundBtn" type="button" aria-pressed="true"></button>
+
+            </div>
+
+            <div class="tp-hints" id="hints">
+
+                <button class="tp-chip" type="button" data-hint="ar" id="hintAr">بالعربي</button>
+
+                <button class="tp-chip" type="button" data-hint="say" id="hintSay">صوت</button>
+
+                <button class="tp-chip" type="button" data-hint="letter" id="hintLetter">تلميح</button>
+
+                <button class="tp-chip tp-chip-ghost" type="button" data-hint="restart" id="hintRestart">إعادة</button>
+
+            </div>
+
+        </section>
+
+        <!-- =========================
+             After a sentence
+        ========================== -->
+
+        <section class="tp-done" id="doneCard" hidden>
+
+            <p class="tp-done-top" id="doneTitle">Sentence complete</p>
+
+            <p class="tp-done-sentence" id="doneSentence" dir="ltr" lang="en"></p>
+
+            <p class="tp-question" id="doneQuestion"></p>
+
+            <div class="tp-options" id="doneOptions"></div>
+
+            <p class="tp-feedback" id="doneFeedback" hidden></p>
+
+            <button class="tp-primary" id="nextBtn" type="button">Next sentence</button>
+
+        </section>
+
+        <!-- =========================
+             End of a round
+        ========================== -->
+
+        <section class="tp-summary" id="summary" hidden>
+
+            <h2 id="summaryTitle">Round finished</h2>
+
+            <div class="tp-summary-grid">
+
+                <div class="tp-sum-cell"><span id="sumAccLabel">Accuracy</span><b id="sumAcc">0%</b></div>
+
+                <div class="tp-sum-cell"><span id="sumWpmLabel">Speed</span><b id="sumWpm">0</b></div>
+
+                <div class="tp-sum-cell"><span id="sumTimeLabel">Time</span><b id="sumTime">0:00</b></div>
+
+            </div>
+
+            <p class="tp-summary-line" id="sumLine"></p>
+
+            <div class="tp-summary-actions">
+
+                <button class="tp-primary" id="againBtn" type="button">New round</button>
+
+                <a class="tp-secondary" id="homeBtn" href="./">Back to the app</a>
+
+            </div>
+
+        </section>
+
+        <!-- =========================
+             How it works + best run
+        ========================== -->
+
+        <section class="tp-how">
+
+            <h2 id="howTitle">How it works</h2>
+
+            <ol class="tp-steps" id="howList"></ol>
+
+        </section>
+
+        <section class="tp-best" id="bestBox" hidden>
+
+            <h2 id="bestTitle">Your best</h2>
+
+            <div class="tp-best-row">
+
+                <span class="tp-stat"><span class="tp-stat-k" id="bestAccLabel">Accuracy</span><b id="bestAcc">—</b></span>
+
+                <span class="tp-stat"><span class="tp-stat-k" id="bestWpmLabel">Speed</span><b id="bestWpm">—</b></span>
+
+                <span class="tp-stat"><span class="tp-stat-k" id="bestStreakLabel">Streak</span><b id="bestStreak">—</b></span>
+
+                <span class="tp-stat"><span class="tp-stat-k" id="bestDoneLabel">Sentences</span><b id="bestDone">—</b></span>
+
+            </div>
+
+        </section>
+
+        <noscript>
+
+            <div class="tp-noscript">
+
+                <p><b>The exercise needs JavaScript.</b> The page writes a sentence as blanks and checks every letter you type, so it cannot run with scripts turned off.</p>
+
+                <p>التمرين محتاج JavaScript. الصفحة بتكتب الجملة فراغات وبتصحّح كل حرف بتكتبه، فمش بتشتغل من غير سكربتات.</p>
+
+            </div>
+
+        </noscript>
+
+    </main>
+
+    <footer class="tp-footer">
+
+        <span id="footerText">© 2026 Consistency English</span>
+
+        <a href="./" id="footerBack">Back to the app</a>
+
+    </footer>
+
+</div>
+
+<!-- The phone keyboard has to type into a real field. It sits off-screen
+     and is focused when the learner taps the sentence, so the keyboard
+     opens on the exercise and never scrolls the page away. -->
+<input id="tpInput" class="tp-input" type="text" inputmode="text" autocomplete="off"
+       autocorrect="off" autocapitalize="off" spellcheck="false"
+       aria-label="Type the sentence here" tabindex="-1">
+
+<p class="tp-live" id="live" role="status" aria-live="polite"></p>
+
+<script src="./js/typing.js?v=9.9.61"></script>
+
+</body>
+
+</html>
