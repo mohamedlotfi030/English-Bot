@@ -538,9 +538,10 @@
         '<circle class="ce-tick-ring" cx="26" cy="26" r="24"/>' +
         '<path class="ce-tick-mark" d="M15 27.5 L23 35 L37 19"/></svg>';
 
-    const WAVE = '<svg class="ce-gate-wave" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true">' +
-        '<path class="w2" d="M0 46c180-34 300 18 480 8s300-44 480-24 300 40 480 22v38H0Z"/>' +
-        '<path d="M0 62c170-26 300 14 480 6s300-38 480-20 300 34 480 18v24H0Z"/></svg>';
+    const WAVE = '<svg class="ce-gate-wave" viewBox="0 0 1440 104" preserveAspectRatio="none" aria-hidden="true">' +
+        '<path class="w2" d="M0 40c180-32 300 20 480 10s300-46 480-26 300 42 480 24v56H0Z"/>' +
+        '<path class="w1" d="M0 58c170-24 300 16 480 8s300-38 480-20 300 34 480 18v40H0Z"/>' +
+        '<path class="w0" d="M0 58c170-24 300 16 480 8s300-38 480-20 300 34 480 18"/></svg>';
 
     function field(options) {
 

@@ -1,40 +1,50 @@
 /* ==========================================================
    Consistency English — css/gate.css
-   The account screen: the shape from the reel the owner picked
-   (light screen, wavy gradient head, rounded fields, one step per
-   screen, six OTP boxes, a drawn tick at the end), rebuilt in the
-   coffee palette — cream, sand, caramel, espresso — instead of the
-   reel's blue and purple.
+   The account screen, on the site's own dark theme.
 
-   This screen is deliberately its own light surface, not the dark
-   site theme: the owner asked for this look. Everything is scoped
-   under .ce-gate, so nothing here can touch a page.
+   The shape is the owner's pick (the reel): one step per screen, a
+   wave across the top, rounded fields, six code boxes, a drawn tick at
+   the end. The colours are the site's, not the reel's: the same dark
+   background and surfaces as every other page, with the coffee family
+   (cream, caramel, espresso) doing the accent work — buttons, borders,
+   icons, the wave — and nothing light sitting inside a dark page.
+
+   Tokens follow css/themes.css so the screen moves with the site.
 ========================================================== */
 
 .ce-gate{
 
-    --g-cream:#FBF5EA;
-    --g-sand:#F1E7D6;
-    --g-caramel:#A88773;
-    --g-caramel-2:#8E6B56;
+    --g-bg:#0A1119;
+    --g-surface:#101A24;
+    --g-surface-2:#15212D;
+    --g-surface-3:#1B2A38;
+    --g-line:#223344;
+    --g-line-strong:#31465C;
+
+    --g-text:#E9F1FA;
+    --g-muted:#9FB2C6;
+
+    --g-cream:#F3E7D6;
+    --g-caramel:#C2A18B;
+    --g-caramel-deep:#A88773;
     --g-espresso:#703B25;
-    --g-espresso-2:#69331D;
-    --g-deep:#3F1F10;
-    --g-ink:#2A1B12;
-    --g-muted:#7C6555;
-    --g-line:#E7DACA;
-    --g-field:#FDFBF7;
-    --g-bad:#B3261E;
-    --g-bad-soft:#F6DCD8;
-    --g-ok:#2F7A57;
+    --g-espresso-soft:#8B4E31;
+
+    --g-primary:#C2A18B;
+    --g-primary-hover:#D2B4A0;
+    --g-primary-ink:#241206;
+
+    --g-bad:#F58A94;
+    --g-bad-soft:rgba(245,138,148,.12);
+    --g-ok:#5FD3A6;
 
     position:fixed;
     inset:0;
     z-index:2147483000;
     overflow-y:auto;
     overscroll-behavior:contain;
-    background:var(--g-cream);
-    color:var(--g-ink);
+    background:var(--g-bg);
+    color:var(--g-text);
     font-family:"Segoe UI", Tahoma, system-ui, -apple-system, sans-serif;
     -webkit-font-smoothing:antialiased;
     -webkit-tap-highlight-color:transparent;
@@ -54,7 +64,8 @@ html.ce-gate-locked .ce-gate{ visibility:visible; }
 @keyframes ce-gate-out{ to{ opacity:0; transform:scale(.985); } }
 
 /* ==========================================================
-   The head: a dark coffee wave with the wordmark in it
+   The head: the same dark page, warmed at the top with coffee,
+   and a caramel wave that carries into the card.
 ========================================================== */
 
 .ce-gate-head{
@@ -62,8 +73,9 @@ html.ce-gate-locked .ce-gate{ visibility:visible; }
     position:relative;
     padding:calc(18px + env(safe-area-inset-top)) 20px 74px;
     background:
-        radial-gradient(120% 90% at 85% -10%, rgba(168,135,115,.55), transparent 60%),
-        linear-gradient(160deg, #3F1F10 0%, #5E2F1B 38%, #703B25 72%, #8E6B56 100%);
+        radial-gradient(120% 100% at 88% -20%, rgba(194,161,139,.18), transparent 58%),
+        radial-gradient(90% 80% at 0% 0%, rgba(112,59,37,.30), transparent 62%),
+        linear-gradient(180deg, #120C08 0%, #0C1017 62%, var(--g-bg) 100%);
     overflow:hidden;
 
 }
@@ -78,7 +90,7 @@ html.ce-gate-locked .ce-gate{ visibility:visible; }
     max-width:520px;
     max-height:520px;
     border-radius:50%;
-    background:radial-gradient(circle at 50% 50%, rgba(251,245,234,.16), transparent 62%);
+    background:radial-gradient(circle at 50% 50%, rgba(243,231,214,.07), transparent 62%);
     pointer-events:none;
 
 }
@@ -89,15 +101,17 @@ html.ce-gate-locked .ce-gate{ visibility:visible; }
     inset-inline:0;
     bottom:-1px;
     width:100%;
-    height:74px;
+    height:104px;
     display:block;
     pointer-events:none;
 
 }
 
-.ce-gate-wave path{ fill:var(--g-cream); }
-
-.ce-gate-wave .w2{ fill:var(--g-cream); opacity:.45; }
+/* The wave is the same coffee accent, laid thin over the dark page:
+   two soft bands and one caramel hairline on the crest. */
+.ce-gate-wave .w2{ fill:rgba(112,59,37,.22); }
+.ce-gate-wave .w1{ fill:rgba(194,161,139,.10); }
+.ce-gate-wave .w0{ fill:none; stroke:var(--g-caramel); stroke-width:1.2; opacity:.34; }
 
 .ce-gate-brand{
 
@@ -109,12 +123,14 @@ html.ce-gate-locked .ce-gate{ visibility:visible; }
 
 }
 
+/* The logo is the light mark, drawn in cream: a dark logo on a dark
+   head is a logo nobody can see. */
 .ce-gate-brand img{
 
     width:26px;
     height:26px;
     display:block;
-    filter:brightness(0) invert(1) opacity(.92);
+    filter:brightness(0) invert(1) sepia(.18) saturate(1.4) opacity(.94);
 
 }
 
@@ -124,7 +140,7 @@ html.ce-gate-locked .ce-gate{ visibility:visible; }
     font-weight:700;
     letter-spacing:.09em;
     text-transform:uppercase;
-    color:rgba(251,245,234,.82);
+    color:rgba(243,231,214,.78);
 
 }
 
@@ -136,7 +152,7 @@ html.ce-gate-locked .ce-gate{ visibility:visible; }
     line-height:1.25;
     font-weight:800;
     letter-spacing:-.2px;
-    color:#FBF5EA;
+    color:var(--g-cream);
 
 }
 
@@ -146,22 +162,23 @@ html.ce-gate-locked .ce-gate{ visibility:visible; }
     margin:0;
     font-size:14.5px;
     line-height:1.65;
-    color:rgba(251,245,234,.76);
+    color:var(--g-muted);
 
 }
 
 /* ==========================================================
-   The sheet
+   The card: a site surface, not a white sheet
 ========================================================== */
 
 .ce-gate-sheet{
 
     position:relative;
-    margin:-46px auto 0;
+    margin:-30px auto 0;
     width:min(460px, calc(100% - 24px));
-    background:#FFFFFF;
-    border-radius:24px;
-    box-shadow:0 18px 44px rgba(63,31,16,.14), 0 2px 0 rgba(63,31,16,.03);
+    background:linear-gradient(180deg, var(--g-surface-2), var(--g-surface));
+    border:1px solid var(--g-line);
+    border-radius:22px;
+    box-shadow:0 22px 50px rgba(3,10,18,.55);
     padding:22px 20px 20px;
     animation:ce-gate-rise .45s cubic-bezier(.2,.7,.3,1) both;
 
@@ -212,8 +229,8 @@ html.ce-gate-locked .ce-gate{ visibility:visible; }
 
 }
 
-.ce-gate-back:hover{ background:var(--g-sand); color:var(--g-ink); }
-.ce-gate-back:focus-visible{ outline:2px solid var(--g-espresso); outline-offset:2px; }
+.ce-gate-back:hover{ background:var(--g-surface-3); color:var(--g-cream); }
+.ce-gate-back:focus-visible{ outline:2px solid var(--g-caramel); outline-offset:2px; }
 
 .ce-gate-step-title{
 
@@ -221,7 +238,7 @@ html.ce-gate-locked .ce-gate{ visibility:visible; }
     font-size:19px;
     font-weight:800;
     line-height:1.35;
-    color:var(--g-ink);
+    color:var(--g-cream);
 
 }
 
@@ -236,7 +253,7 @@ html.ce-gate-locked .ce-gate{ visibility:visible; }
 
 .ce-gate-step-lead b{
 
-    color:var(--g-ink);
+    color:var(--g-cream);
     font-weight:700;
     word-break:break-all;
 
@@ -269,8 +286,8 @@ html.ce-gate-locked .ce-gate{ visibility:visible; }
     padding-inline-start:46px;
     font:inherit;
     font-size:15px;
-    color:var(--g-ink);
-    background:var(--g-field);
+    color:var(--g-text);
+    background:var(--g-bg);
     border:1.5px solid var(--g-line);
     border-radius:14px;
     outline:none;
@@ -282,21 +299,21 @@ html.ce-gate-locked .ce-gate{ visibility:visible; }
 
 .ce-gate-field input[dir="rtl"]{ direction:rtl; }
 
-.ce-gate-field input::placeholder{ color:#B4A292; }
+.ce-gate-field input::placeholder{ color:#6B7D90; }
 
 .ce-gate-field input:focus{
 
-    border-color:var(--g-espresso);
-    background:#FFFFFF;
-    box-shadow:0 0 0 4px rgba(112,59,37,.10);
+    border-color:var(--g-caramel);
+    background:#0B1520;
+    box-shadow:0 0 0 4px rgba(194,161,139,.14);
 
 }
 
 .ce-gate-field input[aria-invalid="true"]{
 
     border-color:var(--g-bad);
-    background:#FFF9F8;
-    box-shadow:0 0 0 4px rgba(179,38,30,.08);
+    background:rgba(245,138,148,.06);
+    box-shadow:0 0 0 4px rgba(245,138,148,.10);
 
 }
 
@@ -307,7 +324,7 @@ html.ce-gate-locked .ce-gate{ visibility:visible; }
     bottom:16px;
     width:19px;
     height:19px;
-    color:var(--g-caramel);
+    color:var(--g-caramel-deep);
     pointer-events:none;
 
 }
@@ -330,11 +347,11 @@ html.ce-gate-locked .ce-gate{ visibility:visible; }
 
 }
 
-.ce-gate-eye:hover{ background:var(--g-sand); }
-.ce-gate-eye:focus-visible{ outline:2px solid var(--g-espresso); outline-offset:1px; }
+.ce-gate-eye:hover{ background:var(--g-surface-3); color:var(--g-cream); }
+.ce-gate-eye:focus-visible{ outline:2px solid var(--g-caramel); outline-offset:1px; }
 .ce-gate-eye svg{ width:19px; height:19px; }
 
-/* ---- the one action ---- */
+/* ---- the buttons ---- */
 
 .ce-gate-btn{
 
@@ -349,20 +366,20 @@ html.ce-gate-locked .ce-gate{ visibility:visible; }
     font:inherit;
     font-size:15.5px;
     font-weight:700;
-    color:#FFF8EF;
-    background:linear-gradient(180deg, #7A4229, #69331D);
-    border:0;
+    color:var(--g-primary-ink);
+    background:linear-gradient(180deg, var(--g-primary), var(--g-caramel-deep));
+    border:1px solid rgba(243,231,214,.18);
     border-radius:14px;
-    box-shadow:0 10px 22px rgba(105,51,29,.26);
+    box-shadow:0 10px 24px rgba(112,59,37,.32);
     cursor:pointer;
     transition:transform .12s ease, box-shadow .18s ease, filter .18s ease;
 
 }
 
 .ce-gate-btn:hover{ filter:brightness(1.06); }
-.ce-gate-btn:active{ transform:translateY(1px); box-shadow:0 6px 14px rgba(105,51,29,.24); }
-.ce-gate-btn:focus-visible{ outline:3px solid rgba(112,59,37,.35); outline-offset:2px; }
-.ce-gate-btn[disabled]{ cursor:progress; filter:saturate(.7) brightness(.95); }
+.ce-gate-btn:active{ transform:translateY(1px); box-shadow:0 6px 14px rgba(112,59,37,.28); }
+.ce-gate-btn:focus-visible{ outline:3px solid rgba(194,161,139,.45); outline-offset:2px; }
+.ce-gate-btn[disabled]{ cursor:progress; filter:saturate(.7) brightness(.92); }
 
 .ce-gate-btn.is-busy .ce-gate-spin{ display:inline-block; }
 .ce-gate-spin{
@@ -370,14 +387,27 @@ html.ce-gate-locked .ce-gate{ visibility:visible; }
     display:none;
     width:16px;
     height:16px;
-    border:2px solid rgba(255,248,239,.45);
-    border-top-color:#FFF8EF;
+    border:2px solid rgba(36,18,6,.35);
+    border-top-color:var(--g-primary-ink);
     border-radius:50%;
     animation:ce-gate-turn .7s linear infinite;
 
 }
 
 @keyframes ce-gate-turn{ to{ transform:rotate(360deg); } }
+
+/* The quiet button: a site surface with a caramel edge. */
+.ce-gate-btn.is-quiet{
+
+    color:var(--g-cream);
+    background:var(--g-surface-2);
+    border:1.5px solid var(--g-line-strong);
+    box-shadow:none;
+
+}
+
+.ce-gate-btn.is-quiet:hover{ background:var(--g-surface-3); filter:none; border-color:var(--g-caramel-deep); }
+.ce-gate-btn.is-quiet:active{ box-shadow:none; }
 
 .ce-gate-link-row{
 
@@ -393,7 +423,7 @@ html.ce-gate-locked .ce-gate{ visibility:visible; }
     font:inherit;
     font-size:13px;
     font-weight:600;
-    color:var(--g-espresso);
+    color:var(--g-caramel);
     background:none;
     border:0;
     border-radius:6px;
@@ -403,9 +433,9 @@ html.ce-gate-locked .ce-gate{ visibility:visible; }
 }
 
 .ce-gate-link:hover{ text-decoration:underline; }
-.ce-gate-link:focus-visible{ outline:2px solid var(--g-espresso); outline-offset:2px; }
+.ce-gate-link:focus-visible{ outline:2px solid var(--g-caramel); outline-offset:2px; }
 
-/* ---- "or continue with" ---- */
+/* ---- "or use email" ---- */
 
 .ce-gate-or{
 
@@ -438,7 +468,7 @@ html.ce-gate-locked .ce-gate{ visibility:visible; }
 
 .ce-gate-google > div{ display:contents; }
 
-/* The site's Google button, redrawn for this light screen. */
+/* The site's Google button, on the site's surfaces. */
 .ce-gate .ce-google-btn,
 .ce-gate .eb-google-btn{
 
@@ -453,18 +483,18 @@ html.ce-gate-locked .ce-gate{ visibility:visible; }
     font:inherit;
     font-size:15px;
     font-weight:700;
-    color:#2A1B12;
-    background:#FFFFFF;
-    border:1.5px solid var(--g-line);
+    color:var(--g-cream);
+    background:var(--g-surface-2);
+    border:1.5px solid var(--g-line-strong);
     border-radius:14px;
-    box-shadow:0 2px 0 rgba(63,31,16,.04);
+    box-shadow:none;
     cursor:pointer;
     text-decoration:none;
 
 }
 
 .ce-gate .ce-google-btn:hover,
-.ce-gate .eb-google-btn:hover{ background:#FDFBF7; border-color:#D8C7B2; }
+.ce-gate .eb-google-btn:hover{ background:var(--g-surface-3); border-color:var(--g-caramel-deep); }
 
 .ce-gate .ce-google-btn[disabled]{ cursor:progress; opacity:.75; }
 
@@ -473,10 +503,29 @@ html.ce-gate-locked .ce-gate{ visibility:visible; }
     display:inline-flex;
     align-items:center;
     justify-content:center;
-    width:24px;
-    height:24px;
-    background:none;
-    border-radius:0;
+    width:26px;
+    height:26px;
+    background:#FFFFFF;
+    border-radius:8px;
+
+}
+
+/* Google is the one-tap way in, so it carries the accent. */
+.ce-gate-google-main .ce-google-btn,
+.ce-gate-google-main .eb-google-btn{
+
+    color:var(--g-primary-ink);
+    background:linear-gradient(180deg, var(--g-primary), var(--g-caramel-deep));
+    border-color:rgba(243,231,214,.18);
+    box-shadow:0 10px 24px rgba(112,59,37,.32);
+
+}
+
+.ce-gate-google-main .ce-google-btn:hover,
+.ce-gate-google-main .eb-google-btn:hover{
+
+    background:linear-gradient(180deg, var(--g-primary-hover), var(--g-primary));
+    border-color:rgba(243,231,214,.26);
 
 }
 
@@ -501,9 +550,9 @@ html.ce-gate-locked .ce-gate{ visibility:visible; }
     padding:11px 13px;
     font-size:12.5px;
     line-height:1.75;
-    color:#7A4A16;
-    background:#FDF2DF;
-    border:1px solid #F0DDBB;
+    color:#F0D2A8;
+    background:rgba(194,161,139,.10);
+    border:1px solid rgba(194,161,139,.28);
     border-radius:12px;
 
 }
@@ -515,22 +564,32 @@ html.ce-gate-locked .ce-gate{ visibility:visible; }
     display:flex;
     align-items:center;
     justify-content:center;
-    gap:14px;
+    gap:8px;
     margin:16px 0 0;
     padding-top:14px;
     border-top:1px solid var(--g-line);
-    font-size:12px;
-
-}
-
-.ce-gate-foot a{
-
+    font-size:12.5px;
     color:var(--g-muted);
-    text-decoration:none;
 
 }
 
-.ce-gate-foot a:hover{ color:var(--g-espresso); text-decoration:underline; }
+.ce-gate-foot[hidden]{ display:none; }
+
+.ce-gate-legal{
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:14px;
+    margin:14px 0 0;
+    font-size:11.5px;
+    color:var(--g-muted);
+
+}
+
+.ce-gate-legal a{ color:var(--g-muted); text-decoration:none; }
+.ce-gate-legal a:hover{ color:var(--g-caramel); text-decoration:underline; }
+.ce-gate-legal span{ opacity:.8; }
 
 /* ==========================================================
    The six boxes
@@ -555,8 +614,8 @@ html.ce-gate-locked .ce-gate{ visibility:visible; }
     font-size:22px;
     font-weight:700;
     text-align:center;
-    color:var(--g-ink);
-    background:var(--g-field);
+    color:var(--g-cream);
+    background:var(--g-bg);
     border:1.5px solid var(--g-line);
     border-radius:13px;
     outline:none;
@@ -566,28 +625,24 @@ html.ce-gate-locked .ce-gate{ visibility:visible; }
 
 .ce-gate-otp input:focus{
 
-    border-color:var(--g-espresso);
-    background:#FFFFFF;
-    box-shadow:0 0 0 4px rgba(112,59,37,.10);
+    border-color:var(--g-caramel);
+    background:#0B1520;
+    box-shadow:0 0 0 4px rgba(194,161,139,.14);
 
 }
 
-.ce-gate-otp input.is-filled{ border-color:var(--g-caramel); }
+.ce-gate-otp input.is-filled{ border-color:var(--g-caramel-deep); }
 
 .ce-gate-otp.is-bad input{
 
     border-color:var(--g-bad);
-    background:#FFF9F8;
+    background:var(--g-bad-soft);
 
 }
 
 /* The reel's wrong-code moment: the boxes tumble and flip, then the
    screen asks again instead of dropping a red banner. */
-.ce-gate-otp.is-shaking input{
-
-    animation:ce-gate-shake .5s cubic-bezier(.36,.07,.19,.97) both;
-
-}
+.ce-gate-otp.is-shaking input{ animation:ce-gate-shake .5s cubic-bezier(.36,.07,.19,.97) both; }
 
 .ce-gate-otp.is-shaking input:nth-child(1){ animation-delay:0s; }
 .ce-gate-otp.is-shaking input:nth-child(2){ animation-delay:.04s; }
@@ -623,7 +678,7 @@ html.ce-gate-locked .ce-gate{ visibility:visible; }
     font:inherit;
     font-size:12.5px;
     font-weight:700;
-    color:var(--g-espresso);
+    color:var(--g-caramel);
     background:none;
     border:0;
     padding:2px 4px;
@@ -634,248 +689,7 @@ html.ce-gate-locked .ce-gate{ visibility:visible; }
 .ce-gate-resend button[disabled]{ color:var(--g-muted); cursor:default; }
 
 /* ==========================================================
-   Done: the drawn tick
-========================================================== */
-
-.ce-gate-done{
-
-    position:absolute;
-    inset:0;
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    justify-content:center;
-    gap:16px;
-    padding:24px;
-    background:var(--g-cream);
-    animation:ce-gate-step .3s ease both;
-
-}
-
-.ce-gate-done[hidden]{ display:none; }
-
-.ce-gate-done svg{ width:92px; height:92px; overflow:visible; }
-
-.ce-gate-done .ce-tick-ring{
-
-    fill:none;
-    stroke:var(--g-espresso);
-    stroke-width:3;
-    stroke-linecap:round;
-    stroke-dasharray:151;
-    stroke-dashoffset:151;
-    animation:ce-gate-ring .5s ease forwards;
-
-}
-
-.ce-gate-done .ce-tick-mark{
-
-    fill:none;
-    stroke:var(--g-espresso);
-    stroke-width:4;
-    stroke-linecap:round;
-    stroke-linejoin:round;
-    stroke-dasharray:36;
-    stroke-dashoffset:36;
-    animation:ce-gate-tick .34s .34s cubic-bezier(.2,.7,.3,1) forwards;
-
-}
-
-@keyframes ce-gate-ring{ to{ stroke-dashoffset:0; } }
-@keyframes ce-gate-tick{ to{ stroke-dashoffset:0; } }
-
-.ce-gate-done p{
-
-    margin:0;
-    font-size:17px;
-    font-weight:800;
-    color:var(--g-ink);
-    text-align:center;
-
-}
-
-.ce-gate-done small{
-
-    margin:0;
-    font-size:13px;
-    color:var(--g-muted);
-
-}
-
-/* ==========================================================
-   Small screens
-========================================================== */
-
-@media (max-width:430px){
-
-    .ce-gate-head{ padding-bottom:66px; }
-    .ce-gate-h1{ font-size:25px; }
-    .ce-gate-sub{ font-size:13.5px; }
-    .ce-gate-sheet{ width:calc(100% - 18px); padding:20px 16px 18px; border-radius:22px; }
-    .ce-gate-otp{ gap:6px; }
-    .ce-gate-otp input{ width:44px; height:54px; font-size:21px; }
-
-}
-
-@media (max-width:360px){
-
-    .ce-gate-otp input{ width:40px; height:50px; font-size:19px; }
-
-}
-
-@media (min-width:760px){
-
-    .ce-gate{ padding-bottom:40px; }
-    .ce-gate-head{ padding-top:34px; padding-bottom:96px; }
-    .ce-gate-h1{ font-size:34px; }
-    .ce-gate-sheet{ margin-top:-56px; padding:26px 26px 24px; }
-
-}
-
-/* Landscape phones: the sheet scrolls, nothing is cut off. */
-@media (max-height:520px){
-
-    .ce-gate-head{ padding-bottom:56px; }
-
-}
-
-@media (prefers-reduced-motion: reduce){
-
-    .ce-gate-sheet,
-    .ce-gate-step[data-active],
-    .ce-gate-done,
-    .ce-gate.is-leaving,
-    .ce-gate-otp.is-shaking input{
-
-        animation:none;
-
-    }
-
-    .ce-gate-done .ce-tick-ring,
-    .ce-gate-done .ce-tick-mark{
-
-        animation-duration:.01s;
-        animation-delay:0s;
-
-    }
-
-}
-
-/* ==========================================================
-   The sheet over a page (tools mode)
-   On the website the page itself stays open; a tool route raises the
-   account sheet over it, and "not now" goes back to the open page.
-========================================================== */
-
-.ce-gate.is-overlay{
-
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    justify-content:flex-start;
-    padding:18px 0 40px;
-    background:rgba(24,14,9,.62);
-    -webkit-backdrop-filter:blur(5px);
-    backdrop-filter:blur(5px);
-    overflow-y:auto;
-
-}
-
-.ce-gate.is-overlay .ce-gate-head{
-
-    width:calc(100% - 24px);
-    max-width:460px;
-    border-radius:22px 22px 0 0;
-    padding-bottom:64px;
-
-}
-
-.ce-gate.is-overlay .ce-gate-sheet{
-
-    width:calc(100% - 24px);
-    max-width:460px;
-    margin:-40px auto 0;
-    border-radius:0 0 22px 22px;
-    animation:ce-gate-rise .35s cubic-bezier(.2,.7,.3,1) both;
-
-}
-
-.ce-gate.is-overlay .ce-gate-done{ position:fixed; }
-
-.ce-gate-close{
-
-    position:absolute;
-    top:calc(12px + env(safe-area-inset-top));
-    inset-inline-end:12px;
-    z-index:2;
-    width:38px;
-    height:38px;
-    display:inline-flex;
-    align-items:center;
-    justify-content:center;
-    font-size:15px;
-    color:rgba(251,245,234,.86);
-    background:rgba(251,245,234,.12);
-    border:0;
-    border-radius:12px;
-    cursor:pointer;
-
-}
-
-.ce-gate-close:hover{ background:rgba(251,245,234,.2); }
-.ce-gate-close:focus-visible{ outline:2px solid #FBF5EA; outline-offset:2px; }
-
-.ce-gate.is-overlay .ce-gate-head{ padding-top:calc(20px + env(safe-area-inset-top)); }
-
-/* ==========================================================
-   Which button is the loud one
-   Google is the one-tap way in, so it carries the filled espresso
-   button; email is the second way, outlined underneath.
-========================================================== */
-
-.ce-gate-google-main .ce-google-btn,
-.ce-gate-google-main .eb-google-btn{
-
-    color:#FFF8EF;
-    background:linear-gradient(180deg, #7A4229, #69331D);
-    border-color:transparent;
-    box-shadow:0 10px 22px rgba(105,51,29,.26);
-
-}
-
-.ce-gate-google-main .ce-google-btn:hover,
-.ce-gate-google-main .eb-google-btn:hover{
-
-    background:linear-gradient(180deg, #854A2E, #703B25);
-    border-color:transparent;
-
-}
-
-.ce-gate-google-main .ce-google-btn .ce-g-logo{
-
-    width:26px;
-    height:26px;
-    background:#FFFFFF;
-    border-radius:8px;
-
-}
-
-.ce-gate-btn.is-quiet{
-
-    color:var(--g-espresso);
-    background:#FFFFFF;
-    border:1.5px solid #DCC9B4;
-    box-shadow:none;
-
-}
-
-.ce-gate-btn.is-quiet:hover{ background:#FBF5EA; filter:none; }
-.ce-gate-btn.is-quiet:active{ box-shadow:none; }
-
-.ce-gate-email-only[hidden]{ display:none; }
-
-/* ==========================================================
-   What the account is for: three short lines under the button
+   What the account is for
 ========================================================== */
 
 .ce-gate-list{
@@ -907,24 +721,199 @@ html.ce-gate-locked .ce-gate{ visibility:visible; }
     width:16px;
     height:16px;
     margin-top:3px;
-    color:var(--g-espresso);
+    color:var(--g-caramel);
 
 }
 
-/* The small print under the card: the legal pages, and that the site
-   is free. Also what Google's consent screen looks for. */
-.ce-gate-legal{
+/* ==========================================================
+   The sheet over a page (tools mode)
+========================================================== */
+
+.ce-gate.is-overlay{
 
     display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:flex-start;
+    padding:18px 0 40px;
+    background:rgba(3,10,18,.72);
+    -webkit-backdrop-filter:blur(6px);
+    backdrop-filter:blur(6px);
+    overflow-y:auto;
+
+}
+
+.ce-gate.is-overlay .ce-gate-head{
+
+    width:calc(100% - 24px);
+    max-width:460px;
+    border-radius:22px 22px 0 0;
+    padding-top:calc(20px + env(safe-area-inset-top));
+    padding-bottom:64px;
+
+}
+
+.ce-gate.is-overlay .ce-gate-sheet{
+
+    width:calc(100% - 24px);
+    max-width:460px;
+    margin:-26px auto 0;
+    border-radius:0 0 22px 22px;
+    border-top-color:transparent;
+    animation:ce-gate-rise .35s cubic-bezier(.2,.7,.3,1) both;
+
+}
+
+.ce-gate.is-overlay .ce-gate-done{ position:fixed; }
+
+.ce-gate-close{
+
+    position:absolute;
+    top:calc(12px + env(safe-area-inset-top));
+    inset-inline-end:12px;
+    z-index:2;
+    width:38px;
+    height:38px;
+    display:inline-flex;
     align-items:center;
     justify-content:center;
-    gap:14px;
-    margin:14px 0 0;
-    font-size:11.5px;
+    font-size:15px;
+    color:var(--g-cream);
+    background:rgba(243,231,214,.10);
+    border:1px solid rgba(243,231,214,.14);
+    border-radius:12px;
+    cursor:pointer;
+
+}
+
+.ce-gate-close:hover{ background:rgba(243,231,214,.18); }
+.ce-gate-close:focus-visible{ outline:2px solid var(--g-caramel); outline-offset:2px; }
+
+.ce-gate-email-only[hidden]{ display:none; }
+
+/* ==========================================================
+   Done: the drawn tick
+========================================================== */
+
+.ce-gate-done{
+
+    position:absolute;
+    inset:0;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:16px;
+    padding:24px;
+    background:var(--g-bg);
+    animation:ce-gate-step .3s ease both;
+
+}
+
+.ce-gate-done[hidden]{ display:none; }
+
+.ce-gate-done svg{ width:92px; height:92px; overflow:visible; }
+
+.ce-gate-done .ce-tick-ring{
+
+    fill:none;
+    stroke:var(--g-caramel);
+    stroke-width:3;
+    stroke-linecap:round;
+    stroke-dasharray:151;
+    stroke-dashoffset:151;
+    animation:ce-gate-ring .5s ease forwards;
+
+}
+
+.ce-gate-done .ce-tick-mark{
+
+    fill:none;
+    stroke:var(--g-caramel);
+    stroke-width:4;
+    stroke-linecap:round;
+    stroke-linejoin:round;
+    stroke-dasharray:36;
+    stroke-dashoffset:36;
+    animation:ce-gate-tick .34s .34s cubic-bezier(.2,.7,.3,1) forwards;
+
+}
+
+@keyframes ce-gate-ring{ to{ stroke-dashoffset:0; } }
+@keyframes ce-gate-tick{ to{ stroke-dashoffset:0; } }
+
+.ce-gate-done p{
+
+    margin:0;
+    font-size:17px;
+    font-weight:800;
+    color:var(--g-cream);
+    text-align:center;
+
+}
+
+.ce-gate-done small{
+
+    margin:0;
+    font-size:13px;
     color:var(--g-muted);
 
 }
 
-.ce-gate-legal a{ color:var(--g-muted); text-decoration:none; }
-.ce-gate-legal a:hover{ color:var(--g-espresso); text-decoration:underline; }
-.ce-gate-legal span{ opacity:.85; }
+/* ==========================================================
+   Small screens
+========================================================== */
+
+@media (max-width:430px){
+
+    .ce-gate-head{ padding-bottom:66px; }
+    .ce-gate-h1{ font-size:25px; }
+    .ce-gate-sub{ font-size:13.5px; }
+    .ce-gate-sheet{ width:calc(100% - 18px); padding:20px 16px 18px; border-radius:20px; }
+    .ce-gate-otp{ gap:6px; }
+    .ce-gate-otp input{ width:44px; height:54px; font-size:21px; }
+
+}
+
+@media (max-width:360px){
+
+    .ce-gate-otp input{ width:40px; height:50px; font-size:19px; }
+
+}
+
+@media (min-width:760px){
+
+    .ce-gate{ padding-bottom:40px; }
+    .ce-gate-head{ padding-top:34px; padding-bottom:96px; }
+    .ce-gate-h1{ font-size:34px; }
+    .ce-gate-sheet{ margin-top:-38px; padding:26px 26px 24px; }
+
+}
+
+@media (max-height:520px){
+
+    .ce-gate-head{ padding-bottom:56px; }
+
+}
+
+@media (prefers-reduced-motion: reduce){
+
+    .ce-gate-sheet,
+    .ce-gate-step[data-active],
+    .ce-gate-done,
+    .ce-gate.is-leaving,
+    .ce-gate-otp.is-shaking input{
+
+        animation:none;
+
+    }
+
+    .ce-gate-done .ce-tick-ring,
+    .ce-gate-done .ce-tick-mark{
+
+        animation-duration:.01s;
+        animation-delay:0s;
+
+    }
+
+}
