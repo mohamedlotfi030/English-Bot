@@ -261,7 +261,7 @@
     <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 
-    <link rel="stylesheet" href="./css/bundle.css?v=9.9.54">
+    <link rel="stylesheet" href="./css/bundle.css?v=9.9.55">
 
     <!-- Google draws its button inside its own iframe, and that frame paints a
          white band around the pill - it is 4px taller than the button itself.
@@ -436,6 +436,11 @@
             <button class="nav-item" data-page="phonetics">
                 <i class="fa-solid fa-ear-listen"></i>
                 <span>Phonics</span>
+            </button>
+
+            <button class="nav-item" data-page="pictures">
+                <i class="fa-solid fa-images"></i>
+                <span>Picture Dictionary</span>
             </button>
 
             <button class="nav-item" data-page="roleplay">
@@ -871,8 +876,8 @@
      COMPANION (Consistency English helper)
 ================================================== -->
 
-<script defer src="./app.bundle.js?v=9.9.54"></script>
-<script defer src="./name-banner.js?v=9.9.54"></script>
+<script defer src="./app.bundle.js?v=9.9.55"></script>
+<script defer src="./name-banner.js?v=9.9.55"></script>
 
 <!-- ==================================================
      INSTALLABLE APP
@@ -1266,7 +1271,7 @@
             window.__vrmHero = new Promise(function (resolve) {
                 var s = document.createElement("script");
                 s.type = "module";
-                s.src = "./vrm-hero.js?v=9.9.54";
+                s.src = "./vrm-hero.js?v=9.9.55";
                 s.onload = function () { resolve(true); };
                 s.onerror = function () { resolve(false); };
                 document.head.appendChild(s);
@@ -1289,36 +1294,7 @@
 
         </script>
 
-<script>
-/* موبايل: المساعد بينزل آخر بلوك نص الهيرو بدل ما يقف فوق الكلام.
-   (الكانفس 160px والكلام واخد عرض الشاشة كله على 390.) */
-(function () {
-  function park() {
-    try {
-      if (!window.matchMedia || !window.matchMedia('(max-width: 640px)').matches) return;
-      var root = document.getElementById('ce-companion');
-      var copy = document.querySelector('.hv2-hero .hv2-copy');
-      if (!root || !copy) return;
-      if (root.getAttribute('data-inline') === '1' && root.parentElement === copy) return;
-      copy.appendChild(root);
-      root.setAttribute('data-inline', '1');
-      root.style.setProperty('--ce-x', '0px');
-      root.style.setProperty('--ce-y', '0px');
-    } catch (e) {}
-  }
-  [0, 400, 1200, 2500, 4000].forEach(function (ms) { setTimeout(park, ms); });
-  setInterval(function () {
-    try {
-      var root = document.getElementById('ce-companion');
-      if (root && root.getAttribute('data-inline') === '1' && !root.isConnected) {
-        document.body.appendChild(root);
-        root.removeAttribute('data-inline');
-      }
-      park();
-    } catch (e) {}
-  }, 3000);
-})();
-</script>
+<!-- المساعد على الموبايل بيتحط في تدفق الصفحة من companion.js نفسه -->
 </body>
 
 </html>
