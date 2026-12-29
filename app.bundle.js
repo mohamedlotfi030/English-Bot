@@ -562,6 +562,16 @@ const I18N = (() => {
 
             "sessions.title": "Upcoming sessions",
             "sessions.lead": "Live sessions with a teacher. Past sessions drop off the list on their own.",
+            "sessions.next_title": "Sign up for the next lecture",
+            "sessions.next_lead": "Sign in with Google and write your name. We will email you the lecture link before it starts.",
+            "sessions.next_signin": "Sign in with Google",
+            "sessions.next_name": "Your name",
+            "sessions.next_send": "Register me",
+            "sessions.next_done": "You are on the list. We will email you the link.",
+            "sessions.next_fail": "That did not go through. Try again.",
+            "sessions.next_have": "Signed in as",
+            "sessions.next_name_needed": "Write your name first.",
+            "sessions.next_off": "Registration opens soon.",
             "sessions.join": "Join",
             "sessions.refresh": "Refresh",
             "sessions.loading": "Loading the sessions…",
@@ -1338,6 +1348,16 @@ const I18N = (() => {
 
             "sessions.title": "السيشنات الجاية",
             "sessions.lead": "سيشنات مباشرة مع مدرّس. السيشنات اللي فاتت بتتشال لوحدها.",
+            "sessions.next_title": "سجل في المحاضرة الجاية",
+            "sessions.next_lead": "سجل دخولك بجوجل واكتب اسمك، وهنبعتلك لينك المحاضرة على إيميلك قبل ما تبدأ.",
+            "sessions.next_signin": "سجل دخول بجوجل",
+            "sessions.next_name": "اسمك",
+            "sessions.next_send": "سجلني",
+            "sessions.next_done": "تم تسجيلك، وهنبعتلك اللينك على إيميلك.",
+            "sessions.next_fail": "التسجيل متمّ. جرب تاني.",
+            "sessions.next_have": "مسجل دخول باسم",
+            "sessions.next_name_needed": "اكتب اسمك الأول.",
+            "sessions.next_off": "التسجيل هيفتح قريب.",
             "sessions.join": "انضم",
             "sessions.refresh": "تحديث",
             "sessions.loading": "بيحمّل السيشنات…",
@@ -22937,6 +22957,16 @@ const UI = (() => {
 
         content.innerHTML = `
 
+            <section class="card next-signup" id="nextSignup">
+
+                <h2><i class="fa-solid fa-clipboard-check" aria-hidden="true"></i> ${escapeHtml(t("sessions.next_title"))}</h2>
+
+                <p class="hint">${escapeHtml(t("sessions.next_lead"))}</p>
+
+                <div id="nextSignupBody"></div>
+
+            </section>
+
             <section class="card">
 
                 <h2><i class="fa-solid fa-video" aria-hidden="true"></i> ${escapeHtml(t("sessions.title"))}</h2>
@@ -22961,6 +22991,114 @@ const UI = (() => {
 
         paintSessions(content);
 
+        paintNextSignup(content);
+
+    }
+
+    /* ---- Registering for the lecture that has no row yet ----------------
+       There is nothing in the sessions sheet to book, so this is a plain
+       list of names: the name and the Google address go to the backend as
+       one entry the admin page already reads, tagged with this prefix so
+       the signups are easy to pick out from the other messages. */
+    const NEXT_SIGNUP_TAG = "تسجيل المحاضرة الجاية:";
+
+    function paintNextSignup(content) {
+
+        const box = content.querySelector("#nextSignupBody");
+
+        if (!box) return;
+
+        const api = (window.EB_CONFIG || {}).adminApiUrl;
+
+        if (!api) {
+
+            box.innerHTML = `<p class="hint">${escapeHtml(t("sessions.next_off"))}</p>`;
+
+            return;
+        }
+
+        const me = (window.Auth && Auth.current()) || null;
+
+        if (!me) {
+
+            box.innerHTML = `<button class="btn btn-primary" type="button" id="nextSignupBtn">${escapeHtml(t("sessions.next_signin"))}</button><div class="session-google" id="nextSignupGoogle" hidden></div>`;
+
+            const start = box.querySelector("#nextSignupBtn");
+
+            const host = box.querySelector("#nextSignupGoogle");
+
+            if (start && host) start.addEventListener("click", async () => {
+
+                start.hidden = true;
+
+                host.hidden = false;
+
+                try { await Auth.renderButton(host); }
+
+                catch (error) { showToast(t("sessions.next_fail"), "error"); }
+            });
+
+            return;
+        }
+
+        box.innerHTML = `
+
+            <p class="hint">${escapeHtml(t("sessions.next_have"))} <strong>${escapeHtml(me.email || "")}</strong></p>
+
+            <label class="field"><span>${escapeHtml(t("sessions.next_name"))}</span>
+
+                <input type="text" id="nextSignupName" autocomplete="name" value="${escapeHtml(me.name || "")}">
+
+            </label>
+
+            <div class="session-book"><button class="btn btn-primary" type="button" id="nextSignupSend">${escapeHtml(t("sessions.next_send"))}</button></div>
+
+        `;
+
+        const send = box.querySelector("#nextSignupSend");
+
+        if (!send) return;
+
+        send.addEventListener("click", async () => {
+
+            const field = box.querySelector("#nextSignupName");
+
+            const name = String((field && field.value) || "").trim();
+
+            if (name.length < 2) { showToast(t("sessions.next_name_needed"), "error"); return; }
+
+            send.disabled = true;
+
+            try {
+
+                const response = await fetch(api, {
+
+                    method: "POST",
+
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+
+                    body: JSON.stringify({
+                        action: "idea",
+                        name: name,
+                        email: me.email || "",
+                        idea: NEXT_SIGNUP_TAG + " " + name + " (" + (me.email || "") + ")"
+                    })
+                });
+
+                const data = await response.json();
+
+                if (!data || !data.ok) throw new Error((data && data.error) || "failed");
+
+                box.innerHTML = `<p class="session-booked"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> ${escapeHtml(t("sessions.next_done"))}</p>`;
+            }
+
+            catch (error) {
+
+                send.disabled = false;
+
+                showToast(t("sessions.next_fail"), "error");
+            }
+        });
     }
 
     /* The bar at the top of every page: the announcement, the next
