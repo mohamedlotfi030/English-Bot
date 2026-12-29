@@ -1,0 +1,26 @@
+name: shadowing-sync
+on:
+  push:
+    paths:
+      - '.github/workflows/shadowing-sync.yml'
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: sync the shadowing clips
+        run: |
+          set -e
+          git config user.name "shadowing-sync"
+          git config user.email "shadowing-sync@users.noreply.github.com"
+          find assets/shadowing -name '*(*)*.mp3' -print -delete || true
+          git fetch origin shadowing-section
+          git checkout origin/shadowing-section -- assets/shadowing
+          git add -A assets/shadowing
+          if git diff --cached --quiet; then echo "nothing to do"; exit 0; fi
+          git commit -m "Shadowing: sync the 428 clips from the section branch"
+          git push origin HEAD:main
