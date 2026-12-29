@@ -23106,7 +23106,9 @@ const UI = (() => {
 
                 : "";
 
-            parts.push(`<span class="session-banner-ann"><i class="fa-solid fa-bullhorn" aria-hidden="true"></i> <span class="session-banner-text">${escapeHtml(annText)}</span>${link}</span>`);
+            const annHtml = escapeHtml(annText);
+
+            parts.push(`<span class="session-banner-ann"><i class="fa-solid fa-bullhorn" aria-hidden="true"></i><span class="session-banner-track"><span class="session-banner-text">${annHtml}</span><span class="session-banner-text session-banner-dup" aria-hidden="true">${annHtml}</span></span>${link}</span>`);
 
             parts.push(`<button class="session-banner-close" id="bannerClose" type="button" aria-label="${escapeHtml(t("banner.close"))}">×</button>`);
 
@@ -23121,6 +23123,29 @@ const UI = (() => {
         }
 
         banner.innerHTML = parts.join("");
+
+        /* The announcement runs as a ticker: it only scrolls when the text
+           is wider than the space it has, and the speed stays the same
+           whatever the length, so a long line is readable. */
+        const track = banner.querySelector(".session-banner-track");
+
+        if (track) {
+
+            const first = track.firstElementChild;
+
+            const width = first ? first.getBoundingClientRect().width : 0;
+
+            const room = track.getBoundingClientRect().width;
+
+            if (width > 0 && room > 0 && width > room + 4) {
+
+                const seconds = Math.max(12, Math.round(width / 70));
+
+                track.style.setProperty("--ce-marquee", seconds + "s");
+
+                track.classList.add("is-scrolling");
+            }
+        }
 
         const go = el("sessionBannerGo");
 
