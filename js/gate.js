@@ -1633,9 +1633,15 @@
 
         if (!emailEnabled()) {
 
+            /* Google creates the account on the way in, so there is no
+               separate sign-up to offer and no password to reset. */
             const only = node.querySelector(".ce-gate-email-only");
 
             if (only) only.setAttribute("hidden", "hidden");
+
+            const foot = node.querySelector('[data-step="login"] .ce-gate-foot');
+
+            if (foot) foot.setAttribute("hidden", "hidden");
 
         }
 
