@@ -487,6 +487,9 @@ const I18N = (() => {
             "page.vocabulary.sub": "Words by CEFR level, A1 to C1.",
             "page.dictionary.title": "Dictionary",
             "page.dictionary.sub": "Meaning, pronunciation and examples.",
+            "nav.shadowing": "Shadowing",
+            "page.shadowing.title": "Shadowing",
+            "page.shadowing.sub": "Hear a sentence, say it along with the audio, then hear both.",
             "page.phonetics.title": "Phonics",
             "page.phonetics.sub": "Hear every letter combination and the words that use it.",
             "page.favorites.title": "Favorites",
@@ -1260,6 +1263,9 @@ const I18N = (() => {
             "page.vocabulary.sub": "كلمات مرتّبة حسب مستوى CEFR من A1 إلى C1.",
             "page.dictionary.title": "القاموس",
             "page.dictionary.sub": "المعنى والنطق والأمثلة.",
+            "nav.shadowing": "الشادوينج",
+            "page.shadowing.title": "الشادوينج",
+            "page.shadowing.sub": "اسمع الجملة، قولها مع الصوت في نفس الوقت، وبعدين اسمع الاتنين.",
             "page.phonetics.title": "الصوتيات",
             "page.phonetics.sub": "اسمع كل تركيبة حروف والكلمات اللي بتستخدمها.",
             "page.favorites.title": "المفضلة",
@@ -20166,7 +20172,9 @@ const UI = (() => {
 
         "placement", "contact", "support", "settings",
 
-        "sessions", "suggestions", "profile", "report"
+        "sessions", "suggestions", "profile", "report",
+
+        "shadowing"
 
     ];
 
@@ -20882,6 +20890,14 @@ const UI = (() => {
             case "profile": renderProfile(content); break;
 
             case "report": renderReport(content); break;
+
+            case "shadowing":
+
+                if (window.Shadowing && window.Shadowing.render) window.Shadowing.render(content);
+
+                else content.innerHTML = '<div class="sh-page"><div class="sh-card">' + escapeHtml(t("page.shadowing.title")) + "</div></div>";
+
+                break;
 
             default: renderHome(content);
 
