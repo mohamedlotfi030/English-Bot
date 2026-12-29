@@ -1375,9 +1375,30 @@
 
         if (!host) return;
 
+        /* A real button on the first paint, never an empty slot while
+           Google's script is on its way. js/auth.js replaces it with the
+           site's own button the moment it can draw one. */
+        googleFallback(host);
+
+        const upgrade = function () {
+
+            if (!window.Auth || !Auth.renderButton) return;
+
+            const stage = document.createElement("div");
+
+            Auth.renderButton(stage).then(function () {
+
+                const drawn = stage.querySelector(".ce-google-btn");
+
+                if (drawn) { host.innerHTML = ""; host.appendChild(drawn); }
+
+            }).catch(function () { /* the plain button stays */ });
+
+        };
+
         if (window.Auth && Auth.renderButton) {
 
-            Auth.renderButton(host).catch(function () { googleFallback(host); });
+            upgrade();
 
             return;
 
@@ -1385,12 +1406,7 @@
 
         loadScript(asset("js/config.js?v=9.9.60")).then(function () {
             return loadScript(asset("js/auth.js?v=9.9.60"));
-        }).then(function () {
-
-            if (window.Auth && Auth.renderButton) Auth.renderButton(host).catch(function () { googleFallback(host); });
-            else googleFallback(host);
-
-        }).catch(function () { googleFallback(host); });
+        }).then(upgrade).catch(function () { /* the plain button stays */ });
 
     }
 
@@ -1401,7 +1417,27 @@
         host.innerHTML = '<button type="button" class="ce-google-btn">' + G_LOGO +
             '<span class="ce-g-text">' + t("google") + "</span></button>";
 
-        host.querySelector("button").addEventListener("click", function () { hint(t("inapp")); });
+        host.querySelector("button").addEventListener("click", function () {
+
+            if (window.Auth && Auth.renderButton) {
+
+                const stage = document.createElement("div");
+
+                Auth.renderButton(stage).then(function () {
+
+                    const drawn = stage.querySelector(".ce-google-btn");
+
+                    if (drawn) { host.innerHTML = ""; host.appendChild(drawn); drawn.click(); }
+
+                }).catch(function () { hint(t("inapp")); });
+
+                return;
+
+            }
+
+            hint(t("inapp"));
+
+        });
 
     }
 
