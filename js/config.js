@@ -27,6 +27,12 @@ window.EB_CONFIG = {
        password-checked admin actions. See docs/ADMIN-SETUP.md.      */
     adminApiUrl: "https://script.google.com/macros/s/AKfycbxIAsc_7h9kj1T4s7VmaZ3v4f1nUBxbEIDWUnW3-Qj3dInAhBLdgnBJ-rdLRrqz4MQ/exec",
 
+    /* Accounts ------------------------------------------------------
+       The email + password service (apps-script/accounts.gs), its own
+       web app so it can never break the backend above. Deployed
+       29 Dec 2026 from the owner's account.                        */
+    accountsApiUrl: "https://script.google.com/macros/s/AKfycbw2EP0LBBy4k5foV0xA-f2c7MwDfVveD7xh0qzCKQpmFpcMiISFJW1pIwB36FlELyg/exec",
+
     /* Google sign-in ------------------------------------------------
        The OAuth client for this site (Google Cloud console). The ID
        token it returns is checked on the server (action "auth")
@@ -60,7 +66,7 @@ window.EB_CONFIG = {
            side; until that is deployed this stays false and the screen
            opens with Google alone. Flip it to true the day the deploy
            lands — nothing else changes. */
-        emailAuth: false,
+        emailAuth: true,
         seoOpen: true,
         days: 30,
         alwaysOpen: ["privacy.html", "cookies.html", "admin.html", "google29d714c397f76b5d.html"],
