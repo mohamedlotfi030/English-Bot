@@ -31,5 +31,48 @@ window.EB_CONFIG = {
        The OAuth client for this site (Google Cloud console). The ID
        token it returns is checked on the server (action "auth")
        before anything is unlocked. See docs/ADMIN-SETUP.md.        */
-    googleClientId: "582560118579-5l3mcd2bdme2g655fj1sqp019mh61kkr.apps.googleusercontent.com"
+    googleClientId: "582560118579-5l3mcd2bdme2g655fj1sqp019mh61kkr.apps.googleusercontent.com",
+
+    /* Account gate ---------------------------------------------------
+       One switch for the whole site (js/gate.js, css/gate.css).
+
+       The owner's decision, 29 Dec 2026:
+         · the installed app (PWA / standalone) opens on the account
+           screen, always;
+         · the website stays open to visitors and Google, and the tools
+           need an account;
+         · Google is the first, one-tap way in.
+
+       enabled:false   takes the gate away from every page.
+       allPages:true   closes the whole site, home page included — the
+                       one flip if he ever wants everything locked.
+       standalone:false lets the installed app open like the website.
+       emailAuth:false hides the email/password steps (Google only).
+       seoOpen:false   puts the intro / SEO pages behind the account.
+       alwaysOpen      pages that never ask: the legal pages, and the
+                       admin panel (it has its own lock). */
+    gate: {
+        enabled: true,
+        allPages: false,
+        standalone: true,
+        /* Email + password and the six-digit code are built and tested
+           (js/gate.js). They need the account actions on the Apps Script
+           side; until that is deployed this stays false and the screen
+           opens with Google alone. Flip it to true the day the deploy
+           lands — nothing else changes. */
+        emailAuth: false,
+        seoOpen: true,
+        days: 30,
+        alwaysOpen: ["privacy.html", "cookies.html", "admin.html", "google29d714c397f76b5d.html"],
+        seoPages: ["learn-english.html", "english-words.html", "grammar-checker.html", "english-level-test.html"],
+        toolPages: ["books.html", "inventory.html", "lesson-test.html", "level-exam.html", "phonetics.html",
+                    "points.html", "roleplay.html", "shop.html", "streak.html", "vocab.html"],
+        toolRoutes: ["checker", "vocabulary", "dictionary", "favorites", "history", "progress", "quiz",
+                     "phrases", "placement", "sessions", "profile", "report"],
+        lessonFolders: ["a1", "a2", "b1", "b2", "c1"]
+    }
 };
+
+/* The gate reads this, not EB_CONFIG: the app bundle carries its own copy
+   of the config above and would overwrite it on the home page. */
+window.EB_GATE = (window.EB_CONFIG && window.EB_CONFIG.gate) || {};

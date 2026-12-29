@@ -17,7 +17,7 @@
  * when the network is gone.
  */
 
-const VERSION = "9.9.24";
+const VERSION = "9.9.60";
 const CACHE = "consistency-english-" + VERSION;
 
 /* Every file the app needs to start. Querystrings are added by the
@@ -55,6 +55,8 @@ const CORE = [
     "./js/placement-focus.js",
     "./js/placement.js",
     "./js/contact.js",
+    "./css/gate.css",
+    "./js/gate.js",
     "./js/config.js",
     "./js/auth.js",
     "./js/sessions.js",
