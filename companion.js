@@ -170,6 +170,9 @@
       // أي قرار من الزائر (حتى الإقفال) بيقفل باب الترقية القديمة للأبد.
       global.localStorage.setItem(GATE_KEY, '1');
     } catch (e) {}
+    try {
+      document.documentElement.classList.toggle('ce-on', !!(next.enabled && switchedOn()));
+    } catch (e) {}
     return next;
   }
 
@@ -822,7 +825,11 @@
 
     /* باند صغير في ركن نهاية السطر: مساحة تتحرك فيها من غير ما تعدي على
        كلام. الرقم مسافة لداخل من الحافة. */
-    var bandX = phone ? 26 : Math.round(Math.min(vw * 0.16, 190));
+    /* الرِيل المحجوز على الحرف: مش بتخرج منه، فمبتعديش على المحتوى. */
+    var rail = 0;
+    try { rail = parseFloat((window.getComputedStyle || global.getComputedStyle)(document.body).paddingInlineEnd) || 0; } catch (e) { rail = 0; }
+    var room = rail > w ? rail - w - 10 : 8;
+    var bandX = phone ? 26 : Math.round(Math.min(vw * 0.16, 190, Math.max(8, room)));
     var bandY = phone ? 20 : Math.round(Math.min(vh * 0.08, 56));
 
     var minX, maxX;
@@ -3024,16 +3031,63 @@
   function parkInline(node) {
     try {
       if (!node) return;
-      if (!global.matchMedia || !global.matchMedia('(max-width: 640px)').matches) return;
-      if (node.getAttribute('data-inline') === '1' && node.isConnected) return;
-      var copy = document.querySelector('.hv2-hero .hv2-copy');
-      if (!copy) return;
-      copy.appendChild(node);
+      var mm = (typeof window !== 'undefined' ? window : global);
+      var small = !!(mm.matchMedia && mm.matchMedia('(max-width: 1023px)').matches);
+      if (!small) {
+        /* شاشة كبيرة: بترجع تطفو في الرِيل المحجوز على الحرف */
+        if (node.getAttribute('data-inline') === '1') {
+          document.body.appendChild(node);
+          node.removeAttribute('data-inline');
+          node.style.setProperty('--ce-x', '0px');
+          node.style.setProperty('--ce-y', '0px');
+        }
+        return;
+      }
+      var host = document.querySelector('.hv2-hero .hv2-copy');
+      if (!host) host = inlineSlot();
+      if (!host) return;
+      if (node.getAttribute('data-inline') === '1' && node.isConnected && node.parentElement === host) return;
+      host.appendChild(node);
       node.setAttribute('data-inline', '1');
       node.style.setProperty('--ce-x', '0px');
       node.style.setProperty('--ce-y', '0px');
     } catch (e) {}
   }
+
+  /* صفحات ملهاش هيرو (المتجر): مكان محجوز جوه عمود الصفحة نفسه، فالشخصية
+     واقفة في التدفق بدل ما تعوم فوق السلع. */
+  function inlineSlot() {
+    var wrap = document.querySelector('main.shop-wrap, main#content, main');
+    if (!wrap) return null;
+    var slot = null, i, kids = wrap.children;
+    for (i = 0; i < kids.length; i++) if (kids[i].className === 'ce-inline-slot') { slot = kids[i]; break; }
+    if (slot) return slot;
+    slot = document.createElement('div');
+    slot.className = 'ce-inline-slot';
+    var note = null;
+    for (i = 0; i < kids.length; i++) if (kids[i].className && String(kids[i].className).indexOf('shop-note') >= 0) { note = kids[i]; break; }
+    if (note && note.nextSibling) wrap.insertBefore(slot, note.nextSibling);
+    else wrap.insertBefore(slot, wrap.firstChild);
+    return slot;
+  }
+
+  /* التنسيق على الشاشات الضيقة بيبدأ من هنا، في نفس النطاق اللي فيه
+     parkInline، عشان يشتغل في الصفحة وفي الباندل الاتنين. */
+  (function ceParkBoot() {
+    function once() {
+      var n = document.getElementById('ce-companion');
+      if (n) parkInline(n);
+      try {
+        var w = (typeof window !== 'undefined' ? window : global);
+        var rtl = w.getComputedStyle(document.body).direction === 'rtl';
+        document.documentElement.classList.toggle('ce-rail-start', rtl);
+        document.documentElement.classList.toggle('ce-shop', !!document.querySelector('.shop-head'));
+      } catch (e) {}
+    }
+    var tries = [0, 300, 900, 1800, 3200, 6000];
+    for (var i = 0; i < tries.length; i++) setTimeout(once, tries[i]);
+    setInterval(once, 4000);
+  })();
 
   function parkWatch(node) {
     var tries = [0, 300, 900, 1800, 3200];
@@ -3060,6 +3114,8 @@
     if (!document.body) { document.addEventListener('DOMContentLoaded', mount); return; }
     build();
     mounted = true;
+    try { document.documentElement.classList.add('ce-on'); } catch (e) {}
+    try { parkWatch(el.root); } catch (e) {}
     paint();
     preload();
     /* اتجاه الويدجت يتبع لغة الصفحة: عربي RTL، إنجليزي LTR */
