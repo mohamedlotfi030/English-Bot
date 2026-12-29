@@ -11666,3 +11666,44 @@ html[dir="rtl"] .session-banner-track.is-scrolling .session-banner-text{
     .session-banner-track .session-banner-text{ white-space:normal; padding-inline-end:0; }
     .session-banner-track .session-banner-dup{ display:none !important; }
 }
+
+/* ==========================================================
+   60 / 30 / 10 colour layer  (appended: wins on source order)
+   60%  --bg / --surface      the canvas and the quiet bands
+   30%  --surface / -2 / -3   cards, sidebar, header, footer
+   10%  --primary             only where the visitor acts
+   The brand blue no longer paints whole blocks: the hero is a
+   surface with an 8% brand tint, and the active nav item is a
+   tinted row with a rail instead of a solid blue pill.
+   ========================================================== */
+
+.hero{
+    background:linear-gradient(
+        135deg,
+        color-mix(in srgb, var(--primary) 8%, var(--surface-2)),
+        var(--surface)
+    );
+    color:var(--text);
+    border:1px solid var(--border);
+}
+
+.hero h2,
+.hero h3{ color:var(--text); }
+
+.hero p,
+.hero .hv2-sub{ color:var(--text-muted); }
+
+.hero .word-card,
+.hero .hv2-card{ color:var(--text); }
+
+.nav-item.active{
+    background:color-mix(in srgb, var(--primary) 14%, var(--surface));
+    color:var(--primary);
+    box-shadow:inset -3px 0 0 var(--primary);
+}
+
+[dir="rtl"] .nav-item.active{
+    box-shadow:inset 3px 0 0 var(--primary);
+}
+
+.nav-item.active i{ color:var(--primary); }
