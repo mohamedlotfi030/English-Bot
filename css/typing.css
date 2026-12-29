@@ -1,0 +1,1378 @@
+/* ==========================================================
+   Consistency English  ·  css/typing.css
+   The writing practice page (typing.html).
+
+   Colours, radii, shadows and fonts come from css/themes.css,
+   so the page follows the light/dark theme and the accent the
+   learner picked in the app. Every side is written with logical
+   properties so Arabic (dir="rtl") flips by itself, except the
+   sentence itself, which stays left to right.
+========================================================== */
+
+/* ----------------------------------------------------------
+   Page base (this page does not load style.css, so the shell
+   rules it needs live here)
+---------------------------------------------------------- */
+
+*,
+*::before,
+*::after{ box-sizing:border-box; }
+
+html{ min-height:100%; }
+
+body{
+
+    margin:0;
+
+    min-height:100vh;
+
+    background:var(--bg);
+
+    color:var(--text);
+
+    font-family:"Inter","Segoe UI",Tahoma,Arial,sans-serif;
+
+    font-size:15px;
+
+    line-height:1.6;
+
+    text-align:start;
+
+    -webkit-font-smoothing:antialiased;
+
+    transition:background .25s ease, color .25s ease;
+}
+
+h1, h2, h3, p, ol, ul{ margin:0; padding:0; }
+
+ol, ul{ list-style:none; }
+
+a{ color:inherit; }
+
+button{ font:inherit; }
+
+:focus-visible{ outline:2px solid var(--focus); outline-offset:3px; }
+
+img{ max-width:100%; }
+
+/* The back arrow points the way the reader goes: right in Arabic. */
+html[dir="rtl"] #backLink svg{ transform:scaleX(-1); }
+
+.tp-page{
+
+    font-family:"Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+    max-width:1040px;
+
+    margin:0 auto;
+
+    padding:0 20px 64px;
+}
+
+/* ----------------------------------------------------------
+   Top bar — the same shape as the Phonics page
+---------------------------------------------------------- */
+
+.tp-top{
+
+    position:sticky;
+
+    top:0;
+
+    z-index:20;
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:space-between;
+
+    gap:14px;
+
+    padding:12px 0;
+
+    background:var(--bg);
+
+    border-bottom:1px solid var(--border);
+}
+
+.tp-brand{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:10px;
+
+    text-decoration:none;
+
+    color:var(--text);
+
+    font-weight:700;
+
+    font-size:15px;
+}
+
+.tp-brand img{
+
+    width:40px;
+
+    height:40px;
+}
+
+.tp-brand-name{
+
+    white-space:nowrap;
+}
+
+.tp-brand small{
+
+    display:block;
+
+    font-weight:500;
+
+    font-size:11px;
+
+    letter-spacing:.08em;
+
+    color:var(--text-muted);
+}
+
+/* Only one of the two logos is ever shown: the dark-theme mark on the
+   dark canvas, the light-theme mark on the light one. */
+.logo-mark--light{ display:none; }
+
+body.light .logo-mark--dark{ display:none; }
+
+body.light .logo-mark--light{ display:block; }
+
+.tp-actions{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:8px;
+}
+
+.tp-icon-btn{
+
+    min-width:42px;
+
+    height:42px;
+
+    padding:0 10px;
+
+    border:1px solid var(--border);
+
+    border-radius:var(--radius);
+
+    background:var(--surface-2);
+
+    color:var(--text);
+
+    font:inherit;
+
+    font-size:14px;
+
+    font-weight:600;
+
+    display:inline-flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    cursor:pointer;
+
+    text-decoration:none;
+
+    transition:var(--transition);
+}
+
+.tp-icon-btn:hover{
+
+    background:var(--primary);
+
+    color:var(--primary-contrast);
+
+    border-color:var(--primary);
+}
+
+.tp-icon-btn svg{
+
+    width:18px;
+
+    height:18px;
+}
+
+/* ----------------------------------------------------------
+   Intro
+---------------------------------------------------------- */
+
+.tp-hero{
+
+    padding:30px 0 6px;
+}
+
+.tp-hero h1{
+
+    margin:0 0 10px;
+
+    font-size:clamp(1.6rem, 4.6vw, 2.2rem);
+
+    line-height:1.25;
+
+    color:var(--text);
+}
+
+.tp-lead{
+
+    margin:0 0 8px;
+
+    max-width:62ch;
+
+    color:var(--text-muted);
+
+    font-size:15px;
+
+    line-height:1.75;
+}
+
+.tp-hint{
+
+    margin:0;
+
+    max-width:62ch;
+
+    color:var(--text-muted);
+
+    font-size:13px;
+
+    line-height:1.7;
+
+    opacity:.9;
+}
+
+/* ----------------------------------------------------------
+   Filters: level and topic chips
+---------------------------------------------------------- */
+
+.tp-filters{
+
+    display:flex;
+
+    flex-wrap:wrap;
+
+    gap:8px;
+
+    padding:14px 0 16px;
+}
+
+.tp-filters:empty{
+
+    display:none;
+}
+
+.tp-filter{
+
+    padding:8px 14px;
+
+    border:1px solid var(--border);
+
+    border-radius:var(--radius-pill);
+
+    background:var(--surface-2);
+
+    color:var(--text-muted);
+
+    font:inherit;
+
+    font-size:13px;
+
+    font-weight:600;
+
+    cursor:pointer;
+
+    transition:var(--transition);
+
+    white-space:nowrap;
+}
+
+.tp-filter:hover{
+
+    color:var(--text);
+
+    border-color:var(--border-strong);
+}
+
+.tp-filter[aria-pressed="true"]{
+
+    background:var(--primary);
+
+    border-color:var(--primary);
+
+    color:var(--primary-contrast);
+}
+
+/* ----------------------------------------------------------
+   The exercise card
+---------------------------------------------------------- */
+
+.tp-card{
+
+    background:var(--surface);
+
+    border:1px solid var(--border);
+
+    border-radius:var(--radius);
+
+    box-shadow:var(--shadow);
+
+    padding:var(--pad-card);
+}
+
+.tp-progress{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:14px;
+
+    margin-bottom:12px;
+}
+
+.tp-segs{
+
+    display:flex;
+
+    gap:5px;
+
+    flex:1;
+
+    min-width:0;
+}
+
+.tp-seg{
+
+    flex:1;
+
+    height:6px;
+
+    border-radius:var(--radius-pill);
+
+    background:var(--surface-3);
+
+    transition:background var(--transition);
+}
+
+.tp-seg.is-done{ background:var(--success); }
+
+.tp-seg.is-cur{ background:var(--primary); }
+
+.tp-seg.is-skip{ background:var(--warning); }
+
+.tp-count{
+
+    direction:ltr;
+
+    unicode-bidi:isolate;
+
+    display:flex;
+
+    align-items:center;
+
+    gap:6px;
+
+    font-size:13px;
+
+    font-weight:600;
+
+    color:var(--text-muted);
+
+    font-variant-numeric:tabular-nums;
+}
+
+.tp-count b{
+
+    color:var(--text);
+}
+
+.tp-mini{
+
+    min-width:30px;
+
+    height:30px;
+
+    padding:0 8px;
+
+    display:inline-flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    border:1px solid var(--border);
+
+    border-radius:var(--radius-pill);
+
+    background:var(--surface-2);
+
+    color:var(--text-muted);
+
+    font:inherit;
+
+    font-size:12px;
+
+    font-weight:600;
+
+    cursor:pointer;
+
+    transition:var(--transition);
+}
+
+.tp-mini:hover{
+
+    color:var(--text);
+
+    border-color:var(--border-strong);
+}
+
+.tp-tags{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:8px;
+
+    margin-bottom:6px;
+}
+
+.tp-level{
+
+    padding:4px 10px;
+
+    border-radius:var(--radius-pill);
+
+    background:color-mix(in srgb, var(--level-b2) 18%, transparent);
+
+    color:var(--level-b2);
+
+    font-size:12px;
+
+    font-weight:700;
+
+    letter-spacing:.04em;
+}
+
+.tp-level[data-level="C1"]{
+
+    background:color-mix(in srgb, var(--level-c1) 18%, transparent);
+
+    color:var(--level-c1);
+}
+
+.tp-streak{
+
+    display:inline-flex;
+
+    align-items:center;
+
+    gap:5px;
+
+    padding:4px 10px;
+
+    border-radius:var(--radius-pill);
+
+    background:var(--surface-2);
+
+    color:var(--text-muted);
+
+    font-size:12px;
+
+    font-weight:600;
+
+    font-variant-numeric:tabular-nums;
+}
+
+.tp-streak svg{
+
+    width:13px;
+
+    height:13px;
+}
+
+.tp-streak.is-hot{
+
+    background:color-mix(in srgb, var(--warning) 20%, transparent);
+
+    color:var(--warning);
+}
+
+.tp-tags .tp-mini{
+
+    margin-inline-start:auto;
+}
+
+/* ----------------------------------------------------------
+   The sentence: every letter its own slot
+---------------------------------------------------------- */
+
+.tp-stage{
+
+    padding:18px 0 6px;
+
+    min-height:96px;
+
+    cursor:text;
+
+    border-radius:var(--radius);
+
+    outline:none;
+}
+
+.tp-stage:focus-visible{
+
+    outline:2px solid var(--focus);
+
+    outline-offset:4px;
+}
+
+.tp-sentence{
+
+    display:flex;
+
+    flex-wrap:wrap;
+
+    gap:.18em .42em;
+
+    font-family:Georgia, "Iowan Old Style", "Times New Roman", serif;
+
+    font-size:clamp(1.4rem, 5.2vw, 2.3rem);
+
+    line-height:1.55;
+
+    color:var(--text);
+
+    direction:ltr;
+
+    text-align:start;
+
+    unicode-bidi:isolate;
+}
+
+.tp-word{
+
+    display:inline-flex;
+
+    gap:.05em;
+
+    border:0;
+
+    background:none;
+
+    padding:0;
+
+    margin:0;
+
+    font:inherit;
+
+    color:inherit;
+
+    cursor:pointer;
+
+    border-radius:6px;
+}
+
+.tp-word:hover .tp-l{
+
+    border-bottom-color:var(--primary);
+}
+
+.tp-l{
+
+    display:inline-block;
+
+    min-width:.42em;
+
+    text-align:center;
+
+    border-bottom:2px solid var(--border-strong);
+
+    line-height:1.32;
+
+    transition:border-color .15s ease, color .15s ease;
+}
+
+.tp-l.tp-ok{
+
+    border-bottom-color:transparent;
+}
+
+.tp-l.tp-cur{
+
+    border-bottom-color:var(--primary);
+
+    animation:tpBlink 1.05s steps(1) infinite;
+}
+
+.tp-l.tp-punct{
+
+    border-bottom-color:transparent;
+
+    color:var(--text-muted);
+
+    min-width:.4em;
+}
+
+.tp-l.tp-bad{
+
+    color:var(--danger);
+
+    border-bottom-color:var(--danger);
+
+    animation:tpShake .18s ease-in-out 2;
+}
+
+@keyframes tpBlink{
+
+    0%, 55%{ border-bottom-color:var(--primary); }
+
+    56%, 100%{ border-bottom-color:var(--border-strong); }
+}
+
+@keyframes tpShake{
+
+    0%{ transform:translateX(0); }
+
+    50%{ transform:translateX(2px); }
+
+    100%{ transform:translateX(0); }
+}
+
+.tp-focus{
+
+    margin:14px 0 0;
+
+    font-size:13px;
+
+    color:var(--primary);
+
+    font-weight:600;
+}
+
+.tp-instruction{
+
+    margin:6px 0 0;
+
+    font-size:13px;
+
+    line-height:1.7;
+
+    color:var(--text-muted);
+}
+
+.tp-ar{
+
+    margin:10px 0 0;
+
+    padding:10px 12px;
+
+    border-radius:var(--radius);
+
+    background:var(--surface-2);
+
+    border:1px solid var(--border);
+
+    font-size:14px;
+
+    line-height:1.8;
+
+    color:var(--text);
+}
+
+/* ----------------------------------------------------------
+   Stats and hint chips
+---------------------------------------------------------- */
+
+.tp-stats{
+
+    display:flex;
+
+    flex-wrap:wrap;
+
+    align-items:center;
+
+    gap:8px;
+
+    margin-top:16px;
+}
+
+.tp-stat{
+
+    display:inline-flex;
+
+    align-items:center;
+
+    gap:6px;
+
+    padding:6px 11px;
+
+    border-radius:var(--radius-pill);
+
+    background:var(--surface-2);
+
+    font-size:12px;
+
+    color:var(--text-muted);
+
+    font-variant-numeric:tabular-nums;
+}
+
+.tp-stat b{
+
+    color:var(--text);
+
+    font-size:13px;
+}
+
+.tp-stat-btn{
+
+    border:1px solid var(--border);
+
+    cursor:pointer;
+
+    font:inherit;
+
+    font-size:12px;
+
+    transition:var(--transition);
+}
+
+.tp-stat-btn:hover{
+
+    border-color:var(--border-strong);
+
+    color:var(--text);
+}
+
+.tp-stat-btn svg{
+
+    width:15px;
+
+    height:15px;
+}
+
+.tp-hints{
+
+    display:flex;
+
+    flex-wrap:wrap;
+
+    gap:8px;
+
+    margin-top:14px;
+}
+
+.tp-chip{
+
+    padding:9px 15px;
+
+    border:1px solid var(--border);
+
+    border-radius:var(--radius-pill);
+
+    background:var(--surface-2);
+
+    color:var(--text);
+
+    font:inherit;
+
+    font-size:13px;
+
+    font-weight:600;
+
+    cursor:pointer;
+
+    transition:var(--transition);
+}
+
+.tp-chip:hover{
+
+    background:var(--primary);
+
+    border-color:var(--primary);
+
+    color:var(--primary-contrast);
+}
+
+.tp-chip:disabled{
+
+    opacity:.45;
+
+    cursor:default;
+}
+
+.tp-chip-ghost{
+
+    margin-inline-start:auto;
+
+    background:transparent;
+
+    color:var(--text-muted);
+}
+
+/* ----------------------------------------------------------
+   Sentence complete: the meaning question
+---------------------------------------------------------- */
+
+.tp-done{
+
+    margin-top:16px;
+
+    padding:var(--pad-card);
+
+    border:1px solid color-mix(in srgb, var(--success) 45%, var(--border));
+
+    border-radius:var(--radius);
+
+    background:color-mix(in srgb, var(--success) 8%, var(--surface));
+
+    box-shadow:var(--shadow);
+}
+
+.tp-done-top{
+
+    margin:0 0 10px;
+
+    font-size:12px;
+
+    font-weight:700;
+
+    letter-spacing:.06em;
+
+    text-transform:uppercase;
+
+    color:var(--success-ink);
+}
+
+.tp-done-sentence{
+
+    margin:0 0 16px;
+
+    font-family:Georgia, "Iowan Old Style", "Times New Roman", serif;
+
+    font-size:clamp(1.2rem, 4.4vw, 1.75rem);
+
+    line-height:1.6;
+
+    color:var(--text);
+
+    direction:ltr;
+
+    text-align:start;
+}
+
+.tp-key{
+
+    border-bottom:3px solid var(--primary);
+
+    padding-bottom:1px;
+}
+
+.tp-question{
+
+    margin:0 0 12px;
+
+    font-size:14px;
+
+    font-weight:600;
+
+    color:var(--text);
+}
+
+.tp-options{
+
+    display:grid;
+
+    gap:8px;
+
+    grid-template-columns:1fr;
+}
+
+.tp-opt{
+
+    padding:12px 14px;
+
+    border:1px solid var(--border);
+
+    border-radius:var(--radius);
+
+    background:var(--surface);
+
+    color:var(--text);
+
+    font:inherit;
+
+    font-size:14px;
+
+    text-align:start;
+
+    cursor:pointer;
+
+    transition:var(--transition);
+}
+
+.tp-opt:hover{
+
+    border-color:var(--border-strong);
+}
+
+.tp-opt.is-right{
+
+    border-color:var(--success);
+
+    background:color-mix(in srgb, var(--success) 16%, var(--surface));
+
+    color:var(--success-ink);
+
+    font-weight:700;
+}
+
+.tp-opt.is-wrong{
+
+    border-color:var(--danger);
+
+    background:color-mix(in srgb, var(--danger) 12%, var(--surface));
+
+    color:var(--danger);
+
+    font-weight:700;
+}
+
+.tp-feedback{
+
+    margin:12px 0 0;
+
+    font-size:13px;
+
+    line-height:1.7;
+
+    color:var(--text-muted);
+}
+
+.tp-primary{
+
+    margin-top:16px;
+
+    padding:var(--pad-control);
+
+    border:0;
+
+    border-radius:var(--radius);
+
+    background:var(--primary);
+
+    color:var(--primary-contrast);
+
+    font:inherit;
+
+    font-size:14px;
+
+    font-weight:700;
+
+    cursor:pointer;
+
+    transition:var(--transition);
+}
+
+.tp-primary:hover{
+
+    background:var(--primary-hover);
+}
+
+.tp-primary:disabled{
+
+    opacity:.5;
+
+    cursor:default;
+}
+
+.tp-secondary{
+
+    margin-top:16px;
+
+    padding:var(--pad-control);
+
+    display:inline-flex;
+
+    align-items:center;
+
+    border:1px solid var(--border);
+
+    border-radius:var(--radius);
+
+    background:var(--surface-2);
+
+    color:var(--text);
+
+    font-size:14px;
+
+    font-weight:600;
+
+    text-decoration:none;
+
+    transition:var(--transition);
+}
+
+.tp-secondary:hover{
+
+    border-color:var(--border-strong);
+}
+
+/* ----------------------------------------------------------
+   End of the round
+---------------------------------------------------------- */
+
+.tp-summary{
+
+    margin-top:16px;
+
+    padding:var(--pad-card);
+
+    border:1px solid var(--border);
+
+    border-radius:var(--radius);
+
+    background:var(--surface);
+
+    box-shadow:var(--shadow);
+}
+
+.tp-summary h2{
+
+    margin:0 0 14px;
+
+    font-size:18px;
+
+    color:var(--text);
+}
+
+.tp-summary-grid{
+
+    display:grid;
+
+    grid-template-columns:repeat(3, 1fr);
+
+    gap:8px;
+}
+
+.tp-sum-cell{
+
+    padding:12px 10px;
+
+    border-radius:var(--radius);
+
+    background:var(--surface-2);
+
+    text-align:center;
+}
+
+.tp-sum-cell span{
+
+    display:block;
+
+    font-size:11px;
+
+    color:var(--text-muted);
+
+    margin-bottom:4px;
+}
+
+.tp-sum-cell b{
+
+    font-size:18px;
+
+    color:var(--text);
+
+    font-variant-numeric:tabular-nums;
+}
+
+.tp-summary-line{
+
+    margin:14px 0 0;
+
+    font-size:13px;
+
+    line-height:1.8;
+
+    color:var(--text-muted);
+}
+
+.tp-summary-actions{
+
+    display:flex;
+
+    flex-wrap:wrap;
+
+    align-items:center;
+
+    gap:10px;
+}
+
+/* ----------------------------------------------------------
+   How it works + best run
+---------------------------------------------------------- */
+
+.tp-how{
+
+    margin-top:26px;
+}
+
+.tp-how h2{
+
+    margin:0 0 12px;
+
+    font-size:15px;
+
+    color:var(--text);
+}
+
+.tp-steps{
+
+    margin:0;
+
+    padding:0;
+
+    list-style:none;
+
+    display:grid;
+
+    gap:10px;
+}
+
+.tp-steps li{
+
+    display:flex;
+
+    gap:10px;
+
+    align-items:flex-start;
+
+    font-size:13px;
+
+    line-height:1.75;
+
+    color:var(--text-muted);
+}
+
+.tp-steps b{
+
+    flex:0 0 auto;
+
+    width:22px;
+
+    height:22px;
+
+    display:inline-flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    border-radius:var(--radius-pill);
+
+    background:var(--surface-2);
+
+    color:var(--text);
+
+    font-size:12px;
+}
+
+.tp-best{
+
+    margin-top:22px;
+
+    padding:16px;
+
+    border:1px solid var(--border);
+
+    border-radius:var(--radius);
+
+    background:var(--surface);
+}
+
+.tp-best h2{
+
+    margin:0 0 10px;
+
+    font-size:13px;
+
+    color:var(--text-muted);
+
+    font-weight:600;
+}
+
+.tp-best-row{
+
+    display:flex;
+
+    flex-wrap:wrap;
+
+    gap:8px;
+}
+
+.tp-noscript{
+
+    margin-top:20px;
+
+    padding:16px;
+
+    border:1px solid var(--border);
+
+    border-radius:var(--radius);
+
+    background:var(--surface-2);
+
+    font-size:13px;
+
+    line-height:1.8;
+
+    color:var(--text-muted);
+}
+
+.tp-footer{
+
+    display:flex;
+
+    flex-wrap:wrap;
+
+    gap:10px;
+
+    justify-content:space-between;
+
+    margin-top:30px;
+
+    padding-top:16px;
+
+    border-top:1px solid var(--border);
+
+    font-size:12px;
+
+    color:var(--text-muted);
+}
+
+.tp-footer a{
+
+    color:var(--text-muted);
+
+    text-decoration:none;
+}
+
+.tp-footer a:hover{
+
+    color:var(--primary);
+}
+
+/* ----------------------------------------------------------
+   The off-screen field the phone keyboard types into
+---------------------------------------------------------- */
+
+.tp-input{
+
+    position:fixed;
+
+    bottom:0;
+
+    inset-inline-start:50%;
+
+    width:1px;
+
+    height:1px;
+
+    padding:0;
+
+    border:0;
+
+    opacity:.01;
+
+    font-size:16px;
+
+    background:transparent;
+
+    color:transparent;
+
+    pointer-events:none;
+}
+
+/* Screen readers hear what happened; the page itself never shows it. */
+.tp-live{
+
+    position:absolute;
+
+    width:1px;
+
+    height:1px;
+
+    margin:-1px;
+
+    padding:0;
+
+    overflow:hidden;
+
+    clip:rect(0 0 0 0);
+
+    white-space:nowrap;
+
+    border:0;
+}
+
+/* ----------------------------------------------------------
+   Small screens
+---------------------------------------------------------- */
+
+@media (max-width:560px){
+
+    .tp-page{ padding:0 14px 48px; }
+
+    .tp-brand{ font-size:13px; gap:8px; }
+
+    .tp-brand img{ width:34px; height:34px; }
+
+    .tp-brand small{ font-size:10px; }
+
+    .tp-icon-btn{ min-width:38px; height:38px; }
+
+    .tp-card{ padding:16px; }
+
+    .tp-hero{ padding-top:22px; }
+
+    .tp-stage{ min-height:104px; padding-top:12px; }
+
+    .tp-sentence{ font-size:clamp(1.35rem, 6.2vw, 1.8rem); }
+
+    .tp-options{ grid-template-columns:1fr; }
+
+    .tp-chip{ padding:9px 13px; }
+
+    .tp-summary-grid{ gap:6px; }
+}
+
+@media (min-width:720px){
+
+    .tp-options{ grid-template-columns:repeat(3, 1fr); }
+
+    .tp-summary-actions .tp-primary,
+    .tp-summary-actions .tp-secondary{ margin-top:0; }
+}
+
+/* Motion is decoration here; the page works without it. */
+@media (prefers-reduced-motion: reduce){
+
+    .tp-l.tp-cur,
+    .tp-l.tp-bad{ animation:none; }
+
+    .tp-l.tp-cur{ border-bottom-color:var(--primary); }
+}
