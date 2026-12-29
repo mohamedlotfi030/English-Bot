@@ -11618,3 +11618,51 @@ body.light #ce-companion .ce-nour-glow{
     animation: none;
     mix-blend-mode: normal;
 }
+
+/* ===== announcement ticker ==================================================
+   The announcement used to end in an ellipsis, so a long line was never read
+   in full. It now runs from one end to the other at the same speed whatever
+   its length, and only when it does not fit. Two copies of the line sit side
+   by side and each slides its own width, so the loop has no seam.
+   ========================================================================= */
+.session-banner-ann{ overflow:hidden; }
+.session-banner-track{
+    display:flex;
+    align-items:center;
+    flex:1 1 auto;
+    min-width:0;
+    overflow:hidden;
+}
+.session-banner-track .session-banner-text{
+    flex:0 0 auto;
+    overflow:visible;
+    text-overflow:clip;
+    white-space:nowrap;
+    padding-inline-end:56px;
+}
+.session-banner-track .session-banner-dup{ display:none; }
+.session-banner-track.is-scrolling .session-banner-text{
+    display:inline-block;
+    animation:ce-banner-marquee var(--ce-marquee, 24s) linear infinite;
+}
+.session-banner-track.is-scrolling .session-banner-dup{ display:inline-block; }
+@keyframes ce-banner-marquee{
+    from{ transform:translateX(0); }
+    to{ transform:translateX(-100%); }
+}
+html[dir="rtl"] .session-banner-track.is-scrolling .session-banner-text{
+    animation-name:ce-banner-marquee-rtl;
+}
+@keyframes ce-banner-marquee-rtl{
+    from{ transform:translateX(0); }
+    to{ transform:translateX(100%); }
+}
+@media (hover:hover) and (pointer:fine){
+    .session-banner-track:hover .session-banner-text{ animation-play-state:paused; }
+}
+@media (prefers-reduced-motion: reduce){
+    .session-banner-track.is-scrolling .session-banner-text{ animation:none !important; }
+    .session-banner-track{ overflow:visible; }
+    .session-banner-track .session-banner-text{ white-space:normal; padding-inline-end:0; }
+    .session-banner-track .session-banner-dup{ display:none !important; }
+}
