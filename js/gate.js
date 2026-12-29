@@ -398,6 +398,22 @@
 
     function lang() {
 
+        /* The app itself is the best answer: i18n.js has already decided
+           which language the page is in by the time the screen is built. */
+        try {
+
+            if (typeof I18N !== "undefined" && I18N.get) {
+
+                const live = String(I18N.get() || "").toLowerCase();
+
+                if (live === "en" || live === "ar") return live;
+
+            }
+
+        }
+
+        catch (error) { /* i18n.js is not on this page */ }
+
         try {
 
             const raw = localStorage.getItem("englishbot_settings");
