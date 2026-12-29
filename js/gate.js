@@ -1420,9 +1420,15 @@
 
         if (!verified || !verified.ok) {
 
+            /* A token left from an older visit, or a Google session the
+               server no longer accepts: drop it quietly and show the
+               sign-in button, not an error. Only an attempt the learner
+               just made earns a red line. */
             googleDone = false;
 
-            message(t("errGeneric"), "error");
+            try { if (window.Auth && Auth.signOut) Auth.signOut(); } catch (error) { /* nothing to drop */ }
+
+            message("", "");
 
             return;
 
