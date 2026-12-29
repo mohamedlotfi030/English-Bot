@@ -1098,20 +1098,63 @@ body.light .ce-banner-name .ce-bn-name { color: var(--warning); }
    (كانت 160px وبتلف حوالين الصفحة، فعلى 390 كانت بتغطي سطور كاملة.)
    المساحة اللي هي واقفة فيها محجوزة تحت الصفحة، فآخر سطر يقدر يتزحزح فوقها.
    -------------------------------------------------------------------------- */
+/* --------------------------------------------------------------------------
+   المكان على الشاشات الكبيرة: رِيل محجوز على حرف الشاشة (نفس ناحية جلوسها).
+   المحتوى بيخلص قبل الرِيل، فهي بتطفو في مساحة فاضية ومش فوق أي كلام أو زرار.
+   -------------------------------------------------------------------------- */
+@media (min-width: 1024px) {
+  html.ce-on body { padding-inline-end: var(--ce-rail, 184px); }
+  /* الشريط العلوي بيمتد لحرف الشاشة (مفيش شريط فاضي جنبه)، ومحتواه بيفضل
+     في نفس مكانه لأن الـpadding بياخد عرض الرِيل + الـpadding الأصلي 30px. */
+  /* الشريط العلوي بيمتد لحرف الشاشة بلون الخلفية والحد، من غير ما نلمس
+     تخطيط المحتوى: الشريط بيتقفل بامتداد مرسوم على الناحية اللي فيها الرِيل.
+     .ce-rail-start بتتحط من companion.js لما يكون الرِيل على الشمال (RTL). */
+  html.ce-on .header,
+  html.ce-on .shop-head { position: relative; }
+  html.ce-on .header::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: -1px;
+    left: 100%;
+    right: auto;
+    width: var(--ce-rail, 184px);
+    background: inherit;
+    border-bottom: inherit;
+    pointer-events: none;
+  }
+  html.ce-on.ce-rail-start .header::after {
+    left: auto;
+    right: 100%;
+  }
+  /* المتجر: هيدره position: static !important ومش بيقدر يمتد، فمفيش padding
+     على body هنا؛ الرِيل بيتحجز جوه عمود المحتوى نفسه، والهيدر بيفضل بعرض
+     الشاشة كامل. .ce-shop بتتحط من companion.js لما الصفحة يكون فيها .shop-head */
+  html.ce-on.ce-shop body { padding-inline-end: 0; }
+  html.ce-on.ce-shop main.shop-wrap {
+    padding-inline-end: calc(var(--ce-rail, 184px) + 20px);
+  }
+  /* 6px هامش من الحرف: الجسم مبيتقصّش على حافة الشاشة */
+  html.ce-on #ce-companion[data-character][data-dir="ltr"] { right: 6px; left: auto; }
+  html.ce-on #ce-companion[data-character][data-dir="rtl"] { left: 6px; right: auto; }
+}
 @media (max-width: 640px) {
   #ce-companion[data-character="nour"],
   #ce-companion[data-character="omar"],
   #ce-companion[data-character="yara"] { --ce-w: 108px; }
-  #ce-companion { --ce-x: 0px !important; --ce-y: 0px !important; }
-  body { padding-bottom: 136px; }
 }
 /* mobile-companion-park */
 
 /* موبايل: الشخصية في آخر بلوك النص، مش فوقه */
-@media (max-width: 640px) {
+/* --------------------------------------------------------------------------
+   الشاشات الضيقة (موبايل وتابلت): الشخصية بتقف في تدفق الصفحة، في بلوك
+   محجوز لها آخر الهيرو أو أول عمود الصفحة. مش ثابتة على الشاشة، فمستحيل
+   تغطي سطر أو زرار أو حقل ملف وقت التمرير.
+   -------------------------------------------------------------------------- */
+@media (max-width: 1023px) {
   #ce-companion[data-inline="1"] {
     position: static;
-    margin: 10px auto 0;
+    margin: 14px auto 4px;
     transform: none !important;
     opacity: 1;
     width: var(--ce-w);
@@ -1119,13 +1162,23 @@ body.light .ce-banner-name .ce-bn-name { color: var(--warning); }
   #ce-companion[data-inline="1"] .ce-stage { margin-inline: auto; }
   #ce-companion[data-inline="1"] .ce-bubble {
     position: static; inset: auto; right: auto; left: auto;
-    margin: 0 auto 10px; max-width: 240px; transform: none;
+    margin: 0 auto 10px; max-width: min(280px, 82vw); transform: none;
+    text-align: center;
   }
   #ce-companion[data-inline="1"] .ce-chip,
   #ce-companion[data-inline="1"] .ce-dots,
   #ce-companion[data-inline="1"] .ce-zzz { display: none; }
   body { padding-bottom: 0; }
 }
+
+/* البلوك المحجوز للشخصية في صفحات ملهاش هيرو (المتجر) */
+.ce-inline-slot {
+  display: block;
+  width: 100%;
+  margin: 4px auto 14px;
+  text-align: center;
+}
+.ce-inline-slot::before { content: none; }
 /* inline-companion-park */
 
 
