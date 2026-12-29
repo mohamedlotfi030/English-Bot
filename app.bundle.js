@@ -23262,9 +23262,9 @@ const UI = (() => {
 
         banner.innerHTML = parts.join("");
 
-        /* The announcement runs as a ticker: it only scrolls when the text
-           is wider than the space it has, and the speed stays the same
-           whatever the length, so a long line is readable. */
+        /* The announcement always runs as a ticker, at every width, and the
+           speed stays the same whatever the length, so a long line is
+           readable. Reduced motion is handled in the stylesheet. */
         const track = banner.querySelector(".session-banner-track");
 
         if (track) {
@@ -23273,9 +23273,7 @@ const UI = (() => {
 
             const width = first ? first.getBoundingClientRect().width : 0;
 
-            const room = track.getBoundingClientRect().width;
-
-            if (width > 0 && room > 0 && width > room + 4) {
+            if (width > 0) {
 
                 const seconds = Math.max(12, Math.round(width / 70));
 
