@@ -51,9 +51,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
       rel="stylesheet">
 
-<link rel="stylesheet" href="./css/themes.css?v=9.9.61">
+<link rel="stylesheet" href="./css/themes.css?v=9.9.62">
 
-<link rel="stylesheet" href="./css/typing.css?v=9.9.61">
+<link rel="stylesheet" href="./css/typing.css?v=9.9.62">
 
 <script>
 /* Follow the choices the learner already made in the app: the light or
@@ -203,6 +203,26 @@
 
             </div>
 
+            <div class="tp-audio">
+
+                <button class="tp-play" id="playBtn" type="button">
+
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"></path><path d="M17 8.5a4.5 4.5 0 0 1 0 7"></path><path d="M19.5 6a8 8 0 0 1 0 12"></path></svg>
+
+                    <span id="playLabel">اسمع الجملة</span>
+
+                </button>
+
+                <button class="tp-replay" id="replayBtn" type="button">
+
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"></path><path d="M3 4v5h5"></path></svg>
+
+                    <span id="replayLabel">إعادة</span>
+
+                </button>
+
+            </div>
+
             <p class="tp-instruction" id="instruction"></p>
 
             <p class="tp-ar" id="arLine" hidden></p>
@@ -223,11 +243,9 @@
 
                 <button class="tp-chip" type="button" data-hint="ar" id="hintAr">بالعربي</button>
 
-                <button class="tp-chip" type="button" data-hint="say" id="hintSay">صوت</button>
-
                 <button class="tp-chip" type="button" data-hint="letter" id="hintLetter">تلميح</button>
 
-                <button class="tp-chip tp-chip-ghost" type="button" data-hint="restart" id="hintRestart">إعادة</button>
+                <button class="tp-chip tp-chip-ghost" type="button" data-hint="restart" id="hintRestart">من الأول</button>
 
             </div>
 
@@ -346,7 +364,7 @@
 
 <p class="tp-live" id="live" role="status" aria-live="polite"></p>
 
-<script src="./js/typing.js?v=9.9.61"></script>
+<script src="./js/typing.js?v=9.9.62"></script>
 
 </body>
 
