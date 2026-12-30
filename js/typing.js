@@ -37,7 +37,7 @@
             topicWork: "Work",
             topicDaily: "Everyday",
             topicStudy: "Study",
-            instruction: "Write the whole sentence. Tap any blank to hear the word.",
+            instruction: "Write the whole sentence. Play it first if you like, or tap any blank to hear just that word.",
             instructionAr: "اكتب الجملة كاملة. دوس على أي فراغ تسمع الكلمة.",
             focusHint: "Tap the sentence to open the keyboard",
             acc: "Accuracy",
@@ -47,9 +47,10 @@
             streak: "Streak",
             skip: "Skip",
             hintAr: "Meaning",
-            hintSay: "Hear it",
+            playSentence: "Play the sentence",
+            replay: "Repeat",
             hintLetter: "Hint",
-            hintRestart: "Restart",
+            hintRestart: "Start over",
             doneTitle: "Sentence complete",
             question: "What does “{w}” mean in this sentence?",
             next: "Next sentence",
@@ -88,7 +89,7 @@
             topicWork: "شغل",
             topicDaily: "يومي",
             topicStudy: "دراسة",
-            instruction: "اكتب الجملة كاملة. المسافات والترقيم بيتحطوا لوحدهم، فانت بتكتب الكلمات بس.",
+            instruction: "اكتب الجملة كاملة. اسمعها الأول لو حبيت، أو دوس على أي كلمة تسمعها لوحدها.",
             instructionAr: "",
             focusHint: "دوس على الجملة عشان الكيبورد يفتح",
             acc: "الدقة",
@@ -98,9 +99,10 @@
             streak: "السلسلة",
             skip: "تخطي",
             hintAr: "بالعربي",
-            hintSay: "صوت",
+            playSentence: "اسمع الجملة",
+            replay: "إعادة",
             hintLetter: "تلميح",
-            hintRestart: "إعادة",
+            hintRestart: "من الأول",
             doneTitle: "الجملة اكتملت",
             question: "إيه معنى «{w}» في الجملة دي؟",
             next: "الجملة اللي بعدها",
@@ -476,7 +478,7 @@
             return null;
         }
 
-        function speak(text, rate) {
+        function speak(text, rate, done) {
 
             if (!supported || !state.sound) return false;
 
@@ -499,6 +501,13 @@
             utterance.rate = rate || 0.92;
 
             utterance.pitch = 1;
+
+            if (typeof done === "function") {
+
+                utterance.onend = done;
+
+                utterance.onerror = done;
+            }
 
             window.speechSynthesis.speak(utterance);
 
@@ -926,13 +935,70 @@
         showDone(item);
     }
 
-    function speakSentence() {
+    function speakSentence(rate, done) {
 
         var item = current();
 
-        if (!item) return;
+        if (!item) return false;
 
-        Voice.speak(item.en, 0.92);
+        return Voice.speak(item.en, rate || 0.92, done);
+    }
+
+    /* The two buttons under the sentence: hear the whole sentence once, and
+       say it again. Both cancel whatever was playing, so a second press is
+       always the start of the sentence, never the middle of the last one. */
+    function bindAudioButtons() {
+
+        var play = el("playBtn");
+
+        var replay = el("replayBtn");
+
+        function run(button, rate) {
+
+            if (!Voice.supported) {
+
+                flash(t("noSpeech"));
+
+                return;
+            }
+
+            /* Asking to hear the sentence with the sound switched off means
+               the learner wants the sound on: turn it on rather than stay
+               silent and look broken. */
+            if (!state.sound) {
+
+                state.sound = true;
+
+                paintSoundButton();
+            }
+
+            play.classList.remove("is-playing");
+            replay.classList.remove("is-playing");
+            button.classList.add("is-playing");
+
+            var ok = speakSentence(rate, function () {
+
+                play.classList.remove("is-playing");
+                replay.classList.remove("is-playing");
+            });
+
+            if (!ok) button.classList.remove("is-playing");
+        }
+
+        play.addEventListener("click", function () { run(play, 0.92); });
+
+        /* The repeat is a touch slower, which is what a learner needs to
+           follow the words the second time. */
+        replay.addEventListener("click", function () { run(replay, 0.75); });
+
+        document.addEventListener("visibilitychange", function () {
+
+            if (document.hidden) {
+
+                play.classList.remove("is-playing");
+                replay.classList.remove("is-playing");
+            }
+        });
     }
 
     function speakWord(index) {
@@ -1301,18 +1367,6 @@
             line.hidden = false;
         });
 
-        el("hintSay").addEventListener("click", function () {
-
-            if (!Voice.supported) {
-
-                flash(t("noSpeech"));
-
-                return;
-            }
-
-            speakSentence();
-        });
-
         el("hintLetter").addEventListener("click", function () {
 
             var item = current();
@@ -1534,9 +1588,15 @@
 
         el("timeLabel").textContent = t("time");
 
-        el("hintAr").textContent = t("hintAr");
+        el("playLabel").textContent = t("playSentence");
 
-        el("hintSay").textContent = t("hintSay");
+        el("replayLabel").textContent = t("replay");
+
+        el("playBtn").setAttribute("aria-label", t("playSentence"));
+
+        el("replayBtn").setAttribute("aria-label", t("replay"));
+
+        el("hintAr").textContent = t("hintAr");
 
         el("hintLetter").textContent = t("hintLetter");
 
@@ -1633,6 +1693,7 @@
     if (readSettings().theme !== "dark") document.body.classList.add("light");
 
     bindChrome();
+    bindAudioButtons();
     bindTyping();
     paintText();
     startRound();
