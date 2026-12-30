@@ -663,6 +663,114 @@ body.light .logo-mark--light{ display:block; }
     font-weight:600;
 }
 
+/* ----------------------------------------------------------
+   Hear the sentence, then hear it again
+---------------------------------------------------------- */
+
+.tp-audio{
+
+    display:flex;
+
+    flex-wrap:wrap;
+
+    gap:8px;
+
+    margin-top:14px;
+}
+
+.tp-play,
+.tp-replay{
+
+    display:inline-flex;
+
+    align-items:center;
+
+    gap:8px;
+
+    padding:10px 16px;
+
+    border-radius:var(--radius-pill);
+
+    font:inherit;
+
+    font-size:13px;
+
+    font-weight:600;
+
+    cursor:pointer;
+
+    transition:var(--transition);
+}
+
+.tp-play{
+
+    border:1px solid var(--primary);
+
+    background:color-mix(in srgb, var(--primary) 12%, transparent);
+
+    color:var(--primary);
+}
+
+.tp-play:hover{
+
+    background:var(--primary);
+
+    color:var(--primary-contrast);
+}
+
+.tp-replay{
+
+    border:1px solid var(--border);
+
+    background:var(--surface-2);
+
+    color:var(--text);
+}
+
+.tp-replay:hover{
+
+    border-color:var(--border-strong);
+}
+
+.tp-play svg,
+.tp-replay svg{
+
+    width:16px;
+
+    height:16px;
+
+    flex:0 0 auto;
+}
+
+/* While a sentence is playing the icon beats, so a second press is
+   obviously "start again" and not "nothing happened". */
+.tp-play.is-playing,
+.tp-replay.is-playing{
+
+    border-color:var(--primary);
+
+    color:var(--primary);
+}
+
+.tp-play.is-playing svg,
+.tp-replay.is-playing svg{
+
+    animation:tpPulse .9s ease-in-out infinite;
+}
+
+@keyframes tpPulse{
+
+    0%, 100%{ opacity:1; transform:scale(1); }
+
+    50%{ opacity:.45; transform:scale(.88); }
+}
+
+@media (prefers-reduced-motion: reduce){
+
+    .tp-play.is-playing svg,
+    .tp-replay.is-playing svg{ animation:none; }
+}
+
 .tp-instruction{
 
     margin:6px 0 0;
