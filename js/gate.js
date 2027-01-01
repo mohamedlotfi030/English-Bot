@@ -640,7 +640,7 @@
         wrap.innerHTML =
             '<div class="ce-gate-head">' + WAVE + close +
                 '<div class="ce-gate-brand">' +
-                    '<img src="' + asset("assets/ASI-logo-levels-light.svg") + '" alt="" width="26" height="26">' +
+                    '<img src="' + asset("assets/ce-logo.png") + '" alt="" width="26" height="26">' +
                     "<span>" + copy.brand + "</span>" +
                 "</div>" +
                 '<h1 class="ce-gate-h1" id="ceGateTitle"></h1>' +
