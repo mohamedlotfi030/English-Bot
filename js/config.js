@@ -58,9 +58,14 @@ window.EB_CONFIG = {
        alwaysOpen      pages that never ask: the legal pages, and the
                        admin panel (it has its own lock). */
     gate: {
-        enabled: true,
+        /* 1 Jan 2027 — nothing is locked any more. The site opens for a
+           visitor with no account: every page, every tool, the tests and the
+           lessons. The account screen opens only when the learner reaches
+           something that needs one (progress, coins, streak, profile, a
+           booked session), and a slim reminder bar asks once in a while. */
+        enabled: false,
         allPages: false,
-        standalone: true,
+        standalone: false,
         /* Email + password and the six-digit code are built and tested
            (js/gate.js). They need the account actions on the Apps Script
            side; until that is deployed this stays false and the screen

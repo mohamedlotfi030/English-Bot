@@ -10181,7 +10181,10 @@ html[dir="rtl"] .hv2-line{
 
     line-height:1.7;
 
-    color:var(--hero-muted);
+    /* Reading text, so it takes the page's own colours. The hero-text pair is
+       white, meant for the dark banner, and on a light hero it painted white
+       on near-white: the line was invisible in light mode. */
+    color:var(--text-muted);
 
     max-width:46ch;
 
@@ -10189,7 +10192,7 @@ html[dir="rtl"] .hv2-line{
 
 .hv2-testnote span:first-child{
 
-    color:var(--hero-text);
+    color:var(--text);
 
 }
 
@@ -11606,6 +11609,14 @@ body.light #ce-companion .ce-nour-glow{
   .hv2-hero:has(.hv2-model[data-vrm="ready"]),
   .has-vrm-hero .hv2-hero { padding-bottom: 220px; }
   .hv2-stage { height: 230px; gap: 8px; }
+}
+
+/* On a phone the character sat in the flow and covered the hero card's own
+   text. The phone gets the page without the decoration. */
+@media (max-width: 560px) {
+  .hv2-stage { display: none; }
+  .hv2-hero:has(.hv2-model[data-vrm="ready"]),
+  .has-vrm-hero .hv2-hero { padding-bottom: 0; min-height: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .hv2-model { transition: none; }

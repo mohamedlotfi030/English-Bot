@@ -282,7 +282,16 @@ const UI = (() => {
 
         if (accountBtn) {
 
-            accountBtn.addEventListener("click", () => loadPage("profile"));
+            accountBtn.addEventListener("click", () => {
+
+                /* No wall: the account screen opens when the learner asks for
+                   something that needs one, and the icon is that door. */
+                const who = (window.Auth && Auth.current) ? Auth.current() : null;
+
+                if (!who && window.EBGate && EBGate.open) { EBGate.open(); return; }
+
+                loadPage("profile");
+            });
         }
 
         // A hand-typed or shared link (#favorites, #history) still lands on
@@ -1015,11 +1024,17 @@ const UI = (() => {
 
             <div class="hv2-acct">
 
-                <p class="hv2-acct-label">${escapeHtml(t("home.v2.signupLabel"))}</p>
+                <p class="hv2-acct-label">${escapeHtml(t("home.v2.guestLabel"))}</p>
+
+                <div class="hv2-acct-actions">
+
+                    <button class="btn btn-primary" type="button" data-page="placement">${escapeHtml(t("home.v2.guestCta"))}</button>
+
+                </div>
 
                 <div class="hv2-google" data-google></div>
 
-                <p class="hv2-acct-note">${escapeHtml(t("home.v2.signupNote"))}</p>
+                <p class="hv2-acct-note">${escapeHtml(t("home.v2.guestNote"))}</p>
 
             </div>
 

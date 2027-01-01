@@ -134,14 +134,17 @@ html.ce-gate-locked #ce-google-sheet{ visibility:visible; }
 
 }
 
-/* The logo is the light mark, drawn in cream: a dark logo on a dark
-   head is a logo nobody can see. */
+/* The mark is a navy tile with the letters in it. The old rule inverted
+   the whole image to make it light, which turned the tile into a plain
+   white square with nothing in it. It now shows as it is, with a hairline
+   so it still reads against the dark head. */
 .ce-gate-brand img{
 
     width:26px;
     height:26px;
     display:block;
-    filter:brightness(0) invert(1) sepia(.18) saturate(1.4) opacity(.94);
+    border-radius:7px;
+    box-shadow:0 0 0 1px rgba(255,255,255,.22);
 
 }
 
@@ -927,4 +930,43 @@ html.ce-gate-locked #ce-google-sheet{ visibility:visible; }
 
     }
 
+}
+
+/* ===== the reminder bar ====================================================
+   One line, at the bottom, dismissible, and it never covers the page it sits
+   on: it is a bar, not a card, and it only appears after the visitor has used
+   the site for a while (see scheduleNudge in js/gate.js).
+   ========================================================================= */
+.ce-nudge{
+    position:fixed;
+    inset-inline:16px;
+    bottom:16px;
+    z-index:9500;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    max-width:640px;
+    margin-inline:auto;
+    padding:10px 12px;
+    border-radius:14px;
+    background:var(--surface,#fff);
+    border:1px solid var(--border-strong,rgba(15,23,42,.14));
+    box-shadow:0 12px 30px rgba(9,13,20,.18);
+    font-family:inherit;
+}
+.ce-nudge-text{flex:1;font-size:13.5px;line-height:1.6;color:var(--text,#0f172a)}
+.ce-nudge-go{
+    border:0;border-radius:10px;cursor:pointer;white-space:nowrap;
+    background:var(--primary,#8F6309);color:var(--primary-contrast,#fff);
+    font-family:inherit;font-size:13px;font-weight:700;padding:8px 12px;
+}
+.ce-nudge-x{
+    border:0;background:transparent;cursor:pointer;border-radius:8px;
+    color:var(--text-muted,#64748b);font-size:18px;line-height:1;padding:2px 7px 4px;
+}
+.ce-nudge-x:hover{background:rgba(15,23,42,.06)}
+@media (max-width:520px){
+    .ce-nudge{inset-inline:10px;bottom:10px;gap:8px;padding:9px 10px;border-radius:12px}
+    .ce-nudge-text{font-size:12.5px}
+    .ce-nudge-go{font-size:12px;padding:7px 10px}
 }

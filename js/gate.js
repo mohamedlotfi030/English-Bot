@@ -261,6 +261,9 @@
             savePassword: "احفظ كلمة السر",
             back: "رجوع",
             later: "مش دلوقتي",
+            nudgeText: "حسابك بيحفظ تقدمك ونقطك وسلسلتك على أي جهاز.",
+            nudgeCta: "اعمل حساب",
+            nudgeClose: "مش دلوقتي",
 
             email: "الإيميل",
             emailHint: "name@example.com",
@@ -293,8 +296,8 @@
             benefit2: "كلمات اليوم والاختبار اليومي بيمشوا على مستواك.",
             benefit3: "نقطك وستريكك ومشترياتك في مكان واحد.",
 
-            gateTitle: "الأداة دي محتاجة حساب",
-            gateSub: "سجّل مرة واحدة، والتقدم كله بيتحفظ معاك.",
+            gateTitle: "سجّل دخولك",
+            gateSub: "مرة واحدة بس، وتقدمك ونقطك وسلسلتك بيتحفظوا معاك على أي جهاز.",
 
             errLogin: "الإيميل أو كلمة السر مش مظبوطين.",
             errExists: "الإيميل ده معمول عليه حساب. سجّل دخول.",
@@ -338,6 +341,9 @@
             savePassword: "Save password",
             back: "Back",
             later: "Not now",
+            nudgeText: "An account keeps your progress, coins and streak on every device.",
+            nudgeCta: "Create an account",
+            nudgeClose: "Not now",
 
             email: "Email",
             emailHint: "name@example.com",
@@ -370,8 +376,8 @@
             benefit2: "The daily words and the daily quiz follow your level.",
             benefit3: "Your coins, streak and purchases live in one place.",
 
-            gateTitle: "This tool needs an account",
-            gateSub: "Sign in once, and all your progress is saved.",
+            gateTitle: "Sign in",
+            gateSub: "Once, and your progress, coins and streak are saved on every device.",
 
             errLogin: "That email or password is not right.",
             errExists: "That email already has an account. Log in.",
@@ -432,9 +438,10 @@
 
         catch (error) { /* first visit */ }
 
-        const doc = String((document.documentElement && document.documentElement.lang) || "").toLowerCase();
-
-        return doc === "en" ? "en" : "ar";
+        /* The site is Arabic first, and several pages carry lang="en" while
+           showing Arabic. The account screen follows the learner's saved
+           language, and Arabic when there is none — never the tag. */
+        return "ar";
 
     }
 
@@ -1809,7 +1816,7 @@
 
         const where = mode();
 
-        if (where === "off") return;
+        if (where === "off") { scheduleNudge(); return; }
 
         try {
 
@@ -1946,6 +1953,108 @@
 
         start();
 
+    }
+
+
+    /* ----------------------------------------------------------
+       The reminder: one slim line, now and then, never in the way.
+       It waits until the visitor has actually used the site (45s and
+       past the first screen), never appears to someone signed in, and
+       comes back at most once every five days.
+    ---------------------------------------------------------- */
+
+    const NUDGE_KEY = "eb.gate.nudge.v1";
+
+    const NUDGE_AFTER = 45;
+
+    const NUDGE_EVERY = 5;
+
+    const NUDGE_SCROLL = 600;
+
+    let nudgeNode = null;
+
+    function nudgeDue() {
+
+        if (node || nudgeNode) return false;
+
+        if (readPass()) return false;
+
+        if (ALWAYS_OPEN.indexOf(PAGE) !== -1) return false;
+
+        try {
+
+            const at = Number(localStorage.getItem(NUDGE_KEY) || 0);
+
+            if (at && Date.now() - at < NUDGE_EVERY * 86400000) return false;
+
+        }
+
+        catch (error) { /* private mode */ }
+
+        return true;
+    }
+
+    function closeNudge() {
+
+        if (!nudgeNode) return;
+
+        try { nudgeNode.parentNode.removeChild(nudgeNode); } catch (error) { /* gone */ }
+
+        nudgeNode = null;
+    }
+
+    function showNudge() {
+
+        if (!nudgeDue()) return;
+
+        const bar = document.createElement("div");
+
+        bar.className = "ce-nudge";
+
+        bar.setAttribute("role", "region");
+
+        bar.innerHTML =
+            '<span class="ce-nudge-text">' + escapeHtml(t("nudgeText")) + "</span>" +
+            '<button class="ce-nudge-go" type="button">' + escapeHtml(t("nudgeCta")) + "</button>" +
+            '<button class="ce-nudge-x" type="button" aria-label="' + escapeHtml(t("nudgeClose")) + '">\u00d7</button>';
+
+        document.body.appendChild(bar);
+
+        nudgeNode = bar;
+
+        try { localStorage.setItem(NUDGE_KEY, String(Date.now())); } catch (error) { /* private mode */ }
+
+        bar.querySelector(".ce-nudge-go").addEventListener("click", function () { closeNudge(); if (!node) mount(true); });
+
+        bar.querySelector(".ce-nudge-x").addEventListener("click", closeNudge);
+    }
+
+    function scheduleNudge() {
+
+        if (!nudgeDue()) return;
+
+        setTimeout(function () {
+
+            if (!nudgeDue()) return;
+
+            if (document.visibilityState && document.visibilityState !== "visible") return;
+
+            const past = function () { return (window.scrollY || 0) > NUDGE_SCROLL; };
+
+            if (past()) { showNudge(); return; }
+
+            const onScroll = function () {
+
+                if (!past()) return;
+
+                window.removeEventListener("scroll", onScroll);
+
+                showNudge();
+            };
+
+            window.addEventListener("scroll", onScroll, { passive: true });
+
+        }, NUDGE_AFTER * 1000);
     }
 
     window.EBGate = {

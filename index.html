@@ -261,7 +261,7 @@
     <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 
-    <link rel="stylesheet" href="./css/bundle.css?v=9.9.57">
+    <link rel="stylesheet" href="./css/bundle.css?v=9.9.66">
 
     <link rel="stylesheet" href="./css/shadowing.css?v=9.9.56">
 
@@ -369,9 +369,9 @@
 
 <!-- Account gate: no protected page opens without a signed-in account.
      One switch for the whole site: js/config.js -> gate. -->
-<link rel="stylesheet" href="./css/gate.css?v=9.9.64">
-<script src="./js/config.js?v=9.9.64"></script>
-<script src="./js/gate.js?v=9.9.64"></script>
+<link rel="stylesheet" href="./css/gate.css?v=9.9.67">
+<script src="./js/config.js?v=9.9.66"></script>
+<script src="./js/gate.js?v=9.9.66"></script>
 </head>
 
 <body>
@@ -905,7 +905,7 @@
      COMPANION (Consistency English helper)
 ================================================== -->
 
-<script defer src="./app.bundle.js?v=9.9.59"></script>
+<script defer src="./app.bundle.js?v=9.9.66"></script>
 <script defer src="./js/shadowing.js?v=9.9.56"></script>
 <script defer src="./name-banner.js?v=9.9.55"></script>
 
@@ -999,152 +999,6 @@
     })();
 
 </script>
-
-        <div class="welcome-note" id="welcomeNote" role="region" aria-labelledby="wnTitle" aria-describedby="wnLead" hidden>
-
-            <div class="wn-head">
-
-                <span class="wn-ic"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i></span>
-
-                <b id="wnTitle" data-wn="title">قبل ما تبدأ، كلمتين عن الموقع</b>
-
-                <button class="wn-x" type="button" data-wn-close aria-label="إغلاق"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
-
-            </div>
-
-            <p class="wn-lead" id="wnLead" data-wn="lead">موقع مجاني لتعلم الإنجليزي: تصحيح قواعد فوري، قاموس 4,925 كلمة بالمعنى والنطق، واختبار مستوى من A1 لـ C1.</p>
-
-            <p class="wn-sub" data-wn="sub">سجّل بجوجل مرة واحدة، وده اللي بيتحفظ على حسابك:</p>
-
-            <ul class="wn-list">
-
-                <li data-wn="li1">نتيجة اختبار المستوى، وتفتح على أي جهاز.</li>
-
-                <li data-wn="li2">كلمات اليوم واختبار اليوم بيمشوا على مستواك.</li>
-
-                <li data-wn="li3">تنزيل الملازم الخمسة، بالعربي أو بالإنجليزي.</li>
-
-            </ul>
-
-            <div class="wn-actions">
-
-                <button class="wn-go" type="button" data-wn-go data-wn="go">سجّل بجوجل</button>
-
-                <button class="wn-later" type="button" data-wn-close data-wn="later">مش دلوقتي</button>
-
-            </div>
-
-            <p class="wn-foot" data-wn="foot">بيظهر مرة واحدة بس.</p>
-
-        </div>
-
-        <script>
-        /* One-time welcome note. It belongs to the home page, so the home
-           render calls window.EBWelcomeNote() and nothing else does. Shown
-           once per browser, never to someone already signed in. */
-        (function () {
-            var note = document.getElementById("welcomeNote");
-            if (!note) return;
-            var KEY = "eb.welcome.seen.v1";
-            var TEXT = {
-                ar: {
-                    title: "قبل ما تبدأ، كلمتين عن الموقع",
-                    lead: "موقع مجاني لتعلم الإنجليزي: تصحيح قواعد فوري، قاموس 4,925 كلمة بالمعنى والنطق، واختبار مستوى من A1 لـ C1.",
-                    sub: "سجّل بجوجل مرة واحدة، وده اللي بيتحفظ على حسابك:",
-                    li1: "نتيجة اختبار المستوى، وتفتح على أي جهاز.",
-                    li2: "كلمات اليوم واختبار اليوم بيمشوا على مستواك.",
-                    li3: "تنزيل الملازم الخمسة، بالعربي أو بالإنجليزي.",
-                    go: "سجّل بجوجل",
-                    later: "مش دلوقتي",
-                    foot: "بيظهر مرة واحدة بس."
-                },
-                en: {
-                    title: "Before you start, a word about the site",
-                    lead: "A free English learning site: instant grammar correction, a 4,925-word dictionary with meaning and pronunciation, and a level test from A1 to C1.",
-                    sub: "Sign in with Google once, and this is what is saved to your account:",
-                    li1: "Your level test result, which opens on any device.",
-                    li2: "The daily words and the daily quiz follow your level.",
-                    li3: "Download all five books, in Arabic or English.",
-                    go: "Sign in with Google",
-                    later: "Not now",
-                    foot: "This appears once."
-                }
-            };
-
-            function seen() {
-                try { return !!localStorage.getItem(KEY); } catch (e) { return false; }
-            }
-
-            function signedIn() {
-                try { return !!(window.Auth && Auth.current && Auth.current()); } catch (e) { return false; }
-            }
-
-            function close() {
-                try { localStorage.setItem(KEY, "1"); } catch (e) { /* private mode */ }
-                document.body.classList.remove("has-welcome-note");
-                if (note.parentNode) note.parentNode.removeChild(note);
-            }
-
-            window.EBWelcomeNote = function () {
-                if (!note.parentNode) return;
-                if (seen() || signedIn()) { note.parentNode.removeChild(note); return; }
-                // i18n.js declares I18N with const, so it is reachable as a bare
-                // name but not on window: read it that way, or the note would
-                // stay Arabic on an English page.
-                var lang = "ar";
-                try {
-                    if (typeof I18N !== "undefined" && I18N.get && I18N.get() === "en") lang = "en";
-                } catch (e) { /* Arabic */ }
-                var dict = TEXT[lang] || TEXT.ar;
-                Array.prototype.forEach.call(note.querySelectorAll("[data-wn]"), function (node) {
-                    var value = dict[node.getAttribute("data-wn")];
-                    if (value) node.textContent = value;
-                });
-                var closeX = note.querySelector(".wn-x");
-                if (closeX) closeX.setAttribute("aria-label", lang === "en" ? "Close" : "إغلاق");
-
-                // The hero above already carries the sign-in button, so this
-                // note waits until the visitor has scrolled past it instead of
-                // asking twice on the first screen. Still once per browser.
-                var shown = false;
-
-                function show() {
-                    if (shown || !note.parentNode) return;
-                    shown = true;
-                    note.removeAttribute("hidden");
-                    document.body.classList.add("has-welcome-note");
-                }
-
-                function onScroll() {
-                    if (window.scrollY > 640) {
-                        show();
-                        window.removeEventListener("scroll", onScroll);
-                    }
-                }
-
-                window.addEventListener("scroll", onScroll, { passive: true });
-                onScroll();
-            };
-
-            Array.prototype.forEach.call(note.querySelectorAll("[data-wn-close]"), function (button) {
-                button.addEventListener("click", close);
-            });
-
-            var go = note.querySelector("[data-wn-go]");
-            if (go) go.addEventListener("click", function () {
-                if (!(window.Auth && Auth.renderButton)) { window.location.href = "./books.html"; return; }
-                var host = document.createElement("div");
-                host.className = "wn-google";
-                go.parentNode.insertBefore(host, go);
-                go.setAttribute("hidden", "hidden");
-                Auth.renderButton(host).catch(function () {
-                    go.removeAttribute("hidden");
-                    if (host.parentNode) host.parentNode.removeChild(host);
-                });
-            });
-        })();
-        </script>
-
 
         <script>
         /* زر الهيرو: كان <a href="./books.html"> فكان بيودّي لصفحة الكتب بدل

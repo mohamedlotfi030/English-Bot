@@ -67,6 +67,80 @@ function json(body, status, headers) {
 
 }
 
+/* ----------------------------------------------------------
+   The chain
+   Ordered by how well the model does at this one job: read a short
+   English sentence, fix it, and explain the fix in Arabic. The first
+   answer wins; the rest only fire when one errors or runs out of time,
+   so a dead model never leaves the learner with a dead button.
+
+   real  — does the job well enough to be the answer
+   weak  — a fallback that still produces a usable correction
+   last  — emergency only: slow, or weak at Arabic, or both
+---------------------------------------------------------- */
+
+const CHAIN = [
+
+    { id: "@cf/meta/llama-3.3-70b-instruct-fp8-fast", tier: "real" },
+
+    { id: "@cf/meta/llama-4-scout-17b-16e-instruct", tier: "real" },
+
+    { id: "@cf/mistralai/mistral-small-3.1-24b-instruct", tier: "real" },
+
+    { id: "@cf/google/gemma-3-12b-it", tier: "real" },
+
+    { id: "@cf/meta/llama-3.1-8b-instruct-fp8-fast", tier: "weak" },
+
+    { id: "@cf/meta/llama-3.1-8b-instruct", tier: "weak" },
+
+    { id: "@cf/mistral/mistral-7b-instruct-v0.1", tier: "weak" },
+
+    { id: "@cf/qwen/qwen1.5-14b-chat-awq", tier: "last" },
+
+    { id: "@cf/meta/llama-3-8b-instruct", tier: "last" },
+
+    { id: "@cf/deepseek-ai/deepseek-r1-distill-qwen-32b", tier: "last" }
+
+];
+
+const CHAIN_IDS = CHAIN.map(item => item.id);
+
+/* A model that has not answered in this long is treated as down. The
+   whole chain has its own budget: the page gives up at about 30s. */
+const PER_MODEL_MS = 8000;
+
+const TOTAL_MS = 24000;
+
+function withTimeout(promise, ms) {
+
+    let timer = null;
+
+    const timeout = new Promise((resolve, reject) => {
+
+        timer = setTimeout(() => reject(new Error("timeout")), ms);
+
+    });
+
+    return Promise.race([promise, timeout]).finally(() => { if (timer) clearTimeout(timer); });
+
+}
+
+function textOf(answer) {
+
+    const raw = typeof answer === "string"
+
+        ? answer
+
+        : (answer && (answer.response || answer.result || (answer.choices && answer.choices[0] && answer.choices[0].message && answer.choices[0].message.content))) || "";
+
+    if (!raw) return "";
+
+    /* Workers AI hands back a parsed object when the model answers in JSON.
+       The page expects the OpenAI shape, where content is text. */
+    return typeof raw === "string" ? raw : JSON.stringify(raw);
+
+}
+
 export default {
 
     async fetch(request, env) {
@@ -123,84 +197,77 @@ export default {
 
         }
 
-        // Only these may be asked for by name from the page; anything else
-        // falls back to the configured default. All are on the free tier.
-        const ALLOWED_MODELS = [
+        const payload = {
 
-            "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+            messages,
 
-            "@cf/meta/llama-3.1-8b-instruct-fp8-fast",
+            max_tokens: Math.min(Number(body.max_tokens) || 900, 1200),
 
-            "@cf/google/gemma-3-12b-it",
+            temperature: Number.isFinite(Number(body.temperature)) ? Number(body.temperature) : 0
 
-            "@cf/mistralai/mistral-small-3.1-24b-instruct",
+        };
 
-            "@cf/qwen/qwen2.5-coder-32b-instruct"
-
-        ];
-
+        /* The page may name a model. If it is in the chain, start there and
+           keep the rest as fallbacks; anything else starts at the top. */
         const asked = String(body.model || "");
 
-        const model = ALLOWED_MODELS.indexOf(asked) > -1 ? asked : String(env.MODEL || DEFAULT_MODEL);
+        const at = CHAIN_IDS.indexOf(asked);
 
-        try {
+        const order = at > -1 ? CHAIN.slice(at) : CHAIN;
 
-            const answer = await env.AI.run(model, {
+        const started = Date.now();
 
-                messages,
+        const tried = [];
 
-                max_tokens: Math.min(Number(body.max_tokens) || 900, 1200),
+        for (const item of order) {
 
-                temperature: Number.isFinite(Number(body.temperature)) ? Number(body.temperature) : 0
+            const left = TOTAL_MS - (Date.now() - started);
 
-            });
+            if (left < 1200) break;
 
-            let content = typeof answer === "string"
+            try {
 
-                ? answer
+                const answer = await withTimeout(env.AI.run(item.id, payload), Math.min(PER_MODEL_MS, left));
 
-                : (answer && (answer.response || answer.result || (answer.choices && answer.choices[0] && answer.choices[0].message && answer.choices[0].message.content))) || "";
+                const content = textOf(answer);
 
-            // Workers AI hands back a parsed object when the model answers in
-            // JSON. The page expects the OpenAI shape, where content is text.
-            if (content && typeof content !== "string") {
+                if (!content) { tried.push(item.id + ":empty"); continue; }
 
-                content = JSON.stringify(content);
+                return json({
+
+                    choices: [{ message: { role: "assistant", content } }],
+
+                    model: item.id,
+
+                    tier: item.tier,
+
+                    tried
+
+                }, 200, headers);
 
             }
 
-            if (!content) {
+            catch (error) {
 
-                return json({ error: "empty answer" }, 502, headers);
+                const text = String((error && error.message) || error);
+
+                /* the free daily allowance is used up account-wide: stop and
+                   tell the page to run on the local rules */
+                if (/neuron|quota|daily limit|exceeded/i.test(text)) {
+
+                    return json({ error: "quota", tried: tried.concat(item.id + ":quota") }, 429, headers);
+
+                }
+
+                tried.push(item.id + ":" + (/timeout/.test(text) ? "timeout" : "error"));
 
             }
-
-            return json({
-
-                choices: [{ message: { role: "assistant", content } }],
-
-                model
-
-            }, 200, headers);
 
         }
 
-        catch (error) {
-
-            const text = String((error && error.message) || error);
-
-            // the free daily allowance is used up: tell the page to run on
-            // the local rules instead of retrying
-            if (/neuron|daily|quota|limit/i.test(text)) {
-
-                return json({ error: "quota" }, 429, headers);
-
-            }
-
-            return json({ error: "model failed", detail: text }, 502, headers);
-
-        }
+        return json({ error: "model failed", detail: "every model in the chain failed", tried }, 502, headers);
 
     }
 
 };
+

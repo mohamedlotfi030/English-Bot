@@ -713,6 +713,9 @@ const I18N = (() => {
             "home.v2.test.line1": "The level test only counts if you finish it to the end. That is the only way to know your real level.",
             "home.v2.test.line2": "Big companies test people this way. Here it is free.",
             "home.v2.signupLabel": "Start with a free account",
+            "home.v2.guestLabel": "Start without an account",
+            "home.v2.guestCta": "Take the level test",
+            "home.v2.guestNote": "An account keeps your progress, coins and streak on any device.",
             "home.v2.signupNote": "Free · one click · no emails",
             "home.v2.googleFallback": "Sign in with Google",
             "home.v2.ghost": "See what is inside",
@@ -1497,6 +1500,9 @@ const I18N = (() => {
             "home.v2.test.line1": "اختبار المستوى مش بيتحسب غير لما تكمّله لآخره. دي الطريقة الوحيدة تعرف مستواك الحقيقي.",
             "home.v2.test.line2": "شركات كبيرة بتختبر الناس بالطريقة دي. وهنا مجاني.",
             "home.v2.signupLabel": "ابدأ بحساب مجاني",
+            "home.v2.guestLabel": "ابدأ من غير حساب",
+            "home.v2.guestCta": "اعمل اختبار المستوى",
+            "home.v2.guestNote": "الحساب بيحفظ تقدمك ونقطك وسلسلتك على أي جهاز.",
             "home.v2.signupNote": "مجاني · ضغطة واحدة · مفيش إيميلات",
             "home.v2.googleFallback": "سجّل بجوجل",
             "home.v2.ghost": "شوف الموقع جواه",
@@ -19370,8 +19376,17 @@ window.EB_CONFIG = {
        The OAuth client for this site (Google Cloud console). The ID
        token it returns is checked on the server (action "auth")
        before anything is unlocked. See docs/ADMIN-SETUP.md.        */
-    googleClientId: "582560118579-5l3mcd2bdme2g655fj1sqp019mh61kkr.apps.googleusercontent.com"
+    googleClientId: "582560118579-5l3mcd2bdme2g655fj1sqp019mh61kkr.apps.googleusercontent.com",
+
+    /* Accounts: the email + password service (apps-script/accounts.gs).
+       Kept in step with js/config.js: this copy runs after it on the home
+       page and overwrites it, so a line missing here silently sends the
+       account screen to the old backend. */
+    accountsApiUrl: "https://script.google.com/macros/s/AKfycbw2EP0LBBy4k5foV0xA-f2c7MwDfVveD7xh0qzCKQpmFpcMiISFJW1pIwB36FlELyg/exec"
 };
+
+/* The gate switches, the same as js/config.js: nothing is locked. */
+window.EB_GATE = { enabled: false, allPages: false, standalone: false, emailAuth: true, seoOpen: true, days: 30 };
 })();
 
 ;
@@ -20471,7 +20486,16 @@ const UI = (() => {
 
         if (accountBtn) {
 
-            accountBtn.addEventListener("click", () => loadPage("profile"));
+            accountBtn.addEventListener("click", () => {
+
+                /* No wall: the account screen opens when the learner asks for
+                   something that needs one, and the icon is that door. */
+                const who = (window.Auth && Auth.current) ? Auth.current() : null;
+
+                if (!who && window.EBGate && EBGate.open) { EBGate.open(); return; }
+
+                loadPage("profile");
+            });
         }
 
         // A hand-typed or shared link (#favorites, #history) still lands on
@@ -21212,11 +21236,17 @@ const UI = (() => {
 
             <div class="hv2-acct">
 
-                <p class="hv2-acct-label">${escapeHtml(t("home.v2.signupLabel"))}</p>
+                <p class="hv2-acct-label">${escapeHtml(t("home.v2.guestLabel"))}</p>
+
+                <div class="hv2-acct-actions">
+
+                    <button class="btn btn-primary" type="button" data-page="placement">${escapeHtml(t("home.v2.guestCta"))}</button>
+
+                </div>
 
                 <div class="hv2-google" data-google></div>
 
-                <p class="hv2-acct-note">${escapeHtml(t("home.v2.signupNote"))}</p>
+                <p class="hv2-acct-note">${escapeHtml(t("home.v2.guestNote"))}</p>
 
             </div>
 
