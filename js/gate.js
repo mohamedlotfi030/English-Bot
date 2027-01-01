@@ -1405,7 +1405,7 @@
         }
 
         loadScript(asset("js/config.js?v=9.9.64")).then(function () {
-            return loadScript(asset("js/auth.js?v=9.9.64"));
+            return loadScript(asset("js/auth.js?v=9.9.65"));
         }).then(upgrade).catch(function () { /* the plain button stays */ });
 
     }

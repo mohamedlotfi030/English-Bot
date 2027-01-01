@@ -444,6 +444,22 @@ const Auth = (() => {
         officialButton(sheet.querySelector(".ce-gsheet-host"));
     }
 
+    /* Google reports a prompt as displayed even when nothing has actually
+       been drawn (seen in Chrome with One Tap unavailable: the picker frame
+       is in the page at 0x0). Trusting that report left the learner tapping
+       a button that did nothing, so the sheet is opened unless the prompt
+       really has a size on screen. */
+    function oneTapOnScreen() {
+        try {
+            const el = document.getElementById("credential_picker_iframe") ||
+                document.getElementById("credential_picker_container");
+            if (!el) return false;
+            const rect = el.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+        }
+        catch (error) { return false; }
+    }
+
     function openChooser(button) {
         if (button) button.disabled = true;
         const release = function () { if (button) button.disabled = false; };
@@ -458,8 +474,14 @@ const Auth = (() => {
                         if (note && note.isNotDisplayed && note.isNotDisplayed()) displayed = false;
                         if (note && note.isSkippedMoment && note.isSkippedMoment()) displayed = false;
                     } catch (e) { displayed = false; }
-                    if (!displayed) chooserSheet();
-                    release();
+                    if (!displayed) { chooserSheet(); release(); return; }
+
+                    /* Reported displayed: give it a moment to paint, then
+                       make sure something is really on screen. */
+                    setTimeout(function () {
+                        if (!oneTapOnScreen()) chooserSheet();
+                        release();
+                    }, 700);
                 });
             } catch (error) {
                 chooserSheet();
