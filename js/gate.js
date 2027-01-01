@@ -1404,8 +1404,8 @@
 
         }
 
-        loadScript(asset("js/config.js?v=9.9.60")).then(function () {
-            return loadScript(asset("js/auth.js?v=9.9.60"));
+        loadScript(asset("js/config.js?v=9.9.64")).then(function () {
+            return loadScript(asset("js/auth.js?v=9.9.64"));
         }).then(upgrade).catch(function () { /* the plain button stays */ });
 
     }
@@ -1587,11 +1587,36 @@
 
     }
 
+    /* Google's chooser sheet and Google's own One Tap box live on <body>,
+       outside the gate. A sign-in that finishes while either is open used
+       to leave a fixed, full-screen layer (a dimmed sheet, or Google's
+       prompt) over the page until the learner reloaded: the page looked
+       blank and out of place. They leave with the gate. */
+    function clearOverlays() {
+
+        ["ce-google-sheet", "credential_picker_container"].forEach(function (id) {
+
+            try {
+
+                const el = document.getElementById(id);
+
+                if (el && el.parentNode) el.parentNode.removeChild(el);
+
+            }
+
+            catch (error) { /* nothing to remove */ }
+
+        });
+
+    }
+
     function detach() {
 
         if (node && node.parentNode) node.parentNode.removeChild(node);
 
         node = null;
+
+        clearOverlays();
 
         if (resendTimer) { clearInterval(resendTimer); resendTimer = null; }
 

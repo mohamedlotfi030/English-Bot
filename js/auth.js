@@ -155,9 +155,20 @@ const Auth = (() => {
         return scriptPromise;
     }
 
+    /* The chooser sheet is a fixed, full-screen layer: once the credential
+       is here it must go, or it stays on top of the unlocked page. */
+    function dropChooser() {
+        try {
+            const sheet = document.getElementById("ce-google-sheet");
+            if (sheet && sheet.parentNode) sheet.parentNode.removeChild(sheet);
+        }
+        catch (error) { /* nothing to drop */ }
+    }
+
     function handleCredential(response) {
         const value = response && response.credential;
         if (!value) return;
+        dropChooser();
         token = value;
         saveToken(value);
         user = userFromClaims(claims(value));
@@ -277,6 +288,7 @@ const Auth = (() => {
     }
 
     function signOut() {
+        dropChooser();
         token = "";
         user = null;
         saveToken("");

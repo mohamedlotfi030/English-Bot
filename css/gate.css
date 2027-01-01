@@ -55,6 +55,17 @@ html.ce-gate-locked{ overflow:hidden; }
 html.ce-gate-locked body{ visibility:hidden; }
 html.ce-gate-locked .ce-gate{ visibility:visible; }
 
+/* The Google chooser sheet (js/auth.js, when Google's One Tap prompt
+   cannot display) and Google's own One Tap box are children of <body>,
+   not of the gate. Two consequences, both of them the sign-in dying:
+   the lock below hides the whole body, so the sheet was invisible; and
+   the gate's z-index (2147483000) sat above the sheet's 2000, so even
+   without the lock it was under the account screen. A learner whose One
+   Tap is unavailable tapped "Sign in with Google" and nothing happened,
+   with no error. The sheet belongs above the gate, and visible. */
+html.ce-gate-locked #ce-google-sheet{ visibility:visible; }
+#ce-google-sheet{ z-index:2147483001; }
+
 .ce-gate *,
 .ce-gate *::before,
 .ce-gate *::after{ box-sizing:border-box; }
