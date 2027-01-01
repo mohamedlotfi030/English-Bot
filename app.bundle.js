@@ -24745,19 +24745,6 @@ const UI = (() => {
 
                     </div>
 
-                    <div class="ce-row">
-
-                        <span class="ce-label">${escapeHtml(t("settings.ce_voice"))}</span>
-
-                        <label class="ce-switch">
-
-                            <input type="checkbox" id="ce-voice" checked aria-label="${escapeHtml(t("settings.ce_voice"))}">
-
-                            <span></span>
-
-                        </label>
-
-                    </div>
 
                     <div class="ce-row">
 
@@ -24954,6 +24941,7 @@ const UI = (() => {
                 ceToggle.addEventListener("change", () => {
 
                     ceSync(window.CECompanion.setSettings({ enabled: ceToggle.checked }));
+                    if (ceToggle.checked) { try { setTimeout(function () { if (window.CECompanion && window.CECompanion.reveal) window.CECompanion.reveal(); }, 420); } catch (e) {} }
 
                 });
 
@@ -25370,6 +25358,7 @@ document.addEventListener("DOMContentLoaded", () => App.start());
     } catch (e) {}
     setCurrent(id);
     var shown = startAssistant(target.id);
+    try { setTimeout(function () { if (window.CECompanion && window.CECompanion.reveal) window.CECompanion.reveal(); }, 260); } catch (e) {}
     rerender();
     /* المساعد قام في نفس الصفحة. لو لأ، الريلود هو الخطة البديلة. */
     if (!shown) { try { setTimeout(function () { location.reload(); }, 600); } catch (e) {} }
@@ -25380,6 +25369,14 @@ document.addEventListener("DOMContentLoaded", () => App.start());
     try {
       localStorage.setItem(ACTIVE, '0');
       localStorage.removeItem(ACTIVE + '.id');
+      /* الإقفال لازم يطابق اللي على الشاشة: بنطفي المساعد ونشيل مفتاحه،
+         بدل ما يفضل شغّال ومحفوظ إنه مقفول. */
+      localStorage.removeItem('ce.companion.on');
+      localStorage.setItem('ce.companion.gate', '0');
+      var off = {};
+      try { off = JSON.parse(localStorage.getItem('ce.companion') || '{}') || {}; } catch (e3) { off = {}; }
+      off.enabled = false;
+      localStorage.setItem('ce.companion', JSON.stringify(off));
       /* مفيش شخصية مفعّلة: المساعد بيرجع لنور، الافتراضية المجانية،
          بدل ما يفضل فاضي في الركن. */
       var comp = {};
@@ -25390,7 +25387,7 @@ document.addEventListener("DOMContentLoaded", () => App.start());
     } catch (e) {}
     /* الإقفال برضه من غير ريلود: المساعد بيرجع لنور في مكانه. */
     try {
-      if (window.CECompanion && typeof window.CECompanion.refresh === 'function') window.CECompanion.refresh();
+      if (window.CECompanion && typeof window.CECompanion.setSettings === 'function') window.CECompanion.setSettings({ enabled: false });
       if (typeof window.CEVRMRefresh === 'function') window.CEVRMRefresh('nour');
     } catch (e) {}
     rerender();
@@ -27304,6 +27301,7 @@ window.CE_AUDIO_EN = {
     el.streak = root.querySelector('#ce-streak');
     el.x = root.querySelector('#ce-x');
     el.replay = root.querySelector('#ce-replay');
+    if (el.replay) el.replay.style.display = 'none';
     el.dots = root.querySelector('.ce-dots');
     el.zzz = root.querySelector('.ce-zzz');
     el.sparkles = root.querySelector('.ce-sparkles');
@@ -29724,7 +29722,8 @@ window.CE_AUDIO_EN = {
   })();
 
   /* الصوت بيتبع إعداد الصوت بس. «تقليل الحركة» بيوقف الأنيميشن، مش الكلام. */
-  function voiceOn() { return readSettings().voice !== false; }
+  /* الصوت اتشال نهائيًا (١ يناير ٢٠٢٧): المساعد بيتكلم على الشاشة بس. */
+  function voiceOn() { return false; }
 
   function unlockAudio() {
     if (audioUnlocked) return;
@@ -29757,7 +29756,7 @@ window.CE_AUDIO_EN = {
     return f ? (AUDIO_BASE + f) : '';
   }
 
-  function speakTTS(text) {
+  function speakTTS(text) { return;   /* مفيش كلام مسموع */
     try {
       if (!global.speechSynthesis || !global.SpeechSynthesisUtterance) return;
       var u = new global.SpeechSynthesisUtterance(String(text).replace(/\s+/g, ' '));
@@ -29774,7 +29773,7 @@ window.CE_AUDIO_EN = {
     try { if (global.speechSynthesis) global.speechSynthesis.cancel(); } catch (e) {}
   }
 
-  function playFile(key, i, text) {
+  function playFile(key, i, text) { return;   /* مفيش صوت خالص */
     var url = audioSrc(key, i);
     if (!url || audioDead[url] || !canOgg) { speakTTS(text); return; }
     try {
@@ -30225,8 +30224,29 @@ window.CE_AUDIO_EN = {
     paint: function () { paintCoins(); }
   };
 
+  /* التفعيل من زرار: على الموبايل الويدجت بيتركب جوه الصفحة (مش فوقها)،
+     فممكن يبقى برّه الشاشة وساعتها المستخدم بيدوس ومش شايف حاجة.
+     الدالة دي بتجيبها في النص وبتلفّ حولها حلقة ثانيتين عشان تبان. */
+  function reveal() {
+    if (!mounted || !el.root) return false;
+    try {
+      var r = el.root.getBoundingClientRect();
+      var h = global.innerHeight || document.documentElement.clientHeight || 0;
+      var w = global.innerWidth || document.documentElement.clientWidth || 0;
+      if (r.height > 0 && r.bottom > 8 && r.top < h - 8 && r.right > 8 && r.left < w - 8) return false;
+      try { el.root.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' }); } catch (e1) {}
+      el.root.style.outline = '3px solid #2dd4bf';
+      el.root.style.outlineOffset = '4px';
+      setTimeout(function () {
+        try { if (el.root) { el.root.style.outline = ''; el.root.style.outlineOffset = ''; } } catch (e2) {}
+      }, 2400);
+      return true;
+    } catch (e) { return false; }
+  }
+
   global.CECompanion = {
     mount: mount,
+    reveal: reveal,
     unmount: unmount,
     setState: setState,
     encourage: encourage,
